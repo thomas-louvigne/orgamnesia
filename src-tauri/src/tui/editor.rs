@@ -433,6 +433,12 @@ impl Editor {
         self.replace(a, b, with, end, Change::Other);
     }
 
+    /// Image links put on a line of their own at the cursor.
+    pub fn put_lines(&mut self, block: &str) {
+        let (a, b, with) = orgamnesia_core::images::lines_at(&self.text, self.cursor, block);
+        self.put(a, b, &with);
+    }
+
     /// The line of the cursor (from 0).
     pub fn line(&self) -> usize {
         self.text[..self.cursor].iter().filter(|&&c| c == '\n').count()

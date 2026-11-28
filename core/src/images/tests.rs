@@ -166,3 +166,19 @@ fn link_targets_resolve_from_the_page() {
     assert_eq!(resolve("/v/pages/a.org", "/tmp/x.png"), "/tmp/x.png");
     assert_eq!(resolve("/v/pages/a.org", "https://e.org/x.png"), "https://e.org/x.png");
 }
+
+#[test]
+fn image_lines_go_on_their_own_line() {
+    let c = |s: &str| s.chars().collect::<Vec<char>>();
+    assert_eq!(lines_at(&c("ab\n\ncd"), 3, "[[a.png]]"), (3, 3, "[[a.png]]".into()));
+    assert_eq!(lines_at(&c("ab\ncd"), 1, "[[a.png]]"), (2, 2, "\n[[a.png]]".into()));
+    assert_eq!(lines_at(&c("ab"), 1, "[[a.png]]"), (2, 2, "\n[[a.png]]\n".into()));
+    assert_eq!(lines_at(&c(""), 0, "[[a.png]]"), (0, 0, "[[a.png]]\n".into()));
+}
+
+#[test]
+fn webm_files_are_embedded() {
+    assert_eq!(line("[[../assets/clip.webm]]").map(|i| i.target), Some("../assets/clip.webm".into()));
+    assert_eq!(line("![a](clip.WEBM)").map(|i| i.target), Some("clip.WEBM".into()));
+    assert!(is_video_file("clip.webm") && !is_image("clip.webm") && !is_video_file("https://x.org/a.webm"));
+}

@@ -41,6 +41,8 @@ pub(super) enum Then {
     /// A link written over `a..b` of the page edited: its target, then its text.
     LinkTarget { a: usize, b: usize, text: String },
     LinkText { a: usize, b: usize, target: String },
+    /// An image file copied into the project and linked at the cursor.
+    Image,
     /// A date written over `a..b`, as `2026-11-20` or `2026-11-20 14:30`.
     Date { a: usize, b: usize, active: bool, rest: String },
     /// The `SCHEDULED:` or `DEADLINE:` date of the headline of the cursor.
@@ -112,6 +114,12 @@ impl App {
             Then::LinkTarget { a, b, text } if !input.is_empty() => self.ask("Description: ", &text, Then::LinkText { a, b, target: input }),
             Then::LinkText { a, b, target } => if let Some(e) = &mut self.editor {
                 e.put(a, b, &orgamnesia_core::edit::format_link(&target, &input));
+            },
+            Then::Image if !input.is_empty() => if let Some(e) = &mut self.editor {
+                match self.project.import_image(&e.path, &input) {
+                    Ok(link) => e.put_lines(&orgamnesia_core::links::write(e.format(), &link, "", true)),
+                    Err(err) => self.status = err.to_string(),
+                }
             },
             Then::Date { a, b, active, rest } => {
                 let (date, time) = input.split_once(' ').unwrap_or((&input, ""));
@@ -253,6 +261,7 @@ impl App {
                 let (a, b, target, text) = e.link_here();
                 self.ask("Link to: ", &target, Then::LinkTarget { a, b, text });
             }
+            "insert_image" if editing => self.ask("Image file: ", "", Then::Image),
             "insert_date" | "insert_inactive_date" if editing => {
                 let Some(e) = &self.editor else { return Some(()) };
                 let (a, b, s) = e.date_here(id == "insert_date");

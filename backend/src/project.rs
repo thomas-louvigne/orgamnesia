@@ -205,11 +205,10 @@ impl Project {
         folder.is_some() && folder == std::fs::canonicalize(files::templates_dir(&self.path, &self.templates)).ok()
     }
 
-    /// Copy the image `source` into the project's `assets/` folder, named as Logseq
+    /// Copy the image (or `.webm` video) `source` into the project's `assets/` folder, named as Logseq
     /// names them; returns the link to it from the page `page`.
     pub fn import_image(&self, page: &str, source: &str) -> Result<String, AppError> {
-        let ext = Path::new(source).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
-        if !ext.is_some_and(|e| orgamnesia_core::assets::EXTENSIONS.contains(&e.as_str())) {
+        if !orgamnesia_core::assets::embeds(source) {
             return Err(AppError::NotAnImage(source.to_string()));
         }
         self.import_file(page, source)

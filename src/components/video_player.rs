@@ -1,6 +1,7 @@
 //! The window playing a video in the app: a click on its thumbnail, when the
 //! setting "Play the videos in the app" is on. The site's player in a frame, and
-//! a button opening the video in the browser instead.
+//! a button opening the video in the browser instead; a video file of the
+//! project (`.webm`) in the webview's own player.
 
 use leptos::{ev, prelude::*};
 use wasm_bindgen_futures::spawn_local;
@@ -9,7 +10,7 @@ use crate::{i18n::t, invoke, state::AppCtx};
 
 #[component]
 pub fn VideoPlayer(
-    /// Address of the site's player for the video.
+    /// Address of the site's player for the video; a `blob:` one for a video file.
     embed: String,
     /// The link to the video, as written in the page.
     url: String,
@@ -19,6 +20,7 @@ pub fn VideoPlayer(
     let close = move || ctx.ui.video.set(None);
     let esc = window_event_listener(ev::keydown, move |e| if e.key() == "Escape" { close(); });
     on_cleanup(move || esc.remove());
+    let file = embed.starts_with("blob:");
     let open = move |_| {
         let url = url.clone();
         spawn_local(async move {
@@ -35,15 +37,19 @@ pub fn VideoPlayer(
                     <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>
                 </div>
                 <div class="video-frame">
-                    <iframe
-                        src=embed
-                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                        allowfullscreen="true"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                    ></iframe>
+                    {if file {
+                        view! { <video src=embed controls=true autoplay=true></video> }.into_any()
+                    } else {
+                        view! { <iframe
+                            src=embed
+                            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                            allowfullscreen="true"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                        ></iframe> }.into_any()
+                    }}
                 </div>
                 <div class="modal-footer">
-                    <button class="btn-secondary" on:click=open>{move || t("video_open_browser", lang())}</button>
+                    {(!file).then(|| view! { <button class="btn-secondary" on:click=open>{move || t("video_open_browser", lang())}</button> })}
                     <button class="btn-primary" on:click=move |_| close()>{move || t("close", lang())}</button>
                 </div>
             </div>

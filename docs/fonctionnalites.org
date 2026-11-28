@@ -623,7 +623,8 @@ Comme org-mode : un mot-clé après les étoiles d'un titre donne son état.
   comme l'image tant que le curseur n'est pas dessus ; elle redevient du texte pour
   l'éditer.
 - Le bouton en bas à droite de l'éditeur, « Insérer une image… » dans le menu du
-  clic droit, ou le dépôt d'un fichier sur la page, copie l'image dans le dossier
+  clic droit ou la liste des commandes (=>=, dans le terminal aussi : il demande
+  le chemin du fichier), ou le dépôt d'un fichier sur la page, copie l'image dans le dossier
   =assets/= du projet, nommée comme le fait Logseq (=photo_1759520598218_0.png=),
   et ajoute son lien sur une ligne à part.
 - « Importer un fichier… » dans le menu du clic droit (ou son dépôt sur la page)
@@ -683,6 +684,12 @@ La macro ={{video url}}= de Logseq (ou ={{youtube url}}=) est lue aussi, mais
 signalée : une croix rouge en bas à gauche de sa vignette, et un message invitant à
 utiliser plutôt le lien, que lisent Emacs et les autres outils. Un clic sur la croix
 remplace la macro par le lien.
+
+Avec « Afficher et lire les fichiers vidéo » (Paramètres › Liens, =video_files=,
+désactivé par défaut), un fichier vidéo du projet (=.webm=, =.mp4=, =.ogv=), ajouté
+comme une image, montre sa première image avec un bouton lecture ; un clic le lit
+dans l'application. Désactivé, ou dans le terminal, il reste un lien. La fenêtre
+les lit avec GStreamer : ses plugins pour le format doivent être installés.
 
 * Fenêtre
 

@@ -138,6 +138,8 @@ pub fn LinksTab(draft: RwSignal<Prefs>) -> impl IntoView {
             <Check draft get=|p| p.embed_videos set=|p, v| p.embed_videos = v
                 label="embed_videos" hint="embed_videos_hint" sub=true
                 disabled=|p| !p.show_video_thumbnails />
+            <Check draft get=|p| p.video_files set=|p, v| p.video_files = v
+                label="video_files" hint="video_files_hint" />
         </div>
     }
 }

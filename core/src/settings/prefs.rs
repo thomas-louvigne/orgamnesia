@@ -92,6 +92,7 @@ pub struct Prefs {
     pub show_images: bool,
     pub show_video_thumbnails: bool,
     pub embed_videos: bool,
+    pub video_files: bool,
     pub mark_broken_links: bool,
     /// `org` or `logseq`: see `Settings::image_size_format`.
     pub image_size_format: String,
@@ -191,6 +192,7 @@ impl Prefs {
             show_images: s.show_images.unwrap_or(true),
             show_video_thumbnails: s.show_video_thumbnails.unwrap_or(true),
             embed_videos: s.embed_videos.unwrap_or(true),
+            video_files: s.video_files.unwrap_or(false),
             mark_broken_links: s.mark_broken_links.unwrap_or(true),
             image_size_format: s.image_size_format.clone().filter(|f| f == "logseq")
                 .unwrap_or_else(|| "org".to_string()),
@@ -234,6 +236,7 @@ impl Prefs {
             show_images: Some(self.show_images),
             show_video_thumbnails: Some(self.show_video_thumbnails),
             embed_videos: Some(self.embed_videos),
+            video_files: Some(self.video_files),
             mark_broken_links: Some(self.mark_broken_links),
             image_size_format: Some(self.image_size_format.clone()),
             link_preview: Some(self.link_preview),

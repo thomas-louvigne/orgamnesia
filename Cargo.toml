@@ -1,6 +1,6 @@
 [package]
 name = "orgamnesia-ui"
-version = "1.10.2"
+version = "1.10.3"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -18,7 +18,7 @@ web-sys = { version = "0.3", features = [
     "EventTarget", "KeyboardEvent", "MouseEvent", "Event", "InputEvent",
     "Storage", "MediaQueryList", "console", "DomRect", "DomRectList",
     "Navigator", "Clipboard", "Node", "NodeList", "DomTokenList",
-    "HtmlImageElement", "Blob", "BlobPropertyBag", "Url", "Location",
+    "HtmlImageElement", "HtmlMediaElement", "HtmlVideoElement", "Blob", "BlobPropertyBag", "Url", "Location",
     "HtmlCanvasElement", "CanvasRenderingContext2d", "CssStyleDeclaration",
 ] }
 serde              = { version = "1", features = ["derive"] }

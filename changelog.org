@@ -4,6 +4,10 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.10.3
+- "Insert an image…" is in the command list too (=>=); in the terminal it asks the file's path.
+- Video files: with "Show and play the video files" (Settings › Links, off by default), a link to a =.webm=, =.mp4= or =.ogv= file on a line of its own shows its first frame, and a click plays it in the app. Dropped on a page, a video is added this way.
+
 * 1.10.2
 - Comment: Alt+; (Emacs) or Ctrl+/ (classic), or the right-click menu, puts the selected lines in a comment hidden from the exports (=#+begin_comment= in org-mode, =<!-- -->= in Markdown); again inside it takes it away.
 - A setting shows the extension of the files (.org, .md) in the list of the pages.

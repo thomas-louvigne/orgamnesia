@@ -141,9 +141,11 @@ fn render_lines(view: &crate::tables::View, numbers: bool, current: Option<usize
                 Some(url) => ("img-box img-video", format!(" data-video='{}'", escape(url)), "<span class='img-play'></span>"),
                 None => ("img-box", String::new(), ""),
             };
+            // A video file shows its first frame
+            let tag = if img.video.as_deref().is_some_and(crate::images::is_video_file) { "video preload='metadata' muted" } else { "img alt=''" };
             out.push_str(&format!(
                 "<span class='img-view'><span class='{class}' data-at='{at}'{video}>\
-                 <img class='img-pic' src='{}' style='width: {}px; height: {}px' alt=''>{play}</span></span>\n",
+                 <{tag} class='img-pic' src='{}' style='width: {}px; height: {}px'>{play}</span></span>\n",
                 escape(&img.src), img.width, img.height,
             ));
             continue;

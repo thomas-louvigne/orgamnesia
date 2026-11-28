@@ -12,6 +12,7 @@ use super::{
     completion::Completion,
     dom::{after_tick, caret, clipboard_write, get_pos, recenter, set_cursor, set_selection, splice, Textarea},
     find::Find,
+    images::Images,
     insert::Insert,
     pane::Pane,
 };
@@ -44,7 +45,7 @@ fn swallow(e: &web_sys::KeyboardEvent) {
     e.stop_propagation();
 }
 
-pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert, e: web_sys::KeyboardEvent) {
+pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert, images: Images, e: web_sys::KeyboardEvent) {
     let ctx = pane.ctx;
     // Headlines are those of the page's format while the key is handled
     let _format = crate::motion::FormatGuard::set(pane.fmt());
@@ -134,14 +135,14 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
         EditorAction::PromoteSubtree | EditorAction::DemoteSubtree => shift_subtree(pane, &e, &el, action),
         _ => {
             swallow(&e);
-            run_action(pane, find, insert, &el, action);
+            run_action(pane, find, insert, images, &el, action);
         }
     }
 }
 
 /// An editor action of the keybindings (or of the context menu): motions,
 /// clipboard, emphasis, Emacs editing…
-pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, el: &Textarea, action: EditorAction) {
+pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images, el: &Textarea, action: EditorAction) {
     let ctx = pane.ctx;
     let chars: Vec<char> = el.value().chars().collect();
     let text = |a: usize, b: usize| -> String { pane.page_text(el, a, b) };
@@ -214,6 +215,7 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, el: &Textarea, 
         }
         EditorAction::GlobalCycle => { global_cycle(pane, el); }
         EditorAction::InsertLink => insert.link(el),
+        EditorAction::InsertImage => images.pick(),
         EditorAction::InsertDate | EditorAction::InsertInactiveDate => insert.date(el, action == EditorAction::InsertDate),
         EditorAction::InsertFootnote => {
             let (a, b, with, cursor) = orgamnesia_core::footnotes::insert(&chars, end, pane.fmt());

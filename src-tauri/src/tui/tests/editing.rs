@@ -343,3 +343,16 @@ use super::*;
         assert_eq!(e.row() - e.top, height / 2, "status: {}", app.status);
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn inserts_an_image() {
+        let (dir, mut app) = app_on("insert-image", &[("Alpha", "alpha")]);
+        let png = dir.join("pic.png");
+        std::fs::write(&png, b"png").unwrap();
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        app.run_action("insert_image");
+        answer(&mut app, png.to_str().unwrap());
+        let text = app.editor.as_ref().unwrap().text();
+        assert!(text.starts_with("alpha\n[[../assets/pic_") && text.ends_with(".png]]\n"), "{text}");
+        assert!(dir.join("assets").read_dir().unwrap().count() == 1);
+    }

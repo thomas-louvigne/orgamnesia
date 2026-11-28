@@ -115,6 +115,9 @@ pub struct Config {
     /// A click on a video's thumbnail plays it in the app, in the site's player
     /// (embedded), instead of opening it in the browser.
     pub embed_videos: Option<bool>,
+    /// A line holding only a link to a video file of the project (`.webm`, `.mp4`,
+    /// `.ogv`) shows its first frame, a click plays it in the app; off by default.
+    pub video_files: Option<bool>,
     /// How a size given to an image is written: `org` (`#+ATTR_ORG: :width 300` on
     /// the line above, Emacs) or `logseq` (`{:height 200, :width 300}` after the link).
     pub image_size_format: Option<String>,

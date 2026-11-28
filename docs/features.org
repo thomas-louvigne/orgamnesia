@@ -590,7 +590,8 @@ As in org-mode, a keyword after the stars of a headline gives its state.
   stars of a headline or a list dash) is drawn as the image while the cursor is not
   on it; it turns back into text to be edited.
 - The button at the bottom right of the editor, "Insert an image…" in the
-  right-click menu, or dropping a file on the page, copies the image into the
+  right-click menu or the command list (=>=, in the terminal too: it asks the
+  file's path), or dropping a file on the page, copies the image into the
   project's =assets/= folder, named as Logseq names them
   (=photo_1759520598218_0.png=), and adds its link on a line of its own.
 - "Import a file…" in the right-click menu (or dropping it on the page) does the
@@ -648,6 +649,12 @@ Logseq's ={{video url}}= macro (or ={{youtube url}}=) is read too, but marked: a
 red cross at the bottom left of its thumbnail, and a message saying to use the
 link instead, which Emacs and other tools read. A click on the cross replaces the
 macro with the link.
+
+With "Show and play the video files" (Settings › Links, =video_files=, off by
+default), a video file of the project (=.webm=, =.mp4=, =.ogv=), added as an
+image, shows its first frame with a play button; a click plays it in the app.
+Off, or in the terminal, it stays a link. The window plays them through
+GStreamer: its plugins for the format must be installed.
 
 * Window
 

@@ -9,7 +9,7 @@
 //! (Logseq, which adds one at each resize: the last one counts). The first wins.
 //! In a Markdown page, an image is written `![texte](../assets/photo.png)`.
 
-use crate::assets::EXTENSIONS;
+use crate::assets::{has_extension, EXTENSIONS, VIDEOS};
 use crate::links::link_at;
 use crate::org::{line_bounds, line_start};
 
@@ -40,8 +40,12 @@ pub enum Width {
 
 /// Whether a link target is an image file (by its extension).
 pub fn is_image(target: &str) -> bool {
-    let name = target.rsplit('/').next().unwrap_or(target);
-    name.rsplit_once('.').is_some_and(|(_, ext)| EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str()))
+    has_extension(target, EXTENSIONS)
+}
+
+/// Whether a link target is a video file played in the page (`.webm`, `.mp4`, `.ogv`).
+pub fn is_video_file(target: &str) -> bool {
+    !target.contains("://") && has_extension(target, VIDEOS)
 }
 
 /// The id of a YouTube video a link points to (`youtube.com/watch?v=ID`,
@@ -247,7 +251,7 @@ pub fn parse(line: &[char]) -> Option<ImageLine> {
         let link = link_at(line, i).filter(|l| l.description.is_none())?;
         let inner = link.target(line);
         let target = inner.strip_prefix("file:").unwrap_or(&inner).to_string();
-        if target.is_empty() || !(is_image(&target) || video(&target).is_some()) { return None; }
+        if target.is_empty() || !(is_image(&target) || is_video_file(&target) || video(&target).is_some()) { return None; }
         (target, link.end, false)
     };
     let (mut width, mut height) = (None, None);
@@ -280,7 +284,7 @@ pub fn parse(line: &[char]) -> Option<ImageLine> {
 /// a YouTube video: its target (`%20` decoded), and the chars it takes.
 fn markdown_image(chars: &[char]) -> Option<(String, usize)> {
     crate::links::markdown_target(chars, 1)
-        .filter(|(t, _)| !t.is_empty() && (is_image(t) || video(t).is_some()))
+        .filter(|(t, _)| !t.is_empty() && (is_image(t) || is_video_file(t) || video(t).is_some()))
 }
 
 /// Logseq's `{{video url}}` (or `{{youtube url}}`) macro at the start of `chars`,
@@ -400,6 +404,15 @@ pub fn resolve(page: &str, target: &str) -> String {
         }
     }
     parts.join("/")
+}
+
+/// Where the image lines `block` go for the caret at `p`: in place of the
+/// caret's line when it is blank, else after it. `(from, to, text)` to splice;
+/// a newline ends the text at the end of the page.
+pub fn lines_at(chars: &[char], p: usize, block: &str) -> (usize, usize, String) {
+    let (ls, le) = line_bounds(chars, p.min(chars.len()));
+    let last = if le == chars.len() { "\n" } else { "" };
+    if chars[ls..le].iter().all(|c| c.is_whitespace()) { (ls, le, format!("{block}{last}")) } else { (le, le, format!("\n{block}{last}")) }
 }
 
 #[cfg(test)]

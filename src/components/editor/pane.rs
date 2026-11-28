@@ -270,6 +270,7 @@ pub fn drawn_view(pane: Pane, page_path: String, sizes: RwSignal<ImageSizes>) ->
         let show_images = ctx.pref(|p| p.show_images);
         let show_videos = ctx.pref(|p| p.show_video_thumbnails);
         let excalidraw = ctx.pref(|p| p.show_excalidraw);
+        let video_files = ctx.pref(|p| p.video_files);
         let _format = crate::motion::FormatGuard::set(pane.fmt());
         let draw = crate::highlight::Draw::new(pane.fmt(), ctx.tags());
         tables::View::build(&content, pane.focus_pos.get(), columns, |raw| {
@@ -282,6 +283,7 @@ pub fn drawn_view(pane: Pane, page_path: String, sizes: RwSignal<ImageSizes>) ->
             let video = images::video(&image.target);
             if !(if video.is_some() { show_videos } else { show_images }) { return None; }
             if !excalidraw && images::is_excalidraw(&image.target) { return None; }
+            if !video_files && images::is_video_file(&image.target) { return None; }
             let src = match &video {
                 Some(v) => v.thumbnail(),
                 None => image_src(&page_path, &image.target),
@@ -299,7 +301,8 @@ pub fn drawn_view(pane: Pane, page_path: String, sizes: RwSignal<ImageSizes>) ->
             let lines = ((height + 4.0) / LINE_HEIGHT).ceil() as usize;
             Some((tables::Shown {
                 src: image_url(&src), width, height,
-                video: video.map(|_| image.target.clone()),
+                // A video file of the project is played as one from a site
+                video: (video.is_some() || images::is_video_file(&image.target)).then(|| image.target.clone()),
                 logseq_macro: image.logseq_macro,
             }, lines))
         }, collapse, indent, &pane.folds.get())

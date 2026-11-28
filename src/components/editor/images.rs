@@ -4,7 +4,6 @@
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
-use orgamnesia_core::org::line_bounds;
 
 use super::{
     dom::{after_tick, caret, set_cursor, splice, Textarea},
@@ -57,6 +56,7 @@ pub fn load_size(src: &str, sizes: RwSignal<ImageSizes>) {
                 }
             }
         }
+        if images::is_video_file(&src) { return video_size(src, sizes); }
         let Ok(img) = web_sys::HtmlImageElement::new() else { return };
         let (key, el) = (src.clone(), img.clone());
         let done = wasm_bindgen::closure::Closure::<dyn FnMut(web_sys::Event)>::new(move |e: web_sys::Event| {
@@ -71,12 +71,35 @@ pub fn load_size(src: &str, sizes: RwSignal<ImageSizes>) {
     });
 }
 
+/// Load the metadata of the video file `src` (read already) for its size, into `sizes`.
+fn video_size(src: String, sizes: RwSignal<ImageSizes>) {
+    let Some(video) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.create_element("video").ok())
+        .and_then(|v| v.dyn_into::<web_sys::HtmlVideoElement>().ok()) else { return };
+    let (key, el) = (src.clone(), video.clone());
+    let done = wasm_bindgen::closure::Closure::<dyn FnMut(web_sys::Event)>::new(move |e: web_sys::Event| {
+        let size = (e.type_() == "loadedmetadata" && el.video_width() > 0)
+            .then(|| (el.video_width() as f64, el.video_height() as f64));
+        let _ = sizes.try_update(|s| { s.insert(key.clone(), size); });
+    });
+    video.set_onloadedmetadata(Some(done.as_ref().unchecked_ref()));
+    video.set_onerror(Some(done.as_ref().unchecked_ref()));
+    done.forget();
+    video.set_preload("metadata");
+    video.set_src(&image_url(&src));
+}
+
 /// A `blob:` URL holding the image file `path` read as `bytes`.
 fn blob_url(path: &str, bytes: &js_sys::Uint8Array) -> Option<String> {
     let parts = js_sys::Array::of1(bytes);
     let options = web_sys::BlobPropertyBag::new();
     // An SVG is only drawn with its type; the others are recognized by their content
     if path.to_ascii_lowercase().ends_with(".svg") { options.set_type("image/svg+xml"); }
+    match path.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
+        Some("webm") => options.set_type("video/webm"),
+        Some("mp4") => options.set_type("video/mp4"),
+        Some("ogv") => options.set_type("video/ogg"),
+        _ => {}
+    }
     let blob = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &options).ok()?;
     web_sys::Url::create_object_url_with_blob(&blob).ok()
 }
@@ -174,14 +197,9 @@ impl Images {
     /// when empty); the caret goes to the line after them, so they are drawn.
     fn insert_links(self, el: &Textarea, links: &[String]) {
         let chars: Vec<char> = el.value().chars().collect();
-        let p = caret(el).min(chars.len());
-        let (ls, le) = line_bounds(&chars, p);
-        let empty = chars[ls..le].iter().all(|c| c.is_whitespace());
-        let block = links.join("\n");
-        let last = if le == chars.len() { "\n" } else { "" };
-        let (from, text) = if empty { (ls, format!("{block}{last}")) } else { (le, format!("\n{block}{last}")) };
-        let end = splice(el, from, le, &text);
-        set_cursor(el, if last.is_empty() { end + 1 } else { end });
+        let (from, to, text) = images::lines_at(&chars, caret(el), &links.join("\n"));
+        let end = splice(el, from, to, &text);
+        set_cursor(el, if text.ends_with('\n') { end } else { end + 1 });
         self.pane.track_caret(el);
     }
 
@@ -230,8 +248,7 @@ impl Images {
         let ctx = self.pane.ctx;
         spawn_local(async move {
             match invoke::pick_file(None).await {
-                Ok(Some(path)) if images::is_image(&path) => self.add(vec![path]),
-                Ok(Some(path)) => self.add_files(vec![path]),
+                Ok(Some(path)) => self.add_any(vec![path]),
                 Ok(None) => {}
                 Err(e) => ctx.error("file_import_error", &e),
             }
@@ -243,7 +260,7 @@ impl Images {
         let ctx = self.pane.ctx;
         spawn_local(async move {
             match invoke::pick_image().await {
-                Ok(Some(path)) => self.add(vec![path]),
+                Ok(Some(path)) => self.add_any(vec![path]),
                 Ok(None) => {}
                 Err(e) => ctx.error("image_error", &e),
             }
@@ -262,10 +279,18 @@ impl Images {
             let (x, y) = drop.client_pos();
             let r = wrap.get_bounding_client_rect();
             if x < r.left() || x > r.right() || y < r.top() || y > r.bottom() { return; }
-            let (pictures, others): (Vec<String>, Vec<String>) = drop.paths.into_iter().partition(|p| images::is_image(p));
-            if !pictures.is_empty() { self.add(pictures); }
-            if !others.is_empty() { self.add_files(others); }
+            self.add_any(drop.paths);
         });
+    }
+
+    /// Add the files `paths`: the images (and the videos, when the settings show
+    /// them) drawn, the other files linked by their name.
+    fn add_any(self, paths: Vec<String>) {
+        let videos = self.pane.ctx.pref_untracked(|p| p.video_files);
+        let (pictures, others): (Vec<String>, Vec<String>) = paths.into_iter()
+            .partition(|p| images::is_image(p) || (videos && images::is_video_file(p)));
+        if !pictures.is_empty() { self.add(pictures); }
+        if !others.is_empty() { self.add_files(others); }
     }
 
     /// Replace Logseq's `{{video url}}` of the line at page position `at` with `[[url]]`.
@@ -333,7 +358,7 @@ impl Images {
     }
 
     /// A press on a video's thumbnail, off its corner, plays the video in the app
-    /// (when the settings allow it) or opens it in the browser; on the red cross of Logseq's `{{video url}}`, the macro becomes the
+    /// (when the settings allow it, always for a video file) or opens it in the browser; on the red cross of Logseq's `{{video url}}`, the macro becomes the
     /// link `[[url]]`. True when it did.
     pub fn open_video(self, e: &web_sys::MouseEvent) -> bool {
         let Some(wrap) = self.wrap.get_untracked() else { return false };
@@ -346,6 +371,10 @@ impl Images {
             return true;
         }
         let ctx = self.pane.ctx;
+        if images::is_video_file(&url) {
+            ctx.ui.video.set(Some((image_url(&image_src(&self.page.get_value(), &url)), url)));
+            return true;
+        }
         if ctx.pref_untracked(|p| p.embed_videos) && let Some(video) = images::video(&url) {
             let parent = web_sys::window().and_then(|w| w.location().hostname().ok()).unwrap_or_else(|| "localhost".into());
             ctx.ui.video.set(Some((video.embed_url(&parent), url)));

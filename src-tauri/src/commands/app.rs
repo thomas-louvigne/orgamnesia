@@ -66,7 +66,7 @@ pub async fn pick_file(app: AppHandle, start: Option<String>) -> Cmd<Option<Stri
 pub async fn pick_image(app: AppHandle) -> Cmd<Option<String>> {
     use tauri_plugin_dialog::DialogExt;
     dialog(|tx| app.dialog().file()
-        .add_filter("Images", orgamnesia_core::assets::EXTENSIONS)
+        .add_filter("Images, videos", &[orgamnesia_core::assets::EXTENSIONS, orgamnesia_core::assets::VIDEOS].concat())
         .pick_file(move |file| { let _ = tx.send(file.map(|f| crate::slash(f.to_string()))); })).await
 }
 
@@ -135,7 +135,7 @@ pub async fn missing_files(paths: Vec<String>) -> Cmd<Vec<String>> {
 /// origin (`http://localhost` while developing, WebKitGTK).
 #[tauri::command]
 pub async fn read_image(path: String) -> Cmd<tauri::ipc::Response> {
-    if !orgamnesia_core::assets::EXTENSIONS.iter().any(|e| path.to_ascii_lowercase().ends_with(&format!(".{e}"))) {
+    if !orgamnesia_core::assets::embeds(&path) {
         return Err(AppError::Io(std::io::Error::new(std::io::ErrorKind::InvalidInput, "not an image")));
     }
     Ok(tauri::ipc::Response::new(std::fs::read(crate::expand_home(&path)).map_err(AppError::Io)?))
