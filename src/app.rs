@@ -235,7 +235,13 @@ pub fn App() -> impl IntoView {
         storage::store(key, &size.get_untracked().to_string());
         ctx.ui.drag.set(None);
     });
-    on_cleanup(move || { drag_move.remove(); drag_up.remove(); });
+    // Mouse side buttons (3 = back, 4 = forward), like in a browser
+    let side_buttons = window_event_listener(ev::mouseup, move |e| {
+        let back = match e.button() { 3 => true, 4 => false, _ => return };
+        e.prevent_default();
+        actions::history_step(ctx, back);
+    });
+    on_cleanup(move || { drag_move.remove(); drag_up.remove(); side_buttons.remove(); });
 
     spawn_local(session::load_startup(ctx, Owner::current().expect("App owner")));
     watchers::start(ctx);
