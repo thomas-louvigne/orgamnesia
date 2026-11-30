@@ -158,6 +158,7 @@ fn TabItem(
                         <div class="ctx-menu" style=format!("left:{x}px;top:{y}px;")>
                             <button
                                 class="ctx-menu-item"
+                                data-shortcut="close_tab"
                                 on:click=move |e: web_sys::MouseEvent| {
                                     // Not to the tab underneath, which may be gone
                                     e.stop_propagation();
@@ -208,6 +209,7 @@ fn TabItem(
                             {[(false, "export_pdf_menu", "export_pdf"), (true, "export_html_menu", "export_html")].map(|(html, label, action)| view! {
                                 <button
                                     class="ctx-menu-item"
+                                    data-shortcut=action
                                     on:click=move |e: web_sys::MouseEvent| {
                                         e.stop_propagation();
                                         menu.set(None);

@@ -5,6 +5,7 @@ pub mod fields;
 mod layout;
 mod shortcuts;
 mod tabs;
+mod theme_editor;
 
 use leptos::{ev, html, prelude::*};
 use wasm_bindgen_futures::spawn_local;

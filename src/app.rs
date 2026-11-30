@@ -380,6 +380,15 @@ pub fn App() -> impl IntoView {
             {move || ctx.ui.update.get().map(|info| view! { <crate::components::update_modal::UpdateModal info /> })}
             {move || ctx.ui.show_shortcuts.get().then(|| view! { <crate::components::shortcuts_help::ShortcutsHelp /> })}
             {move || ctx.ui.video.get().map(|(embed, url)| view! { <crate::components::video_player::VideoPlayer embed url /> })}
+            {move || ctx.ui.key_toast.get().map(|(_, label, keys)| view! {
+                <div class="key-toast" role="status">
+                    <span class="key-toast-keys">{crate::keybindings::key_caps(&keys).into_iter().map(|cap| match cap {
+                        Some(k) => view! { <kbd>{k}</kbd> }.into_any(),
+                        None => view! { <em>"+"</em> }.into_any(),
+                    }).collect_view()}</span>
+                    {label.map(|l| view! { <span class="key-toast-label">{l}</span> })}
+                </div>
+            })}
             {move || ctx.ui.status.get().map(|msg| {
                 // The "Undo" button of this message, if it has one
                 let undo = ctx.ui.status_undo.get().filter(|(m, _)| *m == msg).map(|(_, f)| f);

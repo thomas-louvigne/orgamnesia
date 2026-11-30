@@ -112,6 +112,10 @@ fn templates_are_read_and_written_but_are_no_pages() {
     assert!(p.templates().is_empty());
     let other = p.create_template("Jour", Format::Org, "").unwrap();
     assert!(other.path.ends_with("_meta/Templates/Jour.org") && p.read(&other.path).is_ok());
+    // Deleted (settings, Templates): to the project's trash
+    p.delete(&other.path).unwrap();
+    assert!(p.templates().is_empty() && p.trash_count().unwrap() == 1);
+    p.create_template("Jour", Format::Org, "").unwrap();
     assert!(matches!(p.read(&tpl.path), Err(AppError::NotAPage(_))));
     assert!(files::templates_dir("/p", "../x").ends_with("p/templates") && files::templates_dir("/p", "/etc").ends_with("p/templates"));
     std::fs::remove_dir_all(dir).unwrap();

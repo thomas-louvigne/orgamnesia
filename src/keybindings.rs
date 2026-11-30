@@ -302,36 +302,71 @@ fn display_combo(binding: &str) -> String {
 
 // ─── Recalling shortcuts ──────────────────────────────────────────────────────
 
-/// A button with a `data-shortcut` (the id of an action) clicked with the mouse
-/// recalls the shortcut of that action in the status bar, three times at most
-/// per action and per session, while the setting is on.
-pub fn listen_tips(ctx: crate::state::AppCtx) {
+thread_local! {
+    static SHOWN: std::cell::RefCell<std::collections::HashMap<String, u8>> = Default::default();
+    static TOASTS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// Recall the shortcut of the action `id`, used without it (a click, the command
+/// list): in the status bar and a toast, three times at most per action and per
+/// session, while the setting is on.
+pub fn recall_shortcut(ctx: crate::state::AppCtx, id: &str) {
     use leptos::prelude::*;
-    use std::{cell::RefCell, collections::HashMap};
+    if !ctx.pref_untracked(|p| p.shortcut_tips) { return; }
+    let Some(keys) = ctx.keybindings.with_untracked(|kb| first_shortcut(kb, id)) else { return };
+    let fresh = SHOWN.with_borrow_mut(|shown| {
+        let n = shown.entry(id.to_string()).or_insert(0);
+        *n += 1;
+        *n <= 3
+    });
+    if !fresh { return; }
+    let lang = ctx.lang.get_untracked();
+    let label = APP_ACTIONS.iter().find(|a| a.id == id).map(|a| a.label_key)
+        .or_else(|| EDITOR_ACTIONS.iter().find(|a| a.id == id).map(|a| a.label_key))
+        .map(|k| crate::i18n::t(k, lang).to_string());
+    let tip = crate::i18n::t("shortcut_tip", lang);
+    ctx.notify(match &label {
+        Some(label) => format!("{tip} {label} — {keys}"),
+        None => format!("{tip} {keys}"),
+    });
+    let n = TOASTS.get() + 1;
+    TOASTS.set(n);
+    ctx.ui.key_toast.set(Some((n, label, keys)));
+    // Hidden after a while, unless another one took its place
+    set_timeout(move || if ctx.ui.key_toast.with_untracked(|t| t.as_ref().is_some_and(|t| t.0 == n)) {
+        ctx.ui.key_toast.set(None);
+    }, std::time::Duration::from_secs(4));
+}
+
+/// The key caps of a shortcut as shown ("Ctrl+W", "Ctrl+X 3", "Ctrl++"):
+/// `Some(key)` for a key, `None` for the "+" between two keys of a chord step.
+pub fn key_caps(keys: &str) -> Vec<Option<String>> {
+    let mut caps = Vec::new();
+    for step in keys.split(' ').filter(|s| !s.is_empty()) {
+        // "Ctrl++": the last "+" is the key itself
+        let (mods, last) = match step.strip_suffix("++") {
+            Some(m) => (m, "+"),
+            None => step.rsplit_once('+').unwrap_or(("", step)),
+        };
+        for m in mods.split('+').filter(|m| !m.is_empty()) {
+            caps.push(Some(m.to_string()));
+            caps.push(None);
+        }
+        caps.push(Some(last.to_string()));
+    }
+    caps
+}
+
+/// A button or menu item with a `data-shortcut` (the id of an action) clicked
+/// with the mouse recalls the shortcut of that action (`recall_shortcut`).
+pub fn listen_tips(ctx: crate::state::AppCtx) {
     use wasm_bindgen::{closure::Closure, JsCast};
-    thread_local! { static SHOWN: RefCell<HashMap<String, u8>> = RefCell::new(HashMap::new()); }
     let on_click = Closure::<dyn Fn(web_sys::MouseEvent)>::new(move |e: web_sys::MouseEvent| {
         // `detail` 0: Enter or Space on the button, or a click made by the app; the keyboard is already used
-        if e.detail() == 0 || !ctx.pref_untracked(|p| p.shortcut_tips) { return; }
+        if e.detail() == 0 { return; }
         let Some(el) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok())
             .and_then(|t| t.closest("[data-shortcut]").ok().flatten()) else { return };
-        let Some(id) = el.get_attribute("data-shortcut") else { return };
-        let Some(keys) = ctx.keybindings.with_untracked(|kb| first_shortcut(kb, &id)) else { return };
-        let fresh = SHOWN.with_borrow_mut(|shown| {
-            let n = shown.entry(id.clone()).or_insert(0);
-            *n += 1;
-            *n <= 3
-        });
-        if !fresh { return; }
-        let lang = ctx.lang.get_untracked();
-        let label = APP_ACTIONS.iter().find(|a| a.id == id).map(|a| a.label_key)
-            .or_else(|| EDITOR_ACTIONS.iter().find(|a| a.id == id).map(|a| a.label_key))
-            .map(|k| crate::i18n::t(k, lang));
-        let tip = crate::i18n::t("shortcut_tip", lang);
-        ctx.notify(match label {
-            Some(label) => format!("{tip} {label} — {keys}"),
-            None => format!("{tip} {keys}"),
-        });
+        if let Some(id) = el.get_attribute("data-shortcut") { recall_shortcut(ctx, &id); }
     });
     let Some(window) = web_sys::window() else { return };
     let _ = window.add_event_listener_with_callback_and_bool("click", on_click.as_ref().unchecked_ref(), true);
@@ -341,6 +376,16 @@ pub fn listen_tips(ctx: crate::state::AppCtx) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn key_caps_of_shortcuts() {
+        let caps = |k: &str| key_caps(k).into_iter().map(|c| c.unwrap_or("·".into())).collect::<Vec<_>>().join(" ");
+        assert_eq!(caps("Ctrl+W"), "Ctrl · W");
+        assert_eq!(caps("Ctrl+Alt+V"), "Ctrl · Alt · V");
+        assert_eq!(caps("Ctrl++"), "Ctrl · +");
+        assert_eq!(caps("Ctrl+X 3"), "Ctrl · X 3");
+        assert_eq!(caps("F5"), "F5");
+    }
 
     fn kb() -> Keybindings {
         let mut kb = Keybindings::default();

@@ -228,6 +228,8 @@ pub struct Ui {
     /// A message of the status bar with an "Undo" button, and what the button does.
     /// The button shows while the status bar shows that message.
     pub status_undo: RwSignal<Option<(String, Callback<()>)>>,
+    /// The shortcut recalled in a toast (numbered, so a timer hides only its own): the action's label and its keys.
+    pub key_toast: RwSignal<Option<(u32, Option<String>, String)>>,
     /// Resize bar being dragged.
     pub drag: RwSignal<Option<Drag>>,
     /// Last files dropped on the window, numbered so that the same drop twice is seen:

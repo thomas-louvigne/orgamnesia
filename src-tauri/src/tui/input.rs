@@ -318,7 +318,13 @@ impl App {
                 match chosen {
                     Some(quick::QuickItem::Page { path, .. }) => { self.hits = None; self.edit(&path); }
                     Some(quick::QuickItem::Create(name)) => self.open_or_create(name),
-                    Some(quick::QuickItem::Command { id, .. }) => return self.run_action(&id).unwrap_or(false),
+                    Some(quick::QuickItem::Command { id, keys }) => {
+                        let before = self.status.clone();
+                        let quit = self.run_action(&id).unwrap_or(false);
+                        // Unless the command said something itself
+                        if self.status == before { self.recall_shortcut(&id, &keys); }
+                        return quit;
+                    }
                     Some(item) => self.template_chosen(item),
                     None => {}
                 }

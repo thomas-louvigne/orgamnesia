@@ -4,6 +4,14 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.11.0
+- Shortcut reminders: an action that has a shortcut, done with the mouse (a button, a right-click menu item) or from the command list, shows its keys in a toast at the bottom right that rises and fades, and in the status bar; three times at most per action and per session. In the terminal, a command chosen in the list recalls its shortcut in the status line. Turned off in Settings › Shortcuts.
+- The command list finds an action by its name, its id (=split vertical=, =close split=…) and usual words: =split screen=, =split view=, =unsplit=…
+- Theme editor: Settings › Themes › Edit shows the colours of the theme, each with a colour picker; a change shows at once, Save writes it to the theme file. A built-in theme is duplicated first.
+- Settings › Templates: × beside a template deletes it (to the project's trash, after confirmation).
+- The mouse's back and forward buttons go to the previous and next page.
+- Arch Linux: a new version is offered once the AUR package =orgamnesia-bin= has it, no longer as soon as it is on GitHub.
+
 * 1.10.3
 - "Insert an image…" is in the command list too (=>=); in the terminal it asks the file's path.
 - Video files: with "Show and play the video files" (Settings › Links, off by default), a link to a =.webm=, =.mp4= or =.ogv= file on a line of its own shows its first frame, and a click plays it in the app. Dropped on a page, a video is added this way.

@@ -146,6 +146,8 @@
 .prompt-choices { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; }
 .template-new { flex-direction: row; align-items: center; gap: 8px; }
 .template-list { margin: 0; padding-left: 18px; }
+.template-item .keybinding-clear { margin-left: 6px; opacity: .6; }
+.template-item:hover .keybinding-clear, .template-item .keybinding-clear:focus-visible { opacity: 1; }
 
 .btn-pick {
     background: var(--bg3); border: 1px solid var(--border);
@@ -343,3 +345,56 @@
     padding: 2px 4px;
 }
 .keybinding-clear:hover { color: var(--red); }
+
+/* The shortcut of an action used with the mouse or the command list: the keys alone,
+   glowing in the accent colour, the action's name small below; they rise and fade
+   (4 s, the time `recall_shortcut` keeps them) */
+.key-toast {
+    position: fixed;
+    right: 28px;
+    bottom: 48px;
+    z-index: 160;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    pointer-events: none;
+    animation: key-toast-float 4s ease-out forwards;
+}
+.key-toast-keys { display: inline-flex; align-items: center; gap: 6px; }
+.key-toast kbd {
+    font-size: 1.5rem;
+    padding: 8px 18px;
+    border-radius: 10px;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--bg3) 85%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.key-toast em { font-style: normal; font-size: 1.2rem; color: var(--fg-dim); }
+.key-toast-label {
+    font-size: var(--fs-meta);
+    letter-spacing: .04em;
+    color: var(--fg-dim);
+    text-shadow: 0 0 8px var(--bg);
+}
+@keyframes key-toast-float {
+    0%   { opacity: 0; transform: translateY(22px); }
+    15%  { opacity: 1; transform: translateY(0); }
+    75%  { opacity: 1; transform: translateY(-8px); }
+    100% { opacity: 0; transform: translateY(-36px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .key-toast { animation: key-toast-fade 4s linear forwards; }
+    @keyframes key-toast-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* The theme editor (Settings > Theme > Edit): a row per colour */
+.theme-editor { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg2); }
+.theme-editor-head { display: grid; gap: 6px; }
+.theme-colors { display: grid; gap: 6px; max-height: 50vh; overflow-y: auto; padding-right: 4px; }
+.theme-color { display: grid; grid-template-columns: 36px minmax(0, 1fr) 150px; gap: 10px; align-items: center; }
+.theme-color input[type="color"] { width: 36px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; }
+.theme-color input[type="color"]:disabled { opacity: .35; cursor: default; }
+.theme-color label { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.theme-color code { font-size: var(--fs-meta); color: var(--fg-dim); }
+.theme-color-value { font-family: var(--font-mono); font-size: var(--fs-meta); flex: none; min-width: 0; }

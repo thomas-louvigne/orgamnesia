@@ -198,6 +198,8 @@ struct App {
     back: Vec<String>,
     forward: Vec<String>,
     status: String,
+    /// How many times the shortcut of each command was recalled (`recall_shortcut`).
+    tips_shown: std::collections::HashMap<String, u8>,
     /// Zen mode: no column, only the page and the way out.
     zen: bool,
     /// The tip of the "Did you know?" frame (one more at each click on it).
@@ -255,7 +257,7 @@ impl App {
         let mut app = Self {
             project, prefs, help: [help(&kb, false), help(&kb, true)], kb, chord: keys::Chord::default(),
             filter: String::new(), list: ListState::default(), editor: None, link: None,
-            scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), zen: false, tip: clock_nanos() as usize, todo_filter: String::new(),
+            scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, tip: clock_nanos() as usize, todo_filter: String::new(),
             page_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
             projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None,
             mode: Mode::Normal, frame_state: Default::default(), frame_areas: vec![], right_column: true,

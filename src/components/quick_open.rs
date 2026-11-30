@@ -7,7 +7,7 @@ use wasm_bindgen_futures::spawn_local;
 use crate::{
     actions,
     i18n::t,
-    keybindings::{AppAction, EditorAction, APP_ACTIONS, EDITOR_ACTIONS, GIT_ACTIONS, JOURNAL_ACTIONS, PALETTE_EDITOR_ACTIONS},
+    keybindings::{command_matches, AppAction, EditorAction, APP_ACTIONS, EDITOR_ACTIONS, GIT_ACTIONS, JOURNAL_ACTIONS, PALETTE_EDITOR_ACTIONS},
     state::{AppCtx, FileEntry, Goto, Tab},
 };
 
@@ -49,8 +49,13 @@ fn do_open(ctx: AppCtx, item: QuickItem) {
         QuickItem::File(file) => actions::open_file(ctx, file, Some(Goto::Focus)),
         QuickItem::Tag(tag) => ctx.show_tag(tag),
         QuickItem::Create { name } => actions::create_and_open_page(ctx, name),
-        QuickItem::Command { action, .. } => crate::app::run_app_action(ctx, action),
+        // The shortcut recalled first: a message of the action itself then takes the status bar
+        QuickItem::Command { action, .. } => {
+            if let Some(a) = APP_ACTIONS.iter().find(|a| a.action == action) { crate::keybindings::recall_shortcut(ctx, a.id); }
+            crate::app::run_app_action(ctx, action)
+        }
         QuickItem::Edit { action, .. } => if let Some(tab) = ctx.work.active_tab_data() {
+            if let Some(a) = EDITOR_ACTIONS.iter().find(|a| a.action == action) { crate::keybindings::recall_shortcut(ctx, a.id); }
             ctx.work.goto.set(Some((tab.path, Goto::Action(action))));
         },
         QuickItem::Template { file, .. } => if let Some(tab) = ctx.work.active_tab_data() {
@@ -138,7 +143,13 @@ fn commands(ctx: AppCtx, q: &str, templates: &[FileEntry]) -> Vec<QuickItem> {
                 .filter(move |f| Format::of_page(&f.path) == format)
                 .map(move |f| QuickItem::Template { file: f.clone(), label: format!("{}{}", t("quick_template", lang), f.name) })
         }))
-        .filter(|item| q.is_empty() || fold(&item.display_name()).contains(q))
+        .filter(|item| match item {
+            QuickItem::Command { action, label, .. } => APP_ACTIONS.iter().find(|a| a.action == *action)
+                .is_some_and(|a| command_matches(a.id, label, q)),
+            QuickItem::Edit { action, label, .. } => EDITOR_ACTIONS.iter().find(|a| a.action == *action)
+                .is_some_and(|a| command_matches(a.id, label, q)),
+            _ => q.is_empty() || fold(&item.display_name()).contains(q),
+        })
         .collect();
     if !q.is_empty() { list.sort_by_cached_key(|item| search_order(&item.display_name(), q)); }
     list

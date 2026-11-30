@@ -365,7 +365,10 @@ fn context_menu(
         menu_item(view! {
             <span>{move || t(label, ctx.lang.get())}</span>
             {key.map(|k| view! { <span class="ctx-menu-key">{k}</span> })}
-        }, enabled, menu, run)
+        }, enabled, menu, move || {
+            if let Some(id) = id { crate::keybindings::recall_shortcut(ctx, id); }
+            run()
+        })
     };
     let action = move |a: EditorAction| -> Box<dyn Fn()> {
         Box::new(move || if let Some(el) = pane.area.get_untracked() { keys::run_action(pane, find, insert, images, &el, a); })

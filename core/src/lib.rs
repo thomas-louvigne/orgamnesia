@@ -32,6 +32,7 @@ pub mod table;
 pub mod tips;
 pub mod tags;
 pub mod templates;
+pub mod theme;
 pub mod todo;
 pub mod tree;
 

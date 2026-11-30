@@ -17,7 +17,14 @@ fn failed(e: impl std::fmt::Display) -> AppError {
 pub async fn check_update(app: AppHandle, state: State<'_, AppState>) -> Cmd<Option<UpdateInfo>> {
     // Flathub updates the app
     if orgamnesia_core::Package::current() == orgamnesia_core::Package::Flatpak { return Ok(None); }
-    let found = app.updater().map_err(failed)?.check().await.map_err(failed)?;
+    let mut found = app.updater().map_err(failed)?.check().await.map_err(failed)?;
+    // Arch: offered once the AUR package has it, which its helper installs
+    if orgamnesia_core::Package::current() == orgamnesia_core::Package::Aur
+        && let Some(version) = found.as_ref().map(|u| u.version.clone())
+        && !tauri::async_runtime::spawn_blocking(move || crate::update::aur_has(&version)).await.unwrap_or(false)
+    {
+        found = None;
+    }
     let info = found.as_ref().map(|u| UpdateInfo {
         version: u.version.clone(),
         current: u.current_version.clone(),

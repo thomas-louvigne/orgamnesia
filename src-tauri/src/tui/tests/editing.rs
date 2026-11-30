@@ -282,6 +282,7 @@ use super::*;
         for c in ">split vert".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
         assert!(matches!(app.quick_list(">split vert").first(), Some(quick::QuickItem::Command { id, .. }) if id == "split_vertical"));
         assert!(app.quick_list(">export").is_empty(), "window-only commands left out");
+        assert!(app.quick_list(">split screen").iter().any(|i| matches!(i, quick::QuickItem::Command { id, .. } if id == "split_vertical")), "found by an alias");
         // The editing ones too, on a page edited; not the moves
         assert!(matches!(app.quick_list(">bold").first(), Some(quick::QuickItem::Command { id, .. }) if id == "bold"));
         assert!(app.quick_list(">forward char").is_empty());
@@ -293,6 +294,18 @@ use super::*;
         assert!(app.quick_list(">bet").iter().all(|i| matches!(i, quick::QuickItem::Command { .. })));
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.other.is_some() && matches!(app.mode, Mode::Normal));
+        // Its shortcut recalled, three times at most, never while the setting is off
+        assert!(app.status.starts_with("shortcut: split vertical — "), "{}", app.status);
+        app.status.clear();
+        for _ in 0..2 { app.recall_shortcut("split_vertical", "C-x 3"); }
+        assert!(!app.status.is_empty());
+        app.status.clear();
+        app.recall_shortcut("split_vertical", "C-x 3");
+        app.recall_shortcut("bold", "");
+        assert!(app.status.is_empty());
+        app.prefs.shortcut_tips = false;
+        app.recall_shortcut("italic", "C-i");
+        assert!(app.status.is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

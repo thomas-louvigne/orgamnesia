@@ -78,7 +78,7 @@ impl App {
             .chain(TERMINAL_COMMANDS.iter().copied())
             .chain(editing)
             .map(|id| (id.replace('_', " "), id))
-            .filter(|(name, _)| q.is_empty() || fold(name).contains(&q))
+            .filter(|(name, id)| orgamnesia_core::keybindings::command_matches(id, name, &q))
             .map(|(name, id)| {
                 let bound = self.kb.app.get(id).or_else(|| self.kb.editor.get(id));
                 let keys = bound.map(|b| b.iter().filter(|b| !b.is_empty()).map(|b| keys::display(b)).collect::<Vec<_>>().join(", ")).unwrap_or_default();
@@ -165,6 +165,17 @@ impl App {
         };
         e.put(a, b, text);
         e.mark = None;
+    }
+
+    /// After the command `id` chosen in the list, its first shortcut (of `keys`,
+    /// as the list shows them) in the status line: three times at most per
+    /// command and per session, while the setting is on.
+    pub(super) fn recall_shortcut(&mut self, id: &str, keys: &str) {
+        let Some(first) = keys.split(", ").next().filter(|k| !k.is_empty()) else { return };
+        if !self.prefs.shortcut_tips { return; }
+        let n = self.tips_shown.entry(id.to_string()).or_insert(0);
+        *n += 1;
+        if *n <= 3 { self.status = format!("shortcut: {} — {first}", id.replace('_', " ")); }
     }
 }
 

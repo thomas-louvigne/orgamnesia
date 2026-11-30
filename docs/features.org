@@ -119,7 +119,8 @@ tags nor the search.
 - *Variables*: ={{title}}= (the page's name), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), and Obsidian-like formats: ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[text]= as it is).
-- *Settings > Templates*: the project's templates (a click opens one in the editor), a
+- *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
+  it to the project's trash, after confirmation), a
   field to create an empty one, and "Add the suggested templates": Meeting, Person,
   Reading, Project, in org-mode or Markdown per the default format, in English or French
   per the language.
@@ -189,7 +190,8 @@ running, in the interface language, and offers:
 
 A copy installed by the system's package manager (the Arch package) can't replace
 itself: the window shows the news and opens the download page; update it with the
-package manager. What is new in each version is also in
+package manager. The Arch package offers a new version only once the AUR package
+=orgamnesia-bin= has it, which comes a little after the release on GitHub. What is new in each version is also in
 [[file:../changelog.org][changelog.org]].
 
 * Editor
@@ -795,10 +797,13 @@ profile gets those of the actions it didn't know.
 - *Cheat sheet*: F1 (also Ctrl+H B in Emacs) lists every shortcut of the profile in
   effect, with a search field.
 - *Commands*: =>= in quick open lists the actions with their shortcut (see
-  [[#quick-open][Quick open]]).
-- *Reminders*: a button clicked with the mouse whose action has a shortcut recalls it
-  in the status bar ("Tip: …"), three times at most per action and per session.
-  Turned off in Settings > Shortcuts.
+  [[#quick-open][Quick open]]). An action is found by its name, its id
+  (=split vertical=) or a usual word for it (=split screen=).
+- *Reminders*: an action that has a shortcut, used without it (a button clicked
+  with the mouse, a right-click menu item, the command list) recalls it in the
+  status bar ("Tip: …") and in a toast at the bottom right, three times at most per
+  action and per session. In the terminal, a command chosen in the list recalls it
+  in the status line. Turned off in Settings > Shortcuts.
 - *Did you know?*: the frame of tips (see [[#left-and-right-columns][Left and right
   columns]]).
 
@@ -1087,6 +1092,12 @@ style, so it can change anything, but most of the time it only gives the colours
 3. Click *Reload* (and choose the renamed file if you renamed it), then *Apply*.
    A file changed while it is in effect needs *Reload* only.
 
+*Edit* opens the colours of the chosen theme in the settings, one row each with a
+colour picker and its value (a built-in theme is duplicated first). A change shows
+at once in the app; *Save* writes it to the file, *Undo the changes* goes back to
+the file as opened, *Close* puts back the file as saved. Colours written another
+way than =#rrggbb= (=rgba(…)=) are changed in the value field.
+
 A file dropped in the folder by hand is listed after a *Reload*. A theme whose
 file can't be read is replaced by the automatic one, and the status bar says why.
 
@@ -1183,7 +1194,7 @@ The explanations under a setting are in italics.
   (see [[#left-and-right-columns][Left and right columns]]).
 
 ** Themes
-- The theme: automatic, Night, Day, Fjord, Paper, Dracula or one of the user's; Duplicate, Open the
+- The theme: automatic, Night, Day, Fjord, Paper, Dracula or one of the user's; Edit, Duplicate, Open the
   folder, Reload (see [[#themes][Themes]]).
 
 ** Extensions
@@ -1202,7 +1213,7 @@ The explanations under a setting are in italics.
 ** Shortcuts
 Profile, shortcuts of the application, the panes, the editor, the selection mark
 (with its setting) and the TODO states (with their setting). A field on top
-filters the actions by name or shortcut. "Recall the shortcut of a button clicked"
+filters the actions by name or shortcut. "Recall the shortcut of an action done without it"
 (on by default) and WebKit's emoji picker shortcuts.
 
 * Settings as text

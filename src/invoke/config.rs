@@ -18,6 +18,11 @@ pub async fn create_theme(name: &str, text: &str) -> Result<String, String> {
     call("create_theme", serde_json::json!({ "name": name, "text": text })).await
 }
 
+/// Write `text` over the user's theme `name`.
+pub async fn write_theme(name: &str, text: &str) -> Result<(), String> {
+    call("write_theme", serde_json::json!({ "name": name, "text": text })).await
+}
+
 /// Show the themes folder in the file manager.
 pub async fn open_themes_folder() -> Result<(), String> {
     call("open_themes_folder", serde_json::json!({})).await

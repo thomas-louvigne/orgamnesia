@@ -44,7 +44,7 @@ fn system_is_light() -> bool {
     light_query().is_some_and(|q| q.matches())
 }
 
-fn set_css(css: &str) {
+pub fn set_css(css: &str) {
     let Some(doc) = web_sys::window().and_then(|w| w.document()) else { return };
     let style = doc.get_element_by_id("theme").or_else(|| {
         let el = doc.create_element("style").ok()?;

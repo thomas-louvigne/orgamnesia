@@ -127,6 +127,7 @@ Usage:
             commands::theme::list_themes,
             commands::theme::read_theme,
             commands::theme::create_theme,
+            commands::theme::write_theme,
             commands::theme::open_themes_folder,
             commands::app::print_window,
             commands::app::set_fullscreen,

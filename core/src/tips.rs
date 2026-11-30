@@ -66,8 +66,8 @@ pub const TIPS: &[Tip] = &[
         "Orgamnesia tourne aussi dans un terminal : orgamnesia -nw [dossier].", true, false, |_| true),
     tip(None, "The frames around the editor can be moved or hidden: Settings, Display.",
         "Les cadres autour de l'éditeur se déplacent ou se masquent : Réglages, Affichage.", true, false, |_| true),
-    tip(None, "A button clicked recalls its shortcut in the status bar (Settings, Shortcuts).",
-        "Un bouton cliqué rappelle son raccourci dans la barre d'état (Réglages, Raccourcis).", true, false, |p| p.shortcut_tips),
+    tip(None, "A button, a menu or the command list recalls the shortcut of its action (Settings, Shortcuts).",
+        "Un bouton, un menu ou la liste de commandes rappelle le raccourci de son action (Réglages, Raccourcis).", true, false, |p| p.shortcut_tips),
 ];
 
 /// The texts of the tips that make sense here (`terminal` or the window) with

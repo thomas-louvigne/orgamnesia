@@ -126,7 +126,8 @@ les liens, les tags ou la recherche.
 - *Variables* : ={{title}}= (le nom de la page), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), et des formats à la Obsidian : ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[texte]= tel quel).
-- *Réglages > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur),
+- *Réglages > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
+  × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
   Personne, Lecture, Projet, en org-mode ou en Markdown selon le format par défaut, en
   français ou en anglais selon la langue.
@@ -196,7 +197,9 @@ l'interface, et propose :
 
 Une copie installée par le gestionnaire de paquets du système (le paquet Arch) ne
 peut pas se remplacer elle-même : la fenêtre montre les nouveautés et ouvre la page
-de téléchargement ; mettez-la à jour avec le gestionnaire de paquets. Les
+de téléchargement ; mettez-la à jour avec le gestionnaire de paquets. Le paquet
+Arch ne propose une nouvelle version qu'une fois le paquet AUR =orgamnesia-bin= à
+jour, ce qui arrive un peu après la publication sur GitHub. Les
 nouveautés de chaque version sont aussi dans [[file:../changelog.fr.org][changelog.fr.org]].
 
 ** Session
@@ -838,10 +841,14 @@ connaissait pas.
 - *Aide-mémoire* : F1 (aussi Ctrl+H B en Emacs) liste tous les raccourcis du profil
   en vigueur, avec un champ de recherche.
 - *Commandes* : =>= dans l'ouverture rapide liste les actions avec leur raccourci
-  (voir [[#ouverture-rapide][Ouverture rapide]]).
-- *Rappels* : un bouton cliqué à la souris dont l'action a un raccourci le rappelle
-  dans la barre d'état (« Astuce : … »), trois fois au plus par action et par
-  session. Se désactive dans Préférences > Raccourcis.
+  (voir [[#ouverture-rapide][Ouverture rapide]]). Une action se trouve par son nom,
+  son identifiant (=split vertical=) ou un mot courant (=split screen=, =écran partagé=).
+- *Rappels* : une action qui a un raccourci, faite sans lui (un bouton cliqué à la
+  souris, un élément d'un menu du clic droit, la liste de commandes), le rappelle
+  dans la barre d'état (« Astuce : … ») et dans une bulle en bas à droite, trois
+  fois au plus par action et par session. Dans le terminal, une commande choisie
+  dans la liste le rappelle dans la ligne d'état. Se désactive dans Préférences >
+  Raccourcis.
 - *Le saviez-vous ?* : le cadre des astuces (voir
   [[#colonnes-de-gauche-et-de-droite][Colonnes de gauche et de droite]]).
 
@@ -1151,6 +1158,13 @@ les couleurs.
    *Appliquer*. Un fichier modifié alors qu'il est en vigueur n'a besoin que de
    *Recharger*.
 
+*Éditer* ouvre les couleurs du thème choisi dans les préférences, une ligne par
+couleur avec un sélecteur et sa valeur (un thème intégré est d'abord dupliqué). Un
+changement se voit aussitôt dans l'application ; *Enregistrer* l'écrit dans le
+fichier, *Annuler les changements* revient au fichier tel qu'ouvert, *Fermer* remet
+le fichier tel qu'enregistré. Les couleurs écrites autrement qu'en =#rrggbb=
+(=rgba(…)=) se changent dans le champ de valeur.
+
 Un fichier déposé à la main dans le dossier apparaît après un *Recharger*. Un
 thème dont le fichier ne peut pas être lu est remplacé par le thème automatique,
 et la barre d'état dit pourquoi.
@@ -1248,7 +1262,7 @@ qui restent telles quelles. « Appliquer » enregistre les changements sans ferm
   quel ordre (voir [[#colonnes-de-gauche-et-de-droite][Colonnes de gauche et de droite]]).
 
 ** Thèmes
-- Le thème : automatique, Nuit, Jour, Fjord, Papier, Dracula ou l'un de ceux de l'utilisateur ; Dupliquer,
+- Le thème : automatique, Nuit, Jour, Fjord, Papier, Dracula ou l'un de ceux de l'utilisateur ; Éditer, Dupliquer,
   Ouvrir le dossier, Recharger (voir [[#thèmes][Thèmes]]).
 
 ** Extensions
@@ -1267,8 +1281,8 @@ qui restent telles quelles. « Appliquer » enregistre les changements sans ferm
 ** Raccourcis
 Profil, raccourcis de l'application, des volets, de l'éditeur, du marqueur de
 sélection (avec son option) et des états TODO (avec leur option). Un champ en haut
-filtre les actions par leur nom ou leur raccourci. « Rappeler le raccourci d'un bouton
-cliqué » (activé par défaut) et les raccourcis du sélecteur d'emojis de WebKit.
+filtre les actions par leur nom ou leur raccourci. « Rappeler le raccourci d'une action
+faite sans lui » (activé par défaut) et les raccourcis du sélecteur d'emojis de WebKit.
 
 * Préférences en texte
 « Éditer les préférences en mode texte », en bas des préférences,

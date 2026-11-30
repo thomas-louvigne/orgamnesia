@@ -350,7 +350,7 @@ pub fn PagesFrame() -> impl IntoView {
                             <div class="ctx-menu-sep" role="separator" />
                         })}
                         {folder.is_none().then(|| view! {
-                            <button class="ctx-menu-item" on:click=move |_| {
+                            <button class="ctx-menu-item" data-shortcut="new_page" on:click=move |_| {
                                 close();
                                 trigger_new_page();
                             }>

@@ -81,6 +81,35 @@ impl EditorAction {
     }
 }
 
+/// Other names an action is looked for by in the command list, besides its
+/// label and its id: the words people use for it ("split screen").
+pub fn aliases(id: &str) -> &'static [&'static str] {
+    match id {
+        "split_vertical" | "split_horizontal" => &["split screen", "split view", "écran partagé", "écran scindé", "diviser"],
+        "close_split" | "single_window" => &["unsplit", "close split screen", "fermer le split"],
+        "other_window" => &["switch split", "autre volet"],
+        _ => &[],
+    }
+}
+
+/// Whether the action `id`, shown as `label`, is found by `q` (folded, as
+/// `names::fold` does): in its label, its id ("split vertical") or an alias.
+pub fn command_matches(id: &str, label: &str, q: &str) -> bool {
+    use crate::names::fold;
+    q.is_empty() || fold(label).contains(q) || fold(&id.replace('_', " ")).contains(q)
+        || aliases(id).iter().any(|a| fold(a).contains(q))
+}
+
+#[cfg(test)]
+#[test]
+fn commands_found_by_id_and_alias() {
+    assert!(command_matches("split_vertical", "Séparer l'éditeur (côte à côte)", "split"));
+    assert!(command_matches("split_vertical", "Séparer l'éditeur (côte à côte)", "split screen"));
+    assert!(command_matches("split_horizontal", "x", "ecran partage"));
+    assert!(command_matches("bold", "Gras", "gras"));
+    assert!(!command_matches("bold", "Gras", "split"));
+}
+
 pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::NewPage, id: "new_page",      label_key: "shortcut_new_page" },
     ActionDef { action: AppAction::Save, id: "save",          label_key: "shortcut_save" },

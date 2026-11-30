@@ -97,7 +97,7 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
     ("keybinding_profile", "The shortcuts in use: classic, emacs, or the name of one of yours (keybindings/<name>.yaml)."),
     ("emacs_mark", "Ctrl+Space starts a selection that follows the cursor, as Emacs' mark."),
     ("webkit_emoji_shortcuts", "The window's engine (WebKitGTK) opens its emoji picker on its own shortcuts.\nfalse: the app blocks them."),
-    ("shortcut_tips", "A button clicked whose action has a shortcut recalls the shortcut (a few times)."),
+    ("shortcut_tips", "An action that has a shortcut, used without it (a button, a menu, the command list), recalls the shortcut (a few times)."),
     ("spell_enabled", "Spelling: the words the dictionary does not know underlined in red."),
     ("spell_language", "Dictionary used: fr_FR, en_US… Empty: the one of the interface language."),
     ("spell_dict_dir", "A folder of Hunspell dictionaries (.aff + .dic) looked in before the system's."),

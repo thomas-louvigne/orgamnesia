@@ -30,9 +30,44 @@ pub fn can_install() -> bool {
     if cfg!(target_os = "linux") { tauri::utils::platform::bundle_type().is_some() } else { true }
 }
 
+/// The AUR's answer about the package its helpers install (`AUR_COMMAND` of the window).
+const AUR_INFO_URL: &str = "https://aur.archlinux.org/rpc/v5/info?arg[]=orgamnesia-bin";
+
+/// The version of the package in the AUR's answer: `1.10.3` of `1.10.3-1`.
+fn aur_version(answer: &str) -> Option<String> {
+    let json: serde_json::Value = serde_json::from_str(answer).ok()?;
+    let version = json["results"][0]["Version"].as_str()?;
+    Some(version.split('-').next()?.to_string())
+}
+
+/// Whether the AUR package is at `version` or later: asked to the AUR, a no
+/// when it can't be (offline, no answer). A release is on GitHub before the AUR
+/// packages are updated: its new version is not offered until then.
+pub fn aur_has(version: &str) -> bool {
+    // shortcut: curl comes with pacman on every Arch, so no HTTP client is added for one request
+    let answer = std::process::Command::new("curl").args(["-sf", "--max-time", "10", AUR_INFO_URL]).output();
+    let aur = answer.ok().and_then(|o| aur_version(&String::from_utf8_lossy(&o.stdout)));
+    aur.is_some_and(|aur| at_least(&aur, version))
+}
+
+/// `version` is `wanted` or later (both versions).
+fn at_least(version: &str, wanted: &str) -> bool {
+    matches!((numbers(version), numbers(wanted)), (Some(v), Some(w)) if v >= w)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_aur_has_caught_up_or_not() {
+        let answer = r#"{"resultcount":1,"results":[{"Name":"orgamnesia-bin","Version":"1.10.3-1"}],"type":"multiinfo","version":5}"#;
+        assert_eq!(aur_version(answer).as_deref(), Some("1.10.3"));
+        assert_eq!(aur_version(r#"{"resultcount":0,"results":[]}"#), None);
+        assert_eq!(aur_version("<html>"), None);
+        assert!(at_least("1.10.3", "1.10.3") && at_least("1.11.0", "1.10.3"));
+        assert!(!at_least("1.10.3", "1.11.0") && !at_least("?", "1.11.0"));
+    }
 
     #[test]
     fn notes_since_the_running_version() {

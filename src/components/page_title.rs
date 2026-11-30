@@ -87,7 +87,7 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
         >
             // Back / forward in the pages visited, as in a browser: only when there is one
             {move || (ctx.pref(|p| p.show_page_nav) && !ctx.work.history_back.with(Vec::is_empty)).then(|| view! {
-                <button class="page-nav" title=move || ctx.with_shortcut("shortcut_page_back", "page_back")
+                <button class="page-nav" data-shortcut="page_back" title=move || ctx.with_shortcut("shortcut_page_back", "page_back")
                     on:click=move |_| actions::history_step(ctx, true)>"←"</button>
             })}
             {move || if editing.get().is_some() {
@@ -121,7 +121,7 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
                 }.into_any()
             }}
             {move || (ctx.pref(|p| p.show_page_nav) && !ctx.work.history_forward.with(Vec::is_empty)).then(|| view! {
-                <button class="page-nav" title=move || ctx.with_shortcut("shortcut_page_forward", "page_forward")
+                <button class="page-nav" data-shortcut="page_forward" title=move || ctx.with_shortcut("shortcut_page_forward", "page_forward")
                     on:click=move |_| actions::history_step(ctx, false)>"→"</button>
             })}
             {move || menu.get().map(|(x, y)| {

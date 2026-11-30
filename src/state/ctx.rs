@@ -83,6 +83,7 @@ impl AppCtx {
                 prompt: RwSignal::new(None),
                 status: RwSignal::new(None),
                 status_undo: RwSignal::new(None),
+                key_toast: RwSignal::new(None),
                 drag: RwSignal::new(None),
                 dropped: RwSignal::new(None),
             },

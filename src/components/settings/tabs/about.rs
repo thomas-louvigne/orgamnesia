@@ -35,19 +35,35 @@ pub fn ThemesTab(draft: RwSignal<Prefs>) -> impl IntoView {
         }
     });
     list();
-    // The chosen theme as a new file of the user's, to change it from there
-    let duplicate = move |_| spawn_local(async move {
+    // The chosen theme as a new file of the user's, chosen in its place: its name and CSS
+    let copy = move || async move {
         let id = draft.with_untracked(|p| p.theme.clone());
-        let base = crate::theme::resolve(&id).trim_end_matches(".css");
-        let made = match crate::theme::css_of(&id).await {
-            Ok(css) => invoke::create_theme(&format!("{base}-copy"), &css).await,
-            Err(e) => Err(e),
+        let base = crate::theme::resolve(&id).trim_end_matches(".css").to_string();
+        let css = crate::theme::css_of(&id).await?;
+        let file = invoke::create_theme(&format!("{base}-copy"), &css).await?;
+        draft.update(|p| p.theme = file.clone());
+        list();
+        Ok::<_, String>((file, css))
+    };
+    let duplicate = move |_| spawn_local(async move {
+        match copy().await {
+            Ok(_) => { let _ = invoke::open_themes_folder().await; }
+            Err(e) => ctx.error("theme_error", &e),
+        }
+    });
+    // The theme file being edited and its CSS when opened; a built-in one is copied first
+    let editing = RwSignal::new(None::<(String, String)>);
+    let edit = move |_| spawn_local(async move {
+        let id = draft.with_untracked(|p| p.theme.clone());
+        let opened = if crate::theme::builtin(&id).is_some() {
+            copy().await
+        } else {
+            invoke::read_theme(&id).await.map(|css| (id, css))
         };
-        match made {
-            Ok(file) => {
-                draft.update(|p| p.theme = file);
-                list();
-                let _ = invoke::open_themes_folder().await;
+        match opened {
+            Ok((file, css)) => {
+                crate::theme::set_css(&css);
+                editing.set(Some((file, css)));
             }
             Err(e) => ctx.error("theme_error", &e),
         }
@@ -86,6 +102,9 @@ pub fn ThemesTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 <span class="setting-hint">{move || t("theme_hint", lang())}</span>
             </div>
             <div class="setting-row">
+                <button class="btn-secondary" title=move || t("theme_edit_button_title", lang()) on:click=edit>
+                    {move || t("theme_edit_button", lang())}
+                </button>
                 <button class="btn-secondary" title=move || t("theme_duplicate_title", lang()) on:click=duplicate>
                     {move || t("theme_duplicate", lang())}
                 </button>
@@ -94,6 +113,9 @@ pub fn ThemesTab(draft: RwSignal<Prefs>) -> impl IntoView {
                     {move || t("theme_reload", lang())}
                 </button>
             </div>
+            {move || editing.get().map(|(file, original)| view! {
+                <super::super::theme_editor::ThemeEditor file original on_close=Callback::new(move |_| editing.set(None)) />
+            })}
         </div>
     }
 }
@@ -168,6 +190,24 @@ pub fn TemplatesTab(draft: RwSignal<Prefs>) -> impl IntoView {
             }
         });
     };
+    // To the project's trash, after confirmation; no "Undo": restoring puts a page back among the pages
+    let delete = move |file: crate::state::FileEntry| {
+        let lang = ctx.lang.get_untracked();
+        let msg = t("template_delete_confirm", lang).replace("{}", &file.name);
+        ctx.ask_confirm_danger(msg, "template_delete", move || {
+            let file = file.clone();
+            spawn_local(async move {
+                match invoke::delete_page(&file.path).await {
+                    Ok(_) => {
+                        crate::actions::close_tab_of(ctx, &file.path);
+                        ctx.notify(format!("{} {}", t("template_deleted", lang), file.name));
+                        reload();
+                    }
+                    Err(e) => ctx.error("delete_error", &e),
+                }
+            });
+        });
+    };
     // In the format of the new pages; those already there (same name) are left as they are
     let add_defaults = move |_| {
         let f = draft.with_untracked(|p| p.default_format);
@@ -209,7 +249,12 @@ pub fn TemplatesTab(draft: RwSignal<Prefs>) -> impl IntoView {
                                 <ul class="template-list">
                                     {list.get().into_iter().map(|file| {
                                         let label = format!("{} ({})", file.name, Format::of_page(&file.path).ext());
-                                        view! { <li><button class="btn-link" on:click=move |_| crate::actions::open_file(ctx, file.clone(), Some(crate::state::Goto::Focus))>{label}</button></li> }
+                                        let open = file.clone();
+                                        view! { <li class="template-item">
+                                            <button class="btn-link" on:click=move |_| crate::actions::open_file(ctx, open.clone(), Some(crate::state::Goto::Focus))>{label}</button>
+                                            <button class="keybinding-clear" title=move || t("template_delete", lang()) aria-label=move || t("template_delete", lang())
+                                                on:click=move |_| delete(file.clone())>"×"</button>
+                                        </li> }
                                     }).collect_view()}
                                 </ul>
                             }.into_any()

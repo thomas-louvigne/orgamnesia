@@ -37,6 +37,13 @@ fn create(dir: &Path, name: &str, text: &str) -> Cmd<String> {
     Ok(file)
 }
 
+/// Write `text` over the theme file `name`, which must be there already.
+fn write(dir: &Path, name: &str, text: &str) -> Cmd<()> {
+    use std::io::Write;
+    let mut file = std::fs::OpenOptions::new().write(true).truncate(true).open(theme_path(dir, name)?)?;
+    Ok(file.write_all(text.as_bytes())?)
+}
+
 /// File names of the user's themes, sorted.
 #[tauri::command]
 pub async fn list_themes(app: AppHandle) -> Cmd<Vec<String>> {
@@ -53,6 +60,12 @@ pub async fn read_theme(app: AppHandle, name: String) -> Cmd<String> {
 #[tauri::command]
 pub async fn create_theme(app: AppHandle, name: String, text: String) -> Cmd<String> {
     create(&config_dir(&app)?, &name, &text)
+}
+
+/// Write `text` over the user's existing theme `name` (the theme editor's colours).
+#[tauri::command]
+pub async fn write_theme(app: AppHandle, name: String, text: String) -> Cmd<()> {
+    write(&config_dir(&app)?, &name, &text)
 }
 
 /// Show the themes folder (made if missing) in the file manager.
@@ -79,5 +92,8 @@ mod tests {
         assert!(theme_path(&dir, "../settings.json").is_err());
         assert!(theme_path(&dir, "mine.txt").is_err());
         assert!(theme_path(&dir, ".hidden.css").is_err());
+        write(&dir, "mine.css", ":root{--bg:#000}").unwrap();
+        assert_eq!(std::fs::read_to_string(dir.join(THEMES_DIR).join("mine.css")).unwrap(), ":root{--bg:#000}");
+        assert!(write(&dir, "missing.css", "").is_err() && write(&dir, "../x.css", "").is_err());
     }
 }
