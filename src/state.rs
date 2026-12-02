@@ -210,6 +210,8 @@ pub struct Ui {
     pub show_shortcuts: RwSignal<bool>,
     /// Asked to rename the active page (its title's field opens): counts the times.
     pub rename_request: RwSignal<u32>,
+    /// The page just made (`Sans titre`) whose title's field opens, to name it.
+    pub rename_new: RwSignal<Option<String>>,
     /// The video played in the app: the address of the site's player, and the
     /// link to it (to open it in the browser).
     pub video: RwSignal<Option<(String, String)>>,

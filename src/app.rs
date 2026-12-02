@@ -59,7 +59,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
     let tab_count = ctx.work.tabs.with_untracked(|t| t.len());
     let active = ctx.work.active_tab.get_untracked();
     match action {
-        AppAction::NewPage      => ctx.ui.show_new_page.set(true),
+        AppAction::NewPage      => actions::new_untitled(ctx, ""),
         AppAction::OpenSettings => { ctx.close_panels(); ctx.ui.show_settings.set(true) }
         AppAction::ShowShortcuts => ctx.ui.show_shortcuts.update(|s| *s = !*s),
         AppAction::QuickOpen    => ctx.ui.show_quick_open.set(true),

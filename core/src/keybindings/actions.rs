@@ -51,7 +51,7 @@ pub enum EditorAction {
     Find, FindPrevious, Replace, TableNextCell, TablePrevCell, GlobalCycle,
     InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage,
     Bold, Italic, Underline, Strikethrough, Quote, Comment, TodoNext, TodoPrev, Schedule, Deadline,
-    PromoteSubtree, DemoteSubtree, MoveLineUp, MoveLineDown, SpellNext,
+    PromoteSubtree, DemoteSubtree, MoveLineUp, MoveLineDown, SpellNext, SpellCheck,
 }
 
 /// The editor actions the command list (`>`) offers too, in the window and the
@@ -63,7 +63,7 @@ pub const PALETTE_EDITOR_ACTIONS: &[EditorAction] = {
         InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage,
         Bold, Italic, Underline, Strikethrough, Quote, Comment,
         NewHeading, TodoNext, TodoPrev, Schedule, Deadline, PromoteSubtree, DemoteSubtree, GlobalCycle, MoveLineUp, MoveLineDown,
-        Find, Replace, OpenLink, SpellNext,
+        Find, Replace, OpenLink, SpellNext, SpellCheck,
         UpcaseWord, DowncaseWord, CapitalizeWord, UpcaseRegion, DowncaseRegion, FillParagraph,
         Undo, Redo, SelectAll, DeleteHorizontalSpace, JustOneSpace, DeleteIndentation,
     ]
@@ -243,6 +243,7 @@ pub const EDITOR_ACTIONS: &[ActionDef<EditorAction>] = &[
     ActionDef { action: EditorAction::MoveLineUp, id: "move_line_up",       label_key: "shortcut_move_line_up" },
     ActionDef { action: EditorAction::MoveLineDown, id: "move_line_down",   label_key: "shortcut_move_line_down" },
     ActionDef { action: EditorAction::SpellNext, id: "spell_next",       label_key: "shortcut_spell_next" },
+    ActionDef { action: EditorAction::SpellCheck, id: "spell_check",     label_key: "shortcut_spell_check" },
 ];
 
 /// Preset ids available in the UI (VI intentionally left as a future addition).

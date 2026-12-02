@@ -92,8 +92,8 @@ Depuis les sources, =main= sur Arch, particularités de macOS et de Windows :
 - *Thèmes* : Nuit, Jour, Fjord, Papier, Dracula, ou le vôtre en un fichier CSS.
 - *Export* d'une page en PDF ou en HTML, *site statique* avec
   [[https://github.com/thomas-louvigne/org-bloom][org-bloom]].
-- *Orthographe* : fautes soulignées, suggestions au clic droit, dictionnaire
-  personnel (Hunspell).
+- *Orthographe* : fautes soulignées, suggestions au clic droit, toute la page
+  corrigée mot par mot, dictionnaire personnel (Hunspell).
 - *Filet de sécurité* : sauvegarde automatique, corbeille avec annulation, pages
   modifiées ailleurs rechargées.
 - *Réglages en texte* : du YAML (avec des commentaires) ouvert dans l'éditeur, vérifié pendant la frappe,

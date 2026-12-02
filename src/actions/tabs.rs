@@ -147,11 +147,26 @@ pub fn asks_format(ctx: AppCtx) -> bool {
 /// Create the page `name` in `format` (`None`: the default one), add it to the
 /// list and open it in a new tab.
 pub fn create_page_as(ctx: AppCtx, name: String, format: Option<orgamnesia_core::Format>) {
-    create_page_then(ctx, name, format, Goto::Focus);
+    create_page_then(ctx, name, format, Some(Goto::Focus));
 }
 
-/// The same, the caret then going to `goto` in the new page.
-fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::Format>, goto: Goto) {
+/// A new page `Sans titre` (`Sans titre 2`…) in `folder` (`""`: at the top), in
+/// the default format, opened in a new tab with its name in the title's field
+/// to type the real one (the caret in the page when the title isn't shown).
+pub fn new_untitled(ctx: AppCtx, folder: &str) {
+    if ctx.project.vault_path.get_untracked().is_none() {
+        ctx.ui.status.set(Some(crate::i18n::t("no_vault", ctx.lang.get_untracked()).to_string()));
+        return;
+    }
+    let base = crate::i18n::t("untitled", ctx.lang.get_untracked());
+    let name = ctx.project.files.with_untracked(|fs| orgamnesia_core::pages::untitled(fs, folder, base));
+    let goto = (!ctx.pref_untracked(|p| p.show_page_title)).then_some(Goto::Focus);
+    create_page_then(ctx, name, None, goto);
+}
+
+/// The same, the caret then going to `goto` in the new page; `None`: the
+/// title's field opened instead, to name it.
+fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::Format>, goto: Option<Goto>) {
     // Signals are created here, in the reactive owner, not after the await
     let content = RwSignal::new(String::new());
     let dirty = RwSignal::new(true);
@@ -169,7 +184,10 @@ fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::F
                 let path = file.path.clone();
                 push_tab(ctx, Tab { path: file.path, name: file.name, content, dirty, history: StoredValue::new(Default::default()) });
                 // The caret in the new page, to write in it straight away
-                ctx.work.goto.set(Some((path, goto)));
+                match goto {
+                    Some(goto) => ctx.work.goto.set(Some((path, goto))),
+                    None => ctx.ui.rename_new.set(Some(path)),
+                }
             }
             Err(e) => ctx.error("error", &e),
         }
@@ -204,7 +222,7 @@ pub fn capture(ctx: AppCtx) {
     match ctx.find_page(&name) {
         Some(file) => open_file(ctx, file, Some(Goto::Capture(now))),
         // In the default format, not asked: a capture goes on without a question
-        None => create_page_then(ctx, name, None, Goto::Capture(now)),
+        None => create_page_then(ctx, name, None, Some(Goto::Capture(now))),
     }
 }
 

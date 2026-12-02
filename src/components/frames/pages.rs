@@ -87,13 +87,7 @@ pub fn PagesFrame() -> impl IntoView {
         ctx.project.git.with(|g| g.iter().flat_map(|g| g.unpushed.iter().cloned()).collect::<std::collections::HashSet<String>>())
     });
 
-    let trigger_new_page = move || {
-        if ctx.project.vault_path.get_untracked().is_none() {
-            ctx.ui.status.set(Some(t("no_vault", ctx.lang.get_untracked()).to_string()));
-            return;
-        }
-        ctx.ui.show_new_page.set(true);
-    };
+    let trigger_new_page = move || actions::new_untitled(ctx, "");
 
     view! {
         <nav class="frame frame-grow pages-frame" data-frame="pages" aria-label=move || t("pages", ctx.lang.get())>

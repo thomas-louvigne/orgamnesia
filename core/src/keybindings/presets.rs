@@ -12,7 +12,7 @@ pub(super) fn m(pairs: &[(&str, &[&str])]) -> Bindings {
 
 pub fn default_app() -> Bindings {
     m(&[
-        ("new_page",      &["ctrl+n"]),
+        ("new_page",      &["ctrl+n", "ctrl+t"]),
         ("save",          &["ctrl+s"]),
         ("open_settings", &["ctrl+,"]),
         ("show_shortcuts", &["F1"]),
@@ -296,6 +296,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("move_line_down",      &["alt+ArrowDown"]),
             // flyspell-goto-next-error
             ("spell_next",          &["ctrl+,"]),
+            // flyspell's C-c $ (`$` shifted on some layouts)
+            ("spell_check",         &["ctrl+c $", "ctrl+c shift+$"]),
         ]),
         // "classic" and any unknown preset fall back to the classic table.
         _ => m(&[
@@ -327,6 +329,7 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("move_line_down",  &["alt+ArrowDown"]),
             // Spelling, as in Word and LibreOffice
             ("spell_next",      &["F7"]),
+            ("spell_check",     &["shift+F7"]),
         ]),
     }
 }

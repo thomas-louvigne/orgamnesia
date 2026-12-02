@@ -20,6 +20,7 @@ mod keys;
 mod navigation;
 mod pages;
 mod panes;
+mod spell;
 
 use std::path::{Path, PathBuf};
 
@@ -162,6 +163,8 @@ pub(super) enum Mode {
     Suggest(complete::Suggest),
     /// The page's replacement going on: what, with what.
     Replace(String, String),
+    /// The page's spelling corrected one word after the other.
+    Spell(Box<spell::Check>),
 }
 
 struct App {

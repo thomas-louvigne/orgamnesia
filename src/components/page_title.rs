@@ -70,6 +70,14 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
         let active = untrack(|| ctx.work.active_tab_data()).is_some_and(|t| t.path == own_path);
         if active && !fixed { start_asked(EditMode::Rename); }
     });
+    // A page just made (`Sans titre`): its name to type straight away
+    let start_new = start.clone();
+    let new_path = tab.path.clone();
+    Effect::new(move |_| {
+        if ctx.ui.rename_new.with(|p| p.as_ref() != Some(&new_path)) { return; }
+        ctx.ui.rename_new.set(None);
+        if !fixed { start_new(EditMode::Rename); }
+    });
     let start_rename = start.clone();
     let start_dbl = start.clone();
     let shown = {

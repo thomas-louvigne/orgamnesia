@@ -67,7 +67,12 @@ Le menu des projets ouvert par Ctrl+Alt+P :
 
 ** Pages
 - *Créer* : bouton =+= de la liste des pages, raccourci « Nouvelle page », ou clic
-  droit dans la liste. Une nouvelle page commence par son titre (=* Nom=).
+  droit dans la liste. Pas de fenêtre : une page « Sans titre » (« Sans titre 2 »…)
+  s'ouvre dans un nouvel onglet, son nom sélectionné dans le titre pour taper le vrai
+  (Entrée) ; renommée tant qu'elle ne contient que son titre, le titre suit. Laissée
+  telle quelle (vide, ou son titre seul), elle part à la corbeille en quittant. Dans le
+  terminal, le nom est demandé dans l'invite. Une nouvelle page commence par son
+  titre (=* Nom=).
 - *Ouvrir* : clic dans la liste, ouverture rapide, ou Ctrl+clic sur un lien.
 - *Filtrer* : le champ « Filtrer la liste… » en haut de la liste des pages ne garde
   que les pages dont le nom contient le texte tapé (sans tenir compte de la casse
@@ -553,7 +558,8 @@ deux formats se mélangent dans un même projet.
 
 - *Format des nouvelles pages* : choisi au premier lancement (avec les raccourcis
   Classique ou Emacs), puis dans les préférences. Le réglage « Demander le format de
-  chaque nouvelle page » fait choisir =.org= ou =.md= à chaque création ; un nom qui
+  chaque nouvelle page » fait choisir =.org= ou =.md= à chaque création par un lien (Nouvelle
+  page prend le format par défaut) ; un nom qui
   finit par =.md= ou =.org= (=[[Note.md]]= suivi) le dit déjà.
 - *Un seul format* : avec « Ne lire que les pages de ce format », les pages de
   l'autre format sont laissées de côté, sans être touchées sur le disque.
@@ -857,7 +863,7 @@ connaissait pas.
 *** Application
 | Action                      | Classique        | Emacs                     |
 |-----------------------------+------------------+---------------------------|
-| Nouvelle page               | Ctrl+N           | Ctrl+X Ctrl+F             |
+| Nouvelle page               | Ctrl+N, Ctrl+T   | Ctrl+X Ctrl+F             |
 | Sauvegarder                 | Ctrl+S           | Ctrl+X Ctrl+S             |
 | Ouvrir les paramètres       | Ctrl+,           | Ctrl+,                    |
 | Ouverture rapide            | Ctrl+K           | Ctrl+X B, Alt+X           |
@@ -1079,6 +1085,12 @@ dictionnaire quand aucun n'est trouvé.
 - *Clic droit* sur un mot souligné : suggestions, et « Ajouter au dictionnaire ».
   Vos mots sont gardés dans =dictionary.txt=, dans le dossier des réglages.
 - *Faute suivante* : F7 en Classique, Ctrl+, en Emacs (comme =flyspell-goto-next-error=).
+- *Corriger la page* : Maj+F7 en Classique, C-c $ en Emacs, ou « Corriger l'orthographe de la page »
+  dans la liste des commandes (aussi dans le terminal). Chaque faute est
+  sélectionnée à son tour, comme avec =aspell check= : 1 à 8 mettent une suggestion
+  à sa place, i ou Espace la passe, a l'ajoute au dictionnaire, Échap arrête. Dans
+  la fenêtre, une autre touche arrête aussi et fait son travail (une lettre tapée
+  remplace le mot).
 
 ** Journal
 Une page par jour, pour noter sans se demander où ranger. Désactivé par défaut :

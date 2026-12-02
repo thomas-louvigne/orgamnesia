@@ -221,6 +221,11 @@ fn rename_rewrites_links() {
     assert_eq!(p.read(&path_of(&p, "other")).unwrap(), "lien [[new]] #new\n");
     assert_eq!(p.backlinks(&path_of(&p, "new"), false), vec!["other"]);
     assert!(p.broken_links(false).is_empty());
+    // Only its title written: the title follows; with more in it, left as it is
+    assert_eq!(p.read(&path_of(&p, "new")).unwrap(), "* new\n");
+    p.write(&path_of(&p, "new"), "* new\ntexte\n".into(), Prefs::default().tags()).unwrap();
+    p.rename(&path_of(&p, "new"), "newer", &Prefs::default()).unwrap();
+    assert_eq!(p.read(&path_of(&p, "newer")).unwrap(), "* new\ntexte\n");
     std::fs::remove_dir_all(dir).unwrap();
 }
 

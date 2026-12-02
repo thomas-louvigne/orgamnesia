@@ -332,10 +332,13 @@ use super::*;
         app.prompt_mut().unwrap().input = "md".into();
         app.submit();
         assert!(dir.join("pages/Beta.md").exists());
-        // While editing, `new_page` asks the name (Emacs' find-file) and opens the page
+        // `new_page` makes `Sans titre`, edits it and asks its name: the title follows
         app.action("new_page");
-        answer(&mut app, "Alpha");
-        assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Alpha.org")));
+        assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Sans titre.org")));
+        app.prompt_mut().unwrap().input = "Gamma".into();
+        app.submit();
+        assert_eq!(std::fs::read_to_string(dir.join("pages/Gamma.org")).unwrap(), "* Gamma\n");
+        assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Gamma.org") && e.text() == "* Gamma\n"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -368,4 +371,24 @@ use super::*;
         let text = app.editor.as_ref().unwrap().text();
         assert!(text.starts_with("alpha\n[[../assets/pic_") && text.ends_with(".png]]\n"), "{text}");
         assert!(dir.join("assets").read_dir().unwrap().count() == 1);
+    }
+
+    #[test]
+    fn spelling_corrected_one_word_after_the_other() {
+        let (dir, mut app) = app_on("spell-check", &[("Alpha", "une fote, une otre fote")]);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        // The dictionary's answer given (none on the machines of the CI)
+        app.spell_from(super::spell::check_for_test(&["fote", "otre"], &[]), 0);
+        assert_eq!(app.editor.as_ref().map(|e| (e.mark, e.cursor)), Some((Some(4), 8)));
+        let Mode::Spell(c) = &mut app.mode else { panic!("no correction going on") };
+        c.suggestions = vec!["faute".into()];
+        press(&mut app, KeyCode::Char('1'), KeyModifiers::NONE);
+        // On the next one, after the word put in its place: skipped
+        assert!(app.spell_line().is_some_and(|l| l.starts_with("“otre”")));
+        press(&mut app, KeyCode::Char('i'), KeyModifiers::NONE);
+        assert!(app.spell_line().is_some_and(|l| l.starts_with("“fote”")));
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        assert!(app.spell_line().is_none());
+        assert_eq!(app.editor.as_ref().unwrap().text(), "une faute, une otre fote");
+        let _ = std::fs::remove_dir_all(dir);
     }

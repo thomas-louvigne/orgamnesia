@@ -106,6 +106,17 @@ impl App {
         self.status = format!("folder {old} renamed {new}");
     }
 
+    /// A new page `Sans titre` (`Untitled` in English; `Sans titre 2`…) in the
+    /// default format, edited, its name asked straight away (as F2 does).
+    pub(super) fn new_untitled(&mut self) {
+        let base = if self.prefs.lang == "en" { "Untitled" } else { "Sans titre" };
+        let name = orgamnesia_core::pages::untitled(&self.project.files(), "", base);
+        match self.project.create(&name, None, self.prefs.tags()) {
+            Ok(page) => { self.folders_changed(); self.edit(&page.path); self.ask_rename(); }
+            Err(e) => self.status = e.to_string(),
+        }
+    }
+
     /// The new name of the page in view asked (F2).
     pub(super) fn ask_rename(&mut self) {
         if self.editor.as_ref().is_some_and(|e| !e.page) { return; }

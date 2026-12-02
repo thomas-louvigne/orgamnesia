@@ -4,6 +4,11 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.11.1
+- Correct the whole page: each misspelled word is selected in turn, as with =aspell check=; 1 to 8 put a suggestion in its place, i or Space skips it, a adds it to the dictionary, Escape stops. Shift+F7 in Classic, C-c $ in Emacs, or "Correct the spelling of the page" in the command list; in the terminal too.
+- Dragging a page in the list no longer selects text.
+- New page (Ctrl+N, and now Ctrl+T in Classic) no longer opens a window: an "Untitled" page opens in a new tab, its name selected in the title to type the real one; in the terminal, the name is asked right after. Left as it was made (blank, or its title only), it goes to the trash when the application quits. The "Find or create page" prompt of the terminal is gone: quick open does it.
+
 * 1.11.0
 - Shortcut reminders: an action that has a shortcut, done with the mouse (a button, a right-click menu item) or from the command list, shows its keys in a toast at the bottom right that rises and fades, and in the status bar; three times at most per action and per session. In the terminal, a command chosen in the list recalls its shortcut in the status line. Turned off in Settings › Shortcuts.
 - The command list finds an action by its name, its id (=split vertical=, =close split=…) and usual words: =split screen=, =split view=, =unsplit=…

@@ -19,6 +19,7 @@ impl App {
             Mode::Prompt(_) => { self.prompt_key(key); true }
             Mode::Quick(_) => return self.quick_key(key),
             Mode::Replace(..) => { self.replace_key(key); true }
+            Mode::Spell(_) => { self.spell_key(key); true }
             Mode::Frame(_) => self.frame_key(key),
             Mode::Suggest(_) => self.suggest_key(key),
         };
@@ -241,12 +242,7 @@ impl App {
                 self.status.clear();
             }
             "quick_open" => self.mode = Mode::Quick(quick::Quick::default()),
-            "new_page" => {
-                // The filter of the list names it; otherwise asked, as Emacs' find-file
-                let name = if editing { String::new() } else { self.filter.trim().to_string() };
-                if name.is_empty() { self.ask("Find or create page: ", "", commands::Then::FindPage); }
-                else { self.open_or_create(name); }
-            }
+            "new_page" => self.new_untitled(),
             "journal" => self.journal(),
             "journal_previous" => self.journal_step(false),
             "journal_next" => self.journal_step(true),

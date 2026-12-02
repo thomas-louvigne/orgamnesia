@@ -55,6 +55,8 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
         after_tick(move || pane.track_caret(&el));
     }
 
+    if super::spell::check_key(pane, &e) { return swallow(&e); }
+
     // The key after `M-z` is the character to kill up to
     if let Some(zap) = text_field::zap_key(ctx, &el, &e) {
         swallow(&e);
@@ -336,6 +338,7 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         EditorAction::Find | EditorAction::FindPrevious => find.open(false, el),
         EditorAction::Replace => find.open(true, el),
         EditorAction::SpellNext => super::spell::next(pane, el),
+        EditorAction::SpellCheck => super::spell::check(pane),
         // Movements are handled above; copy / cut without a selection do nothing
         _ => {}
     }

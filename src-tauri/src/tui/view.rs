@@ -184,6 +184,10 @@ impl App {
             f.render_widget(Line::from(line).style(Style::new().add_modifier(Modifier::BOLD)), help);
             return;
         }
+        if let Some(line) = self.spell_line() {
+            f.render_widget(Line::from(line).style(Style::new().add_modifier(Modifier::BOLD)), help);
+            return;
+        }
         if let Mode::Replace(from, to) = &self.mode {
             let line = format!("Replace “{from}” with “{to}”? (y/Space: yes, n: no, !: all, other key: stop)");
             f.render_widget(Line::from(line).style(Style::new().add_modifier(Modifier::BOLD)), help);

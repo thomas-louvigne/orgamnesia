@@ -138,6 +138,16 @@ pub fn word_at(words: &[(usize, usize)], pos: usize) -> Option<(usize, usize)> {
     words.iter().copied().find(|&(a, b)| a <= pos && pos <= b)
 }
 
+/// The first word of `content` starting at `from` or after (a char index) that is
+/// in `bad`, the words the dictionary doesn't know: the next stop of a
+/// correction of the whole page (as `aspell check`).
+pub fn next_unknown(content: &str, from: usize, bad: &std::collections::HashSet<String>) -> Option<(usize, usize, String)> {
+    let chars: Vec<char> = content.chars().collect();
+    words(content).into_iter().filter(|&(a, _)| a >= from)
+        .map(|(a, b)| (a, b, chars[a..b].iter().collect::<String>()))
+        .find(|(_, _, w)| bad.contains(w))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -195,5 +205,14 @@ mod tests {
         assert_eq!(words(page), [(0, 3), (4, 6), (7, 9)]);
         assert_eq!(word_at(&words(page), 5), Some((4, 6)));
         assert_eq!(word_at(&words(page), 3), Some((0, 3)));
+    }
+
+    #[test]
+    fn next_unknown_word_from_a_position() {
+        let bad: std::collections::HashSet<String> = ["fote".to_string()].into();
+        let page = "une fote et une fote";
+        assert_eq!(next_unknown(page, 0, &bad), Some((4, 8, "fote".into())));
+        assert_eq!(next_unknown(page, 5, &bad), Some((16, 20, "fote".into())));
+        assert_eq!(next_unknown(page, 17, &bad), None);
     }
 }

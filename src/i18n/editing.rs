@@ -27,6 +27,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("shortcut_move_line_down",  Lang::Fr) => "Descendre la ligne (ou les lignes sélectionnées)",
         ("shortcut_spell_next",      Lang::En) => "Go to the next misspelled word",
         ("shortcut_spell_next",      Lang::Fr) => "Aller à la faute d'orthographe suivante",
+        ("shortcut_spell_check",     Lang::En) => "Correct the spelling of the page, one word after the other",
+        ("shortcut_spell_check",     Lang::Fr) => "Corriger l'orthographe de la page, un mot après l'autre",
         ("shortcut_promote_subtree", Lang::En) => "Promote the headline and its sub-headlines (one level up)",
         ("shortcut_promote_subtree", Lang::Fr) => "Remonter le titre et ses sous-titres d'un niveau",
         ("shortcut_demote_subtree",  Lang::En) => "Demote the headline and its sub-headlines (one level down)",

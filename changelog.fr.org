@@ -4,6 +4,11 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 1.11.1
+- Corriger toute la page : chaque faute est sélectionnée à son tour, comme avec =aspell check= ; 1 à 8 mettent une suggestion à sa place, i ou Espace la passe, a l'ajoute au dictionnaire, Échap arrête. Maj+F7 en Classique, C-c $ en Emacs, ou « Corriger l'orthographe de la page » dans la liste des commandes ; aussi dans le terminal.
+- Glisser une page dans la liste ne sélectionne plus de texte.
+- Nouvelle page (Ctrl+N, et maintenant Ctrl+T en Classique) n'ouvre plus de fenêtre : une page « Sans titre » s'ouvre dans un nouvel onglet, son nom sélectionné dans le titre pour taper le vrai ; dans le terminal, le nom est demandé aussitôt. Laissée telle quelle (vide, ou son titre seul), elle part à la corbeille en quittant. L'invite « Find or create page » du terminal disparaît : l'ouverture rapide le fait.
+
 * 1.11.0
 - Rappel des raccourcis : une action qui a un raccourci, faite à la souris (un bouton, un élément du menu du clic droit) ou depuis la liste des commandes, montre ses touches dans une bulle en bas à droite qui monte et s'efface, et dans la barre d'état ; trois fois au plus par action et par session. Dans le terminal, une commande choisie dans la liste rappelle son raccourci dans la ligne d'état. Se désactive dans Paramètres › Raccourcis.
 - La liste des commandes trouve une action par son nom, son identifiant (=split vertical=, =close split=…) et des mots courants : =split screen=, =écran partagé=, =diviser=, =unsplit=…

@@ -394,6 +394,9 @@ kbd {
     font-family: system-ui, sans-serif; font-size: var(--fs-ui);
 }
 .find-row { display: flex; align-items: center; gap: 4px; }
+.spell-bar .find-row { flex-wrap: wrap; max-width: 520px; }
+.spell-bar-word { color: var(--red); font-weight: 600; margin-right: 6px; }
+.spell-bar-note { color: var(--fg-dim); }
 .find-replace-row { padding-left: 26px; }
 .find-input {
     width: 220px; background: var(--bg3); color: var(--fg);

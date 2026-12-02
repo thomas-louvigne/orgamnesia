@@ -259,17 +259,17 @@ pub fn from_trash_name(stem: &str) -> Option<String> {
 }
 
 /// Move to the trash the pages of the vault that are blank (see `is_blank`)
-/// and/or hold only their title heading, depending on the flags. Returns their
-/// paths before.
+/// and/or hold only their title heading, depending on the flags; a new page
+/// left as it was made (`Sans titre`, `Untitled 2`: blank or its title only)
+/// always. Returns their paths before.
 pub fn delete_blank_pages(vault_path: &str, formats: Formats, journal: &str, templates: &str, empty: bool, title_only: bool) -> Vec<String> {
-    if !empty && !title_only {
-        return vec![];
-    }
     let Ok(files) = list_pages(vault_path, formats, journal, templates) else { return vec![] };
     files.into_iter()
         .filter(|f| {
+            let untitled = orgamnesia_core::pages::is_untitled(&f.name);
+            if !empty && !title_only && !untitled { return false; }
             let Ok(content) = std::fs::read_to_string(&f.path) else { return false };
-            (empty && is_blank(&content)) || (title_only && is_title_only(&content))
+            ((empty || untitled) && is_blank(&content)) || ((title_only || untitled) && is_title_only(&content))
         })
         .filter(|f| to_trash(vault_path, &f.path).is_ok())
         .map(|f| f.path)
@@ -385,17 +385,20 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("orgamnesia-blank-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        for (name, content) in [("vide", ""), ("espaces", " \t\n*\n"), ("titre", "* titre\n"), ("texte", "* texte\nbla\n")] {
+        for (name, content) in [("vide", ""), ("espaces", " \t\n*\n"), ("titre", "* titre\n"), ("texte", "* texte\nbla\n"),
+                                ("Sans titre", "* Sans titre\n"), ("Untitled 2", ""), ("Sans titre 3", "* Sans titre 3\nbla\n")] {
             std::fs::write(dir.join(format!("{name}.org")), content).unwrap();
         }
         let vp = dir.to_str().unwrap();
-        assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", false, false).len(), 0);
+        // A new page left as it was made: always; written in, kept
+        assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", false, false).len(), 2);
+        assert!(!dir.join("Sans titre.org").exists() && dir.join("Sans titre 3.org").exists());
         assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", true, false).len(), 2);
         assert!(!dir.join("vide.org").exists() && !dir.join("espaces.org").exists() && dir.join("titre.org").exists());
         assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", false, true).len(), 1);
         assert!(!dir.join("titre.org").exists() && dir.join("texte.org").exists());
         // In the trash, not gone for good
-        assert_eq!(std::fs::read_dir(dir.join(".trash")).unwrap().flatten().filter(|e| e.file_name() != ".gitignore").count(), 3);
+        assert_eq!(std::fs::read_dir(dir.join(".trash")).unwrap().flatten().filter(|e| e.file_name() != ".gitignore").count(), 5);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

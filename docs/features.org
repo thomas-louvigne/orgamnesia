@@ -65,7 +65,11 @@ The projects menu opened with Ctrl+Alt+P:
 
 ** Pages
 - *Create*: the =+= button of the list of pages, the "New page" shortcut, or a right
-  click in the list. A new page starts with its title (=* Name=).
+  click in the list. No window: a page "Untitled" ("Untitled 2"…) opens in a new
+  tab, its name selected in the title to type the real one (Enter); renamed while
+  it holds only its title, the title follows. Left as it was made (blank, or its
+  title only), it goes to the trash when the application quits. In the terminal, the name is asked
+  in the prompt. A new page starts with its title (=* Name=).
 - *Open*: click in the list, quick open, or Ctrl+click on a link.
 - *Filter*: the "Filter the list…" field above the list of pages keeps the pages
   whose name contains the text typed (ignoring case and accents).
@@ -528,7 +532,8 @@ formats mix in a project.
 
 - *Format of new pages*: chosen on the first run (with the Classic or Emacs
   shortcuts), then in the settings. The setting "Ask the format of each new page"
-  offers =.org= or =.md= at each creation; a name ending in =.md= or =.org= (a
+  offers =.org= or =.md= at each creation from a link (New page takes the default
+  format); a name ending in =.md= or =.org= (a
   =[[Note.md]]= followed) already tells it.
 - *One format only*: with "Only read the pages of this format", the pages of the
   other format are left aside, untouched on the disk.
@@ -812,7 +817,7 @@ profile gets those of the actions it didn't know.
 *** Application
 | Action                      | Classic          | Emacs                     |
 |-----------------------------+------------------+---------------------------|
-| New page                    | Ctrl+N           | Ctrl+X Ctrl+F             |
+| New page                    | Ctrl+N, Ctrl+T   | Ctrl+X Ctrl+F             |
 | Save                        | Ctrl+S           | Ctrl+X Ctrl+S             |
 | Open settings               | Ctrl+,           | Ctrl+,                    |
 | Quick open                  | Ctrl+K           | Ctrl+X B, Alt+X           |
@@ -1018,6 +1023,11 @@ in Settings > Spelling, which also tells how to install a dictionary when none i
 - *Right click* on an underlined word: suggestions, and "Add to the dictionary".
   Your own words are kept in =dictionary.txt=, in the settings folder.
 - *Next misspelled word*: F7 in Classic, Ctrl+, in Emacs (as =flyspell-goto-next-error=).
+- *Correct the page*: Shift+F7 in Classic, C-c $ in Emacs, or "Correct the spelling of the page" in
+  the command list (also in the terminal). Each misspelled word is selected in
+  turn, as with =aspell check=: 1 to 8 put a suggestion in its place, i or Space
+  skips it, a adds it to the dictionary, Escape stops. In the window, another key
+  stops too and does its work (a letter typed over the word).
 
 ** Journal
 A page for each day, to write without wondering where it goes. Off by default:

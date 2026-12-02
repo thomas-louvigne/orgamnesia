@@ -89,8 +89,8 @@ From the sources, =main= on Arch, macOS and Windows particulars:
 - *Themes*: Night, Day, Fjord, Paper, Dracula, or your own in one CSS file.
 - *Export* of a page as PDF or HTML, *static site* with
   [[https://github.com/thomas-louvigne/org-bloom][org-bloom]].
-- *Spelling*: misspelled words underlined, suggestions on right click, your own
-  dictionary (Hunspell).
+- *Spelling*: misspelled words underlined, suggestions on right click, the whole
+  page corrected word by word, your own dictionary (Hunspell).
 - *Safety net*: autosave, trash with undo, pages changed elsewhere reloaded.
 - *Settings as text*: YAML (with comments) opened in the editor, checked as you type, applied at once,
   with a history.

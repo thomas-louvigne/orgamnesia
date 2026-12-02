@@ -332,6 +332,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
             </button>
             })}
             {find.bar()}
+            {spell::check_bar(pane)}
             {move || ping.get().map(|(x, top, bottom)| view! {
                 <div
                     class="caret-ping"

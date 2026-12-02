@@ -67,6 +67,7 @@ impl AppCtx {
                 new_version: RwSignal::new(None),
                 show_shortcuts: RwSignal::new(false),
                 rename_request: RwSignal::new(0),
+                rename_new: RwSignal::new(None),
                 video: RwSignal::new(None),
                 tag_add: RwSignal::new(false),
                 disk_conflicts: RwSignal::new(vec![]),
