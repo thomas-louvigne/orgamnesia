@@ -4,6 +4,11 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 1.12.0
+- Comparer et fusionner des branches (bêta) : « Comparer / fusionner… » en bas de la liste des branches (Emacs C-x g m m) liste les fichiers qui diffèrent d'une autre branche ou de la branche distante, montre ce qui diffère, et la fusionne. Si les deux ont modifié les mêmes lignes, la fusion s'arrête et les pages en conflit s'ouvrent l'une après l'autre ; « Annuler la fusion » (Emacs C-x g m a) remet tout comme avant. Aussi dans le terminal (git_merge, git_merge_abort).
+- Conflits : les marqueurs ressortent et une barre en bas de la page compte les conflits restants et garde votre texte, le leur ou les deux (Emacs : C-c ^ u, C-c ^ l, C-c ^ a, comme smerge). Un pull qui ne peut pas combiner les commits renvoie maintenant vers la fusion plutôt que vers un terminal.
+- Chaque diff (commit, historique, branches) peut s'afficher côte à côte (bêta) : l'ancien texte à gauche, le nouveau à droite. Dans le terminal, s dans un diff.
+
 * 1.11.1
 - Corriger toute la page : chaque faute est sélectionnée à son tour, comme avec =aspell check= ; 1 à 8 mettent une suggestion à sa place, i ou Espace la passe, a l'ajoute au dictionnaire, Échap arrête. Maj+F7 en Classique, C-c $ en Emacs, ou « Corriger l'orthographe de la page » dans la liste des commandes ; aussi dans le terminal.
 - Glisser une page dans la liste ne sélectionne plus de texte.

@@ -32,6 +32,7 @@ impl Prompt {
             Then::AddTag | Then::TodoFilter => Some(App::tag_names),
             Then::LinkTarget { .. } => Some(App::link_names),
             Then::NewFolder | Then::MovePage(_) | Then::RenameFolder | Then::RenameFolderTo(_) | Then::DeleteFolder => Some(App::folder_names),
+            Then::CompareBranch => Some(App::branch_names),
             _ => None,
         }
     }
@@ -93,6 +94,10 @@ pub(super) enum Then {
     /// The page at this path, changed on disk while edited: the text edited kept
     /// (`y`, saved) or the one on disk taken.
     DiskConflict(String),
+    /// The branch compared with this one (its files listed, `m` merges it).
+    CompareBranch,
+    /// The merge in progress given up (`y`).
+    MergeAbort,
 }
 
 /// The actions of the shortcuts the terminal does not do.
@@ -239,6 +244,8 @@ impl App {
                 self.reread(&path, true);
                 self.status = format!("{}: the text on disk taken", self.project.name_of(&path));
             },
+            Then::CompareBranch if !input.is_empty() => self.compare_branch(&input),
+            Then::MergeAbort => if yes(&input) { self.merge_abort() },
             Then::Project(paths) => match input.parse::<usize>().ok().and_then(|n| paths.get(n.wrapping_sub(1))) {
                 Some(path) => self.switch_project(&path.clone()),
                 None => self.status = "no such project".into(),
@@ -300,6 +307,8 @@ impl App {
             "git_pull" => self.git(|p, prefs| crate::git::pull(p, &prefs.git_ssh_key, prefs.git_pull_rebase)),
             "git_push" => self.git(|p, prefs| crate::git::push(p, &prefs.git_ssh_key)),
             "git_history" => self.history(),
+            "git_merge" => self.ask("Branch to compare and merge (Tab completes; @{u}: the remote one): ", "", Then::CompareBranch),
+            "git_merge_abort" => self.ask("Give up the merge in progress (the conflicts resolved are lost)? (y/n) ", "", Then::MergeAbort),
             "graph" => self.links_popup(),
             "random_page" => self.random_page(),
             "zen_mode" => self.zen = !self.zen,

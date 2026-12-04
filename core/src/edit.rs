@@ -249,6 +249,9 @@ pub fn text_edit(action: EditorAction, chars: &[char], pos: usize) -> Option<(us
         DeleteHorizontalSpace => (a < b).then(String::new).map(|s| (a, b, s)),
         JustOneSpace => Some((a, b, " ".to_string())),
         DeleteIndentation => join_line(chars, pos),
+        ConflictOurs => crate::conflict::resolve(chars, pos, crate::conflict::Keep::Ours),
+        ConflictTheirs => crate::conflict::resolve(chars, pos, crate::conflict::Keep::Theirs),
+        ConflictBoth => crate::conflict::resolve(chars, pos, crate::conflict::Keep::Both),
         _ => None,
     }
 }

@@ -14,7 +14,11 @@ pub struct ActionDef<A: 'static> {
 pub enum AppAction {
     NewPage, Save, OpenSettings, ShowShortcuts, QuickOpen, ProjectSearch, ProjectReplace, AddTag, CloseTab, NextTab, PrevTab, PageBack, PageForward,
     SplitVertical, SplitHorizontal, CloseSplit, SingleWindow, OtherWindow, NextRegion, PrevRegion, Quit,
-    GitCommit, GitPull, GitPush, GitHistory, ExportPdf, ExportHtml, Graph, SwitchProject, Journal,
+    GitCommit, GitPull, GitPush, GitHistory,
+    /// Git: a branch compared with this one and merged in (the window's page of
+    /// the branches), a merge stopped on conflicts given up.
+    GitMerge, GitMergeAbort,
+    ExportPdf, ExportHtml, Graph, SwitchProject, Journal,
     /// Open a page of the project picked at random (not the one shown).
     RandomPage,
     /// Only the page, full screen: no columns, tabs nor bars.
@@ -52,6 +56,9 @@ pub enum EditorAction {
     InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage,
     Bold, Italic, Underline, Strikethrough, Quote, Comment, TodoNext, TodoPrev, Schedule, Deadline,
     PromoteSubtree, DemoteSubtree, MoveLineUp, MoveLineDown, SpellNext, SpellCheck,
+    /// The git conflict block of the caret (else the next one) resolved: this
+    /// branch's text kept, the other's, or both (`conflict`).
+    ConflictOurs, ConflictTheirs, ConflictBoth,
 }
 
 /// The editor actions the command list (`>`) offers too, in the window and the
@@ -63,7 +70,7 @@ pub const PALETTE_EDITOR_ACTIONS: &[EditorAction] = {
         InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage,
         Bold, Italic, Underline, Strikethrough, Quote, Comment,
         NewHeading, TodoNext, TodoPrev, Schedule, Deadline, PromoteSubtree, DemoteSubtree, GlobalCycle, MoveLineUp, MoveLineDown,
-        Find, Replace, OpenLink, SpellNext, SpellCheck,
+        Find, Replace, OpenLink, SpellNext, SpellCheck, ConflictOurs, ConflictTheirs, ConflictBoth,
         UpcaseWord, DowncaseWord, CapitalizeWord, UpcaseRegion, DowncaseRegion, FillParagraph,
         Undo, Redo, SelectAll, DeleteHorizontalSpace, JustOneSpace, DeleteIndentation,
     ]
@@ -136,6 +143,8 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::GitPull, id: "git_pull",      label_key: "shortcut_git_pull" },
     ActionDef { action: AppAction::GitPush, id: "git_push",      label_key: "shortcut_git_push" },
     ActionDef { action: AppAction::GitHistory, id: "git_history", label_key: "shortcut_git_history" },
+    ActionDef { action: AppAction::GitMerge, id: "git_merge", label_key: "shortcut_git_merge" },
+    ActionDef { action: AppAction::GitMergeAbort, id: "git_merge_abort", label_key: "shortcut_git_merge_abort" },
     ActionDef { action: AppAction::ExportPdf, id: "export_pdf",  label_key: "shortcut_export_pdf" },
     ActionDef { action: AppAction::ExportHtml, id: "export_html", label_key: "shortcut_export_html" },
     ActionDef { action: AppAction::Graph, id: "graph", label_key: "shortcut_graph" },
@@ -244,6 +253,9 @@ pub const EDITOR_ACTIONS: &[ActionDef<EditorAction>] = &[
     ActionDef { action: EditorAction::MoveLineDown, id: "move_line_down",   label_key: "shortcut_move_line_down" },
     ActionDef { action: EditorAction::SpellNext, id: "spell_next",       label_key: "shortcut_spell_next" },
     ActionDef { action: EditorAction::SpellCheck, id: "spell_check",     label_key: "shortcut_spell_check" },
+    ActionDef { action: EditorAction::ConflictOurs, id: "conflict_ours",     label_key: "shortcut_conflict_ours" },
+    ActionDef { action: EditorAction::ConflictTheirs, id: "conflict_theirs", label_key: "shortcut_conflict_theirs" },
+    ActionDef { action: EditorAction::ConflictBoth, id: "conflict_both",     label_key: "shortcut_conflict_both" },
 ];
 
 /// Preset ids available in the UI (VI intentionally left as a future addition).

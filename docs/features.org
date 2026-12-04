@@ -928,8 +928,11 @@ changed, or committed and not pushed yet. Without a remote branch, those changed
 since the last commit. It can be turned off in Settings > Extensions.
 
 A click on "⚠ N in conflict" opens a page in conflict (the next one at each click),
-the cursor on its first =<<<<<<<= marker. Keep what you want, remove the markers and
-save: the page is marked resolved (=git add=) and the count goes down; also when it
+the cursor on its first =<<<<<<<= marker. The markers stand out, and a bar at the
+bottom of the page counts the conflicts left and resolves the one of the cursor (else
+the next one): *Keep mine*, *Keep theirs*, *Keep both* (Emacs: smerge's =C-c ^ u=,
+=C-c ^ l=, =C-c ^ a=; also in the command list). You can also edit by hand and remove
+the markers. Saved without markers, the page is marked resolved (=git add=) and the count goes down; also when it
 is fixed in another editor. A merge is then concluded with Commit; a rebase, in a
 terminal (=git rebase --continue=).
 
@@ -956,14 +959,36 @@ track it.
   (=--autostash=). When the history diverged from the remote, your commits are
   replayed on the remote's (=--rebase=); with "Pull: rebase a diverged history" off,
   the pull only moves forward and is refused then. When both change the same lines, nothing is
-  changed: the app never resolves conflicts, it tells you to merge in a terminal or
-  a git tool.
+  changed: merge the remote branch from "Compare / merge…" (below), then resolve the
+  conflicts in the pages.
 - The common errors come with what to do: SSH key, https identifiers, name and email
   of git, push refused because the remote has new commits…
 - A pull or push refused by SSH asks for the key's passphrase, in the git frame, then
   runs again. It stays in memory until the app closes and is never saved; a key loaded
   in =ssh-agent= needs nothing. The key to use can be set in Settings > Extensions
   (empty: the system's SSH setup). An =https://= remote needs a credential helper.
+
+*** Compare and merge branches (beta)
+The diff and the merge are in beta: they work, but may still change or have rough
+edges. Commit or push your work before merging.
+
+"Compare / merge…", at the end of the branch list (or its shortcut, Emacs
+=C-x g m m=), opens a page: pick a branch, or "Remote branch (@{u})", the remote one
+of the current branch. The files that differ between it and the current branch are
+listed; a click on one shows what differs. *Merge* brings its commits here
+(=git merge=). When both branches changed the same lines, the merge stops and the
+first page in conflict opens with its bar (see above); once every conflict is
+resolved, Commit concludes the merge. "Give up the merge", under the git buttons
+while a merge is in progress (Emacs =C-x g m a=), puts everything back as before it,
+after a confirmation.
+
+Every diff (commit, history, branches) can be shown *Unified* or *Side by side*: the
+old text on the left, the new on the right, each line changed facing its new version.
+
+In the terminal: =git_merge= asks the branch (Tab completes), lists the files that
+differ (Enter: the diff), =m= merges it; in a diff, =s= shows it side by side;
+=git_merge_abort= gives up the merge; the =conflict_ours=, =conflict_theirs=,
+=conflict_both= actions resolve the conflict of the cursor.
 
 *** History of a page
 The clock icon of the git frame (Classic: Ctrl+Shift+L; Emacs: =C-x g l l=) for

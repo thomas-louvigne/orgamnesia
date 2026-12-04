@@ -60,6 +60,8 @@ fn span_text(class: &str, s: impl Into<String>) -> Node {
 /// The line `line` of a page (no table drawn whole, no code block: see
 /// `code_lines`, `table_heads`) cut into its pieces.
 pub fn line(line: &str, d: &Draw) -> Vec<Node> {
+    // What git leaves around a conflict, to resolve
+    if crate::conflict::is_marker(line) { return vec![span_text("conflict", line)]; }
     let chars: Vec<char> = line.chars().collect();
     let part = |a: usize, b: usize| chars[a..b].iter().collect::<String>();
 

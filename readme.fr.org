@@ -139,29 +139,15 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 * À venir
 
 - [ ] Tester la version Windows
-- [X] Tester sur macOS : fonctionne, d'après un utilisateur
 - [ ] Paquet dans les dépôts Debian
 - [ ] Raccourcis clavier vi
-- [X] Second cerveau avec l'IA : un modèle de =CLAUDE.md= ([[file:docs/CLAUDE.template.md][docs/CLAUDE.template.md]]) à poser dans un projet, pour qu'un agent (Claude Code…) comprenne les pages, les liens, les tags et les TODO
 - [ ] Serveur MCP : chercher, lire, rétroliens, tags, TODO et créer des pages depuis Claude Desktop, Claude Code ou un autre client
-- [X] Mentions non liées : les pages qui citent la page ouverte sans lien, avec un bouton pour lier
-- [X] Capture rapide : un raccourci (=Ctrl+Alt+C=, =C-c c=) ouvre à côté de la page celle du jour (ou =Inbox=) sur une nouvelle note ; à nouveau, il la referme. Aussi dans le terminal
 - [ ] Revue de la semaine (pages modifiées, TODO ouverts)
-- [X] Agenda : les =SCHEDULED:= et =DEADLINE:= des pages, par date, dans un cadre
-- [X] Vue agenda : un calendrier du journal, pour passer d'un jour à l'autre et ouvrir la page d'une date
-- [X] Alias (=#+ALIAS:=, =alias::= de Logseq) : une page qui répond à plusieurs noms
 - [ ] Faire remonter les notes : les pages orphelines (sans aucun lien), ce qui était écrit il y a un an
-- [X] Modèles de page, comme dans Obsidian : un dossier du projet (=templates/= par défaut, réglable), ={{title}}=, ={{date}}=, ={{time}}=, appliqués depuis l'ouverture rapide, aussi dans le terminal
 - [ ] Terminal dans l'éditeur
-- [X] Dossiers et sous-dossiers dans les pages : un arbre repliable (le journal à part), clic droit et commandes pour créer, déplacer, renommer, supprimer ; les liens nomment la page par son chemin (=[[Jeux/Dragon]]=). Aussi dans le terminal
-- [X] Notes de bas de page
-- [ ] Outils git de diff et de fusion : voir les changements d'une page, résoudre un historique divergé ou un conflit sans terminal
-- [X] Mode zen : seulement le texte, sans cadres ni barres
 - [ ] Curseurs multiples
-- [X] Terminal : ratatui 0.30
-- [X] Terminal : barres de défilement (page, popups, listes) et barre des pages ouvertes
+- [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
 - [ ] Terminal : tableaux (agenda, git) et calendrier (journal) de ratatui
-- [X] Terminal : images dans la page lue (=ratatui-image= : kitty, sixel, iTerm, sinon demi-blocs)
 - [ ] Terminal : tests de ce qui est dessiné (instantanés de =TestBackend=)
 
 * Licence

@@ -4,6 +4,11 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.12.0
+- Compare and merge branches (beta): "Compare / merge…" at the end of the branch list (Emacs C-x g m m) lists the files that differ from another branch or from the remote one, shows what differs, and merges it. When both changed the same lines, the merge stops and the pages in conflict open one after the other; "Give up the merge" (Emacs C-x g m a) puts everything back. In the terminal too (git_merge, git_merge_abort).
+- Conflicts: the markers stand out and a bar at the bottom of the page counts the conflicts left and keeps your text, theirs or both (Emacs: C-c ^ u, C-c ^ l, C-c ^ a, as smerge). A pull that cannot combine the commits now points to the merge instead of a terminal.
+- Every diff (commit, history, branches) can be shown side by side (beta): the old text on the left, the new on the right. In the terminal, s in a diff.
+
 * 1.11.1
 - Correct the whole page: each misspelled word is selected in turn, as with =aspell check=; 1 to 8 put a suggestion in its place, i or Space skips it, a adds it to the dictionary, Escape stops. Shift+F7 in Classic, C-c $ in Emacs, or "Correct the spelling of the page" in the command list; in the terminal too.
 - Dragging a page in the list no longer selects text.

@@ -194,6 +194,10 @@ pub struct Ui {
     pub zen: RwSignal<bool>,
     /// The history window of this page (git extension).
     pub git_history: RwSignal<Option<FileEntry>>,
+    /// The page comparing a branch with this one, and merging it in.
+    pub show_branches: RwSignal<bool>,
+    /// The diffs shown side by side, not unified.
+    pub diff_split: RwSignal<bool>,
     /// The window adding a remote to the project's repository.
     pub show_git_remote: RwSignal<bool>,
     /// The window naming a new branch.

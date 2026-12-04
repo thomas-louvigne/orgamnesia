@@ -291,12 +291,8 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         // Worked out on the page: what the view draws in its place (fold, indentation) is not text
         EditorAction::TransposeChars | EditorAction::TransposeWords
         | EditorAction::UpcaseWord | EditorAction::DowncaseWord | EditorAction::CapitalizeWord
-        | EditorAction::DeleteHorizontalSpace | EditorAction::JustOneSpace | EditorAction::DeleteIndentation => {
-            let page: Vec<char> = pane.content.with_untracked(|c| c.chars().collect());
-            if let Some((a, b, with)) = edit::text_edit(action, &page, pane.page_pos(el, caret(el))) {
-                replace_page(pane, el, &page, a, b, &with, edit::caret_after_edit(action, a, &with));
-            }
-        }
+        | EditorAction::DeleteHorizontalSpace | EditorAction::JustOneSpace | EditorAction::DeleteIndentation
+        | EditorAction::ConflictOurs | EditorAction::ConflictTheirs | EditorAction::ConflictBoth => page_edit(pane, el, action),
         EditorAction::FillParagraph => {
             let page: Vec<char> = pane.content.with_untracked(|c| c.chars().collect());
             let pos = pane.page_pos(el, caret(el));
@@ -341,5 +337,14 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         EditorAction::SpellCheck => super::spell::check(pane),
         // Movements are handled above; copy / cut without a selection do nothing
         _ => {}
+    }
+}
+
+/// An edit worked out on the page (`edit::text_edit`): what the view draws in its
+/// place (fold, indentation) is not text. Also the buttons of the conflict bar.
+pub(super) fn page_edit(pane: Pane, el: &Textarea, action: EditorAction) {
+    let page: Vec<char> = pane.content.with_untracked(|c| c.chars().collect());
+    if let Some((a, b, with)) = edit::text_edit(action, &page, pane.page_pos(el, caret(el))) {
+        replace_page(pane, el, &page, a, b, &with, edit::caret_after_edit(action, a, &with));
     }
 }

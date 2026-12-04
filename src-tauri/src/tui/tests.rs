@@ -9,6 +9,7 @@ use ratatui::style::Modifier;
 
 mod editing;
 mod frames;
+mod merge;
 mod pages;
 
 fn press(app: &mut App, code: KeyCode, m: KeyModifiers) -> bool { app.key(KeyEvent::new(code, m)) }

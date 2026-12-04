@@ -168,6 +168,9 @@ pub fn preset_app(preset: &str) -> Bindings {
             ("git_pull",         &["ctrl+x g shift+f p"]),
             ("git_push",         &["ctrl+x g shift+p p"]),
             ("git_history",      &["ctrl+x g l l"]),
+            // Magit's `m m` (merge), `m a` (abort)
+            ("git_merge",        &["ctrl+x g m m"]),
+            ("git_merge_abort",  &["ctrl+x g m a"]),
             // org-export-dispatch: `C-c C-e l p` (PDF), `C-c C-e h h` (HTML file)
             ("export_pdf",       &["ctrl+c ctrl+e l p"]),
             ("export_html",      &["ctrl+c ctrl+e h h"]),
@@ -298,6 +301,11 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("spell_next",          &["ctrl+,"]),
             // flyspell's C-c $ (`$` shifted on some layouts)
             ("spell_check",         &["ctrl+c $", "ctrl+c shift+$"]),
+            // smerge-mode: `C-c ^ u` (upper), `C-c ^ l` (lower), `C-c ^ a` (all);
+            // `^` shifted on QWERTY, a dead key on AZERTY known by its place (`[`)
+            ("conflict_ours",       &["ctrl+c ^ u", "ctrl+c shift+^ u", "ctrl+c [ u"]),
+            ("conflict_theirs",     &["ctrl+c ^ l", "ctrl+c shift+^ l", "ctrl+c [ l"]),
+            ("conflict_both",       &["ctrl+c ^ a", "ctrl+c shift+^ a", "ctrl+c [ a"]),
         ]),
         // "classic" and any unknown preset fall back to the classic table.
         _ => m(&[

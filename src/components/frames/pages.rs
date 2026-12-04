@@ -57,6 +57,8 @@ pub fn PagesFrame() -> impl IntoView {
     // folder; the empty area: the top). Mouse events, not HTML5 drag: Tauri's file
     // drop takes it on Windows.
     let dragged = RwSignal::new(None::<FileEntry>);
+    // Where the mouse is once it moved with a page held: its shadow follows it
+    let drag_at = RwSignal::new(None::<(i32, i32)>);
     let drop_in = move |folder: &str| {
         let Some(file) = dragged.get_untracked() else { return };
         dragged.set(None);
@@ -118,11 +120,20 @@ pub fn PagesFrame() -> impl IntoView {
                 class=move || if dragged.get().is_some() { "sidebar-list pages-dragging" } else { "sidebar-list" }
                 on:mouseup=move |_| drop_in("")
                 on:mouseleave=move |_| dragged.set(None)
+                on:mousemove=move |e: web_sys::MouseEvent| {
+                    if dragged.with_untracked(Option::is_some) { drag_at.set(Some((e.client_x(), e.client_y()))); }
+                }
                 on:contextmenu=move |e: web_sys::MouseEvent| {
                     e.prevent_default();
                     if !ctx.project.preference.get_untracked() { ctx_menu.set(Some((e.client_x(), e.client_y(), Target::Empty))); }
                 }
             >
+                // The page held, under the mouse: where it goes shows
+                {move || dragged.get().zip(drag_at.get()).map(|(f, (x, y))| view! {
+                    <div class="drag-ghost" aria-hidden="true" style=format!("left: {}px; top: {}px", x + 12, y + 10)>
+                        {f.name.rsplit('/').next().unwrap_or(&f.name).to_string()}
+                    </div>
+                })}
                 <For
                     each=rows
                     key={|row| match row {
@@ -138,7 +149,7 @@ pub fn PagesFrame() -> impl IntoView {
                         let is_journal = key == tree::JOURNAL;
                         view! {
                             <div
-                                class="file-item list-item folder-item"
+                                class=if is_journal { "file-item list-item folder-item no-drop" } else { "file-item list-item folder-item" }
                                 role="button"
                                 tabindex="0"
                                 aria-expanded=open.to_string()
@@ -190,6 +201,7 @@ pub fn PagesFrame() -> impl IntoView {
                                 on:keydown=crate::a11y::list_item_keys
                                 on:mousedown=move |e: web_sys::MouseEvent| {
                                     if e.button() == 0 && renaming.get_untracked().is_none() && !ctx.project.preference.get_untracked() {
+                                        drag_at.set(None);
                                         dragged.set(Some(file_drag.clone()));
                                     }
                                 }

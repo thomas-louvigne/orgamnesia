@@ -124,7 +124,7 @@ impl App {
             if list && rows > 0 && (p.selected < p.scroll as usize || p.selected >= p.scroll as usize + rows) {
                 p.scroll = p.selected.saturating_sub(rows / 2) as u16;
             }
-            let text: Vec<Line> = p.lines.iter().enumerate().map(|(i, l)| {
+            let text: Vec<Line> = if p.diff && p.side { side_lines(&p.lines, right.width.saturating_sub(3) as usize / 2) } else { p.lines.iter().enumerate().map(|(i, l)| {
                 let s = if list && i == p.selected { Style::new().add_modifier(Modifier::REVERSED) } else { Style::new() };
                 // A diff: added lines green, removed ones red, the places of the changes cyan
                 let s = match l.as_bytes().first() {
@@ -135,8 +135,8 @@ impl App {
                     _ => s,
                 };
                 Line::from(l.as_str()).style(s)
-            }).collect();
-            let keys = p.keys.unwrap_or(if list { "↑↓ Enter, Esc closes" } else { "↑↓, any other key closes" });
+            }).collect() };
+            let keys = p.keys.unwrap_or(if list { "↑↓ Enter, Esc closes" } else if p.diff { "↑↓, s: side by side (beta), any other key closes" } else { "↑↓, any other key closes" });
             let empty = if p.lines.is_empty() { vec![Line::from("(nothing)")] } else { text };
             let total = empty.len();
             f.render_widget(Paragraph::new(empty).scroll((p.scroll, 0))
@@ -386,4 +386,23 @@ fn scrollbar(f: &mut ratatui::Frame, area: Rect, total: usize, top: usize) {
     let mut state = ScrollbarState::new(total - rows + 1).position(top).viewport_content_length(rows);
     let bar = Scrollbar::new(ScrollbarOrientation::VerticalRight).begin_symbol(None).end_symbol(None).track_symbol(Some("│"));
     f.render_stateful_widget(bar, area.inner(Margin { vertical: 1, horizontal: 0 }), &mut state);
+}
+
+/// A diff side by side, each side `width` columns: the old text on the left, the new on the right.
+fn side_lines(lines: &[String], width: usize) -> Vec<Line<'static>> {
+    use orgamnesia_core::diff::{side_by_side, RowKind};
+    let cut = |s: Option<String>| {
+        let s: String = s.unwrap_or_default().chars().take(width).collect();
+        format!("{s:<width$}")
+    };
+    side_by_side(&lines.join("\n")).into_iter().map(|r| {
+        let (left, right) = match r.kind {
+            RowKind::Hunk => return Line::from(r.left.unwrap_or_default()).style(Style::new().fg(Color::Cyan)),
+            RowKind::Same => (Style::new(), Style::new()),
+            RowKind::Changed => (Style::new().fg(Color::Red), Style::new().fg(Color::Green)),
+            RowKind::Removed => (Style::new().fg(Color::Red), Style::new()),
+            RowKind::Added => (Style::new(), Style::new().fg(Color::Green)),
+        };
+        Line::from(vec![Span::styled(cut(r.left), left), Span::raw(" │ "), Span::styled(cut(r.right), right)])
+    }).collect()
 }

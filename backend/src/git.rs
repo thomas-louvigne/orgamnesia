@@ -475,5 +475,8 @@ fn parse_changes(out: &str) -> Vec<GitChange> {
     changes
 }
 
+mod merge;
+pub use merge::*;
+
 #[cfg(test)]
 mod tests;

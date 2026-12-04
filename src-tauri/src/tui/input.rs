@@ -115,6 +115,8 @@ impl App {
             KeyCode::Char(' ') if p.targets.iter().any(|t| matches!(t, frames::Target::Change { .. })) => self.tick_change(),
             KeyCode::Char('c') if p.targets.iter().any(|t| matches!(t, frames::Target::Change { .. })) => self.commit_ticked(),
             KeyCode::Char('r') if matches!(p.targets.get(p.selected), Some(frames::Target::Commit { .. })) => self.restore_version(),
+            KeyCode::Char('s') if p.diff => p.side = !p.side,
+            KeyCode::Char('m') if matches!(p.targets.first(), Some(frames::Target::BranchChange { .. })) => self.merge_picked(),
             KeyCode::Char('l') if matches!(p.targets.get(p.selected), Some(frames::Target::Unlinked(_))) => {
                 if let Some(frames::Target::Unlinked(m)) = p.targets.get(p.selected).cloned() { self.link_mention(&m); }
             }

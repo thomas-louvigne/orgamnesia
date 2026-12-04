@@ -397,6 +397,9 @@ kbd {
 .spell-bar .find-row { flex-wrap: wrap; max-width: 520px; }
 .spell-bar-word { color: var(--red); font-weight: 600; margin-right: 6px; }
 .spell-bar-note { color: var(--fg-dim); }
+/* The conflicts of a merge left in the page: at the bottom, out of the find bar's way */
+.conflict-bar { top: auto; bottom: 8px; border-color: var(--orange); }
+.conflict-bar-count { color: var(--orange); font-weight: 600; margin-right: 6px; }
 .find-replace-row { padding-left: 26px; }
 .find-input {
     width: 220px; background: var(--bg3); color: var(--fg);

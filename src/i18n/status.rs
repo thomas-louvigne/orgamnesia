@@ -226,8 +226,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("err_bad_dictionary",   Lang::Fr) => "Dictionnaire d'orthographe illisible :",
         ("ok",                   Lang::En) => "OK",
         ("ok",                   Lang::Fr) => "OK",
-        ("git_merge_outside",    Lang::En) => "The pull was not done: your commits and those of the remote repository could not be combined (they change the same lines, or the automatic rebase is off in Settings › Extensions), or a merge with conflicts is in progress. Nothing was changed. Merge outside the app, in a terminal or a git tool, then come back.",
-        ("git_merge_outside",    Lang::Fr) => "Le pull n'a pas été fait : vos commits et ceux du dépôt distant n'ont pas pu être combinés (ils modifient les mêmes lignes, ou le rebase automatique est désactivé dans Préférences › Extensions), ou une fusion avec des conflits est en cours. Rien n'a été modifié. Faites la fusion en dehors du programme, dans un terminal ou un outil git, puis revenez.",
+        ("git_merge_outside",    Lang::En) => "The pull was not done: your commits and those of the remote repository could not be combined (they change the same lines, or the automatic rebase is off in Settings › Extensions), or a merge with conflicts is in progress. Nothing was changed. Merge the remote branch from “Compare / merge…” in the branch list: the conflicts are then resolved in the pages.",
+        ("git_merge_outside",    Lang::Fr) => "Le pull n'a pas été fait : vos commits et ceux du dépôt distant n'ont pas pu être combinés (ils modifient les mêmes lignes, ou le rebase automatique est désactivé dans Préférences › Extensions), ou une fusion avec des conflits est en cours. Rien n'a été modifié. Fusionnez la branche distante depuis « Comparer / fusionner… » dans la liste des branches : les conflits se résolvent ensuite dans les pages.",
         ("crash",                Lang::En) => "Orgamnesia crashed, please copy this message:",
         ("crash",                Lang::Fr) => "Orgamnesia a planté, merci de copier ce message :",
         // The preference project (configuration files as text)

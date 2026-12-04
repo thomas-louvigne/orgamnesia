@@ -28,6 +28,8 @@
 
 .tags  { color: var(--purple); }
 .tbl   { color: var(--cyan); }
+/* What git leaves around a conflict, to resolve */
+.conflict { color: var(--orange); font-weight: bold; background: color-mix(in srgb, var(--orange) 14%, transparent); }
 
 .em-b  { color: var(--fg-strong); font-weight: bold; }
 .em-i  { color: var(--green); font-style: italic; }
@@ -321,6 +323,11 @@ pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .diff-add { color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
 .diff-del { color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
 .diff-hunk { color: var(--cyan); margin-top: 4px; }
+/* Side by side: the old text on the left, the new on the right */
+.diff-split { display: grid; grid-template-columns: 1fr 1fr; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-split .diff-line:nth-child(odd of :not(.diff-span)) { border-right: 1px solid var(--border); }
+.diff-split .diff-span { grid-column: 1 / -1; }
+.diff-none { background: color-mix(in srgb, var(--fg-dim) 6%, transparent); }
 /* History of a page: its commits, and the one chosen */
 .history-body { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; grid-template-rows: minmax(0, 1fr); gap: 12px; }
 .history-list {

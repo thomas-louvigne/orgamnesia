@@ -10,6 +10,7 @@ mod quick;
 mod editor;
 mod frames;
 mod git;
+mod merge;
 mod input;
 mod view;
 #[cfg(test)]

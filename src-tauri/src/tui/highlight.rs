@@ -149,6 +149,7 @@ impl Paint<'_, '_> {
             "fn" => s.fg(Color::Magenta),
             "fn-def" => s.add_modifier(Modifier::BOLD),
             "tbl" => s.fg(Color::Cyan),
+            "conflict" => s.fg(Color::Indexed(208)).add_modifier(Modifier::BOLD | Modifier::REVERSED),
             "tbl-head" => s.add_modifier(Modifier::BOLD),
             "em-b" => s.add_modifier(Modifier::BOLD),
             "em-i" => s.fg(Color::Green).add_modifier(Modifier::ITALIC),

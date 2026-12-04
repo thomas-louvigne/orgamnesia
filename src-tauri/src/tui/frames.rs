@@ -23,6 +23,8 @@ pub struct Popup {
     pub diff: bool,
     /// The popup it was opened from, back when it closes (a diff from the commit's files).
     pub parent: Option<Box<Popup>>,
+    /// A diff shown side by side (`s`), not unified.
+    pub side: bool,
 }
 
 /// What a line of a popup leads to.
@@ -43,6 +45,8 @@ pub enum Target {
     Change { file: String, old: Option<String> },
     /// A commit of the page `page` (`file` in it): its diff shown, or that version put back.
     Commit { hash: String, file: String, page: String },
+    /// A file differing between this branch and `branch`: its diff shown, the branch merged (`m`).
+    BranchChange { branch: String, file: String, old: Option<String> },
     /// The page's name written in another without a link: opened there, or made a link (`l`).
     Unlinked(orgamnesia_core::MentionHit),
     /// Nothing (a title, a blank line).
@@ -183,6 +187,10 @@ impl App {
             Target::Commit { hash, file, .. } => {
                 let diff = crate::git::commit_diff(&self.project.path, &hash, &file);
                 return self.diff_popup(format!("{} {file}", short(&hash)), diff);
+            }
+            Target::BranchChange { branch, file, old } => {
+                let diff = crate::git::branch_diff(&self.project.path, &branch, &file, old.as_deref());
+                return self.diff_popup(format!("{branch}: {file}"), diff);
             }
             Target::Action(id) => {
                 self.mode = Mode::Normal;

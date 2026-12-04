@@ -977,8 +977,12 @@ distante, celles modifiées depuis le dernier commit. Elle se désactive dans
 Préférences > Extensions.
 
 Un clic sur « ⚠ N en conflit » ouvre une page en conflit (la suivante à chaque clic),
-le curseur sur son premier marqueur =<<<<<<<=. Gardez ce que vous voulez, retirez
-les marqueurs et enregistrez : la page est marquée résolue (=git add=) et le compteur
+le curseur sur son premier marqueur =<<<<<<<=. Les marqueurs ressortent, et une barre
+en bas de la page compte les conflits restants et résout celui du curseur (sinon le
+suivant) : *Garder le mien*, *Garder le leur*, *Garder les deux* (Emacs : ceux de
+smerge, =C-c ^ u=, =C-c ^ l=, =C-c ^ a= ; aussi dans la liste des commandes). Vous
+pouvez aussi modifier à la main et retirer les marqueurs. Enregistrée sans marqueurs,
+la page est marquée résolue (=git add=) et le compteur
 baisse ; de même quand elle est corrigée dans un autre éditeur. Une fusion se
 termine ensuite avec Commit ; un rebase, dans un terminal (=git rebase --continue=).
 
@@ -1007,8 +1011,8 @@ le nombre de commits à pousser ; une branche sans branche distante est poussée
   sont rejoués sur les siens (=--rebase=) ; avec « Pull : rebaser un historique
   divergent » désactivé, le pull ne fait qu'avancer et il est alors refusé. Quand
   les deux modifient les mêmes
-  lignes, rien n'est changé : le programme ne résout jamais les conflits, il vous
-  invite à fusionner dans un terminal ou un outil git.
+  lignes, rien n'est changé : fusionnez la branche distante depuis « Comparer /
+  fusionner… » (ci-dessous), puis résolvez les conflits dans les pages.
 - Les erreurs courantes sont accompagnées de ce qu'il faut faire : clé SSH,
   identifiants https, nom et e-mail de git, push refusé parce que le dépôt distant
   a de nouveaux commits…
@@ -1018,6 +1022,29 @@ le nombre de commits à pousser ; une branche sans branche distante est poussée
   besoin de rien. La clé à utiliser se choisit dans Préférences > Extensions (vide :
   la configuration SSH du système). Un dépôt distant en =https://= a besoin d'un
   gestionnaire d'identifiants.
+
+*** Comparer et fusionner des branches (bêta)
+Le diff et la fusion sont en bêta : ils fonctionnent, mais peuvent encore changer ou
+avoir des défauts. Commitez ou poussez votre travail avant de fusionner.
+
+« Comparer / fusionner… », en bas de la liste des branches (ou son raccourci, Emacs
+=C-x g m m=), ouvre une page : choisissez une branche, ou « Branche distante (@{u}) »,
+celle de la branche courante. Les fichiers qui diffèrent entre elle et la branche
+courante sont listés ; un clic sur l'un montre ce qui diffère. *Fusionner* apporte ses
+commits ici (=git merge=). Quand les deux branches ont modifié les mêmes lignes, la
+fusion s'arrête et la première page en conflit s'ouvre avec sa barre (voir plus haut) ;
+une fois tous les conflits résolus, Commit termine la fusion. « Annuler la fusion »,
+sous les boutons git pendant une fusion (Emacs =C-x g m a=), remet tout comme avant,
+après confirmation.
+
+Chaque diff (commit, historique, branches) s'affiche *Unifié* ou *Côte à côte* :
+l'ancien texte à gauche, le nouveau à droite, chaque ligne modifiée face à sa nouvelle
+version.
+
+Dans le terminal : =git_merge= demande la branche (Tab complète), liste les fichiers
+qui diffèrent (Entrée : le diff), =m= la fusionne ; dans un diff, =s= l'affiche côte à
+côte ; =git_merge_abort= annule la fusion ; les actions =conflict_ours=,
+=conflict_theirs=, =conflict_both= résolvent le conflit du curseur.
 
 *** Historique d'une page
 L'icône d'horloge du cadre git (Classique : Ctrl+Maj+L ; Emacs : =C-x g l l=)

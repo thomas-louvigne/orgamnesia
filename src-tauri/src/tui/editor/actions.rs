@@ -67,7 +67,8 @@ impl Editor {
             },
             DeleteCharForward => self.delete(),
             TransposeChars | TransposeWords | UpcaseWord | DowncaseWord | CapitalizeWord
-            | DeleteHorizontalSpace | JustOneSpace | DeleteIndentation => {
+            | DeleteHorizontalSpace | JustOneSpace | DeleteIndentation
+            | ConflictOurs | ConflictTheirs | ConflictBoth => {
                 if let Some((a, b, with)) = edit::text_edit(action, &self.text, c) {
                     let cursor = edit::caret_after_edit(action, a, &with);
                     self.replace(a, b, &with, cursor, Change::Other);

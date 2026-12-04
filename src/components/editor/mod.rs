@@ -3,6 +3,7 @@
 
 mod broken;
 mod completion;
+mod conflict;
 mod dom;
 mod find;
 mod images;
@@ -333,6 +334,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
             })}
             {find.bar()}
             {spell::check_bar(pane)}
+            {(!config).then(|| conflict::bar(pane))}
             {move || ping.get().map(|(x, top, bottom)| view! {
                 <div
                     class="caret-ping"
