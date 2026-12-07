@@ -130,7 +130,7 @@ use super::*;
     #[test]
     fn commit_some_files_and_put_an_old_version_back() {
         let (dir, mut app) = app_on("git", &[("A", "* A\n"), ("B", "* B\n")]);
-        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(args).output().unwrap().status.success(), "{args:?}");
+        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
         git(&["init", "-q"]);
         git(&["config", "user.name", "t"]);
         git(&["config", "user.email", "t@example.com"]);
@@ -172,7 +172,7 @@ use super::*;
     #[test]
     fn no_sync_during_a_merge_nor_with_git_off() {
         let (dir, mut app) = app_on("git-sync", &[("A", "* A\n")]);
-        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(args).output().unwrap().status.success(), "{args:?}");
+        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
         git(&["init", "-q"]);
         git(&["config", "user.name", "t"]);
         git(&["config", "user.email", "t@example.com"]);

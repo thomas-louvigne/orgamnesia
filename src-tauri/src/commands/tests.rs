@@ -108,7 +108,7 @@ fn git_of_the_project() {
     // No project open
     assert!(block_on(git::git_changes(s())).is_err());
     let path = open_project(&s(), "cmd-git", &[("Une", "* Une\n")]);
-    let sh = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&path).args(args).output().unwrap().status.success());
+    let sh = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&path).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success());
     sh(&["init", "-q"]);
     sh(&["config", "user.email", "t@example.com"]);
     sh(&["config", "user.name", "T"]);

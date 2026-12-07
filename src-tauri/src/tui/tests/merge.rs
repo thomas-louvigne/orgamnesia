@@ -5,7 +5,7 @@ use super::*;
 #[test]
 fn compare_merge_and_resolve_a_conflict() {
     let (dir, mut app) = app_on("merge", &[("A", "* A\nbase\n")]);
-    let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(args).output().unwrap().status.success(), "{args:?}");
+    let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
     git(&["init", "-q", "-b", "main"]);
     git(&["config", "user.name", "t"]);
     git(&["config", "user.email", "t@example.com"]);

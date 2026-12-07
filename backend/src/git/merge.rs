@@ -88,7 +88,7 @@ mod tests {
     use std::process::Command;
 
     fn sh(dir: &std::path::Path, args: &[&str]) {
-        let ok = Command::new("git").arg("-C").arg(dir).args(args).output().unwrap().status.success();
+        let ok = Command::new("git").arg("-C").arg(dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success();
         assert!(ok, "git {args:?}");
     }
 

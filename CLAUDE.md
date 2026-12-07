@@ -67,7 +67,7 @@ Parity: everything works in the window **and** the TUI. The usual path:
    then `python3 packaging/release/changelog.py check X.Y.Z`.
 3. `scripts/check.sh`, commit, `git push origin main` (by the user): the Release
    workflow builds the packages and creates the tag `vX.Y.Z`.
-4. Once the release is on GitHub: `scripts/aur.sh` publishes both AUR packages
+4. Right after the push: `scripts/aur.sh` waits for the release, then publishes both AUR packages
    (`orgamnesia` from the tag, `orgamnesia-bin` with the checksum of the
    release's `.pkg.tar.zst`). Details: `packaging/arch-release/aur.org`.
 
