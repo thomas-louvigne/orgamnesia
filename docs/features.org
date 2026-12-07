@@ -1042,7 +1042,9 @@ the next one): *Keep mine*, *Keep theirs*, *Keep both* (Emacs: smerge's =C-c ^ u
 =C-c ^ l=, =C-c ^ a=; also in the command list). You can also edit by hand and remove
 the markers. Saved without markers, the page is marked resolved (=git add=) and the count goes down; also when it
 is fixed in another editor. A merge is then concluded with Commit; a rebase, in a
-terminal (=git rebase --continue=).
+terminal (=git rebase --continue=). A commit is refused while a page in conflict still
+holds markers, and the automatic sync waits for the merge to be concluded (in the
+terminal too).
 
 When git can't read the folder (for example a folder belonging to another user,
 "dubious ownership"), the frame says so, with what to do.

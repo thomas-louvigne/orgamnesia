@@ -170,6 +170,32 @@ use super::*;
     }
 
     #[test]
+    fn no_sync_during_a_merge_nor_with_git_off() {
+        let (dir, mut app) = app_on("git-sync", &[("A", "* A\n")]);
+        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(args).output().unwrap().status.success(), "{args:?}");
+        git(&["init", "-q"]);
+        git(&["config", "user.name", "t"]);
+        git(&["config", "user.email", "t@example.com"]);
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "first"]);
+        std::fs::write(dir.join("pages/A.org"), "* A\nplus\n").unwrap();
+        let changed = || crate::git::changes(&crate::slash(&dir)).unwrap().len();
+        // A merge in progress: nothing committed
+        std::fs::write(dir.join(".git/MERGE_HEAD"), "0000000000000000000000000000000000000000\n").unwrap();
+        app.sync();
+        assert_eq!(changed(), 1);
+        std::fs::remove_file(dir.join(".git/MERGE_HEAD")).unwrap();
+        // The extension off: nothing either
+        app.prefs.git_ext = false;
+        app.sync();
+        assert_eq!(changed(), 1);
+        app.prefs.git_ext = true;
+        app.sync();
+        assert_eq!(changed(), 0);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn plans_and_works_from_the_agenda() {
         let dir = std::env::temp_dir().join(format!("orgamnesia-tui-agenda-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("pages")).unwrap();

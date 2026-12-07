@@ -1103,6 +1103,8 @@ pouvez aussi modifier à la main et retirer les marqueurs. Enregistrée sans mar
 la page est marquée résolue (=git add=) et le compteur
 baisse ; de même quand elle est corrigée dans un autre éditeur. Une fusion se
 termine ensuite avec Commit ; un rebase, dans un terminal (=git rebase --continue=).
+Un commit est refusé tant qu'une page en conflit contient encore des marqueurs, et la
+synchro automatique attend que la fusion soit terminée (dans le terminal aussi).
 
 Quand git ne peut pas lire le dossier (par exemple un dossier appartenant à un autre
 utilisateur, « dubious ownership »), le cadre le dit, avec ce qu'il faut faire.

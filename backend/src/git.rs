@@ -70,21 +70,26 @@ pub fn status(path: &str) -> Option<GitStatus> {
 /// The files in conflict on both sides (`UU`, `AA`) whose conflict markers are
 /// all gone, fixed by hand, are marked resolved (`git add`). Returns how many.
 pub fn mark_resolved(path: &str) -> usize {
-    let Ok(out) = run(git(path).args(["status", "--porcelain=v2", "-z"]).env("GIT_OPTIONAL_LOCKS", "0")) else { return 0 };
-    let fixed: Vec<&str> = out.split('\0')
-        .filter_map(|e| {
-            // u <XY> <sub> <m1> <m2> <m3> <mW> <h1> <h2> <h3> <path>, from the root
-            let f: Vec<&str> = e.splitn(11, ' ').collect();
-            (f.len() == 11 && f[0] == "u" && matches!(f[1], "UU" | "AA")).then(|| f[10])
-        })
-        .collect();
+    let fixed: Vec<String> = unmerged(path).into_iter()
+        .filter(|(xy, _)| matches!(xy.as_str(), "UU" | "AA")).map(|(_, f)| f).collect();
     if fixed.is_empty() { return 0; }
     let Ok(root) = toplevel(path) else { return 0 };
-    let fixed: Vec<&str> = fixed.into_iter()
+    let fixed: Vec<String> = fixed.into_iter()
         .filter(|f| std::fs::read_to_string(Path::new(&root).join(f)).is_ok_and(|t| !has_markers(&t)))
         .collect();
     if fixed.is_empty() || run(git(&root).args(["add", "--"]).args(&fixed)).is_err() { return 0; }
     fixed.len()
+}
+
+/// The files in conflict, with their state (`UU`, `AA`, `UD`…), from the root of
+/// the repository.
+fn unmerged(path: &str) -> Vec<(String, String)> {
+    let Ok(out) = run(git(path).args(["status", "--porcelain=v2", "-z"]).env("GIT_OPTIONAL_LOCKS", "0")) else { return vec![] };
+    out.split('\0').filter_map(|e| {
+        // u <XY> <sub> <m1> <m2> <m3> <mW> <h1> <h2> <h3> <path>
+        let f: Vec<&str> = e.splitn(11, ' ').collect();
+        (f.len() == 11 && f[0] == "u").then(|| (f[1].to_string(), f[10].to_string()))
+    }).collect()
 }
 
 /// `text` still holds conflict markers.
@@ -180,8 +185,21 @@ fn toplevel(path: &str) -> Result<String, AppError> {
 
 /// Commit the changes of the project's folder with `message` (never the rest of
 /// a repository it is only part of); with `files` (relative to the root of the
-/// repository), only those. Returns what git says.
+/// repository), only those. Refused while a file in conflict to commit still
+/// holds conflict markers. Returns what git says.
 pub fn commit(path: &str, message: &str, files: Option<&[String]>) -> Result<String, AppError> {
+    // Never a page still holding conflict markers: `git add` would take it as resolved
+    let conflicted = unmerged(path);
+    if !conflicted.is_empty() {
+        let root = toplevel(path)?;
+        let left: Vec<String> = conflicted.into_iter().map(|(_, f)| f)
+            .filter(|f| files.is_none_or(|fs| fs.contains(f)))
+            .filter(|f| std::fs::read_to_string(Path::new(&root).join(f)).is_ok_and(|t| has_markers(&t)))
+            .collect();
+        if !left.is_empty() {
+            return Err(AppError::Git(format!("conflict markers left in: {}", left.join(", "))));
+        }
+    }
     let mut c = git(path);
     match files {
         None => { run(git(path).args(["add", "-A", "--", "."]))?; c.args(["commit", "--file", "-"]); }

@@ -4,6 +4,15 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.13.0
+- Obsidian images in Markdown pages: ![[photo.png]], ![[photo.png|300]], ![[photo.png|300x200]] and ![text|300](photo.png) are shown. An image named alone that is not beside the page is looked for in the whole project, as Obsidian does. Settings › Display › "Size of a resized image" has a new choice, Obsidian: a resized image, and an image added to a Markdown page, are then written that way.
+- Markdown: #tags are drawn as links, as in org-mode. What is in a code block (```) or in the front matter is no longer read as headlines, agenda dates, TODOs, tags or words to spell-check: a "# comment" of a shell script stays code.
+- Markdown: the actions run from the command list or the right-click menu (fold, move a headline, tables…) follow the Markdown headlines (#), as the keys did.
+- Right click on a link: "Follow link" comes first in the menu (in the terminal too).
+- Splitting the screen puts the cursor in the new pane, where it was.
+- "Update the list of links" has a shortcut: Ctrl+Shift+R in Classic, C-c C-x C-u in Emacs (as org-dblock-update).
+- Git: a commit is refused while a page in conflict still holds conflict markers (<<<<<<<), so they are never committed by mistake. In the terminal, the automatic sync (and the one on quitting) waits for a merge to be concluded, and no longer runs when the git extension is off. A pull refused because the history diverged now points to the automatic rebase or to "Compare / merge…".
+
 * 1.12.1
 - Tags: a click on a tag (or following it) lists the pages and headlines it tags, in the tags frame, which flashes; its search holds the tag, selected. The page of the same name comes first. In the terminal, the list opens over the page.
 - Template "Tag": a new page named like a tag offers it, with the list of the pages pointing to it. Its blocks of links (#+BEGIN: links) are brought up to date with "Update the list of links": right click on the page's title or in the list of the pages, or the command list. A block can list what a tag search finds instead: #+BEGIN: links :tags "open-source+software" lists the pages, else the headlines, with both tags. Emacs can fill these blocks too (C-c C-x C-u) with docs/emacs/orgamnesia-links.el.

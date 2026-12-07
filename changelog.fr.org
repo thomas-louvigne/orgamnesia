@@ -4,6 +4,15 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 1.13.0
+- Images d'Obsidian dans les pages Markdown : ![[photo.png]], ![[photo.png|300]], ![[photo.png|300x200]] et ![texte|300](photo.png) s'affichent. Une image nommée seule qui n'est pas à côté de la page est cherchée dans tout le projet, comme le fait Obsidian. Paramètres › Affichage › « Taille d'une image redimensionnée » a un nouveau choix, Obsidian : une image redimensionnée, et une image ajoutée à une page Markdown, s'écrivent alors ainsi.
+- Markdown : les #tags s'affichent comme des liens, comme en org-mode. Ce qui est dans un bloc de code (```) ou dans l'en-tête n'est plus lu comme des titres, des dates d'agenda, des TODO, des tags ou des mots à corriger : le « # commentaire » d'un script shell reste du code.
+- Markdown : les actions lancées depuis la liste des commandes ou le menu du clic droit (plier, déplacer un titre, tableaux…) suivent les titres Markdown (#), comme le faisaient les touches.
+- Clic droit sur un lien : « Suivre le lien » vient en tête du menu (aussi dans le terminal).
+- Séparer l'écran met le curseur dans le nouveau volet, à l'endroit où il était.
+- « Mettre à jour la liste des liens » a un raccourci : Ctrl+Maj+R en Classique, C-c C-x C-u en Emacs (comme org-dblock-update).
+- Git : un commit est refusé tant qu'une page en conflit contient encore des marqueurs (<<<<<<<), qui ne sont donc jamais commités par erreur. Dans le terminal, la synchro automatique (et celle en quittant) attend qu'une fusion soit terminée, et ne tourne plus quand l'extension git est désactivée. Un pull refusé parce que l'historique a divergé renvoie maintenant vers le rebase automatique ou « Comparer / fusionner… ».
+
 * 1.12.1
 - Tags : un clic sur un tag (ou le suivre) liste les pages et les titres qu'il tague, dans le cadre des tags, qui clignote ; sa recherche contient le tag, sélectionné. La page du même nom vient en tête. Dans le terminal, la liste s'ouvre par-dessus la page.
 - Modèle « Tag » : une nouvelle page qui porte le nom d'un tag le propose, avec la liste des pages qui pointent vers elle. Ses blocs de liens (#+BEGIN: links) se mettent à jour avec « Mettre à jour la liste des liens » : clic droit sur le titre de la page ou dans la liste des pages, ou la liste des commandes. Un bloc peut lister à la place ce que trouve une recherche de tags : #+BEGIN: links :tags "open-source+logiciel" liste les pages, sinon les titres, qui ont les deux tags. Emacs peut aussi remplir ces blocs (C-c C-x C-u) avec docs/emacs/orgamnesia-links.el.

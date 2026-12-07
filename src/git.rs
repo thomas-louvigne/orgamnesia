@@ -69,7 +69,9 @@ pub fn kind_key(kind: GitChangeKind) -> &'static str {
 /// What to do about a git error, when it is a common one (git runs in English).
 pub fn hint(err: &str) -> Option<&'static str> {
     let e = err.to_lowercase();
-    Some(if e.contains("autostash") && e.contains("conflict") {
+    Some(if e.contains("conflict markers left") {
+        "git_hint_markers"
+    } else if e.contains("autostash") && e.contains("conflict") {
         "git_hint_autostash"
     } else if e.contains("conflict") {
         "git_hint_conflict"
