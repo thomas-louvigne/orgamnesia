@@ -344,14 +344,12 @@ impl App {
                 if matches!(self.mode, Mode::Frame(_)) { self.mode = Mode::Normal; }
                 self.click_list(m.column, m.row);
                 // Ctrl+click on a link follows it, as in the window; a plain click too when the settings say so
-                if !self.click_page(m.column, m.row) {
-                } else if m.modifiers.contains(KeyModifiers::CONTROL) {
+                if self.click_page(m.column, m.row) && (m.modifiers.contains(KeyModifiers::CONTROL)
+                    || m.modifiers.is_empty() && self.prefs.click_follows_links && self.link_at_cursor().is_some()) {
                     self.follow_at_cursor();
-                } else if m.modifiers.is_empty() && self.prefs.click_follows_links
-                    && let Some(target) = self.link_at_cursor() {
-                    self.follow(&target);
                 }
             }
+            MouseEventKind::Down(MouseButton::Right) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.mode = Mode::Popup(frames::Popup::pick("Tabs".into(), vec![(" New page".into(), frames::Target::Action("new_page"))])),
             MouseEventKind::Down(MouseButton::Right) => self.format_menu(m.column, m.row),
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(false) => self.split = Some(m.column + 1),
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(true) => self.right_split = Some(self.total.saturating_sub(m.column)),
@@ -406,6 +404,7 @@ impl App {
             items.extend([item("Bold", "bold"), item("Italic", "italic"), item("Underline", "underline"), item("Strikethrough", "strikethrough")]);
         }
         items.extend([item("Quote", "quote"), item("Comment", "comment")]);
+        if self.editor.as_ref().is_some_and(|e| orgamnesia_core::templates::has_links(&e.text(), e.format())) { items.push(item("Update the list of links", "refresh_links")); }
         self.mode = Mode::Popup(frames::Popup::pick("Format".into(), items));
     }
 

@@ -151,12 +151,13 @@ impl App {
         self.mode = Mode::Popup(Popup::pick(title, items));
     }
 
-    /// The headlines and pages holding the tag `tag`.
+    /// The headlines and pages holding the tag `tag`; first, the page of that name.
     pub(super) fn tag_panel(&mut self, tag: &str) {
-        let items = self.project.search_tags(tag, self.prefs.tags().org).into_iter().map(|h| {
+        let page = self.resolver().resolve(tag).map(|f| (format!("Page « {} »", f.name), Target::Page(f.path.clone(), 0)));
+        let items = page.into_iter().chain(self.project.search_tags(tag, self.prefs.tags().org).into_iter().map(|h| {
             let place = h.heading.map(|t| format!(" › {t}")).unwrap_or_default();
             (format!("{}{place}", h.page), Target::Page(h.path, h.line))
-        }).collect();
+        })).collect();
         self.mode = Mode::Popup(Popup::pick(format!("Tag {tag}"), items));
     }
 

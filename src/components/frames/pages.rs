@@ -332,6 +332,14 @@ pub fn PagesFrame() -> impl IntoView {
                                 {move || t("no_export", ctx.lang.get())}
                             </button>
                         })}
+                        {target.clone().map(|f| view! {
+                            <button class="ctx-menu-item" on:click=move |_| {
+                                close();
+                                actions::refresh_links(ctx, f.path.clone());
+                            }>
+                                {move || t("shortcut_refresh_links", ctx.lang.get())}
+                            </button>
+                        })}
                         {target.clone().filter(|_| crate::git::history_available(ctx)).map(|f| view! {
                             <button class="ctx-menu-item" on:click=move |_| {
                                 close();

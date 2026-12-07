@@ -117,6 +117,12 @@ impl Format {
     }
 }
 
+/// A list of links to the pages `names`, one per line: what a new page named like
+/// a tag is offered (the pages pointing to it), in either format.
+pub fn links_list(names: &[String]) -> String {
+    names.iter().map(|n| format!("- [[{n}]]\n")).collect()
+}
+
 /// `name` without a page extension (`Note.md` → (`Note`, Markdown)), when it has one.
 pub fn split_ext(name: &str) -> Option<(&str, Format)> {
     let (stem, ext) = name.rsplit_once('.')?;
@@ -148,6 +154,12 @@ impl Formats {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_list_one_per_line() {
+        assert_eq!(links_list(&["A".into(), "Jeux/B".into()]), "- [[A]]\n- [[Jeux/B]]\n");
+        assert_eq!(links_list(&[]), "");
+    }
 
     #[test]
     fn ids_and_headlines() {

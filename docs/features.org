@@ -118,16 +118,45 @@ tags nor the search.
 - *Apply*: in quick open, typing "template" offers "Template: Meeting"… (only those of
   the open page's format). On a blank page, or one holding only its title, the
   template takes its place; else a confirmation adds it at the cursor. When the page
-  holds a template already (all its headlines are there), the choice is "Replace the
-  page" or "Add at the cursor". Ctrl+Z undoes.
+  holds a template already, the choice is "Replace the page" or "Add at the cursor".
+  Ctrl+Z undoes.
+- *Remembered*: a template that takes the whole page leaves its name in it,
+  =#+TEMPLATE: Meeting= under the keywords at the top (=template: Meeting= in a
+  Markdown front matter). Emacs ignores this keyword. The page "holds a template"
+  when it has this line, or else when all the template's headlines are in it.
 - *Variables*: ={{title}}= (the page's name), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), and Obsidian-like formats: ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[text]= as it is).
+  ={{links}}= (or ={{liens}}=): the pages pointing to the page, one link per line, in
+  a block that can be brought up to date (see below).
+- *Block of links*: ={{links}}= becomes
+  #+begin_example
+  ,#+BEGIN: links
+  - [[Page A]]
+  - [[Page B]]
+  ,#+END:
+  #+end_example
+  (between =<!-- links -->= and =<!-- /links -->= in Markdown, invisible once
+  rendered). It has the shape of an org-mode dynamic block. *Update the list of
+  links* rewrites only what is between its two lines, with the pages pointing to the
+  page now: right click on the page's title (when the page has a block), right click
+  on the page in the list of the pages, or the command list (=>= in quick open; no
+  shortcut by default, one can be given in Settings > Shortcuts). The rest of the
+  page is left as it is. A page without a block says so.
+- *Block of a tag search*: =#+BEGIN: links :tags "open-source+software"=
+  (=<!-- links tags="open-source+software" -->= in Markdown) lists instead
+  what the search finds, written as in the tags frame (=a+b= both, =a-b= a but not
+  b, =a|b= one or the other; a dash inside a word belongs to the tag): the pages
+  whose page tags match (=#+FILETAGS:=, =tags:=), else their headlines that match,
+  as =[[Page::*Headline]]= (not their sub-headlines, which inherit the tags). The
+  page holding the block is left out. A page can hold several blocks; updating
+  rewrites them all. In a template, the variables are filled when it is applied:
+  =#+BEGIN: links :tags "{{title}}+software"= gives each tag page its own list.
 - *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
   it to the project's trash, after confirmation), a
   field to create an empty one, and "Add the suggested templates": Meeting, Person,
-  Reading, Project, in org-mode or Markdown per the default format, in English or French
-  per the language.
+  Reading, Project, Tag, in org-mode or Markdown per the default format, in English or
+  French per the language.
 
 ** Quick capture
 To note an idea without leaving the page: "Quick capture" (Ctrl+Alt+C in Classic,
@@ -408,8 +437,10 @@ can be kept down for the second key (=Ctrl+X Ctrl+O= works as =Ctrl+X O=).
   click does it too; the cursor is then put in a link with the keyboard.
 - By default, links ignore case and accents: =[[élody]]= leads to =Elody=.
 - "Insert a link" (Ctrl+L in Classic, Ctrl+C Ctrl+L in Emacs, as org-mode) asks
-  for its target (the pages are proposed) and the text shown; the selected text
-  becomes that text. On a link, it edits it.
+  for its target and the text shown; the selected text becomes that text. On a link,
+  it edits it. The pages matching what is typed are listed under the field: =↑= / =↓=
+  choose one, =Enter= puts the link to it in the page straight away, =Tab= only puts
+  its name in the field (to change the text first), =Esc= closes the list.
 
 ** Aliases
 A page can answer to other names: =#+ALIAS: Drake, Le dragon= (org-mode, on one or
@@ -487,6 +518,15 @@ export numbers them and gathers them at the end of the page.
   sub-headlines inherit them in the tag search).
 - =:example:= in the text is read as a tag too.
 - Tags are links to the page of the same name (can be turned off).
+- Clicking a tag (or following it) lists the pages and headlines it tags, in the
+  tags frame: the frame flashes, its search holds the tag, selected. The page of the
+  same name comes first. Without the tags frame, the click opens that page. In the
+  terminal, the list opens over the page.
+- A tag and the page of the same name are two things: the page can describe the
+  tag. A new page named like a tag offers the template =Tag= (the project's, in the
+  templates folder, else the suggested one): its title, and under "Linked pages" the
+  block of the pages pointing to it (the tagged ones, the others linking to it),
+  kept up to date with *Update the list of links* (see "Page templates").
 - Letters, digits, =_ @ # %= and dashes (=:my-tag:=); dashes can be turned off in
   the settings, to keep only what org-mode reads.
 
@@ -509,6 +549,64 @@ your Emacs configuration (=init.el=), here checked with org 9.8:
 
 The org files already open must be reopened (or =M-x org-mode= run in them).
 The tag searches of Emacs (=C-c a m=, =C-c \=) then find =my-tag= by its name.
+
+**** Blocks of links in Emacs
+The blocks of links (see "Page templates") are org-mode dynamic blocks. Emacs fills
+them too once [[file:emacs/orgamnesia-links.el][docs/emacs/orgamnesia-links.el]] is loaded, in =init.el=:
+
+#+begin_src emacs-lisp
+(load "~/path/to/orgamnesia/docs/emacs/orgamnesia-links.el")
+#+end_src
+
+Then =C-c C-x C-u= with the cursor on a =#+BEGIN: links= line updates that block;
+=C-u C-c C-x C-u= updates every block of the page (=org-update-all-dblocks=).
+
+How: on =C-c C-x C-u=, org-mode reads the name after =#+BEGIN:= (=links=) and its
+parameters (=:tags "…"=), empties the block, and calls the function
+=org-dblock-write:links= with them, which writes the lines. That function:
+- finds the project: the folder =pages/= above the page (else the page's folder),
+  its =.org= files and those of =journals/=, but =templates/= and hidden folders;
+- without =:tags=: the pages holding a link to this one (=[[name]]=,
+  =[[name::…]]=, =[[folder/name]]=) or its name as a tag (=:name:=, =#name=);
+- with =:tags=: for each page, org-mode's own tag matcher, on its =#+FILETAGS:=
+  first, else on its headlines (=org-map-entries=), skipping the sub-headlines of
+  a headline found;
+- names pages as Orgamnesia does (=Tools/Office= for a page in a folder) and
+  sorts them the same way, so both write the same list.
+
+Example: the project holds
+#+begin_example
+pages/open-source.org        the page of the tag
+pages/Firefox.org            ,#+FILETAGS: :open-source:software:
+pages/Tools/Office.org       ,* TODO LibreOffice :open-source:software:
+                             ,** Installation
+                             ,* Licences :open-source:
+pages/Notes.org              see [[open-source]]
+pages/Photoshop.org          ,* x :software:
+#+end_example
+In =open-source.org=, =C-u C-c C-x C-u= gives
+#+begin_example
+,* Linked pages
+,#+BEGIN: links
+- [[Firefox]]
+- [[Notes]]
+- [[Tools/Office]]
+,#+END:
+
+,* Software
+,#+BEGIN: links :tags "open-source+software"
+- [[Firefox]]
+- [[Tools/Office::*LibreOffice]]
+,#+END:
+#+end_example
+=Firefox= matches by its page tags; in =Office=, only the headline =LibreOffice=
+has both tags (=Installation= inherits them, it is under =LibreOffice=; =Licences=
+lacks =software=); =Photoshop= lacks =open-source=. =Notes= only links to the page.
+
+Differences: org-mode reads a dash as "without" (=a-b=), so a tag with a dash inside
+is given to it as ={^open-source$}=; the dashes in headline tags need the setting
+above. Emacs does not ignore accents in tags (=idee= does not find =:idée:=), and only
+reads the org-mode pages (not the Markdown ones).
 
 ** Tag search
 In the tags frame, with the org-mode syntax:
@@ -667,7 +765,8 @@ GStreamer: its plugins for the format must be installed.
 
 ** Tabs
 Each pane has its own tabs. Click to activate, double click to rename the page,
-right click to rename, export as PDF or HTML, or delete, =×= to close.
+right click to make a new page, rename, export as PDF or HTML, or delete, =×= to
+close. Right click on the bar beside the tabs: a new page.
 
 ** Two panes
 Like Emacs windows: split the editor side by side or one above the other, move to
@@ -1312,12 +1411,19 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
   folder", "delete folder" ask their folder at the bottom, =Tab= completes it.
 - Templates: "template Meeting" in quick open applies it; "edit template", "new template"
   and "add suggested templates" too. Quick capture: the same shortcut as the window.
+  A new page named like a tag asks whether to apply the template =Tag= (=y=).
+- Tags: following a tag (=open_link=, =Ctrl+click=) lists over the page what it tags,
+  the page of the same name first. "refresh_links" in the command list updates the
+  block of links of the page; a right click in a page holding one offers it too.
+- Insert a link: the prompt "Link to:" completes the page with =Tab=; =Enter= puts the
+  link in the page.
 - Mouse: a click puts the cursor or picks a page, =Ctrl+click= follows a link, the
   border of the list can be dragged. A right click in the page offers bold, italic,
   underline and strikethrough for the region (=C-SPC=), and quote or comment for its lines or
   the line clicked, written as the page's format wants them (org-mode or Markdown).
 - Each window's title is the page's =#+TITLE:= (=title:= in Markdown).
-- With several pages open, their names are in a bar above the page; a click opens one.
+- With several pages open, their names are in a bar above the page; a click opens one,
+  a right click offers a new page.
   The page, the popups and the lists have a scrollbar when they run longer than the screen.
 - Images (a line holding only a link to an image file, as in the window) are drawn
   under their link when the page is read, not while it is edited: with the terminal's

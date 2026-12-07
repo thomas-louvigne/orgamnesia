@@ -17,7 +17,6 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
 use crate::{
-    actions::follow_link,
     components::{config_bar::ConfigBar, empty_state::EmptyState, welcome::Welcome, page_title::PageTitle, project_search::ProjectSearchPopin, frames::TagAddPopin, tabs::TabBar},
     edit,
     highlight,
@@ -169,8 +168,8 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
         if !config { completion.on_input(&el); }
     };
 
-    // Ctrl+Click navigates to (or creates) the page of the wiki link, #tag or
-    // org-mode :tag: under the cursor; a plain click too when the setting says so
+    // Ctrl+Click navigates to (or creates) the page of the wiki link under the
+    // cursor, or lists what its #tag or :tag: tags; a plain click too when the setting says so
     let on_click = move |e: web_sys::MouseEvent| {
         let plain = !e.shift_key() && !e.alt_key() && !e.meta_key()
             && ctx.pref_untracked(|p| p.click_follows_links);
@@ -181,10 +180,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
         if !e.ctrl_key() && start != end { return; }
         let pos = pane.page_pos(&el, start);
         let chars: Vec<char> = content.get_untracked().chars().collect();
-        if let Some(name) = edit::linked_page_at(&chars, pos, pane.ctx.tags_untracked(), pane.fmt()) {
-            e.prevent_default();
-            follow_link(ctx, name);
-        }
+        if crate::actions::follow_at(ctx, &chars, pos, pane.fmt()) { e.prevent_default(); }
     };
 
     // Mouse moves the caret too

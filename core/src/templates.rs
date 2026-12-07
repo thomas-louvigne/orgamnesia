@@ -1,9 +1,13 @@
 //! Page templates, as Obsidian has them: the files of a folder of the project
 //! (`templates/` by default, see `Prefs::templates_folder`), applied from the
 //! quick open to a page of the same format. `{{title}}`, `{{date}}`, `{{time}}`
-//! and `{{date:YYYY-MM-DD}}` in them are replaced when applied.
+//! and `{{date:YYYY-MM-DD}}` in them are replaced when applied; `{{links}}`
+//! (`{{liens}}`) too, in the template `Tag` offered to a new page named like a tag.
 
 use crate::Format;
+
+mod marks;
+pub use marks::*;
 
 /// The templates offered to a project that has none, for pages of `format`,
 /// in the language `lang` (`fr`, `en`): their name and text.
@@ -20,8 +24,11 @@ pub fn replaces(text: &str) -> bool {
 
 /// The template among `templates` (name, text) the page `page` holds already:
 /// every headline of its text (2 at least, those without a variable) is a line
-/// of the page. Then the new one is offered to replace it.
+/// of the page, unless it is marked (`#+TEMPLATE:`). Then the new one is offered to replace it.
 pub fn applied<'a>(page: &str, templates: &'a [(String, String)]) -> Option<&'a str> {
+    // Its mark first (`#+TEMPLATE:`), when the template is still there
+    let mark = marked(page, Format::Org).or_else(|| marked(page, Format::Markdown));
+    if let Some((name, _)) = mark.and_then(|m| templates.iter().find(|(name, _)| *name == m)) { return Some(name); }
     let lines: std::collections::HashSet<&str> = page.lines().map(str::trim_end).collect();
     templates.iter().find(|(_, text)| {
         let heads: Vec<&str> = text.lines().map(str::trim_end)
@@ -66,6 +73,15 @@ pub fn fill(text: &str, title: &str, now: Now) -> String {
     out
 }
 
+/// The template offered to a new page named like a tag.
+pub const TAG_TEMPLATE: &str = "Tag";
+
+/// The text of the template `Tag` suggested for pages of `format`, when the
+/// project has none of its own.
+pub fn tag_template(lang: &str, format: Format) -> &'static str {
+    defaults(lang, format).into_iter().find(|(name, _)| *name == TAG_TEMPLATE).map_or("", |(_, text)| text)
+}
+
 /// `now` written as `format` says, with the tokens of Obsidian (moment.js) most
 /// used: `YYYY`, `YY`, `MM`, `M`, `DD`, `D`, `HH`, `H`, `mm`; `[text]` as it is.
 // shortcut: no week days nor month names (`ddd`, `MMMM`), add them when asked
@@ -103,6 +119,8 @@ const FR: &[(&str, Format, &str)] = &[
     ("Personne", Format::Markdown, "---\ntitle: {{title}}\ntags: [personne]\n---\n\n# Contact\n- Courriel : \n- Téléphone : \n\n# Contexte\nRencontré le {{date}}, \n\n# Notes\n\n# À suivre\n- [ ] \n"),
     ("Lecture", Format::Markdown, "---\ntitle: {{title}}\ntags: [lecture]\n---\n\n# Fiche\n- Auteur : \n- Source : \n- Commencé le : {{date}}\n\n# Idées clés\n- \n\n# Citations\n> \n\n# Ce que j'en retiens\n\n# Liens\n- \n"),
     ("Projet", Format::Markdown, "---\ntitle: {{title}}\ntags: [projet]\n---\n\n# Objectif\n\n# Contexte\n\n# Tâches\n- [ ] \n\n# Ressources\n- \n\n# Journal\n## {{date}}\n"),
+    ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Pages liées\n{{liens}}\n"),
+    ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Pages liées\n{{liens}}\n"),
 ];
 
 const EN: &[(&str, Format, &str)] = &[
@@ -114,6 +132,8 @@ const EN: &[(&str, Format, &str)] = &[
     ("Person", Format::Markdown, "---\ntitle: {{title}}\ntags: [person]\n---\n\n# Contact\n- Email: \n- Phone: \n\n# Context\nMet on {{date}}, \n\n# Notes\n\n# Follow-up\n- [ ] \n"),
     ("Reading", Format::Markdown, "---\ntitle: {{title}}\ntags: [reading]\n---\n\n# Details\n- Author: \n- Source: \n- Started: {{date}}\n\n# Key ideas\n- \n\n# Quotes\n> \n\n# Takeaways\n\n# Links\n- \n"),
     ("Project", Format::Markdown, "---\ntitle: {{title}}\ntags: [project]\n---\n\n# Goal\n\n# Context\n\n# Tasks\n- [ ] \n\n# Resources\n- \n\n# Log\n## {{date}}\n"),
+    ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Linked pages\n{{links}}\n"),
+    ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Linked pages\n{{links}}\n"),
 ];
 
 #[cfg(test)]
@@ -127,6 +147,13 @@ mod tests {
         assert_eq!(fill("{{date:DD/MM/YY}} {{time:H[h]mm}} {{date:D M YYYY}}", "", now), "07/03/26 9h05 7 3 2026");
         // Unknown or unclosed: left as written
         assert_eq!(fill("{{autre}} {x} {{title", "Note", now), "{{autre}} {x} {{title");
+    }
+
+    #[test]
+    fn tag_template_gets_the_links() {
+        let text = fill(tag_template("fr", Format::Org), "rust", Now { year: 2026, month: 1, day: 1, hour: 0, minute: 0 });
+        assert_eq!(with_links(&text, &["A".into()], Format::Org), "#+TITLE: rust\n\n* Pages liées\n#+BEGIN: links\n- [[A]]\n#+END:\n");
+        assert!(tag_template("en", Format::Markdown).contains("{{links}}"));
     }
 
     #[test]
@@ -147,7 +174,7 @@ mod tests {
     fn defaults_for_each_format_and_language() {
         for lang in ["fr", "en"] {
             for format in Format::ALL {
-                assert_eq!(defaults(lang, format).len(), 4);
+                assert_eq!(defaults(lang, format).len(), 5);
             }
         }
         assert!(defaults("fr", Format::Org)[0].1.starts_with("#+TITLE: {{title}}"));

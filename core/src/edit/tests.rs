@@ -317,3 +317,13 @@ fn links_under_the_cursor() {
     let off = TagSyntax { hashtags: Hashtags::Off, org: crate::OrgTags { links: false, dashes: false }, ..Hashtags::Off.into() };
     assert_eq!(linked_page_at(&c("voir :exemple: ici"), 7, off, crate::Format::Org), None);
 }
+
+#[test]
+fn tags_under_the_cursor() {
+    let t = c("voir [[Ma page]] #tag fin");
+    let d: TagSyntax = Hashtags::Dashes.into();
+    assert_eq!(tag_at(&t, 19, d, crate::Format::Org).as_deref(), Some("tag"));
+    assert_eq!(tag_at(&t, 8, d, crate::Format::Org), None);
+    assert_eq!(tag_at(&c("* Titre :projet:"), 11, d, crate::Format::Org).as_deref(), Some("projet"));
+    assert_eq!(tag_at(&c("#+FILETAGS: :a:b:"), 15, d, crate::Format::Org).as_deref(), Some("b"));
+}

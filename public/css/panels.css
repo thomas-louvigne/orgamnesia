@@ -150,6 +150,7 @@
 .tag-field .tag-suggest { left: 0; right: 0; margin-top: 2px; }
 .tag-suggest li { padding: 3px 10px; cursor: pointer; color: var(--purple); font-size: var(--fs-ui); }
 .tag-suggest li.selected { background: var(--accent); color: #fff; }
+.link-suggest li { color: var(--fg); }
 .tag-item { align-items: center; }
 .tag-item-end { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .tag-add-btn { width: 18px; height: 18px; padding: 0; line-height: 1; font-size: var(--fs-body); opacity: .45; }
@@ -157,6 +158,21 @@
 .tag-add-btn:disabled { display: none; }
 .tag-hit-page { overflow: hidden; text-overflow: ellipsis; }
 .tag-hit-heading { color: var(--fg-dim); font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis; }
+.tag-page .tag-hit-page { color: var(--accent2); font-style: italic; }
+/* A tag clicked in the text: the frame flashes twice, its search glows, so the eye goes there */
+.tag-flash { animation: tag-flash .7s ease-out 2; }
+.tag-flash .tag-search:not(.tag-add) .search-input { animation: tag-field-glow 1.4s ease-out; }
+@keyframes tag-flash {
+    0% { box-shadow: inset 0 0 0 2px var(--purple), 0 0 0 0 var(--purple); background: color-mix(in srgb, var(--purple) 18%, transparent); }
+    100% { box-shadow: inset 0 0 0 2px transparent, 0 0 0 8px transparent; }
+}
+@keyframes tag-field-glow {
+    0%, 60% { border-color: var(--purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 45%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tag-flash, .tag-flash .tag-search .search-input { animation: none; }
+    .tag-flash .tag-search:not(.tag-add) .search-input { border-color: var(--purple); }
+}
 
 /* "To do": the TODO headlines of the project, by page */
 .todo-filter {
@@ -288,6 +304,8 @@
 .update-version ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
 .update-check-now { align-self: flex-start; }
 /* The link / date window: the text it will insert */
+/* The pages proposed for a link drop over the window, not inside a scrolled body */
+.insert-modal .modal-body { overflow: visible; }
 .insert-preview {
     align-self: flex-start; font-family: var(--font-mono); font-size: var(--fs-meta);
     color: var(--fg-dim); min-height: 1.4em; word-break: break-all;

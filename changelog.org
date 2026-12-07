@@ -4,6 +4,13 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.12.1
+- Tags: a click on a tag (or following it) lists the pages and headlines it tags, in the tags frame, which flashes; its search holds the tag, selected. The page of the same name comes first. In the terminal, the list opens over the page.
+- Template "Tag": a new page named like a tag offers it, with the list of the pages pointing to it. Its blocks of links (#+BEGIN: links) are brought up to date with "Update the list of links": right click on the page's title or in the list of the pages, or the command list. A block can list what a tag search finds instead: #+BEGIN: links :tags "open-source+software" lists the pages, else the headlines, with both tags. Emacs can fill these blocks too (C-c C-x C-u) with docs/emacs/orgamnesia-links.el.
+- A template applied to the whole page is remembered in it (#+TEMPLATE: Meeting, or template: in Markdown).
+- Insert a link: the pages proposed are chosen with the arrows, Enter puts the link in the page at once.
+- Right click on the tab bar: a new page.
+
 * 1.12.0
 - Compare and merge branches (beta): "Compare / merge…" at the end of the branch list (Emacs C-x g m m) lists the files that differ from another branch or from the remote one, shows what differs, and merges it. When both changed the same lines, the merge stops and the pages in conflict open one after the other; "Give up the merge" (Emacs C-x g m a) puts everything back. In the terminal too (git_merge, git_merge_abort).
 - Conflicts: the markers stand out and a bar at the bottom of the page counts the conflicts left and keeps your text, theirs or both (Emacs: C-c ^ u, C-c ^ l, C-c ^ a, as smerge). A pull that cannot combine the commits now points to the merge instead of a terminal.

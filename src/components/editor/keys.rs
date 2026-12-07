@@ -17,7 +17,6 @@ use super::{
     pane::Pane,
 };
 use crate::{
-    actions::follow_link,
     edit,
     folding,
     i18n::t,
@@ -230,8 +229,8 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
             if let Some(to) = orgamnesia_core::footnotes::other_end(&chars, start, pane.fmt()) {
                 set_cursor(el, to);
                 recenter(el, &chars, to);
-            } else if let Some(name) = edit::linked_page_at(&chars, start, pane.ctx.tags_untracked(), pane.fmt()) {
-                follow_link(ctx, name);
+            } else {
+                crate::actions::follow_at(ctx, &chars, start, pane.fmt());
             }
         }
 
@@ -335,6 +334,7 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         EditorAction::Replace => find.open(true, el),
         EditorAction::SpellNext => super::spell::next(pane, el),
         EditorAction::SpellCheck => super::spell::check(pane),
+        EditorAction::RefreshLinks => if let Some(tab) = ctx.work.active_tab_data() { crate::actions::refresh_links(ctx, tab.path); },
         // Movements are handled above; copy / cut without a selection do nothing
         _ => {}
     }

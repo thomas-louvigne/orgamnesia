@@ -138,6 +138,19 @@ pub fn TagAddPopin() -> impl IntoView {
     }
 }
 
+/// The page with the name (or an alias) of the tag searched, when the search is one tag.
+fn same_name_page(ctx: AppCtx) -> Option<crate::state::FileEntry> {
+    let query = ctx.project.tag_query.get();
+    let tag = query.trim();
+    if tag.is_empty() || !tag.chars().all(|c| ctx.tags_untracked().org.is_tag_char(c)) { return None; }
+    let ignore_case = ctx.pref(|p| p.case_insensitive_links);
+    let key = |s: &str| orgamnesia_core::names::page_key(s, ignore_case);
+    let wanted = key(tag);
+    ctx.project.files.with(|files| files.iter()
+        .find(|f| key(&f.name) == wanted || f.aliases.iter().any(|a| key(a) == wanted))
+        .cloned())
+}
+
 /// The tags of the project, and the search of the pages and headlines by tag.
 #[component]
 pub fn TagsFrame() -> impl IntoView {
@@ -306,9 +319,21 @@ pub fn TagsFrame() -> impl IntoView {
                         }).collect_view();
                         return view! { <div>{items}</div> }.into_any();
                     }
+                    // The page named like the tag searched, first: tag and page are not the same thing
+                    let page = same_name_page(ctx).map(|f| {
+                        let name = f.name.clone();
+                        view! {
+                            <div class="backlink-item tag-hit tag-page list-item" role="button" tabindex="0"
+                                on:keydown=crate::a11y::list_item_keys
+                                on:click=move |_| open_page(name.clone(), Some(Goto::Focus))
+                            >
+                                <div class="tag-hit-page">{format!("{} « {} »", t("tag_same_page", lang), f.name)}</div>
+                            </div>
+                        }
+                    });
                     let list = hits.get();
                     if list.is_empty() {
-                        return view! { <p class="no-backlinks">{t("no_tag_hits", lang)}</p> }.into_any();
+                        return view! { <div>{page}<p class="no-backlinks">{t("no_tag_hits", lang)}</p></div> }.into_any();
                     }
                     let items = list.into_iter().map(|h| {
                         let (page, line) = (h.page.clone(), h.line);
@@ -325,7 +350,7 @@ pub fn TagsFrame() -> impl IntoView {
                             </div>
                         }
                     }).collect_view();
-                    view! { <div>{items}</div> }.into_any()
+                    view! { <div>{page}{items}</div> }.into_any()
                 }}
             </div>
         </div>

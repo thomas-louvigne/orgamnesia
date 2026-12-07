@@ -69,6 +69,10 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("no_tags",          Lang::Fr) => "Aucun tag. Ajoutez-en avec #+FILETAGS: :tag: ou * Titre :tag:",
         ("no_tag_hits",      Lang::En) => "Nothing matches",
         ("no_tag_hits",      Lang::Fr) => "Aucun résultat",
+        ("tag_same_page",    Lang::En) => "Page",
+        ("tag_same_page",    Lang::Fr) => "Page",
+        ("tag_page_template", Lang::En) => "This page is named like a tag. Apply the template “Tag”? ({n} pages point to it)",
+        ("tag_page_template", Lang::Fr) => "Cette page porte le nom d'un tag. Appliquer le modèle « Tag » ? ({n} pages pointent vers elle)",
         // Settings modal
         ("settings",         Lang::En) => "Settings",
         ("settings",         Lang::Fr) => "Paramètres",

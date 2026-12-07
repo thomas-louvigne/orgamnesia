@@ -54,6 +54,34 @@ pub fn focus_frame(ctx: crate::state::AppCtx, frame: orgamnesia_core::Frame) {
     if let Some(t) = target { let _ = t.focus(); }
 }
 
+/// Show in the tags frame the pages and headlines tagged `tag` (a click on a tag
+/// in the text): the frame flashes, the caret goes to its search with the tag
+/// selected. `false` when the frame is not in the window (hidden, zen mode).
+pub fn reveal_tag(ctx: crate::state::AppCtx, tag: String) -> bool {
+    use leptos::prelude::*;
+    let frame = orgamnesia_core::Frame::Tags;
+    if ctx.ui.zen.get_untracked() || !ctx.pref_untracked(|p| p.frame_shown(frame)) { return false; }
+    let Some(doc) = web_sys::window().and_then(|w| w.document()) else { return false };
+    let Ok(Some(el)) = doc.query_selector(&format!("[data-frame='{}']", frame.id())) else { return false };
+    ctx.show_tag(tag);
+    el.scroll_into_view();
+    // Restart the flash: the class off, a reflow, the class back
+    let _ = el.class_list().remove_1("tag-flash");
+    let _ = el.dyn_ref::<HtmlElement>().map(HtmlElement::offset_width);
+    let _ = el.class_list().add_1("tag-flash");
+    // Once the field shows the new search (and the click that led here is over)
+    crate::keybindings::after_ms(30, move || {
+        if let Ok(Some(input)) = el.query_selector(".tag-search:not(.tag-add) input")
+            && let Ok(input) = input.dyn_into::<web_sys::HtmlInputElement>()
+        {
+            let _ = input.focus();
+            input.select();
+        }
+        crate::keybindings::after_ms(1500, move || { let _ = el.class_list().remove_1("tag-flash"); });
+    });
+    true
+}
+
 /// Keys on an item of a list (pages, backlinks, tags…): Enter or Space opens it
 /// like a click, the arrows go to the item above or below.
 pub fn list_item_keys(e: KeyboardEvent) {

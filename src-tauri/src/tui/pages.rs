@@ -106,6 +106,34 @@ impl App {
         self.status = format!("folder {old} renamed {new}");
     }
 
+    /// The blocks of links of the page edited (`#+BEGIN: links`, made by the
+    /// template `Tag`) brought up to date: the pages pointing to it, or what
+    /// their tag search (`:tags "a+b"`) finds.
+    pub(super) fn refresh_links(&mut self) {
+        let Some(e) = self.editor.as_ref() else { return };
+        let (text, format, path) = (e.text(), e.format(), e.path.clone());
+        self.status = if !orgamnesia_core::templates::has_links(&text, format) {
+            "this page has no list of links (#+BEGIN: links)".into()
+        } else if let Some(new) = self.links_filled(&path, &text, format) {
+            let Some(e) = self.editor.as_mut() else { return };
+            e.put(0, text.chars().count(), &new);
+            "list of links updated".into()
+        } else {
+            "the list of links is up to date".into()
+        };
+    }
+
+    /// `text`, of the page `path`, with its blocks of links listing what they
+    /// list now; `None` when they are up to date (or there are none).
+    pub(super) fn links_filled(&self, path: &str, text: &str, format: Format) -> Option<String> {
+        let ic = self.prefs.case_insensitive_links;
+        let todo = self.prefs.todo();
+        orgamnesia_core::templates::refresh_links(text, format, |query| match query {
+            None => self.project.backlinks(path, ic),
+            Some(q) => self.project.tag_links(q, path, self.prefs.tags().org, todo.as_ref(), ic),
+        })
+    }
+
     /// A new page `Sans titre` (`Untitled` in English; `Sans titre 2`…) in the
     /// default format, edited, its name asked straight away (as F2 does).
     pub(super) fn new_untitled(&mut self) {

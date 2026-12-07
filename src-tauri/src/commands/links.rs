@@ -13,6 +13,14 @@ pub async fn get_backlinks(state: State<'_, AppState>, path: String) -> Cmd<Vec<
     state.with_project(|p| Ok(p.backlinks(&path, ignore_case)))
 }
 
+#[tauri::command]
+/// What a block of links `:tags "query"` of the page `path` lists: `Page`, `Page::*Titre`.
+pub async fn get_tag_links(state: State<'_, AppState>, path: String, query: String) -> Cmd<Vec<String>> {
+    let prefs = state.prefs();
+    let todo = prefs.todo();
+    state.with_project(|p| Ok(p.tag_links(&query, &path, prefs.tags().org, todo.as_ref(), prefs.case_insensitive_links)))
+}
+
 /// The places other pages name the page `path` without a link.
 #[tauri::command]
 pub async fn get_unlinked_mentions(state: State<'_, AppState>, path: String) -> Cmd<Vec<MentionHit>> {

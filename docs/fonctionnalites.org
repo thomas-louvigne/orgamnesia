@@ -126,16 +126,47 @@ les liens, les tags ou la recherche.
 - *Appliquer* : dans l'ouverture rapide, taper « modèle » propose « Modèle : Réunion »…
   (seuls ceux du format de la page ouverte). Sur une page vide, ou qui n'a que son titre,
   le modèle la remplace ; sinon une confirmation l'ajoute au curseur. Si la page contient
-  déjà un modèle (tous ses titres y sont), on choisit entre « Remplacer la page » et
-  « Ajouter au curseur ». Ctrl+Z annule.
+  déjà un modèle, on choisit entre « Remplacer la page » et « Ajouter au curseur ».
+  Ctrl+Z annule.
+- *Retenu* : un modèle qui prend toute la page y laisse son nom,
+  =#+TEMPLATE: Réunion= sous les mots-clés du haut (=template: Réunion= dans le front
+  matter Markdown). Emacs ignore ce mot-clé. La page « contient un modèle » quand elle
+  a cette ligne, ou sinon quand tous les titres du modèle y sont.
 - *Variables* : ={{title}}= (le nom de la page), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), et des formats à la Obsidian : ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[texte]= tel quel).
+  ={{liens}}= (ou ={{links}}=) : les pages qui pointent vers la page, un lien par
+  ligne, dans un bloc qu'on peut mettre à jour (voir plus bas).
+- *Bloc de liens* : ={{liens}}= devient
+  #+begin_example
+  ,#+BEGIN: links
+  - [[Page A]]
+  - [[Page B]]
+  ,#+END:
+  #+end_example
+  (entre =<!-- links -->= et =<!-- /links -->= en Markdown, invisibles une fois
+  rendus). C'est la forme d'un bloc dynamique d'org-mode. *Mettre à jour la liste
+  des liens* réécrit seulement ce qu'il y a entre ses deux lignes, avec les pages qui
+  pointent vers la page maintenant : clic droit sur le titre de la page (quand elle a
+  un bloc), clic droit sur la page dans la liste des pages, ou la liste des commandes
+  (=>= dans l'ouverture rapide ; pas de raccourci par défaut, on peut en donner un
+  dans Réglages > Raccourcis). Le reste de la page ne bouge pas. Une page sans bloc
+  le signale.
+- *Bloc d'une recherche de tags* : =#+BEGIN: links :tags "open-source+logiciel"=
+  (=<!-- links tags="open-source+logiciel" -->= en Markdown) liste à la
+  place ce que trouve la recherche, écrite comme dans le cadre des tags (=a+b= les
+  deux, =a-b= a mais pas b, =a|b= l'un ou l'autre ; un tiret dans un mot fait partie
+  du tag) : les pages dont les tags de page correspondent (=#+FILETAGS:=, =tags:=),
+  sinon leurs titres qui correspondent, en =[[Page::*Titre]]= (pas leurs sous-titres,
+  qui héritent des tags). La page qui contient le bloc n'y est pas. Une page peut
+  avoir plusieurs blocs ; la mise à jour les réécrit tous. Dans un modèle, les
+  variables sont remplies à l'application : =#+BEGIN: links :tags "{{title}}+logiciel"=
+  donne à chaque page de tag sa propre liste.
 - *Réglages > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
   × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
-  Personne, Lecture, Projet, en org-mode ou en Markdown selon le format par défaut, en
-  français ou en anglais selon la langue.
+  Personne, Lecture, Projet, Tag, en org-mode ou en Markdown selon le format par
+  défaut, en français ou en anglais selon la langue.
 
 ** Capture rapide
 Pour noter une idée sans quitter la page : « Capture rapide » (Ctrl+Alt+C en Classique,
@@ -429,8 +460,11 @@ abandonnée après 4 secondes. On peut garder Ctrl enfoncé pour la deuxième to
 - Par défaut, les liens ignorent la casse et les accents : =[[élody]]= mène à
   =Elody=.
 - « Insérer un lien » (Ctrl+L en Classique, Ctrl+C Ctrl+L en Emacs, comme
-  org-mode) demande sa cible (les pages sont proposées) et le texte affiché ; le
-  texte sélectionné devient ce texte. Sur un lien, il le modifie.
+  org-mode) demande sa cible et le texte affiché ; le texte sélectionné devient ce
+  texte. Sur un lien, il le modifie. Les pages qui correspondent à ce qui est tapé
+  sont listées sous le champ : =↑= / =↓= en choisissent une, =Entrée= met tout de
+  suite le lien dans la page, =Tab= met seulement son nom dans le champ (pour changer
+  le texte d'abord), =Échap= ferme la liste.
 
 ** Alias
 Une page peut répondre à d'autres noms : =#+ALIAS: Drake, Le dragon= (org-mode, sur
@@ -512,6 +546,16 @@ son premier renvoi. L'export les numérote et les regroupe en fin de page.
   sous-titres en héritent dans la recherche).
 - =:exemple:= dans le texte est aussi lu comme un tag.
 - Les tags sont des liens vers la page du même nom (désactivable).
+- Cliquer un tag (ou le suivre) liste les pages et les titres qu'il tague, dans le
+  cadre des tags : le cadre clignote, sa recherche contient le tag, sélectionné. La
+  page du même nom vient en tête. Sans le cadre des tags, le clic ouvre cette page.
+  Dans le terminal, la liste s'ouvre par-dessus la page.
+- Un tag et la page du même nom sont deux choses : la page peut décrire le tag. Une
+  nouvelle page qui porte le nom d'un tag propose le modèle =Tag= (celui du projet,
+  dans le dossier des modèles, sinon celui suggéré) : son titre, et sous « Pages
+  liées » le bloc des pages qui pointent vers elle (celles qui ont le tag, les
+  autres qui y mènent), tenu à jour par *Mettre à jour la liste des liens* (voir
+  « Modèles de page »).
 - Lettres, chiffres, =_ @ # %= et tirets (=:mon-tag:=) ; les tirets peuvent être
   désactivés dans les réglages, pour s'en tenir à ce qu'org-mode lit.
 
@@ -535,6 +579,69 @@ ceci à la configuration d'Emacs (=init.el=), vérifié avec org 9.8 :
 Les fichiers org déjà ouverts doivent être rouverts (ou =M-x org-mode= y être
 lancé). Les recherches de tags d'Emacs (=C-c a m=, =C-c \=) trouvent alors
 =mon-tag= par son nom.
+
+**** Blocs de liens dans Emacs
+Les blocs de liens (voir « Modèles de page ») sont des blocs dynamiques
+d'org-mode. Emacs les remplit aussi une fois
+[[file:emacs/orgamnesia-links.el][docs/emacs/orgamnesia-links.el]] chargé, dans =init.el= :
+
+#+begin_src emacs-lisp
+(load "~/chemin/vers/orgamnesia/docs/emacs/orgamnesia-links.el")
+#+end_src
+
+Ensuite =C-c C-x C-u=, le curseur sur une ligne =#+BEGIN: links=, met ce bloc à
+jour ; =C-u C-c C-x C-u= met à jour tous les blocs de la page
+(=org-update-all-dblocks=).
+
+Comment : sur =C-c C-x C-u=, org-mode lit le nom après =#+BEGIN:= (=links=) et ses
+paramètres (=:tags "…"=), vide le bloc, et appelle avec eux la fonction
+=org-dblock-write:links=, qui écrit les lignes. Cette fonction :
+- trouve le projet : le dossier =pages/= au-dessus de la page (sinon le dossier de
+  la page), ses fichiers =.org= et ceux de =journals/=, sauf =templates/= et les
+  dossiers cachés ;
+- sans =:tags= : les pages qui ont un lien vers celle-ci (=[[nom]]=, =[[nom::…]]=,
+  =[[dossier/nom]]=) ou son nom en tag (=:nom:=, =#nom=) ;
+- avec =:tags= : pour chaque page, le filtre de tags d'org-mode lui-même, d'abord
+  sur ses =#+FILETAGS:=, sinon sur ses titres (=org-map-entries=), en sautant les
+  sous-titres d'un titre trouvé ;
+- nomme les pages comme Orgamnesia (=Outils/Bureautique= pour une page dans un
+  dossier) et les trie pareil : les deux écrivent la même liste.
+
+Exemple : le projet contient
+#+begin_example
+pages/open-source.org        la page du tag
+pages/Firefox.org            ,#+FILETAGS: :open-source:logiciel:
+pages/Outils/Bureautique.org ,* TODO LibreOffice :open-source:logiciel:
+                             ,** Installation
+                             ,* Licences :open-source:
+pages/Notes.org              voir [[open-source]]
+pages/Photoshop.org          ,* x :logiciel:
+#+end_example
+Dans =open-source.org=, =C-u C-c C-x C-u= donne
+#+begin_example
+,* Pages liées
+,#+BEGIN: links
+- [[Firefox]]
+- [[Notes]]
+- [[Outils/Bureautique]]
+,#+END:
+
+,* Logiciels
+,#+BEGIN: links :tags "open-source+logiciel"
+- [[Firefox]]
+- [[Outils/Bureautique::*LibreOffice]]
+,#+END:
+#+end_example
+=Firefox= correspond par ses tags de page ; dans =Bureautique=, seul le titre
+=LibreOffice= a les deux tags (=Installation= en hérite, il est sous =LibreOffice= ;
+il manque =logiciel= à =Licences=) ; il manque =open-source= à =Photoshop=. =Notes=
+a seulement un lien vers la page.
+
+Différences : org-mode lit un tiret comme « sans » (=a-b=), alors un tag avec un
+tiret au milieu lui est donné en ={^open-source$}= ; les tirets dans les tags
+de titre demandent le réglage ci-dessus. Emacs n'ignore pas les accents dans les
+tags (=idee= ne trouve pas =:idée:=), et ne lit que les pages org-mode (pas les
+pages Markdown).
 
 ** Recherche de tags
 Dans le cadre des tags, avec la syntaxe d'org-mode :
@@ -704,7 +811,8 @@ les lit avec GStreamer : ses plugins pour le format doivent être installés.
 
 ** Onglets
 Chaque volet a ses onglets. Clic pour activer, double-clic pour renommer la page,
-clic droit pour renommer, exporter en PDF ou en HTML, ou supprimer, =×= pour fermer.
+clic droit pour créer une page, renommer, exporter en PDF ou en HTML, ou supprimer,
+=×= pour fermer. Clic droit sur la barre à côté des onglets : une nouvelle page.
 
 ** Deux volets
 Comme les fenêtres d'Emacs : séparer l'éditeur côte à côte ou l'un au-dessus de
@@ -1390,13 +1498,21 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
   page », « rename folder », « delete folder » demandent leur dossier en bas, =Tab= le complète.
 - Modèles : « template Réunion » dans l'ouverture rapide l'applique ; « edit template », « new
   template » et « add suggested templates » aussi. Capture rapide : même raccourci que la fenêtre.
+  Une nouvelle page qui porte le nom d'un tag demande s'il faut appliquer le modèle
+  =Tag= (=y=).
+- Tags : suivre un tag (=open_link=, =Ctrl+clic=) liste par-dessus la page ce qu'il
+  tague, la page du même nom en tête. « refresh_links » dans la liste des commandes
+  met à jour le bloc de liens de la page ; un clic droit dans une page qui en a un le
+  propose aussi.
+- Insérer un lien : l'invite « Link to: » complète la page avec =Tab= ; =Entrée= met
+  le lien dans la page.
 - Souris : un clic place le curseur ou choisit une page, =Ctrl+clic= suit un lien, la
   bordure de la liste se déplace. Un clic droit dans la page propose gras, italique,
   souligné et barré pour la zone (=C-SPC=), et citation ou commentaire pour ses lignes ou la ligne
   cliquée, écrits comme le veut le format de la page (org-mode ou Markdown).
 - Le titre de chaque fenêtre est le =#+TITLE:= de la page (=title:= en Markdown).
 - Avec plusieurs pages ouvertes, leurs noms sont dans une barre au-dessus de la page ;
-  un clic en ouvre une. La page, les popups et les listes ont une barre de défilement
+  un clic en ouvre une, un clic droit propose une nouvelle page. La page, les popups et les listes ont une barre de défilement
   quand ils dépassent de l'écran.
 - Les images (une ligne qui n'est qu'un lien vers un fichier image, comme dans la
   fenêtre) sont dessinées sous leur lien quand la page est lue, pas pendant l'édition :

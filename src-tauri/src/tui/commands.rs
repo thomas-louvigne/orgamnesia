@@ -86,7 +86,7 @@ pub(super) enum Then {
     DeleteFolderSure(String),
     /// This template (filled) on a page already written: added at the cursor (`y`,
     /// `a`), or put in the page's place (`r`, when it holds a template already).
-    ApplyTemplate { text: String, replace: bool },
+    ApplyTemplate { name: String, text: String, replace: bool },
     /// The JSON settings files of older versions deleted (`y`), or kept for good.
     RemoveJson(Vec<crate::config_files::File>, Box<crate::settings::Settings>),
     /// One of the projects, by its number.
@@ -104,6 +104,26 @@ pub(super) enum Then {
 pub(super) const NOT_HERE: &[&str] = &["export_pdf", "export_html", "spell_next"];
 
 impl App {
+    /// A new page named like a tag (being edited): offer the template `Tag` (the
+    /// project's, else the suggested one), its `{{links}}` the pages pointing to it.
+    pub(super) fn offer_tag_template(&mut self, page: &orgamnesia_core::FileEntry) {
+        use orgamnesia_core::templates::{self, TAG_TEMPLATE};
+        let ic = self.prefs.case_insensitive_links;
+        let key = |s: &str| orgamnesia_core::names::page_key(s, ic);
+        let title = page.name.rsplit('/').next().unwrap_or(&page.name);
+        if !self.project.tags(self.prefs.tags().org).iter().any(|t| key(&t.name) == key(title)) { return; }
+        let format = Format::of_page(&page.path);
+        let text = self.project.templates().into_iter()
+            .find(|t| t.name == TAG_TEMPLATE && Format::of_page(&t.path) == format)
+            .and_then(|t| self.project.read(&t.path).ok())
+            .unwrap_or_else(|| templates::tag_template(&self.prefs.lang, format).to_string());
+        let names = self.project.backlinks(&page.path, ic);
+        let text = templates::with_links(&templates::fill(&text, title, crate::tui::quick::now()), &names, format);
+        let text = self.links_filled(&page.path, &text, format).unwrap_or(text);
+        let label = format!("Named like a tag: apply the template “Tag”? ({} pages point to it) (y/n) ", names.len());
+        self.ask(&label, "", Then::ApplyTemplate { name: TAG_TEMPLATE.into(), text, replace: false });
+    }
+
     pub(super) fn ask(&mut self, label: &str, input: &str, then: Then) {
         self.mode = Mode::Prompt(Prompt { label: label.to_string(), input: input.to_string(), then, choices: vec![], choice: 0 });
     }
@@ -189,13 +209,13 @@ impl App {
             Then::NewPage(name) => {
                 let format = match input.to_lowercase().as_str() { "md" | "markdown" => Format::Markdown, _ => Format::Org };
                 match self.project.create(&name, Some(format), self.prefs.tags()) {
-                    Ok(page) => { self.folders_changed(); self.edit(&page.path) }
+                    Ok(page) => { self.folders_changed(); self.edit(&page.path); self.offer_tag_template(&page) }
                     Err(e) => self.status = e.to_string(),
                 }
             }
-            Then::ApplyTemplate { text, replace } => match input.to_lowercase().as_str() {
-                "r" if replace => self.put_template(&text, true),
-                "y" | "o" | "yes" | "oui" | "a" => self.put_template(&text, false),
+            Then::ApplyTemplate { name, text, replace } => match input.to_lowercase().as_str() {
+                "r" if replace => self.put_template(&name, &text, true),
+                "y" | "o" | "yes" | "oui" | "a" => self.put_template(&name, &text, false),
                 _ => {}
             },
             Then::NewFolder if !input.is_empty() => match self.project.create_folder(&input) {
@@ -289,6 +309,7 @@ impl App {
             "todo_filter" => self.ask("TODOs shown (open, done, all, dated, undated or a keyword; then tags +a-b): ", &self.todo_filter.clone(), Then::TodoFilter),
             "replace" if editing => self.ask("Replace: ", "", Then::ReplaceFrom),
             "spell_check" if editing => self.spell_check(),
+            "refresh_links" if editing => self.refresh_links(),
             "add_tag" => self.ask("Tag: ", "", Then::AddTag),
             "project_search" => self.ask("Search the project: ", "", Then::ProjectSearch),
             "project_replace" => self.ask("Replace in the project: ", "", Then::ProjectReplaceFrom),

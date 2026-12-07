@@ -47,7 +47,7 @@ fn do_open(ctx: AppCtx, item: QuickItem) {
             }
         }
         QuickItem::File(file) => actions::open_file(ctx, file, Some(Goto::Focus)),
-        QuickItem::Tag(tag) => ctx.show_tag(tag),
+        QuickItem::Tag(tag) => { if !crate::a11y::reveal_tag(ctx, tag.clone()) { ctx.show_tag(tag); } }
         QuickItem::Create { name } => actions::create_and_open_page(ctx, name),
         // The shortcut recalled first: a message of the action itself then takes the status bar
         QuickItem::Command { action, .. } => {
@@ -68,10 +68,16 @@ fn do_open(ctx: AppCtx, item: QuickItem) {
                             hour: now.get_hours(), minute: now.get_minutes(),
                         };
                         let text = orgamnesia_core::templates::fill(&text, &tab.name, now);
+                        // Its blocks of links (`#+BEGIN: links :tags …`) filled
+                        let format = Format::of_page(&tab.path);
+                        let text = crate::actions::links_filled(&tab.path, &text, format).await.ok().flatten().unwrap_or(text);
                         let page = tab.content.get_untracked();
                         let path = tab.path.clone();
+                        // Over the whole page, the page remembers the template (`#+TEMPLATE:`)
+                        let marked = orgamnesia_core::templates::mark(&text, &file.name, Format::of_page(&path));
                         let apply = move |whole: bool| {
-                            let (path, text) = (path.clone(), text.clone());
+                            let path = path.clone();
+                            let text = if whole { marked.clone() } else { text.clone() };
                             move || ctx.work.goto.set(Some((path.clone(), Goto::Insert { text: text.clone(), whole })))
                         };
                         if orgamnesia_core::templates::replaces(&page) { return apply(true)(); }

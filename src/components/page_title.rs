@@ -22,6 +22,10 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
     let title_path = tab.path.clone();
     let title = Memo::new(move |_| content.with(|c| orgamnesia_core::Format::of_page(&title_path).title(c)));
     let fixed = crate::preferences::config_file(&tab.path).is_some();
+    // A page with a block of links (template Tag): the menu brings it up to date
+    let refresh_path = tab.path.clone();
+    let links_path = tab.path.clone();
+    let has_links = Memo::new(move |_| content.with(|c| orgamnesia_core::templates::has_links(c, orgamnesia_core::Format::of_page(&links_path))));
 
     let menu = RwSignal::new(None::<(i32, i32)>);
     let editing = RwSignal::new(None::<EditMode>);
@@ -156,6 +160,14 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
                                 t("add_title_tag", lang())
                             }}
                         </button>
+                        {has_links.get().then(|| {
+                            let path = refresh_path.clone();
+                            view! {
+                                <button class="ctx-menu-item" on:click=move |_| { menu.set(None); actions::refresh_links(ctx, path.clone()); }>
+                                    {move || t("shortcut_refresh_links", lang())}
+                                </button>
+                            }
+                        })}
                     </div>
                 }
             })}

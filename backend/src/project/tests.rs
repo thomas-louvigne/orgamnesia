@@ -380,3 +380,17 @@ fn refresh_sees_outside_changes_only() {
     assert_eq!(p.search_tags("projet", OrgTags::default()).len(), 1);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn tag_links_list_pages_then_headlines() {
+    let (dir, p) = project("tag-links", &[
+        ("open-source", "#+FILETAGS: :open-source:logiciel:\n"),
+        ("Firefox", "#+FILETAGS: :open-source:logiciel:\n* Usage\n"),
+        ("Bureautique", "* TODO LibreOffice :open-source:logiciel:\n** Installation\n* Licences :open-source:\n"),
+        ("Rien", "* x :logiciel:\n"),
+    ]);
+    let todo = TodoKeywords::parse("TODO | DONE");
+    let links = p.tag_links("open-source+logiciel", &path_of(&p, "open-source"), OrgTags::default(), Some(&todo), true);
+    assert_eq!(links, vec!["Bureautique::*LibreOffice", "Firefox"]);
+    std::fs::remove_dir_all(dir).unwrap();
+}

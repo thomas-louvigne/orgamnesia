@@ -60,6 +60,38 @@ use super::*;
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.popup().unwrap().title.contains("projet"));
         press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        // Following a tag in the text lists what it tags, the page of its name first
+        std::fs::write(dir.join("pages/projet.org"), "* Projet").unwrap();
+        app.project = Project::open(&crate::slash(&dir), app.prefs.tags(), app.prefs.formats(), &app.prefs.journal_folder, &app.prefs.templates_folder).unwrap();
+        app.edit(&a);
+        app.editor.as_mut().unwrap().cursor = 16;
+        app.follow_at_cursor();
+        assert_eq!(app.popup().unwrap().lines, ["Page « projet »", "A › TODO Faire"]);
+        assert_eq!(app.editor.as_ref().unwrap().path, a);
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        std::fs::remove_file(dir.join("pages/projet.org")).unwrap();
+        app.project = Project::open(&crate::slash(&dir), app.prefs.tags(), app.prefs.formats(), &app.prefs.journal_folder, &app.prefs.templates_folder).unwrap();
+        // A new page named like a tag: the template Tag, on yes, with links to the pages pointing to it
+        app.open_or_create("projet".into());
+        press(&mut app, KeyCode::Char('y'), KeyModifiers::NONE);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        assert_eq!(app.editor.as_ref().unwrap().text(), "#+TITLE: projet\n#+TEMPLATE: Tag\n\n* Pages liées\n#+BEGIN: links\n- [[A]]\n#+END:\n");
+        // Another page tagged so: the list brought up to date (palette command)
+        std::fs::write(dir.join("pages/C.org"), "#+FILETAGS: :projet:\n").unwrap();
+        app.project = Project::open(&crate::slash(&dir), app.prefs.tags(), app.prefs.formats(), &app.prefs.journal_folder, &app.prefs.templates_folder).unwrap();
+        app.command("refresh_links");
+        assert!(app.editor.as_ref().unwrap().text().ends_with("#+BEGIN: links\n- [[A]]\n- [[C]]\n#+END:\n"), "{}", app.editor.as_ref().unwrap().text());
+        // A block with a tag search: the pages tagged so, else their headlines
+        let e = app.editor.as_mut().unwrap();
+        let end = e.text().chars().count();
+        e.put(end, end, "#+BEGIN: links :tags \"projet\"\n#+END:\n");
+        app.command("refresh_links");
+        assert!(app.editor.as_ref().unwrap().text().ends_with(":tags \"projet\"\n- [[A::*Faire]]\n- [[C]]\n#+END:\n"), "{}", app.editor.as_ref().unwrap().text());
+        std::fs::remove_file(dir.join("pages/C.org")).unwrap();
+        app.editor.as_mut().unwrap().dirty = false;
+        let projet = app.editor.as_ref().unwrap().path.clone();
+        app.edit(&a);
+        app.delete_page(&projet);
         // The pages not created (the tag :projet: is a link too), the pages linking here
         let broken = app.frame_items(orgamnesia_core::Frame::Broken).1;
         assert!(broken.iter().any(|(l, _)| l.starts_with("Rien")), "{broken:?}");
