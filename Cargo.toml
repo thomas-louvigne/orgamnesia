@@ -1,6 +1,12 @@
+# One workspace, one Cargo.lock, one target/: the interface (this package, built
+# by Trunk), the core, the backend and the Tauri app. At the root, `cargo` builds
+# the interface alone; `-p <package>` or `cd <folder>` picks another one.
+[workspace]
+members = ["core", "backend", "src-tauri"]
+
 [package]
 name = "orgamnesia-ui"
-version = "1.13.0"
+version = "1.13.1"
 edition = "2024"
 license = "GPL-3.0-or-later"
 

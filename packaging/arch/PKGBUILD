@@ -30,7 +30,6 @@ prepare() {
   cd "$_pkgname"
   export RUSTUP_TOOLCHAIN=stable
   cargo fetch --locked
-  cargo fetch --locked --manifest-path src-tauri/Cargo.toml
 }
 
 build() {
@@ -49,7 +48,7 @@ build() {
 
 package() {
   cd "$_pkgname"
-  install -Dm755 src-tauri/target/release/$_pkgname "$pkgdir/usr/bin/$_pkgname"
+  install -Dm755 target/release/$_pkgname "$pkgdir/usr/bin/$_pkgname"
   install -Dm644 "$srcdir/$_pkgname.desktop" "$pkgdir/usr/share/applications/$_pkgname.desktop"
 
   local size

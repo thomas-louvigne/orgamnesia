@@ -20,8 +20,8 @@ docker run --rm --network host \
         rustup target add x86_64-pc-windows-msvc >/dev/null
         rustc --version
         mkdir /work
-        tar -C /repo --exclude=./target --exclude=./src-tauri/target --exclude=./dist --exclude=./.git -cf - . | tar -C /work -xf -
+        tar -C /repo --exclude=./target --exclude=./dist --exclude=./.git -cf - . | tar -C /work -xf -
         mkdir -p /work/dist /work/src-tauri/windows-tools/mingit /work/src-tauri/windows-tools/dictionaries  # bundled by the installer; clippy only needs them to exist
-        cd /work/src-tauri
-        cargo xwin clippy --workspace --all-targets --target x86_64-pc-windows-msvc
+        cd /work
+        cargo xwin clippy -p orgamnesia -p orgamnesia-backend --all-targets --target x86_64-pc-windows-msvc
     '

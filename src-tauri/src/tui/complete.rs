@@ -71,7 +71,7 @@ impl App {
                 let files: Vec<String> = self.project.files().iter().map(|f| file_name(&f.path).to_string()).collect();
                 complete_page(&files, &orgamnesia_core::links::percent_decode(&prefix), None, MAX)
             }
-            Kind::OrgTag => complete_page(&self.tag_names(), &prefix, None, MAX),
+            Kind::OrgTag | Kind::QueryTag => complete_page(&self.tag_names(), &prefix, None, MAX),
             Kind::Hashtag => complete_page(&self.link_names(), &prefix, Some(tags.hashtags), MAX),
             _ => complete_page(&self.link_names(), &prefix, None, MAX),
         };

@@ -176,6 +176,13 @@ use super::*;
         assert_eq!(app.editor.as_ref().unwrap().cursor, at - 3);
         press(&mut app, KeyCode::Right, KeyModifiers::CONTROL);
         assert_eq!(app.editor.as_ref().unwrap().cursor, at);
+        // The tag search of a block of links: the tags of the project
+        press(&mut app, KeyCode::End, KeyModifiers::NONE);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        typed(&mut app, "#+BEGIN: links :tags \"rust+pro");
+        assert_eq!(app.suggest().map(|s| s.items.clone()), Some(vec!["projet".to_string()]));
+        press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
+        assert!(app.editor.as_ref().unwrap().text().ends_with(":tags \"rust+projet\""), "{}", app.editor.as_ref().unwrap().text());
         // The tag line: Tab completes with the tags of the project
         app.command("add_tag");
         app.prompt_mut().unwrap().input = "pro".into();

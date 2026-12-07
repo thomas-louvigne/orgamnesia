@@ -32,7 +32,8 @@ cargo test -q --lib
 
 step "Backend (Tauri)"
 mkdir -p dist  # Tauri only needs the interface's folder to exist
-(cd src-tauri && cargo clippy --workspace --all-targets && cargo test -q --workspace)
+cargo clippy -p orgamnesia -p orgamnesia-backend --all-targets
+cargo test -q -p orgamnesia -p orgamnesia-backend
 
 if [[ "${1:-}" == "--windows" ]]; then
     step "Backend for Windows (cargo-xwin in Docker)"

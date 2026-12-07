@@ -146,7 +146,8 @@ tags nor the search.
 - *Block of a tag search*: =#+BEGIN: links :tags "open-source+software"=
   (=<!-- links tags="open-source+software" -->= in Markdown) lists instead
   what the search finds, written as in the tags frame (=a+b= both, =a-b= a but not
-  b, =a|b= one or the other; a dash inside a word belongs to the tag): the pages
+  b, =a|b= one or the other; a dash inside a word belongs to the tag; the tags of
+  the project are offered as they are typed, in the terminal too): the pages
   whose page tags match (=#+FILETAGS:=, =tags:=), else their headlines that match,
   as =[[Page::*Headline]]= (not their sub-headlines, which inherit the tags). The
   page holding the block is left out. A page can hold several blocks; updating

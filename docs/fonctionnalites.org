@@ -156,7 +156,8 @@ les liens, les tags ou la recherche.
   (=<!-- links tags="open-source+logiciel" -->= en Markdown) liste à la
   place ce que trouve la recherche, écrite comme dans le cadre des tags (=a+b= les
   deux, =a-b= a mais pas b, =a|b= l'un ou l'autre ; un tiret dans un mot fait partie
-  du tag) : les pages dont les tags de page correspondent (=#+FILETAGS:=, =tags:=),
+  du tag ; les tags du projet sont proposés pendant la frappe, aussi dans le
+  terminal) : les pages dont les tags de page correspondent (=#+FILETAGS:=, =tags:=),
   sinon leurs titres qui correspondent, en =[[Page::*Titre]]= (pas leurs sous-titres,
   qui héritent des tags). La page qui contient le bloc n'y est pas. Une page peut
   avoir plusieurs blocs ; la mise à jour les réécrit tous. Dans un modèle, les

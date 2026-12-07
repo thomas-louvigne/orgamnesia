@@ -108,6 +108,31 @@ fn block_start(line: &str, format: Format) -> Option<Option<String>> {
     Some((!value.is_empty()).then(|| value.to_string()))
 }
 
+/// The tag being typed at `caret` in the tag search of a block of links
+/// (`#+BEGIN: links :tags "open-source+lo`, `<!-- links tags="a|b`), either
+/// format: where it starts and what is typed of it (possibly nothing). It follows
+/// `"`, `=`, `+`, `|`, `&`, a space or a `-` excluding it; a `-` inside a word is
+/// part of the tag when tags may hold dashes, as the search reads it.
+pub fn query_tag_prefix(chars: &[char], caret: usize, org: crate::OrgTags) -> Option<(usize, String)> {
+    if chars.get(caret).is_some_and(|&c| org.is_tag_char(c)) { return None; }
+    let ls = crate::org::line_start(chars, caret);
+    let before = chars[ls..caret].iter().collect::<String>().to_lowercase();
+    fn after_links(s: &str) -> Option<&str> {
+        s.strip_prefix("links").filter(|r| r.starts_with(char::is_whitespace)).map(str::trim_start)
+    }
+    let t = before.trim_start();
+    let value = match t.strip_prefix("#+begin:") {
+        Some(rest) => after_links(rest.trim_start())?.strip_prefix(":tags")?,
+        None => after_links(t.strip_prefix("<!--")?.trim_start())?.strip_prefix("tags")?,
+    };
+    // Into the value, not past its closing quote
+    if !value.starts_with([' ', '\t', '=', '"']) || value.matches('"').count() > 1 || value.contains("-->") { return None; }
+    let mut start = caret;
+    while start > ls && org.is_tag_char(chars[start - 1]) { start -= 1; }
+    while start < caret && chars[start] == '-' { start += 1; }
+    Some((start, chars[start..caret].iter().collect()))
+}
+
 /// `text` with each of its blocks of links listing what `list` gives for its tag
 /// search (`None`: the pages pointing to the page); `None` when it holds no block,
 /// or they are up to date.
@@ -128,6 +153,24 @@ pub fn refresh_links(text: &str, format: Format, list: impl Fn(Option<&str>) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tags_typed_in_the_search_of_a_block() {
+        let dashes = crate::OrgTags { links: true, dashes: true };
+        let at = |s: &str, org| query_tag_prefix(&s.chars().collect::<Vec<_>>(), s.chars().count(), org);
+        assert_eq!(at("#+BEGIN: links :tags \"open-source+lo", dashes), Some((34, "lo".into())));
+        assert_eq!(at("#+begin: links :tags \"open-so", dashes), Some((22, "open-so".into())));
+        assert_eq!(at("#+BEGIN: links :tags a|-pri", dashes), Some((24, "pri".into())));
+        assert_eq!(at("#+BEGIN: links :tags \"", dashes), Some((22, String::new())));
+        assert_eq!(at("x\n<!-- links tags=\"a+b", dashes), Some((21, "b".into())));
+        // `a-b` excludes `b` when tags hold no dash
+        assert_eq!(at("#+BEGIN: links :tags a-b", crate::OrgTags { links: true, dashes: false }), Some((23, "b".into())));
+        // Not in the value, nor past it, nor elsewhere
+        assert_eq!(at("#+BEGIN: links :ta", dashes), None);
+        assert_eq!(at("#+BEGIN: links :tags \"a\" x", dashes), None);
+        assert_eq!(at("#+BEGIN: linksx :tags a", dashes), None);
+        assert_eq!(at("texte :tags a", dashes), None);
+    }
 
     #[test]
     fn mark_and_read_the_template() {

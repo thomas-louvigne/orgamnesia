@@ -11,7 +11,7 @@ A notes app (org-mode and Markdown pages, links, agenda, git) in Rust: a window
   **New logic goes here first**, with its unit tests.
 - `backend/`: the open `Project` (pages in memory, backlinks, rename, search,
   git, spell, tags) without Tauri. `project.rs` holds the struct and the page I/O;
-  `project/` the rest by theme (`queries`, `rename`, `trash`, `search`, `tests`…). Tested with `cargo test --workspace` from `src-tauri`.
+  `project/` the rest by theme (`queries`, `rename`, `trash`, `search`, `tests`…). Tested with `cargo test -p orgamnesia-backend`.
 - `src-tauri/src/commands/`: thin Tauri commands over `backend` (register new
   ones in `src-tauri/src/main.rs`, `generate_handler!`).
 - `src-tauri/src/tui/`: the terminal interface. Actions in `input.rs`
@@ -38,7 +38,8 @@ nearing it is split by theme before anything is added: a child module
 
 - `src/i18n/*.rs`: the texts, one `("key", Lang::En|Fr) => "…"` line per
   language, by theme. Grep the key; add new keys as a pair of lines next to a related one.
-- Do not read `target/`, `dist/`, the `Cargo.lock` files.
+- One Cargo workspace at the root (interface, `core`, `backend`, `src-tauri`):
+  one `Cargo.lock`, one `target/`. Do not read `target/`, `dist/`, `Cargo.lock`.
 
 ## A new feature
 

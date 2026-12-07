@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A new version, everywhere it is written: the four Cargo.toml, both Cargo.lock,
+# A new version, everywhere it is written: the four Cargo.toml, Cargo.lock,
 # tauri.conf.json, the AUR PKGBUILD (pkgrel back to 1) and its .SRCINFO (made in
 # the archlinux Docker image when makepkg is missing), the example of aur.org, and
 # an empty `* X.Y.Z` section in both changelogs (the notes are written by hand).
@@ -22,9 +22,8 @@ sed -i "0,/\"version\": \".*\"/s//\"version\": \"$v\"/" src-tauri/tauri.conf.jso
 sed -i "s/^pkgver=.*/pkgver=$v/; s/^pkgrel=.*/pkgrel=1/" packaging/arch-release/PKGBUILD
 sed -i "s/git commit -m \"orgamnesia [0-9.]*\"/git commit -m \"orgamnesia $v\"/" packaging/arch-release/aur.org
 
-# Only the workspace's own packages change in the lockfiles
+# Only the workspace's own packages change in the lockfile
 cargo update --workspace --offline -q
-(cd src-tauri && cargo update --workspace --offline -q)
 
 # An empty section before the newest one, unless there already is one
 for f in changelog.org changelog.fr.org; do

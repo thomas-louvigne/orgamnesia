@@ -4,6 +4,10 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 1.13.1
+- Blocs de liens : les tags du projet sont proposés pendant la frappe de la recherche de tags (#+BEGIN: links :tags "open-source+lo…, <!-- links tags="… en Markdown), aussi dans le terminal.
+- Compilation : un seul workspace Cargo pour tout le projet (un seul Cargo.lock, un seul dossier target) ; quelques dépendances reçoivent de petites corrections.
+
 * 1.13.0
 - Images d'Obsidian dans les pages Markdown : ![[photo.png]], ![[photo.png|300]], ![[photo.png|300x200]] et ![texte|300](photo.png) s'affichent. Une image nommée seule qui n'est pas à côté de la page est cherchée dans tout le projet, comme le fait Obsidian. Paramètres › Affichage › « Taille d'une image redimensionnée » a un nouveau choix, Obsidian : une image redimensionnée, et une image ajoutée à une page Markdown, s'écrivent alors ainsi.
 - Markdown : les #tags s'affichent comme des liens, comme en org-mode. Ce qui est dans un bloc de code (```) ou dans l'en-tête n'est plus lu comme des titres, des dates d'agenda, des TODO, des tags ou des mots à corriger : le « # commentaire » d'un script shell reste du code.

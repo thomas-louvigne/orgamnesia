@@ -4,6 +4,10 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.13.1
+- Blocks of links: the tags of the project are offered while the tag search is typed (#+BEGIN: links :tags "open-source+lo…, <!-- links tags="… in Markdown), in the terminal too.
+- Building: one Cargo workspace for the whole project (one Cargo.lock, one target folder); some dependencies get small fixes.
+
 * 1.13.0
 - Obsidian images in Markdown pages: ![[photo.png]], ![[photo.png|300]], ![[photo.png|300x200]] and ![text|300](photo.png) are shown. An image named alone that is not beside the page is looked for in the whole project, as Obsidian does. Settings › Display › "Size of a resized image" has a new choice, Obsidian: a resized image, and an image added to a Markdown page, are then written that way.
 - Markdown: #tags are drawn as links, as in org-mode. What is in a code block (```) or in the front matter is no longer read as headlines, agenda dates, TODOs, tags or words to spell-check: a "# comment" of a shell script stays code.

@@ -1,10 +1,6 @@
-[workspace]
-# The backend without Tauri, tested with `cargo test --workspace`
-members = ["../backend"]
-
 [package]
 name = "orgamnesia"
-version = "1.13.0"
+version = "1.13.1"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
