@@ -187,6 +187,7 @@ pub fn PagesFrame() -> impl IntoView {
                         let path_e = file.path.clone();
                         let file_open = file.clone();
                         let file_menu = file.clone();
+                        let file_del = file.clone();
                         let file_drag = file.clone();
                         let page_folder = actions::folder_of(&file.name).to_string();
                         view! {
@@ -198,7 +199,15 @@ pub fn PagesFrame() -> impl IntoView {
                                 role="button"
                                 tabindex="0"
                                 aria-current=move || (active_path.get().as_deref() == Some(path_c.as_str())).then_some("page")
-                                on:keydown=crate::a11y::list_item_keys
+                                on:keydown=move |e: web_sys::KeyboardEvent| {
+                                    // Delete on the page chosen (not in its rename field): to the trash, asked first
+                                    let delete = matches!(ctx.keybindings.with_untracked(|kb| crate::keybindings::resolve(kb, &e)),
+                                        crate::keybindings::Resolution::Action(crate::keybindings::Scope::App, id) if id == "delete_page");
+                                    if delete && e.target() == e.current_target() && renaming.get_untracked().is_none() {
+                                        e.prevent_default();
+                                        actions::delete_page(ctx, file_del.clone());
+                                    } else { crate::a11y::list_item_keys(e) }
+                                }
                                 on:mousedown=move |e: web_sys::MouseEvent| {
                                     if e.button() == 0 && renaming.get_untracked().is_none() && !ctx.project.preference.get_untracked() {
                                         drag_at.set(None);

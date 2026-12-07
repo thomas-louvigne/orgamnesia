@@ -109,7 +109,7 @@ use super::*;
         app.edit(&format!("{}/pages/B.org", app.project.path));
         // F2: B renamed C, the link in A follows
         press(&mut app, KeyCode::F(2), KeyModifiers::NONE);
-        app.prompt_mut().unwrap().input = "C".into();
+        app.prompt_mut().unwrap().set_input("C");
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.editor.as_ref().unwrap().path.ends_with("C.org"));
         assert!(std::fs::read_to_string(&a).unwrap().contains("[[C]]"));
@@ -185,9 +185,9 @@ use super::*;
         assert!(app.editor.as_ref().unwrap().text().ends_with(":tags \"rust+projet\""), "{}", app.editor.as_ref().unwrap().text());
         // The tag line: Tab completes with the tags of the project
         app.command("add_tag");
-        app.prompt_mut().unwrap().input = "pro".into();
+        app.prompt_mut().unwrap().set_input("pro");
         press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
-        assert_eq!(app.prompt().unwrap().input, "projet");
+        assert_eq!(app.prompt().unwrap().input(), "projet");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -351,4 +351,12 @@ fn an_image_is_drawn_under_its_link_when_the_page_is_read() {
     assert!(row(a.y + 2).contains("red.png") && red(a.y + 3), "{}", row(a.y + 3));
     assert!(!row(a.y + 4).contains("after"));
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_answers_of_a_question_coloured() {
+        let coloured = |q: &str| answers(q).into_iter().filter(|s| s.style.fg.is_some()).map(|s| (s.content.to_string(), s.style.fg)).collect::<Vec<_>>();
+        let (y, n) = (("y".to_string(), Some(ratatui::style::Color::Green)), ("n".to_string(), Some(ratatui::style::Color::Red)));
+        assert_eq!(coloured("Delete “n”? (y/n) "), [y.clone(), n.clone()]);
+        assert_eq!(coloured("Replace? (y/Space: yes, n: no, !: all)"), [y, n]);
 }

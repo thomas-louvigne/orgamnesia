@@ -194,3 +194,28 @@ fn the_wheel_moves_the_view() {
     e.scroll(-3, 10);
     assert_eq!(e.top, 0);
 }
+
+#[test]
+fn a_quote_leaves_no_selection_bold_keeps_it() {
+    let mut e = ed("un deux", 0);
+    e.action("set_mark", 10, None);
+    e.action("forward_word", 10, None);
+    e.action("bold", 10, None);
+    assert!(e.region().is_some());
+    e.action("quote", 10, None);
+    assert!(e.text().contains("#+begin_quote") || e.text().contains("#+BEGIN_QUOTE"), "{}", e.text());
+    assert_eq!(e.region(), None);
+}
+
+#[test]
+fn delete_and_backspace_take_the_whole_region() {
+    let mut e = ed("un deux trois", 3);
+    e.action("set_mark", 10, None);
+    e.action("forward_word", 10, None);
+    e.action("delete_char_forward", 10, None);
+    assert_eq!(e.text(), "un  trois");
+    e.action("set_mark", 10, None);
+    e.action("forward_word", 10, None);
+    e.backspace();
+    assert_eq!(e.text(), "un ");
+}

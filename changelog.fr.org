@@ -4,6 +4,20 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 1.14.1
+- Développement : un test de la construction org-bloom n'échoue plus au hasard quand les tests tournent en parallèle.
+
+* 1.14.0
+- Supprimer une page depuis la liste des pages : la touche Suppr sur la page choisie l'envoie à la corbeille, après confirmation (aussi dans le terminal). La touche se change dans Paramètres › Raccourcis (« Supprimer la page choisie dans la liste des pages ») ; ailleurs, dans l'éditeur, elle garde son rôle habituel.
+- Une citation ou un commentaire fait sur une sélection laisse le texte désélectionné, le curseur après lui.
+- Terminal : les fenêtres et l'ouverture rapide s'ouvrent au-dessus de la page, qui descend, au lieu de la recouvrir.
+- Terminal : les lignes #+begin_… et #+end_… sont grises, le texte d'un bloc de citation jaune, celui d'un bloc de commentaire bleu-gris.
+- Terminal : Suppr, Ctrl+D et Retour arrière sur une sélection effacent toute la sélection, comme dans la fenêtre.
+- Terminal : la ligne de saisie du bas (le nom d'une nouvelle page, un tag, un lien…) a les raccourcis d'édition du profil : Ctrl+A / Ctrl+E, Ctrl+Espace pour sélectionner, Ctrl+W, Ctrl+Y, les mots… Ce qui est tapé remplace la sélection.
+- Terminal : dans une question, les réponses y et n sont en vert et en rouge.
+- Terminal : le projet ouvert en quittant est celui qui s'ouvre au lancement suivant.
+- Onglet suivant / précédent : Ctrl+PgSuiv / Ctrl+PgPréc en Classique, la plupart des terminaux envoyant Ctrl+Tab comme un simple Tab.
+
 * 1.13.1
 - Blocs de liens : les tags du projet sont proposés pendant la frappe de la recherche de tags (#+BEGIN: links :tags "open-source+lo…, <!-- links tags="… en Markdown), aussi dans le terminal.
 - Compilation : un seul workspace Cargo pour tout le projet (un seul Cargo.lock, un seul dossier target) ; quelques dépendances reçoivent de petites corrections.

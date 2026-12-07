@@ -33,6 +33,8 @@ pub enum AppAction {
     /// The folders of the pages: one made, the page open moved to one, one
     /// renamed (moved), one deleted. No shortcut by default.
     NewFolder, MovePage, RenameFolder, DeleteFolder,
+    /// The page chosen in the list of the pages to the trash, asked first.
+    DeletePage,
     /// The agenda of the week (org-mode's `C-c a a`).
     Agenda,
     /// The page of the journal before or after the day shown (today, on
@@ -156,6 +158,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::MovePage, id: "move_page", label_key: "shortcut_move_page" },
     ActionDef { action: AppAction::RenameFolder, id: "rename_folder", label_key: "shortcut_rename_folder" },
     ActionDef { action: AppAction::DeleteFolder, id: "delete_folder", label_key: "shortcut_delete_folder" },
+    ActionDef { action: AppAction::DeletePage, id: "delete_page", label_key: "shortcut_delete_page" },
     ActionDef { action: AppAction::ZenMode, id: "zen_mode", label_key: "shortcut_zen_mode" },
     ActionDef { action: AppAction::RenamePage, id: "rename_page", label_key: "shortcut_rename_page" },
     ActionDef { action: AppAction::TodosPanel, id: "panel_todos", label_key: "shortcut_panel_todos" },

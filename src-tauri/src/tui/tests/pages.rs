@@ -98,6 +98,41 @@ use super::*;
     }
 
     #[test]
+    fn the_name_of_a_new_page_edited_with_the_shortcuts() {
+        let (dir, mut app) = app_on("prompt-keys", &[("Note", "* Note\n")]);
+        app.kb = Keybindings::with_profiles(Some("emacs"), vec![]);
+        app.new_untitled();
+        let name = app.prompt().unwrap().input();
+        let ctrl = |app: &mut App, c| { press(app, KeyCode::Char(c), KeyModifiers::CONTROL); };
+        ctrl(&mut app, 'a');
+        press(&mut app, KeyCode::Char('X'), KeyModifiers::SHIFT);
+        assert_eq!(app.prompt().unwrap().input(), format!("X{name}"));
+        // The mark set at the end, the line to its start killed
+        ctrl(&mut app, 'e');
+        ctrl(&mut app, ' ');
+        ctrl(&mut app, 'a');
+        ctrl(&mut app, 'w');
+        assert_eq!(app.prompt().unwrap().input(), "");
+        answer(&mut app, "Nom");
+        assert!(dir.join("pages/Nom.org").exists(), "{}", app.status);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn delete_in_the_list_asks_first() {
+        let (dir, mut app) = app_on("delete-key", &[("Note", "* Note\n")]);
+        let note = crate::slash(dir.join("pages/Note.org"));
+        app.list.select(app.rows().iter().position(|r| matches!(r, orgamnesia_core::tree::Row::Page { .. })));
+        press(&mut app, KeyCode::Delete, KeyModifiers::NONE);
+        answer(&mut app, "n");
+        assert!(Path::new(&note).exists());
+        press(&mut app, KeyCode::Delete, KeyModifiers::NONE);
+        answer(&mut app, "y");
+        assert!(!Path::new(&note).exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn a_replacement_in_the_project_undone() {
         let (dir, mut app) = app_on("undo-replace", &[("A", "* A\nchat\n"), ("B", "* B\nchat chat\n")]);
         app.command("undo_replace");

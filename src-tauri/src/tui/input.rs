@@ -36,6 +36,8 @@ impl App {
             match self.chord.step(&self.kb, token) {
                 Resolution::Pending(keys) => { self.status = format!("{keys} …"); return false; }
                 Resolution::Aborted => { self.status = String::new(); return false; }
+                // Deleting the page is for the list: in the editor the key keeps its work
+                Resolution::Action(id) if id == "delete_page" && self.editor.is_some() => {}
                 Resolution::Action(id) => {
                     // The chord shown while it was typed is done
                     if self.status.ends_with(" …") { self.status.clear(); }
@@ -125,20 +127,6 @@ impl App {
                 let back = p.parent.take();
                 self.mode = back.map_or(Mode::Normal, |b| Mode::Popup(*b));
             }
-        }
-    }
-
-    /// A key on the value typed at the bottom: typing, Tab completing, Enter giving it.
-    fn prompt_key(&mut self, key: KeyEvent) {
-        let plain = !key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
-        let Mode::Prompt(p) = &mut self.mode else { return };
-        match key.code {
-            _ if cancel(&self.kb, &key) => { self.mode = Mode::Normal; self.status.clear(); }
-            KeyCode::Enter => self.submit(),
-            KeyCode::Tab => if let Some(names) = p.completes() { self.complete_prompt(names) },
-            KeyCode::Backspace => { p.input.pop(); p.choices.clear(); }
-            KeyCode::Char(c) if plain => { p.input.push(c); p.choices.clear(); }
-            _ => {}
         }
     }
 
@@ -412,7 +400,7 @@ impl App {
 
     /// A click on a line of a popup list: that line opened.
     pub(super) fn click_popup(&mut self, row: u16) {
-        let a = self.page_area_popup();
+        let a = self.popup_area;
         let Mode::Popup(p) = &mut self.mode else { return };
         if row <= a.y || row + 1 >= a.y + a.height { self.mode = Mode::Normal; return; }
         let i = p.scroll as usize + (row - a.y - 1) as usize;
@@ -484,7 +472,7 @@ impl App {
     pub(super) fn paste(&mut self, text: &str) {
         match &mut self.mode {
             Mode::Quick(q) => q.query.push_str(text.lines().next().unwrap_or_default()),
-            Mode::Prompt(p) => p.input.push_str(text.lines().next().unwrap_or_default()),
+            Mode::Prompt(p) => p.field.paste(text.lines().next().unwrap_or_default()),
             _ => if let Some(e) = &mut self.editor { e.paste(text); },
         }
     }

@@ -62,3 +62,12 @@ fn markdown_lines() {
     let tags = Draw::new(Format::Markdown, crate::Hashtags::Dashes.into());
     assert_eq!(html(&line("un #mon_tag *ok*", &tags)), "un <link>#<link-t>mon_tag</></> <em-i><mk>*</>ok<mk>*</></>");
 }
+
+#[test]
+fn quote_and_comment_blocks() {
+    let lines = ["a", "#+BEGIN_QUOTE", "cité", "#+end_quote", "#+begin_comment", "caché", "#+end_comment", "#+begin_quote", "jamais fermé"];
+    let b = block_lines(&lines);
+    assert_eq!((b.get(&0), b.get(&1), b[&2], b.get(&3)), (None, None, "blk-quote", None));
+    assert_eq!((b.get(&4), b[&5], b.get(&6)), (None, "blk-comment", None));
+    assert!(!b.contains_key(&7) && !b.contains_key(&8));
+}

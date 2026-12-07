@@ -6,7 +6,7 @@ members = ["core", "backend", "src-tauri"]
 
 [package]
 name = "orgamnesia-ui"
-version = "1.13.1"
+version = "1.14.1"
 edition = "2024"
 license = "GPL-3.0-or-later"
 

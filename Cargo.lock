@@ -3763,7 +3763,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia"
-version = "1.13.1"
+version = "1.14.1"
 dependencies = [
  "arboard",
  "chrono",
@@ -3787,7 +3787,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-backend"
-version = "1.13.1"
+version = "1.14.1"
 dependencies = [
  "notify-debouncer-mini",
  "orgamnesia-core",
@@ -3800,7 +3800,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-core"
-version = "1.13.1"
+version = "1.14.1"
 dependencies = [
  "regex",
  "serde",
@@ -3810,7 +3810,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-ui"
-version = "1.13.1"
+version = "1.14.1"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",

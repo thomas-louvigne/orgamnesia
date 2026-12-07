@@ -1,5 +1,5 @@
 //! What the terminal interface draws: the columns of frames, the page (edited
-//! or not, the screen split), the popups over it, the line at the bottom.
+//! or not, the screen split), the popups above it, the line at the bottom.
 
 use orgamnesia_core::FileEntry;
 use ratatui::layout::{Constraint, Layout, Margin, Position, Rect};
@@ -31,6 +31,17 @@ impl App {
             self.tab_bar = bar;
             rest
         } else { right };
+        // A popup or the quick open: on top of the page, the page pushed under it
+        let lines = match &self.mode { Mode::Popup(p) => Some(p.lines.len().max(1) as u16 + 2), Mode::Quick(_) => Some(u16::MAX), _ => None };
+        self.popup_area = Rect::default();
+        let right = match lines {
+            Some(n) => {
+                let [top, rest] = Layout::vertical([Constraint::Length(n.min(right.height / 2)), Constraint::Fill(1)]).areas(right);
+                self.popup_area = top;
+                rest
+            }
+            None => right,
+        };
         self.frame_areas.clear();
         self.list_area = Rect::default();
         for (frames, col) in [(&left_frames, left_col), (&right_frames, right_col)] {
@@ -117,7 +128,7 @@ impl App {
                 .highlight_style(Style::new().add_modifier(Modifier::REVERSED)), area, &mut state);
         }
         if let Mode::Popup(p) = &mut self.mode {
-            f.render_widget(Clear, right);
+            let right = self.popup_area;
             let list = !p.targets.is_empty();
             // The line chosen kept in view
             let rows = right.height.saturating_sub(2) as usize;
@@ -147,9 +158,7 @@ impl App {
             let items = self.quick_list(&q.query.clone());
             let Mode::Quick(q) = &mut self.mode else { return };
             q.selected = q.selected.min(items.len().saturating_sub(1));
-            let [_, area, _] = Layout::vertical([Constraint::Percentage(15), Constraint::Percentage(70), Constraint::Fill(1)]).areas(main);
-            let [_, area, _] = Layout::horizontal([Constraint::Percentage(20), Constraint::Percentage(60), Constraint::Fill(1)]).areas(area);
-            f.render_widget(Clear, area);
+            let area = self.popup_area;
             let [input, rest] = Layout::vertical([Constraint::Length(3), Constraint::Fill(1)]).areas(area);
             f.render_widget(Paragraph::new(q.query.as_str()).block(Block::bordered().title(" Page or command (> commands only) ")), input);
             f.set_cursor_position(Position::new(input.x + 1 + q.query.chars().count() as u16, input.y + 1));
@@ -172,7 +181,8 @@ impl App {
             return;
         }
         if let Mode::Prompt(p) = &self.mode {
-            let line = format!("{}{}", p.label, p.input);
+            let input = p.input();
+            let line = format!("{}{input}", p.label);
             let hint = match (p.choices.is_empty(), p.completes()) {
                 (false, _) => format!("   [{}]", p.choices.join(" | ")),
                 (true, Some(_)) => "   (Tab: complete)".to_string(),
@@ -180,8 +190,16 @@ impl App {
             };
             f.render_widget(Line::from(hint).style(Style::new().fg(ratatui::style::Color::DarkGray)),
                 Rect { x: help.x + line.chars().count() as u16, width: help.width.saturating_sub(line.chars().count() as u16), ..help });
-            f.set_cursor_position(Position::new(help.x + line.chars().count() as u16, help.y));
-            f.render_widget(Line::from(line).style(Style::new().add_modifier(Modifier::BOLD)), help);
+            let label = p.label.chars().count();
+            f.set_cursor_position(Position::new(help.x + (label + p.field.cursor) as u16, help.y));
+            // The region of the value reversed
+            let (a, b) = p.field.region().unwrap_or((0, 0));
+            let part = |from: usize, to: usize| input.chars().skip(from).take(to - from).collect::<String>();
+            let n = input.chars().count();
+            let mut spans = answers(&p.label);
+            spans.extend([Span::raw(part(0, a)),
+                Span::styled(part(a, b), Style::new().add_modifier(Modifier::REVERSED)), Span::raw(part(b, n))]);
+            f.render_widget(Line::from(spans).style(Style::new().add_modifier(Modifier::BOLD)), help);
             return;
         }
         if let Some(line) = self.spell_line() {
@@ -190,7 +208,7 @@ impl App {
         }
         if let Mode::Replace(from, to) = &self.mode {
             let line = format!("Replace “{from}” with “{to}”? (y/Space: yes, n: no, !: all, other key: stop)");
-            f.render_widget(Line::from(line).style(Style::new().add_modifier(Modifier::BOLD)), help);
+            f.render_widget(Line::from(answers(&line)).style(Style::new().add_modifier(Modifier::BOLD)), help);
             return;
         }
 
@@ -298,11 +316,6 @@ impl App {
         let mut out = std::io::stdout();
         let _ = write!(out, "\x1b]22;{}\x1b\\", if resize { "ew-resize" } else { "default" }).and_then(|_| out.flush());
     }
-
-    /// Where the popup is drawn: over the page, both halves of a split screen.
-    pub(super) fn page_area_popup(&self) -> Rect {
-        if self.other.is_some() { self.page_area.union(self.other_area) } else { self.page_area }
-    }
 }
 
 /// The git state as the bottom line shows it: ` ⎇ main ●3 ↑1 ↓2`.
@@ -380,6 +393,24 @@ pub(super) fn draw_editor(f: &mut ratatui::Frame, e: &mut Editor, area: Rect, d:
 
 /// A scrollbar on the right border of the bordered `area` showing `total` lines
 /// from the line `top`; nothing when they all fit.
+/// A question in pieces, the answers `y` and `n` of its last brackets
+/// (`(y/n)`, `(y/Space: yes, n: no…)`) in green and red.
+pub(super) fn answers(question: &str) -> Vec<Span<'static>> {
+    let chars: Vec<char> = question.chars().collect();
+    let from = chars.iter().rposition(|&c| c == '(').unwrap_or(chars.len());
+    let alone = |i: usize| (i == 0 || !chars[i - 1].is_alphanumeric()) && chars.get(i + 1).is_none_or(|c| !c.is_alphanumeric());
+    let mut spans = vec![];
+    let mut start = 0;
+    for i in from..chars.len() {
+        let colour = match chars[i] { 'y' if alone(i) => Color::Green, 'n' if alone(i) => Color::Red, _ => continue };
+        spans.push(Span::raw(chars[start..i].iter().collect::<String>()));
+        spans.push(Span::styled(chars[i].to_string(), Style::new().fg(colour)));
+        start = i + 1;
+    }
+    spans.push(Span::raw(chars[start..].iter().collect::<String>()));
+    spans
+}
+
 fn scrollbar(f: &mut ratatui::Frame, area: Rect, total: usize, top: usize) {
     let rows = area.height.saturating_sub(2) as usize;
     if total <= rows { return; }

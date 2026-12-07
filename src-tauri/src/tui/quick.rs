@@ -7,7 +7,7 @@ use orgamnesia_core::Format;
 use super::{commands::{Then, NOT_HERE}, keys, App};
 
 /// Commands of the terminal's command list (`>`) with no shortcut of the window.
-const TERMINAL_COMMANDS: &[&str] = &["delete_page", "trash", "empty_trash", "undo_replace", "todo_filter"];
+const TERMINAL_COMMANDS: &[&str] = &["trash", "empty_trash", "undo_replace", "todo_filter"];
 
 /// The quick open (the window's `quick_open`): a page found by typing part of its name.
 #[derive(Default)]

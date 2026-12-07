@@ -103,9 +103,10 @@ impl Editor {
                     None if action == Comment => edit::toggle_comment(&self.text, s, e, self.format()),
                     None => edit::toggle_quote(&self.text, s, e, self.format()),
                 };
-                let had_region = s < e;
+                // A quote or a comment done: the text no longer selected
+                let keep = s < e && !matches!(action, Quote | Comment);
                 self.replace(a, b, &with, sel_end, Change::Other);
-                if had_region { self.mark = Some(sel_start); }
+                if keep { self.mark = Some(sel_start); }
             }
             InsertDate | InsertInactiveDate => {
                 let active = action == InsertDate;

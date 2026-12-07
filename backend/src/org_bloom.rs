@@ -259,6 +259,19 @@ mod tests {
         bin.display().to_string()
     }
 
+    /// `build`, tried again while the fake is "Text file busy": another test forking
+    /// a program at the moment it was written holds it open for writing an instant.
+    #[cfg(unix)]
+    fn build_retried(p: &str, bin: &str, args: &[&str]) -> Result<String, AppError> {
+        for _ in 0..50 {
+            match build(p, bin, args) {
+                Err(AppError::CannotRun { error, .. }) if error.contains("os error 26") => std::thread::sleep(std::time::Duration::from_millis(20)),
+                r => return r,
+            }
+        }
+        build(p, bin, args)
+    }
+
     #[cfg(unix)]
     #[test]
     fn build_runs_org_bloom() {
@@ -267,12 +280,12 @@ mod tests {
         // Arguments passed, run from the project, folder and archive read back
         let bin = fake(&project, "[ \"$1 $3\" = \"build --zip\" ] && [ \"$PWD\" = \"$2\" ] || exit 9\n\
                                   echo 'Zipped to /s.zip'; echo 'Done. Site written to /s'");
-        assert_eq!(build(p, &bin, &["--zip"]).unwrap(), "/s (/s.zip)");
+        assert_eq!(build_retried(p, &bin, &["--zip"]).unwrap(), "/s (/s.zip)");
         let bin = fake(&project, "echo 'Done. Site written to /s'");
-        assert_eq!(build(p, &bin, &[]).unwrap(), "/s");
+        assert_eq!(build_retried(p, &bin, &[]).unwrap(), "/s");
         // A failure gives org-bloom's error
         let bin = fake(&project, "echo 'Error: bad config' >&2; exit 1");
-        assert!(matches!(build(p, &bin, &[]), Err(AppError::OrgBloom(e)) if e == "bad config"));
+        assert!(matches!(build_retried(p, &bin, &[]), Err(AppError::OrgBloom(e)) if e == "bad config"));
         // A file that can't be run, a command that doesn't exist
         let not_exec = project.join("not-exec");
         std::fs::write(&not_exec, "").unwrap();

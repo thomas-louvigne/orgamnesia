@@ -4,6 +4,20 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.14.1
+- Development: a test of the org-bloom build no longer fails at random when the tests run in parallel.
+
+* 1.14.0
+- Delete a page from the list of the pages: the Delete key on the page chosen sends it to the trash, after a confirmation (in the terminal too). The key can be changed in Settings › Shortcuts ("Delete the page chosen in the list of the pages"); elsewhere, in the editor, it keeps its usual work.
+- A quote or a comment made on a selection leaves the text no longer selected, the cursor after it.
+- Terminal: the popups and the quick open open above the page, which moves down, instead of covering it.
+- Terminal: the #+begin_… and #+end_… lines are grey, the text of a quote block yellow, that of a comment block blue-grey.
+- Terminal: Delete, Ctrl+D and Backspace on a selection delete the whole selection, as in the window.
+- Terminal: the line typed at the bottom (the name of a new page, a tag, a link…) has the editing shortcuts of the profile: Ctrl+A / Ctrl+E, Ctrl+Space to select, Ctrl+W, Ctrl+Y, the words… What is typed takes the place of the selection.
+- Terminal: in a question, the answers y and n are green and red.
+- Terminal: the project open when quitting is the one opened at the next start.
+- Next / previous tab: Ctrl+PageDown / Ctrl+PageUp in Classic, as most terminals send Ctrl+Tab as a plain Tab.
+
 * 1.13.1
 - Blocks of links: the tags of the project are offered while the tag search is typed (#+BEGIN: links :tags "open-source+lo…, <!-- links tags="… in Markdown), in the terminal too.
 - Building: one Cargo workspace for the whole project (one Cargo.lock, one target folder); some dependencies get small fixes.

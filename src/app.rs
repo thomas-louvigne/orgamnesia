@@ -150,6 +150,14 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::MovePage => actions::move_current_page(ctx),
         AppAction::RenameFolder => actions::rename_folder(ctx, None),
         AppAction::DeleteFolder => actions::delete_folder(ctx, None),
+        // From the commands: the page shown (the key itself is the list's, see `PagesFrame`)
+        AppAction::DeletePage => {
+            let path = ctx.work.active_tab_data().map(|t| t.path);
+            match ctx.project.files.with_untracked(|fs| fs.iter().find(|f| Some(&f.path) == path.as_ref()).cloned()) {
+                Some(file) => actions::delete_page(ctx, file),
+                None => ctx.notify_t("export_no_page", ""),
+            }
+        }
         AppAction::RandomPage => {
             let shown = ctx.work.active_tab_data().map(|t| t.path);
             let page = ctx.project.files.with_untracked(|fs| orgamnesia_core::pages::random_page(fs, shown.as_deref(), js_sys::Math::random()).cloned());
@@ -293,6 +301,8 @@ pub fn App() -> impl IntoView {
         if text_field::on_zap_key(ctx, &e) { return; }
         let resolution = ctx.keybindings.with_untracked(|kb| crate::keybindings::resolve(kb, &e));
         match resolution {
+            // Its key is the list of the pages' (done there), elsewhere it keeps its work
+            Resolution::Action(Scope::App, id) if id == "delete_page" => ctx.clear_chord_status(),
             Resolution::Action(Scope::App, id) => {
                 ctx.clear_chord_status();
                 e.prevent_default();

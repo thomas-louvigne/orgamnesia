@@ -21,8 +21,9 @@ pub fn default_app() -> Bindings {
         ("project_replace", &["ctrl+shift+h"]),
         ("add_tag",         &["ctrl+shift+t"]),
         ("close_tab",     &["ctrl+w", "ctrl+shift+w"]),
-        ("next_tab",      &["ctrl+Tab"]),
-        ("prev_tab",      &["ctrl+shift+Tab"]),
+        // Most terminals send Ctrl+Tab as a plain Tab: Ctrl+PageDown / PageUp there
+        ("next_tab",      &["ctrl+Tab", "ctrl+PageDown"]),
+        ("prev_tab",      &["ctrl+shift+Tab", "ctrl+PageUp"]),
         ("page_back",     &["alt+ArrowLeft"]),
         ("page_forward",  &["alt+ArrowRight"]),
         // Editor panes. `ctrl+k` is taken by quick open, so no `ctrl+k …` chords here.
@@ -45,6 +46,8 @@ pub fn default_app() -> Bindings {
         ("switch_project",   &["ctrl+alt+p"]),
         ("journal",          &["ctrl+shift+j"]),
         ("random_page",      &["ctrl+alt+r"]),
+        // Only in the list of the pages: elsewhere the key keeps its work
+        ("delete_page",      &["Delete"]),
         ("capture",          &["ctrl+alt+c"]),
         ("agenda",           &["ctrl+alt+a"]),
         ("journal_previous", &["ctrl+alt+PageUp"]),
@@ -180,6 +183,7 @@ pub fn preset_app(preset: &str) -> Bindings {
             // As org-journal's `C-c C-j`, without the second Ctrl
             ("journal",          &["ctrl+c j"]),
             ("random_page",      &["ctrl+c r"]),
+            ("delete_page",      &["Delete"]),
             // org-capture
             ("capture",          &["ctrl+c c"]),
             // org-agenda

@@ -862,6 +862,8 @@ you know?".
 * Trash
 - A deleted page goes to the project's =.trash/= folder, named =<time>-<page>.org=.
   The folder holds a =.gitignore= that keeps it out of git.
+- In the list of the pages, =Delete= on the page chosen deletes it (window and
+  terminal; the key is changed in Settings > Shortcuts, "Delete the page").
 - Deleting asks for confirmation (red button, focus on Cancel: Enter doesn't
   delete).
 - Right after, "Undo" in the status bar puts the page back and reopens it if it was
@@ -933,7 +935,7 @@ profile gets those of the actions it didn't know.
 | Replace in the project      | Ctrl+Shift+H     | Ctrl+X P R, Ctrl+Shift+H  |
 | Add a tag to the page       | Ctrl+Shift+T     | Ctrl+C Ctrl+Q             |
 | Close tab                   | Ctrl+W           | Ctrl+X K                  |
-| Next / previous tab         | Ctrl+Tab / +Shift | Ctrl+X → / Ctrl+X ←      |
+| Next / previous tab         | Ctrl+Tab / +Shift, Ctrl+PageDown / PageUp | Ctrl+X → / Ctrl+X ←      |
 | Previous / next page        | Alt+← / Alt+→    | Alt+← / Alt+→             |
 | Split side by side          | Ctrl+Alt+V       | Ctrl+X 3                  |
 | Split top / bottom          | Ctrl+Alt+H       | Ctrl+X 2                  |

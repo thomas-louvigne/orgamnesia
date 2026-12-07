@@ -156,7 +156,7 @@ use super::*;
         let project = Project::open(&crate::slash(&dir), prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder).unwrap();
         let mut app = App::new(project, prefs, Keybindings::with_profiles(None, vec![]));
         let type_in = |app: &mut App, text: &str| {
-            if let Mode::Prompt(p) = &mut app.mode { p.input.clear(); }
+            if let Mode::Prompt(p) = &mut app.mode { p.set_input(""); }
             for c in text.chars() { press(app, KeyCode::Char(c), KeyModifiers::NONE); }
             press(app, KeyCode::Enter, KeyModifiers::NONE);
         };
@@ -172,16 +172,16 @@ use super::*;
         press(&mut app, KeyCode::Right, KeyModifiers::NONE);
         // A folder made in the one chosen
         app.run_action("new_folder");
-        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input == "Jeux/"));
+        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input() == "Jeux/"));
         type_in(&mut app, "Jeux/Quêtes");
         assert!(dir.join("pages/Jeux/Quêtes").is_dir());
         // The page edited moved there, Tab completing the folder; the link follows
         let dragon = crate::slash(dir.join("pages/Jeux/Dragon.org"));
         app.edit(&dragon);
         app.run_action("move_page");
-        if let Mode::Prompt(p) = &mut app.mode { p.input = "Jeux/Q".into(); }
+        if let Mode::Prompt(p) = &mut app.mode { p.set_input("Jeux/Q"); }
         press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
-        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input == "Jeux/Quêtes"));
+        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input() == "Jeux/Quêtes"));
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.editor.as_ref().unwrap().path.ends_with("pages/Jeux/Quêtes/Dragon.org"));
         assert_eq!(std::fs::read_to_string(dir.join("pages/Accueil.org")).unwrap(), "* Accueil\n[[Jeux/Quêtes/Dragon]]\n");
@@ -361,13 +361,13 @@ use super::*;
         // The format of a new page asked
         app.open_or_create("Beta".into());
         assert!(app.prompt().is_some_and(|p| p.label.contains("Beta")));
-        app.prompt_mut().unwrap().input = "md".into();
+        app.prompt_mut().unwrap().set_input("md");
         app.submit();
         assert!(dir.join("pages/Beta.md").exists());
         // `new_page` makes `Sans titre`, edits it and asks its name: the title follows
         app.action("new_page");
         assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Sans titre.org")));
-        app.prompt_mut().unwrap().input = "Gamma".into();
+        app.prompt_mut().unwrap().set_input("Gamma");
         app.submit();
         assert_eq!(std::fs::read_to_string(dir.join("pages/Gamma.org")).unwrap(), "* Gamma\n");
         assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Gamma.org") && e.text() == "* Gamma\n"));

@@ -161,6 +161,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("shortcut_rename_folder", Lang::Fr) => "Renommer un dossier",
         ("shortcut_delete_folder", Lang::En) => "Delete a folder",
         ("shortcut_delete_folder", Lang::Fr) => "Supprimer un dossier",
+        ("shortcut_delete_page", Lang::En) => "Delete the page chosen in the list of the pages",
+        ("shortcut_delete_page", Lang::Fr) => "Supprimer la page choisie dans la liste des pages",
         ("folder_new_ask", Lang::En) => "Name of the new folder (Jeux/Quêtes: a folder in a folder):",
         ("folder_new_ask", Lang::Fr) => "Nom du nouveau dossier (Jeux/Quêtes : un dossier dans un dossier) :",
         ("folder_created", Lang::En) => "Folder created:",

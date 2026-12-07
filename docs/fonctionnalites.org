@@ -914,6 +914,8 @@ liens entrants, tags, à faire, pages non créées, « Le saviez-vous ? ».
 * Corbeille
 - Une page supprimée va dans le dossier =.trash/= du projet, sous le nom
   =<heure>-<page>.org=. Ce dossier contient un =.gitignore= qui le garde hors de git.
+- Dans la liste des pages, =Suppr= sur la page choisie la supprime (fenêtre et
+  terminal ; la touche se change dans Réglages > Raccourcis, « Supprimer la page »).
 - La suppression demande confirmation (bouton rouge, focus sur Annuler : Entrée
   n'efface pas).
 - Juste après, « Annuler » dans la barre d'état remet la page en place et la
@@ -989,7 +991,7 @@ connaissait pas.
 | Remplacer dans le projet    | Ctrl+Maj+H       | Ctrl+X P R, Ctrl+Maj+H    |
 | Ajouter un tag à la page    | Ctrl+Maj+T       | Ctrl+C Ctrl+Q             |
 | Fermer l'onglet             | Ctrl+W           | Ctrl+X K                  |
-| Onglet suivant / précédent  | Ctrl+Tab / +Maj  | Ctrl+X → / Ctrl+X ←       |
+| Onglet suivant / précédent  | Ctrl+Tab / +Maj, Ctrl+PgSuiv / PgPréc | Ctrl+X → / Ctrl+X ←       |
 | Page précédente / suivante  | Alt+← / Alt+→    | Alt+← / Alt+→             |
 | Séparer côte à côte         | Ctrl+Alt+V       | Ctrl+X 3                  |
 | Séparer haut / bas          | Ctrl+Alt+H       | Ctrl+X 2                  |

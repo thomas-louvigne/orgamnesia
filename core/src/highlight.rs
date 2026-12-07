@@ -351,6 +351,29 @@ pub fn code_lines(lines: &[&str], text: &str) -> std::collections::HashMap<usize
     out
 }
 
+/// The lines inside org-mode's quote and comment blocks (not their `#+begin_…`
+/// and `#+end_…` lines), with their class: `blk-quote` or
+/// `blk-comment`. A block never closed is none.
+pub fn block_lines(lines: &[&str]) -> std::collections::HashMap<usize, &'static str> {
+    let mut out = std::collections::HashMap::new();
+    let mut open: Option<(usize, &str)> = None;
+    for (n, l) in lines.iter().enumerate() {
+        let t = l.trim().to_lowercase();
+        match open {
+            None => for kind in ["quote", "comment"] {
+                if t == format!("#+begin_{kind}") || t.starts_with(&format!("#+begin_{kind} ")) { open = Some((n, kind)); }
+            },
+            Some((from, kind)) if t == format!("#+end_{kind}") => {
+                let class = if kind == "quote" { "blk-quote" } else { "blk-comment" };
+                out.extend((from + 1..n).map(|i| (i, class)));
+                open = None;
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
 /// Lines that are table headers: in a table, the rows above its first rule
 /// (`|---+---|`), as org-mode draws them (class `tbl tbl-head`).
 pub fn table_heads(lines: &[&str]) -> std::collections::HashSet<usize> {

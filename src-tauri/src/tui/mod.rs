@@ -21,6 +21,7 @@ mod keys;
 mod navigation;
 mod pages;
 mod panes;
+mod prompt;
 mod spell;
 
 use std::path::{Path, PathBuf};
@@ -87,9 +88,12 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
     // The state read again first: the window may have changed it meanwhile
     if let Some(dir) = &app.config_dir {
         let mut state = settings::load(dir, &mut ConfigState::default());
-        // The session only for the window's project: another one's would take the place of its own
-        let same = state.vault_path.as_deref().is_some_and(|v| crate::slash(v).trim_end_matches('/') == app.project.path.trim_end_matches('/'));
-        if same { state.session = app.last_session.clone().filter(|_| app.prefs.restore_session); }
+        // The project open remembered as the last one, first of the list, as the window does
+        let path = app.project.path.clone();
+        state.projects.retain(|p| crate::slash(p).trim_end_matches('/') != path.trim_end_matches('/'));
+        state.projects.insert(0, path.clone());
+        state.vault_path = Some(path);
+        state.session = app.last_session.clone().filter(|_| app.prefs.restore_session);
         (state.tui_left_width, state.tui_right_width) = (app.split, app.right_split);
         let _ = settings::save_state(dir, &state);
     }
@@ -214,6 +218,8 @@ struct App {
     /// the other window is.
     page_area: Rect,
     other_area: Rect,
+    /// Where the popup or the quick open is drawn: above the page.
+    popup_area: Rect,
     /// The screen split (Emacs' `C-x 2`, `C-x 3`): the other window, its page
     /// edited too, which way the screen is split, which half the active window is.
     other: Option<Editor>,
@@ -262,7 +268,7 @@ impl App {
             project, prefs, help: [help(&kb, false), help(&kb, true)], kb, chord: keys::Chord::default(),
             filter: String::new(), list: ListState::default(), editor: None, link: None,
             scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, tip: clock_nanos() as usize, todo_filter: String::new(),
-            page_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
+            page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
             projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None,
             mode: Mode::Normal, frame_state: Default::default(), frame_areas: vec![], right_column: true,
         };

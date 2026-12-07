@@ -207,7 +207,9 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
                 None => edit::toggle_quote(&chars, start, end, pane.fmt()),
             };
             splice(el, a, b, &with);
-            set_selection(el, sel_start, sel_end);
+            // A quote or a comment done: the text no longer selected, the cursor after it
+            let quote = matches!(action, EditorAction::Quote | EditorAction::Comment);
+            set_selection(el, if quote { sel_end } else { sel_start }, sel_end);
             pane.commit(el);
         }
 

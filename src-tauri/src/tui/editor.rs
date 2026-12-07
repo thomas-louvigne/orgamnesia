@@ -257,14 +257,17 @@ impl Editor {
         (self.text.iter().filter(|&&c| c == '\n').count() + 1).to_string().len() + 1
     }
 
+    /// The region deleted when there is one, else the character before the cursor.
     pub fn backspace(&mut self) {
+        if let Some((a, b)) = self.region().filter(|(a, b)| a < b) { return self.replace(a, b, "", a, Change::Typing); }
         if self.cursor == 0 { return; }
         let c = self.cursor;
         self.replace(c - 1, c, "", c - 1, Change::Typing);
     }
 
     pub fn delete(&mut self) {
-        let (a, b) = edit::delete_forward_range(&self.text, self.cursor, self.cursor);
+        let (s, e) = self.region().unwrap_or((self.cursor, self.cursor));
+        let (a, b) = edit::delete_forward_range(&self.text, s, e);
         if a < b { self.replace(a, b, "", a, Change::Typing); }
     }
 

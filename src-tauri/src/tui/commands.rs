@@ -11,7 +11,8 @@ use super::{frames::Popup, keys, App, Mode};
 /// A value asked at the bottom of the screen, and what it is for.
 pub struct Prompt {
     pub label: String,
-    pub input: String,
+    /// The value typed, in an editor of one line (see `prompt`).
+    pub field: Box<super::editor::Editor>,
     then: Then,
     /// The names Tab went through (completing what was typed), the one shown.
     pub choices: Vec<String>,
@@ -125,14 +126,14 @@ impl App {
     }
 
     pub(super) fn ask(&mut self, label: &str, input: &str, then: Then) {
-        self.mode = Mode::Prompt(Prompt { label: label.to_string(), input: input.to_string(), then, choices: vec![], choice: 0 });
+        self.mode = Mode::Prompt(Prompt { label: label.to_string(), field: Box::new(super::prompt::field(input)), then, choices: vec![], choice: 0 });
     }
 
     /// The value typed in the prompt given (Enter).
     pub(super) fn submit(&mut self) {
         if !matches!(self.mode, Mode::Prompt(_)) { return; }
-        let Mode::Prompt(Prompt { input, then, .. }) = self.normal() else { return };
-        let input = input.trim().to_string();
+        let Mode::Prompt(p) = self.normal() else { return };
+        let (input, then) = (p.input().trim().to_string(), p.then);
         match then {
             Then::LinkTarget { a, b, text } if !input.is_empty() => self.ask("Description: ", &text, Then::LinkText { a, b, target: input }),
             Then::LinkText { a, b, target } => if let Some(e) = &mut self.editor {
