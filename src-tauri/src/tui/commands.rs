@@ -140,7 +140,7 @@ impl App {
             },
             Then::Image if !input.is_empty() => if let Some(e) = &mut self.editor {
                 match self.project.import_image(&e.path, &input) {
-                    Ok(link) => e.put_lines(&orgamnesia_core::links::write(e.format(), &link, "", true)),
+                    Ok(link) => e.put_lines(&orgamnesia_core::images::SizeStyle::of(e.format(), &self.prefs.image_size_format).image_link(e.format(), &link)),
                     Err(err) => self.status = err.to_string(),
                 }
             },
@@ -348,8 +348,12 @@ impl App {
             "open_settings" => self.open_settings(),
             "next_tab" | "prev_tab" => self.next_tab(id == "next_tab"),
             "close_tab" => self.close_tab(),
-            "split_vertical" => self.split(ratatui::layout::Direction::Horizontal),
-            "split_horizontal" => self.split(ratatui::layout::Direction::Vertical),
+            "split_vertical" | "split_horizontal" => {
+                let new = self.other.is_none();
+                self.split(if id == "split_vertical" { ratatui::layout::Direction::Horizontal } else { ratatui::layout::Direction::Vertical });
+                // The cursor goes on in the new window, where it was (a twin of the page)
+                if new && self.other.is_some() { self.swap(); }
+            }
             "close_split" => if self.other.is_some() && self.save() {
                 self.swap();
                 self.single();

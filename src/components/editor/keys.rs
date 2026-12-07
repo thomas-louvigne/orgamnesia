@@ -145,6 +145,8 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
 /// clipboard, emphasis, Emacs editing…
 pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images, el: &Textarea, action: EditorAction) {
     let ctx = pane.ctx;
+    // Also when the command list or the context menu runs it, not a key
+    let _format = crate::motion::FormatGuard::set(pane.fmt());
     let chars: Vec<char> = el.value().chars().collect();
     let text = |a: usize, b: usize| -> String { pane.page_text(el, a, b) };
     // Replace a..b with `with`, caret after it; the page has changed

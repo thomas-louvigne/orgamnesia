@@ -222,6 +222,31 @@ use super::*;
     }
 
     #[test]
+    fn a_right_click_on_a_link_offers_to_follow_it() {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-tui-menu-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("pages")).unwrap();
+        std::fs::write(dir.join("pages/Alpha.org"), "[[Beta]] alpha").unwrap();
+        std::fs::write(dir.join("pages/Beta.org"), "beta").unwrap();
+        let prefs = settings::Settings::default().prefs();
+        let project = Project::open(&crate::slash(&dir), prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder).unwrap();
+        let mut app = App::new(project, prefs, Keybindings::with_profiles(None, vec![]));
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        app.page_area = Rect::new(30, 0, 40, 10);
+        let first = |app: &App| match &app.mode { Mode::Popup(p) => p.targets.first().cloned(), _ => None };
+        let right = |column| MouseEvent { kind: MouseEventKind::Down(MouseButton::Right), column, row: 1, modifiers: KeyModifiers::NONE };
+        // On the link: following it comes first, and opens its page
+        app.mouse(right(33));
+        assert!(matches!(first(&app), Some(crate::tui::frames::Target::Action("open_link"))));
+        app.open_target();
+        assert!(app.editor.as_ref().unwrap().path.ends_with("Beta.org"));
+        // Elsewhere: not offered
+        app.edit(&format!("{}/pages/Alpha.org", app.project.path));
+        app.mouse(right(42));
+        assert!(!matches!(first(&app), Some(crate::tui::frames::Target::Action("open_link"))));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn splits_the_screen_as_emacs() {
         let dir = std::env::temp_dir().join(format!("orgamnesia-tui-split-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("pages")).unwrap();
@@ -234,11 +259,18 @@ use super::*;
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         let alpha = app.editor.as_ref().unwrap().path.clone();
 
-        // C-x 3: the page in both halves; what is typed in one is in the other
+        // C-x 3: the page in both halves, the cursor in the new one where it was;
+        // what is typed in one is in the other
+        press(&mut app, KeyCode::Char('f'), ctrl);
+        press(&mut app, KeyCode::Char('f'), ctrl);
         press(&mut app, KeyCode::Char('x'), ctrl);
         press(&mut app, KeyCode::Char('3'), KeyModifiers::NONE);
         assert_eq!(app.split_dir, Some(Direction::Horizontal));
+        assert_eq!((app.active_slot, app.editor.as_ref().unwrap().cursor), (1, 2));
+        press(&mut app, KeyCode::Char('a'), ctrl);
         press(&mut app, KeyCode::Char('!'), KeyModifiers::NONE);
+        press(&mut app, KeyCode::Char('x'), ctrl);
+        press(&mut app, KeyCode::Char('o'), KeyModifiers::NONE);
         press(&mut app, KeyCode::Char('x'), ctrl);
         press(&mut app, KeyCode::Char('o'), KeyModifiers::NONE);
         assert_eq!(app.active_slot, 1);

@@ -25,6 +25,8 @@ pub enum Goto {
     /// Where it already is, this text put in (a template): over the whole page
     /// (`whole`, or when it is blank or holds only its title), else at the cursor.
     Insert { text: String, whole: bool },
+    /// The screen just split: the cursor goes on in the other pane, where it is here.
+    Twin,
 }
 
 /// What the project search pop-in shows; kept while it is closed.

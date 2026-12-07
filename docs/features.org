@@ -140,8 +140,8 @@ tags nor the search.
   rendered). It has the shape of an org-mode dynamic block. *Update the list of
   links* rewrites only what is between its two lines, with the pages pointing to the
   page now: right click on the page's title (when the page has a block), right click
-  on the page in the list of the pages, or the command list (=>= in quick open; no
-  shortcut by default, one can be given in Settings > Shortcuts). The rest of the
+  on the page in the list of the pages, or the command list (=>= in quick open), or
+  Ctrl+Shift+R (Classic) / =C-c C-x C-u= (Emacs, as org-dblock-update). The rest of the
   page is left as it is. A page without a block says so.
 - *Block of a tag search*: =#+BEGIN: links :tags "open-source+software"=
   (=<!-- links tags="open-source+software" -->= in Markdown) lists instead
@@ -434,7 +434,8 @@ can be kept down for the second key (=Ctrl+X Ctrl+O= works as =Ctrl+X O=).
 - Ctrl+click, or the "Open link" shortcut (Ctrl+Enter in Classic, Ctrl+C Ctrl+O in
   Emacs), opens the page of the link under the cursor and creates it if needed.
   With "A click on a link follows it" (Settings > Links, off by default), a plain
-  click does it too; the cursor is then put in a link with the keyboard.
+  click does it too; the cursor is then put in a link with the keyboard. A right
+  click on a link also offers "Follow link", at the top of the menu (in the TUI too).
 - By default, links ignore case and accents: =[[élody]]= leads to =Elody=.
 - "Insert a link" (Ctrl+L in Classic, Ctrl+C Ctrl+L in Emacs, as org-mode) asks
   for its target and the text shown; the selected text becomes that text. On a link,
@@ -706,8 +707,13 @@ As in org-mode, a keyword after the stars of a headline gives its state.
   Ctrl+click on a web link opens it in the browser.
 - The bottom right corner of an image resizes it with the mouse. The size is written
   in the org-mode format (=#+ATTR_ORG: :width 300= on the line above, the default) or
-  the Logseq one (={:height 200, :width 300}= after the link). Both are read; Logseq
-  adds one at each resize, the last one counts.
+  the Logseq one (={:height 200, :width 300}= after the link), or in a Markdown page
+  the Obsidian one (=![[photo.png|300]]=, =![text|300](photo.png)=). All are read;
+  Logseq adds one at each resize, the last one counts.
+- Obsidian's images are read in Markdown pages: =![[photo.png]]=, =![[photo.png|300x200]]=.
+  An image named alone that is not beside the page is looked for in the whole project,
+  the shortest path first, as Obsidian does. With the Obsidian format chosen, an image
+  added to a Markdown page is written so too: =![[photo_1759520598218_0.png]]=.
 - Can be turned off: the links then stay text.
 
 ** Excalidraw drawings
@@ -948,6 +954,8 @@ profile gets those of the actions it didn't know.
 | Pages not created yet       | F9               | F9                        |
 | The list of the pages       | F10              | F3                        |
 
+Splitting the screen puts the cursor in the new pane, where it was.
+
 *** Editor
 | Action                         | Classic             | Emacs                         |
 |--------------------------------+---------------------+-------------------------------|
@@ -956,6 +964,7 @@ profile gets those of the actions it didn't know.
 | Undo / redo                    | Ctrl+Z / Ctrl+Y     | Ctrl+/, Ctrl+X U / Ctrl+Shift+? |
 | New heading, or list item      | Shift+Enter         | Alt+Enter                     |
 | Open link                      | Ctrl+Enter          | Ctrl+C Ctrl+O                 |
+| Update the list of links       | Ctrl+Shift+R        | Ctrl+C Ctrl+X Ctrl+U          |
 | Find / previous                | Ctrl+F, F3 / Shift+F3 | Ctrl+S / Ctrl+R             |
 | Replace                        | Ctrl+H              | Alt+%                         |
 | Next / previous cell, fold     | Tab / Shift+Tab     | Tab / Shift+Tab               |
@@ -1321,7 +1330,7 @@ The explanations under a setting are in italics.
 ** Display
 - Appearance: page title, line numbers, headline stars hidden but the last, the text
   of links brought out (in bold, the target dimmed).
-- Images: show them, and the format of their size (org-mode or Logseq).
+- Images: show them, and the format of their size (org-mode, Logseq or Obsidian).
 
 ** Frames
 - The frames around the editor: which are shown, in which column and in which order
@@ -1418,7 +1427,7 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
 - Insert a link: the prompt "Link to:" completes the page with =Tab=; =Enter= puts the
   link in the page.
 - Mouse: a click puts the cursor or picks a page, =Ctrl+click= follows a link, the
-  border of the list can be dragged. A right click in the page offers bold, italic,
+  border of the list can be dragged. A right click in the page offers following the link clicked, bold, italic,
   underline and strikethrough for the region (=C-SPC=), and quote or comment for its lines or
   the line clicked, written as the page's format wants them (org-mode or Markdown).
 - Each window's title is the page's =#+TITLE:= (=title:= in Markdown).

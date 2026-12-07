@@ -86,7 +86,7 @@ impl App {
                 let chosen = self.link.and_then(|i| highlight::links(&text, &d).into_iter().nth(i));
                 let name = title_of(&path, &text);
                 let mut lines = highlight::render(&text, &d, chosen.as_ref(), &Default::default());
-                let slots = self.images.place(&path, &text, &mut lines, active.width.saturating_sub(2));
+                let slots = self.images.place(&self.project.path, &path, &text, &mut lines, active.width.saturating_sub(2));
                 let page = Paragraph::new(lines).wrap(Wrap { trim: false });
                 let total = page.line_count(active.width.saturating_sub(2));
                 f.render_widget(page.scroll((self.scroll, 0)).block(Block::bordered().title(format!(" {name} "))), active);

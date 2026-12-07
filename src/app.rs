@@ -79,8 +79,11 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         }
         AppAction::PageBack        => actions::history_step(ctx, true),
         AppAction::PageForward     => actions::history_step(ctx, false),
-        AppAction::SplitVertical   => ctx.split_window(SplitKind::Vertical),
-        AppAction::SplitHorizontal => ctx.split_window(SplitKind::Horizontal),
+        AppAction::SplitVertical | AppAction::SplitHorizontal => {
+            let new = ctx.work.split.get_untracked().is_none();
+            ctx.split_window(if action == AppAction::SplitVertical { SplitKind::Vertical } else { SplitKind::Horizontal });
+            if new && let Some(tab) = ctx.work.active_tab_data() { ctx.work.goto.set(Some((tab.path, crate::state::Goto::Twin))); }
+        }
         // With a single pane, closes the tab instead
         AppAction::CloseSplit => if ctx.work.split.get_untracked().is_some() {
             ctx.work.close_window()

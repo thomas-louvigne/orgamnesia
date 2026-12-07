@@ -130,15 +130,22 @@ pub async fn missing_files(paths: Vec<String>) -> Cmd<Vec<String>> {
     Ok(paths.into_iter().filter(|p| !std::path::Path::new(&crate::expand_home(p)).exists()).collect())
 }
 
-/// The bytes of the image at `path` (`~/`: the home folder), for the page to show it:
+/// The bytes of the image at `path` (`~/`: the home folder; failing that, the file of
+/// that name in the project), for the page to show it:
 /// the webview can't load it from the asset protocol when the page comes from another
 /// origin (`http://localhost` while developing, WebKitGTK).
 #[tauri::command]
-pub async fn read_image(path: String) -> Cmd<tauri::ipc::Response> {
+pub async fn read_image(state: State<'_, AppState>, path: String) -> Cmd<tauri::ipc::Response> {
     if !orgamnesia_core::assets::embeds(&path) {
         return Err(AppError::Io(std::io::Error::new(std::io::ErrorKind::InvalidInput, "not an image")));
     }
-    Ok(tauri::ipc::Response::new(std::fs::read(crate::expand_home(&path)).map_err(AppError::Io)?))
+    let mut path = crate::expand_home(&path);
+    // Not beside the page (`![[photo.png]]`): anywhere in the project, as Obsidian finds it
+    if !std::path::Path::new(&path).exists() {
+        let name = orgamnesia_core::pages::file_name(&path).to_string();
+        if let Ok(Some(found)) = state.with_project(|p| Ok(crate::project::files::find_by_name(&p.path, &name))) { path = found; }
+    }
+    Ok(tauri::ipc::Response::new(std::fs::read(&path).map_err(AppError::Io)?))
 }
 
 /// Open the web page `url` (`https://` or `http://` only) in the browser.

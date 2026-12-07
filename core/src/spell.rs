@@ -1,6 +1,7 @@
 //! The words of a page the spell checker looks at: the text, without what isn't
 //! prose (code and example blocks, `#+KEYWORD:` lines, drawers, link targets, URLs,
-//! `~code~`, `=verbatim=`, `:tags:`, `#tags`) nor the words a dictionary can't know
+//! `~code~`, `=verbatim=`, `` `code` ``, `:tags:`, `#tags`; in Markdown, the front
+//! matter and fenced code) nor the words a dictionary can't know
 //! (with digits, in capitals, camelCase, paths and identifiers).
 
 /// What joins letters in a path, an identifier or org markup: a word holding one
@@ -17,6 +18,9 @@ pub fn words(content: &str) -> Vec<(usize, usize)> {
     // The block (`#+begin_src`…) or drawer (`:PROPERTIES:`…) the line is in
     let mut block: Option<String> = None;
     let mut drawer = false;
+    // Markdown: its front matter and fenced code blocks (nothing in an org page)
+    let code = crate::Format::Markdown.code_lines(content);
+    let mut n = 0;
     let mut start = 0;
     while start <= chars.len() {
         let end = crate::org::line_end(&chars, start);
@@ -24,7 +28,8 @@ pub fn words(content: &str) -> Vec<(usize, usize)> {
         let text: String = line.iter().collect::<String>();
         let trimmed = text.trim();
         let lower = trimmed.to_lowercase();
-        if let Some(name) = &block {
+        if code.contains(&n) {
+        } else if let Some(name) = &block {
             if lower.starts_with(&format!("#+end_{name}")) { block = None; }
         } else if drawer {
             if lower == ":end:" { drawer = false; }
@@ -39,6 +44,7 @@ pub fn words(content: &str) -> Vec<(usize, usize)> {
             line_words(line, start, &mut out);
         }
         start = end + 1;
+        n += 1;
     }
     out
 }
@@ -107,7 +113,7 @@ fn masked(line: &[char]) -> Vec<bool> {
             let e = (i..line.len()).find(|&k| line[k].is_whitespace() || line[k] == ']').unwrap_or(line.len());
             skip[i..e].fill(true);
             i = e;
-        } else if (line[i] == '~' || line[i] == '=')
+        } else if matches!(line[i], '~' | '=' | '`')
             && (i == 0 || !line[i - 1].is_alphanumeric())
             && line.get(i + 1).is_some_and(|c| !c.is_whitespace())
             && let Some(close) = (i + 2..line.len()).find(|&k| {
@@ -168,6 +174,12 @@ mod tests {
     fn words_a_dictionary_cant_know_are_left_out() {
         assert_eq!(checked("a TODO v0.16 camelCase ABC x86 foo_bar a/b moi@ici.fr fichier.org Paris"),
             ["Paris"]);
+    }
+
+    #[test]
+    fn markdown_code_and_front_matter_are_left_out() {
+        assert_eq!(checked("---\ntitle: Titre\n---\nUn `bout` de\n```bash\necho bonjour\n```\nfin"),
+            ["Un", "de", "fin"]);
     }
 
     #[test]

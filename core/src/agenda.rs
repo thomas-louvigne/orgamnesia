@@ -241,7 +241,9 @@ pub fn entries(text: &str, keywords: Option<&TodoKeywords>, format: Format) -> V
     let lines: Vec<Vec<char>> = text.split('\n').map(|l| l.chars().collect()).collect();
     let mut out: Vec<Entry> = vec![];
     let mut own: Vec<Entry> = vec![];
+    let code = format.code_lines(text);
     for (n, line) in lines.iter().enumerate() {
+        if code.contains(&n) { continue; }
         if let Some(level) = format.heading_level(line) {
             let mut start = level + usize::from(line.get(level) == Some(&' '));
             let kw = keywords.as_ref().and_then(|k| k.keyword(line, format));

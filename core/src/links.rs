@@ -282,12 +282,13 @@ pub fn file_target(target: &str) -> Option<&str> {
     (file || target.trim().starts_with("file:")).then_some(t).filter(|t| !t.is_empty())
 }
 
-/// Whether a link target names a page: not a file, an address (`https://`,
-/// `mailto:`) nor a place in the page (`#id`, `*Titre`). `Page::*Titre` names `Page`.
+/// Whether a link target names a page: not a file (an image named alone,
+/// `photo.png` as Obsidian writes it, is one), an address (`https://`, `mailto:`)
+/// nor a place in the page (`#id`, `*Titre`). `Page::*Titre` names `Page`.
 pub fn is_page_target(target: &str) -> bool {
     let t = split(target).0;
     !(t.is_empty() || t.contains("://") || t.starts_with("mailto:") || t.starts_with("file:")
-        || t.starts_with('#') || t.starts_with('*') || file_target(t).is_some())
+        || t.starts_with('#') || t.starts_with('*') || file_target(t).is_some() || crate::assets::embeds(t))
 }
 
 /// The title of the headline `line` as links name it, without its stars, TODO
@@ -331,7 +332,9 @@ fn is_cookie(w: &str) -> bool {
 /// The titles of the headlines of the page `text`, in order, each once.
 pub fn headlines(text: &str, keywords: Option<&TodoKeywords>, format: Format) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for title in text.lines().filter_map(|l| headline_title(l, keywords, format)) {
+    let code = format.code_lines(text);
+    let lines = text.lines().enumerate().filter(|(n, _)| !code.contains(n));
+    for title in lines.filter_map(|(_, l)| headline_title(l, keywords, format)) {
         if !title.is_empty() && !out.contains(&title) { out.push(title); }
     }
     out
@@ -343,10 +346,12 @@ pub fn headlines(text: &str, keywords: Option<&TodoKeywords>, format: Format) ->
 /// `None` when it isn't there, and for a `#custom-id` (not supported).
 pub fn find(text: &str, place: &str, keywords: Option<&TodoKeywords>, format: Format) -> Option<(usize, usize)> {
     if place.starts_with('#') { return None; }
+    let code = format.code_lines(text);
     let headline = |title: &str| {
         let wanted = fold(&title.split_whitespace().collect::<Vec<_>>().join(" "));
-        lines(text).find(|(_, line)| headline_title(line, keywords, format).is_some_and(|t| fold(&t) == wanted))
-            .map(|(at, line)| (at, at + line.chars().count()))
+        lines(text).enumerate().filter(|(n, _)| !code.contains(n))
+            .find(|(_, (_, line))| headline_title(line, keywords, format).is_some_and(|t| fold(&t) == wanted))
+            .map(|(_, (at, line))| (at, at + line.chars().count()))
     };
     match place.strip_prefix('*') {
         Some(title) => headline(title),
@@ -390,12 +395,13 @@ fn target(text: &str, name: &str) -> Option<(usize, usize)> {
 /// Char position where the part of `text` shown for the place at `at` ends: the
 /// end of the subtree when `at` is on a headline, else the next headline.
 pub fn section_end(text: &str, at: usize, format: Format) -> usize {
-    let level = |line: &str| format.heading_level_of(line);
-    let mut lines = lines(text).skip_while(|(start, line)| start + line.chars().count() < at);
-    let Some((_, first)) = lines.next() else { return text.chars().count() };
-    let max = level(first).unwrap_or(usize::MAX);
-    lines.find(|(_, line)| level(line).is_some_and(|l| l <= max))
-        .map_or(text.chars().count(), |(start, _)| start.saturating_sub(1))
+    let code = format.code_lines(text);
+    let level = |n: usize, line: &str| format.heading_level_of(line).filter(|_| !code.contains(&n));
+    let mut lines = lines(text).enumerate().skip_while(|(_, (start, line))| start + line.chars().count() < at);
+    let Some((n, (_, first))) = lines.next() else { return text.chars().count() };
+    let max = level(n, first).unwrap_or(usize::MAX);
+    lines.find(|(n, (_, line))| level(*n, line).is_some_and(|l| l <= max))
+        .map_or(text.chars().count(), |(_, (start, _))| start.saturating_sub(1))
 }
 
 #[cfg(test)]

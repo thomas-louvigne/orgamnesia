@@ -393,13 +393,15 @@ impl App {
     }
 
     /// A right click in the page: the region kept (else the cursor there), and the
-    /// menu of what to make of it: bold, italic, underline, strikethrough, quote.
+    /// menu of what to make of it: following the link there, bold, italic,
+    /// underline, strikethrough, quote.
     pub(super) fn format_menu(&mut self, column: u16, row: u16) {
         if !matches!(self.mode, Mode::Normal) { return; }
         let region = self.editor.as_ref().is_some_and(|e| e.region().is_some_and(|(a, b)| a < b));
         if !region && !self.click_page(column, row) { return; }
         let item = |label: &str, id| (format!(" {label}"), frames::Target::Action(id));
         let mut items = vec![];
+        if self.link_at_cursor().is_some() { items.push(item("Follow the link", "open_link")); }
         if region {
             items.extend([item("Bold", "bold"), item("Italic", "italic"), item("Underline", "underline"), item("Strikethrough", "strikethrough")]);
         }

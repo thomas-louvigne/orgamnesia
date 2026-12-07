@@ -171,8 +171,11 @@ fn files_and_images() {
     assert_eq!(missing, vec!["/no/such/file".to_string()]);
     let png = Path::new(&path).join("photo.png");
     std::fs::write(&png, b"png").unwrap();
-    assert!(block_on(app::read_image(png.to_string_lossy().to_string())).is_ok());
-    assert!(block_on(app::read_image(format!("{path}/pages/Une.org"))).is_err());
+    assert!(block_on(app::read_image(s(), png.to_string_lossy().to_string())).is_ok());
+    assert!(block_on(app::read_image(s(), format!("{path}/pages/Une.org"))).is_err());
+    // Named alone, not beside the page (`![[photo.png]]`): found in the project
+    assert!(block_on(app::read_image(s(), format!("{path}/pages/photo.png"))).is_ok());
+    assert!(block_on(app::read_image(s(), format!("{path}/pages/autre.png"))).is_err());
     let link = block_on(app::import_image(s(), format!("{path}/pages/Une.org"), png.to_string_lossy().to_string())).unwrap();
     assert!(link.starts_with("../assets/") && link.ends_with(".png"), "{link}");
     assert!(app::open_url("file:///etc/passwd".into()).is_err());

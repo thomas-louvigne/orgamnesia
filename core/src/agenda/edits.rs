@@ -52,8 +52,9 @@ fn line_ranges(text: &str) -> Vec<(usize, usize)> {
 
 /// The headline the line `line` is under (or is), if any.
 pub fn headline_of(text: &str, line: usize, format: Format) -> Option<usize> {
+    let code = format.code_lines(text);
     text.split('\n').take(line + 1).enumerate()
-        .filter(|(_, l)| format.heading_level_of(l).is_some())
+        .filter(|(n, l)| !code.contains(n) && format.heading_level_of(l).is_some())
         .map(|(n, _)| n).last()
 }
 

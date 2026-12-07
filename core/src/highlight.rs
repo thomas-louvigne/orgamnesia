@@ -169,6 +169,12 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
             i = f.end;
             continue;
         }
+        // #hashtag (in both formats)
+        if chars[i] == '#' && let Some((tag, end)) = crate::hashtags::hashtag_at(&chars, i, d.tags.hashtags) {
+            out.push(span("link", vec![text("#"), span_text("link-t", tag)]));
+            i = end;
+            continue;
+        }
         // Markdown: `code`, **bold**, __bold__, *italic*, _italic_, ~~struck~~
         if md {
             if let Some((node, len)) = inline_markup(&chars, i, d) {
@@ -178,12 +184,6 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
             }
             out.push(text(chars[i].to_string()));
             i += 1;
-            continue;
-        }
-        // #hashtag
-        if chars[i] == '#' && let Some((tag, end)) = crate::hashtags::hashtag_at(&chars, i, d.tags.hashtags) {
-            out.push(span("link", vec![text("#"), span_text("link-t", tag)]));
-            i = end;
             continue;
         }
         // :tag: in the text

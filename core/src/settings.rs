@@ -119,7 +119,8 @@ pub struct Config {
     /// `.ogv`) shows its first frame, a click plays it in the app; off by default.
     pub video_files: Option<bool>,
     /// How a size given to an image is written: `org` (`#+ATTR_ORG: :width 300` on
-    /// the line above, Emacs) or `logseq` (`{:height 200, :width 300}` after the link).
+    /// the line above, Emacs), `logseq` (`{:height 200, :width 300}` after the link)
+    /// or `obsidian` (`![[photo.png|300]]`, Markdown pages only).
     pub image_size_format: Option<String>,
     /// A preview of the page a link leads to, shown over the link.
     pub link_preview: Option<bool>,

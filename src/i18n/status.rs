@@ -133,6 +133,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("image_size_org",     Lang::Fr) => "org-mode : #+ATTR_ORG: :width sur la ligne du dessus",
         ("image_size_logseq",  Lang::En) => "Logseq: {:height …, :width …} after the link",
         ("image_size_logseq",  Lang::Fr) => "Logseq : {:height …, :width …} après le lien",
+        ("image_size_obsidian", Lang::En) => "Obsidian: ![[image|300]] (Markdown pages)",
+        ("image_size_obsidian", Lang::Fr) => "Obsidian : ![[image|300]] (pages Markdown)",
         ("save_error",         Lang::En) => "Could not save",
         ("save_error",         Lang::Fr) => "Échec de l'enregistrement",
         ("renamed",            Lang::En) => "Renamed to",

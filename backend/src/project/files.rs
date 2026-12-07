@@ -103,6 +103,26 @@ fn walk(vault_path: &str, journal: &str, templates: &str) -> (Vec<PathBuf>, Vec<
     (folders, files)
 }
 
+/// The file named `name` in the project at `vault_path`, any folder but the
+/// hidden ones; the shortest path when there are several. How Obsidian finds
+/// an image named alone (`![[photo.png]]`) that is not beside the page.
+pub fn find_by_name(vault_path: &str, name: &str) -> Option<String> {
+    let mut found: Option<PathBuf> = None;
+    let mut todo = vec![PathBuf::from(vault_path)];
+    while let Some(dir) = todo.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for e in entries.filter_map(|e| e.ok()) {
+            let path = e.path();
+            if e.file_type().is_ok_and(|t| t.is_dir()) {
+                if !e.file_name().to_string_lossy().starts_with('.') { todo.push(path); }
+            } else if e.file_name() == name && found.as_ref().is_none_or(|f| path.as_os_str().len() < f.as_os_str().len()) {
+                found = Some(path);
+            }
+        }
+    }
+    found.map(|p| crate::slash(&p))
+}
+
 /// The name of the page `path`: its path from the pages folder, without the
 /// extension and with `/` (`Jeux/Quêtes/Dragon`), as links name it; the file
 /// name alone (`2026-11-18`) for a page of the journal folder `journal`.
@@ -279,6 +299,17 @@ pub fn delete_blank_pages(vault_path: &str, formats: Formats, journal: &str, tem
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_found_by_its_name() {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-byname-{}", std::process::id()));
+        for d in ["pages/a", "assets", ".git"] { std::fs::create_dir_all(dir.join(d)).unwrap(); }
+        for f in ["pages/a/x.png", "assets/x.png", ".git/y.png"] { std::fs::write(dir.join(f), "").unwrap(); }
+        let vp = crate::slash(&dir);
+        assert_eq!(find_by_name(&vp, "x.png"), Some(format!("{vp}/assets/x.png")));
+        assert_eq!(find_by_name(&vp, "y.png"), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_folder_of_pages_may_lack_its_assets() {

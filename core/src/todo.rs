@@ -174,7 +174,8 @@ pub fn checkbox(line: &[char]) -> Option<(usize, bool)> {
 /// (`- [ ] tâche`, keyword `[ ]`, and `- [x] fait`, keyword `[x]`), level 0.
 pub fn headlines(text: &str, default: &TodoKeywords, format: crate::Format) -> Vec<TodoHeadline> {
     let keywords = TodoKeywords::for_page(text, default);
-    text.lines().enumerate().filter_map(|(line, l)| {
+    let code = format.code_lines(text);
+    text.lines().enumerate().filter(|(line, _)| !code.contains(line)).filter_map(|(line, l)| {
         let chars: Vec<char> = l.chars().collect();
         if format == crate::Format::Markdown && let Some((at, done)) = checkbox(&chars) {
             return Some(TodoHeadline {

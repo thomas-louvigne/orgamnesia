@@ -278,6 +278,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("insert_inactive_date", &["ctrl+c !", "ctrl+c shift+!"]),
             // org-footnote-action
             ("insert_footnote",     &["ctrl+c ctrl+x f"]),
+            // org-dblock-update
+            ("refresh_links",       &["ctrl+c ctrl+x ctrl+u"]),
             // org-emphasize (`C-c C-x C-f`) then the marker. Some markers need Shift,
             // depending on the keyboard (QWERTY / AZERTY), hence the second variant.
             ("bold",                &["ctrl+c ctrl+x ctrl+f *", "ctrl+c ctrl+x ctrl+f shift+*"]),
@@ -327,6 +329,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("insert_link",     &["ctrl+l"]),
             ("insert_date",     &["ctrl+;"]),
             ("insert_footnote", &["ctrl+alt+f"]),
+            // Refresh, as `ctrl+r` in a browser; `ctrl+alt+r` is the random page
+            ("refresh_links",   &["ctrl+shift+r"]),
             ("bold",          &["ctrl+b"]),
             ("italic",        &["ctrl+i"]),
             ("underline",     &["ctrl+u"]),

@@ -58,4 +58,7 @@ fn markdown_lines() {
     let text = "---\ntitle: x\n---\n```\ncode\n```\nfin";
     let code = code_lines(&text.split('\n').collect::<Vec<_>>(), text);
     assert_eq!((code.get(&1), code.get(&4), code.get(&6)), (Some(&"kw"), Some(&"md-code"), None));
+    // `#tags` are links in Markdown too, next to its emphasis
+    let tags = Draw::new(Format::Markdown, crate::Hashtags::Dashes.into());
+    assert_eq!(html(&line("un #mon_tag *ok*", &tags)), "un <link>#<link-t>mon_tag</></> <em-i><mk>*</>ok<mk>*</></>");
 }
