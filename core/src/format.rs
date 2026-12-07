@@ -76,6 +76,13 @@ impl Format {
         (n > 0 && matches!(line.chars().nth(n), Some(' ' | '\n') | None)).then_some(n)
     }
 
+    /// The lines of `text` (from 0) that are code, not prose: in Markdown, its
+    /// front matter and fenced code blocks, where `# x` is no headline; none in org-mode.
+    pub fn code_lines(self, text: &str) -> std::collections::HashSet<usize> {
+        if self == Format::Org { return Default::default(); }
+        crate::highlight::code_lines(&text.split('\n').collect::<Vec<_>>(), text).into_keys().collect()
+    }
+
     /// The title written in the page `text`: its `#+TITLE:` (org-mode), or the
     /// `title:` of its front matter (Markdown).
     pub fn title(self, text: &str) -> Option<String> {
@@ -117,6 +124,12 @@ impl Format {
     }
 }
 
+/// A list of links to the pages `names`, one per line: what a new page named like
+/// a tag is offered (the pages pointing to it), in either format.
+pub fn links_list(names: &[String]) -> String {
+    names.iter().map(|n| format!("- [[{n}]]\n")).collect()
+}
+
 /// `name` without a page extension (`Note.md` → (`Note`, Markdown)), when it has one.
 pub fn split_ext(name: &str) -> Option<(&str, Format)> {
     let (stem, ext) = name.rsplit_once('.')?;
@@ -148,6 +161,12 @@ impl Formats {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_list_one_per_line() {
+        assert_eq!(links_list(&["A".into(), "Jeux/B".into()]), "- [[A]]\n- [[Jeux/B]]\n");
+        assert_eq!(links_list(&[]), "");
+    }
 
     #[test]
     fn ids_and_headlines() {
@@ -190,6 +209,19 @@ mod tests {
         assert_eq!(Format::Org.heading_level(&c("# commentaire")), None);
         assert_eq!(Format::Org.heading_level_of("*** x"), Some(3));
         assert_eq!(Format::Org.heading_level_of("*gras*"), None);
+    }
+
+    #[test]
+    fn markdown_code_has_no_headlines() {
+        let md = "---\n# yaml\n---\n# A\n```bash\n# TODO pas une tâche\necho <2026-12-09 Wed>\n```\n# B\n";
+        let f = Format::Markdown;
+        let kw = crate::TodoKeywords::parse("TODO | DONE");
+        assert_eq!(crate::links::headlines(md, None, f), ["A", "B"]);
+        assert!(crate::todo::headlines(md, &kw, f).is_empty());
+        assert!(crate::agenda::entries(md, Some(&kw), f).is_empty());
+        // The section of `A` goes over the code block, to `B`
+        assert_eq!(crate::links::section_end(md, 15, f), md[..md.find("\n# B").unwrap()].chars().count());
+        assert!(Format::Org.code_lines(md).is_empty());
     }
 
     #[test]

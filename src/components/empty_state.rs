@@ -88,7 +88,7 @@ pub fn EmptyState() -> impl IntoView {
                         <h2 class="empty-title">{t(if has_pages { "empty_no_page" } else { "empty_no_pages" }, lang())}</h2>
                         <p class="empty-text">{t(if has_pages { "empty_no_page_hint" } else { "empty_no_pages_hint" }, lang())}</p>
                         <div class="empty-actions">
-                            <button class="btn-primary" on:click=move |_| ctx.ui.show_new_page.set(true)>
+                            <button class="btn-primary" on:click=move |_| crate::actions::new_untitled(ctx, "")>
                                 {t("new_page_title", lang())}
                                 {new_key.map(|k| view! { <kbd>{k}</kbd> })}
                             </button>

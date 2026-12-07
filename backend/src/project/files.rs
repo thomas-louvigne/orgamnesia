@@ -103,6 +103,26 @@ fn walk(vault_path: &str, journal: &str, templates: &str) -> (Vec<PathBuf>, Vec<
     (folders, files)
 }
 
+/// The file named `name` in the project at `vault_path`, any folder but the
+/// hidden ones; the shortest path when there are several. How Obsidian finds
+/// an image named alone (`![[photo.png]]`) that is not beside the page.
+pub fn find_by_name(vault_path: &str, name: &str) -> Option<String> {
+    let mut found: Option<PathBuf> = None;
+    let mut todo = vec![PathBuf::from(vault_path)];
+    while let Some(dir) = todo.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for e in entries.filter_map(|e| e.ok()) {
+            let path = e.path();
+            if e.file_type().is_ok_and(|t| t.is_dir()) {
+                if !e.file_name().to_string_lossy().starts_with('.') { todo.push(path); }
+            } else if e.file_name() == name && found.as_ref().is_none_or(|f| path.as_os_str().len() < f.as_os_str().len()) {
+                found = Some(path);
+            }
+        }
+    }
+    found.map(|p| crate::slash(&p))
+}
+
 /// The name of the page `path`: its path from the pages folder, without the
 /// extension and with `/` (`Jeux/Quêtes/Dragon`), as links name it; the file
 /// name alone (`2026-11-18`) for a page of the journal folder `journal`.
@@ -259,17 +279,17 @@ pub fn from_trash_name(stem: &str) -> Option<String> {
 }
 
 /// Move to the trash the pages of the vault that are blank (see `is_blank`)
-/// and/or hold only their title heading, depending on the flags. Returns their
-/// paths before.
+/// and/or hold only their title heading, depending on the flags; a new page
+/// left as it was made (`Sans titre`, `Untitled 2`: blank or its title only)
+/// always. Returns their paths before.
 pub fn delete_blank_pages(vault_path: &str, formats: Formats, journal: &str, templates: &str, empty: bool, title_only: bool) -> Vec<String> {
-    if !empty && !title_only {
-        return vec![];
-    }
     let Ok(files) = list_pages(vault_path, formats, journal, templates) else { return vec![] };
     files.into_iter()
         .filter(|f| {
+            let untitled = orgamnesia_core::pages::is_untitled(&f.name);
+            if !empty && !title_only && !untitled { return false; }
             let Ok(content) = std::fs::read_to_string(&f.path) else { return false };
-            (empty && is_blank(&content)) || (title_only && is_title_only(&content))
+            ((empty || untitled) && is_blank(&content)) || ((title_only || untitled) && is_title_only(&content))
         })
         .filter(|f| to_trash(vault_path, &f.path).is_ok())
         .map(|f| f.path)
@@ -279,6 +299,17 @@ pub fn delete_blank_pages(vault_path: &str, formats: Formats, journal: &str, tem
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_found_by_its_name() {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-byname-{}", std::process::id()));
+        for d in ["pages/a", "assets", ".git"] { std::fs::create_dir_all(dir.join(d)).unwrap(); }
+        for f in ["pages/a/x.png", "assets/x.png", ".git/y.png"] { std::fs::write(dir.join(f), "").unwrap(); }
+        let vp = crate::slash(&dir);
+        assert_eq!(find_by_name(&vp, "x.png"), Some(format!("{vp}/assets/x.png")));
+        assert_eq!(find_by_name(&vp, "y.png"), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_folder_of_pages_may_lack_its_assets() {
@@ -385,17 +416,20 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("orgamnesia-blank-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        for (name, content) in [("vide", ""), ("espaces", " \t\n*\n"), ("titre", "* titre\n"), ("texte", "* texte\nbla\n")] {
+        for (name, content) in [("vide", ""), ("espaces", " \t\n*\n"), ("titre", "* titre\n"), ("texte", "* texte\nbla\n"),
+                                ("Sans titre", "* Sans titre\n"), ("Untitled 2", ""), ("Sans titre 3", "* Sans titre 3\nbla\n")] {
             std::fs::write(dir.join(format!("{name}.org")), content).unwrap();
         }
         let vp = dir.to_str().unwrap();
-        assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", false, false).len(), 0);
+        // A new page left as it was made: always; written in, kept
+        assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", false, false).len(), 2);
+        assert!(!dir.join("Sans titre.org").exists() && dir.join("Sans titre 3.org").exists());
         assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", true, false).len(), 2);
         assert!(!dir.join("vide.org").exists() && !dir.join("espaces.org").exists() && dir.join("titre.org").exists());
         assert_eq!(delete_blank_pages(vp, Formats::default(), "journals", "templates", false, true).len(), 1);
         assert!(!dir.join("titre.org").exists() && dir.join("texte.org").exists());
         // In the trash, not gone for good
-        assert_eq!(std::fs::read_dir(dir.join(".trash")).unwrap().flatten().filter(|e| e.file_name() != ".gitignore").count(), 3);
+        assert_eq!(std::fs::read_dir(dir.join(".trash")).unwrap().flatten().filter(|e| e.file_name() != ".gitignore").count(), 5);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

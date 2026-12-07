@@ -79,7 +79,7 @@ impl Completion {
                 let typed = orgamnesia_core::links::percent_decode(&prefix);
                 links::complete_page(&names, &typed, None, MAX_SUGGESTIONS)
             }
-            Kind::OrgTag => {
+            Kind::OrgTag | Kind::QueryTag => {
                 let names: Vec<String> = ctx.project.tags.get_untracked().into_iter().map(|t| t.name).collect();
                 links::complete_page(&names, &prefix, None, MAX_SUGGESTIONS)
             }

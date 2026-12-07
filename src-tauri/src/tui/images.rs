@@ -21,6 +21,9 @@ pub struct Images {
     pub picker: Option<Picker>,
     /// By file: the image read, and the last one fitted in cells; `None` when unreadable.
     cache: HashMap<String, Option<(image::DynamicImage, Fitted)>>,
+    /// A file not beside the page, found by its name in the project (`![[photo.png]]`).
+    /// shortcut: kept for the session (a file added later is not seen), clear it on project change if that bites.
+    by_name: HashMap<String, Option<String>>,
 }
 
 /// An image fitted in cells, with their number.
@@ -37,7 +40,8 @@ impl Images {
     /// The images of the page `page`, `text` drawn as `lines` (one per line of the
     /// text) in `width` columns: empty lines inserted under each image line for
     /// it, and where each image goes.
-    pub fn place(&mut self, page: &str, text: &str, lines: &mut Vec<Line<'_>>, width: u16) -> Vec<Slot> {
+    /// `root`: the project, where an image not beside the page is looked for by its name.
+    pub fn place(&mut self, root: &str, page: &str, text: &str, lines: &mut Vec<Line<'_>>, width: u16) -> Vec<Slot> {
         let Some(font) = self.picker.as_ref().map(|p| p.font_size()) else { return vec![] };
         let _format = orgamnesia_core::motion::FormatGuard::set(orgamnesia_core::Format::of_page(page));
         let text_lines: Vec<&str> = text.split('\n').collect();
@@ -45,7 +49,12 @@ impl Images {
         for (i, line) in text_lines.iter().enumerate() {
             let chars: Vec<char> = line.chars().collect();
             let Some(img) = images::parse(&chars).filter(|i| images::is_image(&i.target) && !i.target.contains("://")) else { continue };
-            let file = images::resolve(page, &img.target);
+            let mut file = images::resolve(page, &img.target);
+            if !std::path::Path::new(&file).exists() {
+                let name = orgamnesia_core::pages::file_name(&file).to_string();
+                let found = self.by_name.entry(file.clone()).or_insert_with(|| crate::project::files::find_by_name(root, &name));
+                if let Some(found) = found { file = found.clone(); }
+            }
             let Some(natural) = self.read(&file).map(|i| (i.width() as f64, i.height() as f64)) else { continue };
             let attr = i.checked_sub(1).and_then(|p| images::attr_width(text_lines[p]));
             let (fw, fh) = (font.width.max(1) as f64, font.height.max(1) as f64);

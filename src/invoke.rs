@@ -304,6 +304,11 @@ pub async fn get_backlinks(path: &str) -> Result<Vec<String>, String> {
     call("get_backlinks", serde_json::json!({ "path": path })).await
 }
 
+/// What a block of links `:tags "query"` of the page `path` lists.
+pub async fn get_tag_links(path: &str, query: &str) -> Result<Vec<String>, String> {
+    call("get_tag_links", serde_json::json!({ "path": path, "query": query })).await
+}
+
 /// The places other pages name the page `path` without a link.
 pub async fn get_unlinked_mentions(path: &str) -> Result<Vec<orgamnesia_core::MentionHit>, String> {
     call("get_unlinked_mentions", serde_json::json!({ "path": path })).await

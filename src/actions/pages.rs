@@ -102,6 +102,56 @@ pub fn tag_page(ctx: AppCtx, file: FileEntry, tag: &'static str) {
     });
 }
 
+/// Bring the blocks of links of the page `path` (`#+BEGIN: links`, made by the
+/// template `Tag`) up to date: the pages pointing to it, or what their tag search
+/// (`:tags "a+b"`) finds. In its tab when it is open (then saved as typing is),
+/// else on disk.
+pub fn refresh_links(ctx: AppCtx, path: String) {
+    use orgamnesia_core::templates;
+    let lang = ctx.lang.get_untracked();
+    let say = move |key: &'static str| ctx.ui.status.set(Some(t(key, lang).to_string()));
+    spawn_local(async move {
+        let format = orgamnesia_core::Format::of_page(&path);
+        let tab = ctx.work.tabs.with_untracked(|tabs| tabs.iter().find(|t| t.path == path).cloned());
+        let content = match &tab {
+            Some(tab) => tab.content.get_untracked(),
+            None => match invoke::read_file(&path).await { Ok(c) => c, Err(e) => return ctx.error("error", &e) },
+        };
+        if !templates::has_links(&content, format) { return say("links_no_block"); }
+        let new = match links_filled(&path, &content, format).await {
+            Ok(Some(new)) => new,
+            Ok(None) => return say("links_up_to_date"),
+            Err(e) => return ctx.error("error", &e),
+        };
+        match tab {
+            Some(tab) => { tab.dirty.set(true); tab.content.set(new); say("links_refreshed"); }
+            None => match invoke::write_file(&path, &new).await {
+                Ok(_) => { ctx.bump_links(); say("links_refreshed"); }
+                Err(e) => ctx.error("save_error", &e),
+            },
+        }
+    });
+}
+
+/// `text`, of the page `path`, with its blocks of links listing what they list
+/// now; `None` when they are up to date (or there are none). An error asking the
+/// backend leaves them as they are.
+pub async fn links_filled(path: &str, text: &str, format: orgamnesia_core::Format) -> Result<Option<String>, String> {
+    use orgamnesia_core::templates;
+    let mut found: Vec<(Option<String>, Vec<String>)> = Vec::new();
+    for query in templates::link_blocks(text, format) {
+        if found.iter().any(|(q, _)| *q == query) { continue; }
+        let list = match &query {
+            None => invoke::get_backlinks(path).await?,
+            Some(q) => invoke::get_tag_links(path, q).await?,
+        };
+        found.push((query, list));
+    }
+    Ok(templates::refresh_links(text, format, |query| {
+        found.iter().find(|(q, _)| q.as_deref() == query).map(|(_, list)| list.clone()).unwrap_or_default()
+    }))
+}
+
 /// Bring back the page deleted to `trashed`; reopen it when it was open.
 /// Bring back a page from the trash, its tab not opened again (a folder's pages).
 pub fn restore_page_quietly(ctx: AppCtx, trashed: String) {

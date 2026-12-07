@@ -57,6 +57,8 @@ pub fn PagesFrame() -> impl IntoView {
     // folder; the empty area: the top). Mouse events, not HTML5 drag: Tauri's file
     // drop takes it on Windows.
     let dragged = RwSignal::new(None::<FileEntry>);
+    // Where the mouse is once it moved with a page held: its shadow follows it
+    let drag_at = RwSignal::new(None::<(i32, i32)>);
     let drop_in = move |folder: &str| {
         let Some(file) = dragged.get_untracked() else { return };
         dragged.set(None);
@@ -87,13 +89,7 @@ pub fn PagesFrame() -> impl IntoView {
         ctx.project.git.with(|g| g.iter().flat_map(|g| g.unpushed.iter().cloned()).collect::<std::collections::HashSet<String>>())
     });
 
-    let trigger_new_page = move || {
-        if ctx.project.vault_path.get_untracked().is_none() {
-            ctx.ui.status.set(Some(t("no_vault", ctx.lang.get_untracked()).to_string()));
-            return;
-        }
-        ctx.ui.show_new_page.set(true);
-    };
+    let trigger_new_page = move || actions::new_untitled(ctx, "");
 
     view! {
         <nav class="frame frame-grow pages-frame" data-frame="pages" aria-label=move || t("pages", ctx.lang.get())>
@@ -124,11 +120,20 @@ pub fn PagesFrame() -> impl IntoView {
                 class=move || if dragged.get().is_some() { "sidebar-list pages-dragging" } else { "sidebar-list" }
                 on:mouseup=move |_| drop_in("")
                 on:mouseleave=move |_| dragged.set(None)
+                on:mousemove=move |e: web_sys::MouseEvent| {
+                    if dragged.with_untracked(Option::is_some) { drag_at.set(Some((e.client_x(), e.client_y()))); }
+                }
                 on:contextmenu=move |e: web_sys::MouseEvent| {
                     e.prevent_default();
                     if !ctx.project.preference.get_untracked() { ctx_menu.set(Some((e.client_x(), e.client_y(), Target::Empty))); }
                 }
             >
+                // The page held, under the mouse: where it goes shows
+                {move || dragged.get().zip(drag_at.get()).map(|(f, (x, y))| view! {
+                    <div class="drag-ghost" aria-hidden="true" style=format!("left: {}px; top: {}px", x + 12, y + 10)>
+                        {f.name.rsplit('/').next().unwrap_or(&f.name).to_string()}
+                    </div>
+                })}
                 <For
                     each=rows
                     key={|row| match row {
@@ -144,7 +149,7 @@ pub fn PagesFrame() -> impl IntoView {
                         let is_journal = key == tree::JOURNAL;
                         view! {
                             <div
-                                class="file-item list-item folder-item"
+                                class=if is_journal { "file-item list-item folder-item no-drop" } else { "file-item list-item folder-item" }
                                 role="button"
                                 tabindex="0"
                                 aria-expanded=open.to_string()
@@ -182,6 +187,7 @@ pub fn PagesFrame() -> impl IntoView {
                         let path_e = file.path.clone();
                         let file_open = file.clone();
                         let file_menu = file.clone();
+                        let file_del = file.clone();
                         let file_drag = file.clone();
                         let page_folder = actions::folder_of(&file.name).to_string();
                         view! {
@@ -193,9 +199,18 @@ pub fn PagesFrame() -> impl IntoView {
                                 role="button"
                                 tabindex="0"
                                 aria-current=move || (active_path.get().as_deref() == Some(path_c.as_str())).then_some("page")
-                                on:keydown=crate::a11y::list_item_keys
+                                on:keydown=move |e: web_sys::KeyboardEvent| {
+                                    // Delete on the page chosen (not in its rename field): to the trash, asked first
+                                    let delete = matches!(ctx.keybindings.with_untracked(|kb| crate::keybindings::resolve(kb, &e)),
+                                        crate::keybindings::Resolution::Action(crate::keybindings::Scope::App, id) if id == "delete_page");
+                                    if delete && e.target() == e.current_target() && renaming.get_untracked().is_none() {
+                                        e.prevent_default();
+                                        actions::delete_page(ctx, file_del.clone());
+                                    } else { crate::a11y::list_item_keys(e) }
+                                }
                                 on:mousedown=move |e: web_sys::MouseEvent| {
                                     if e.button() == 0 && renaming.get_untracked().is_none() && !ctx.project.preference.get_untracked() {
+                                        drag_at.set(None);
                                         dragged.set(Some(file_drag.clone()));
                                     }
                                 }
@@ -324,6 +339,14 @@ pub fn PagesFrame() -> impl IntoView {
                                 }
                             >
                                 {move || t("no_export", ctx.lang.get())}
+                            </button>
+                        })}
+                        {target.clone().map(|f| view! {
+                            <button class="ctx-menu-item" on:click=move |_| {
+                                close();
+                                actions::refresh_links(ctx, f.path.clone());
+                            }>
+                                {move || t("shortcut_refresh_links", ctx.lang.get())}
                             </button>
                         })}
                         {target.clone().filter(|_| crate::git::history_available(ctx)).map(|f| view! {

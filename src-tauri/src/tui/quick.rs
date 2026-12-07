@@ -7,7 +7,7 @@ use orgamnesia_core::Format;
 use super::{commands::{Then, NOT_HERE}, keys, App};
 
 /// Commands of the terminal's command list (`>`) with no shortcut of the window.
-const TERMINAL_COMMANDS: &[&str] = &["delete_page", "trash", "empty_trash", "undo_replace", "todo_filter"];
+const TERMINAL_COMMANDS: &[&str] = &["trash", "empty_trash", "undo_replace", "todo_filter"];
 
 /// The quick open (the window's `quick_open`): a page found by typing part of its name.
 #[derive(Default)]
@@ -130,12 +130,11 @@ impl App {
     /// (over the region).
     pub(super) fn apply_template(&mut self, text: &str, name: &str) {
         let Some(e) = self.editor.as_ref() else { return };
-        use chrono::{Datelike, Timelike};
-        let t = chrono::Local::now();
-        let now = orgamnesia_core::templates::Now { year: t.year(), month: t.month(), day: t.day(), hour: t.hour(), minute: t.minute() };
-        let text = orgamnesia_core::templates::fill(text, &crate::project::files::page_name(&e.path), now);
+        let text = orgamnesia_core::templates::fill(text, &crate::project::files::page_name(&e.path), now());
+        // Its blocks of links (`#+BEGIN: links :tags …`) filled
+        let text = self.links_filled(&e.path, &text, e.format()).unwrap_or(text);
         let page = e.text();
-        if orgamnesia_core::templates::replaces(&page) { return self.put_template(&text, true); }
+        if orgamnesia_core::templates::replaces(&page) { return self.put_template(name, &text, true); }
         // On a page already written: a template applied there is offered to be
         // replaced; else the new one adds to the page, asked first
         let format = e.format();
@@ -146,24 +145,26 @@ impl App {
         match orgamnesia_core::templates::applied(&page, &templates) {
             Some(old) => {
                 let label = format!("The page holds the template “{old}”: (r)eplace the page with “{name}”, or (a)dd it at the cursor? ");
-                self.ask(&label, "", Then::ApplyTemplate { text, replace: true });
+                self.ask(&label, "", Then::ApplyTemplate { name: name.into(), text, replace: true });
             }
-            None => self.ask(&format!("The page holds text: add the template “{name}” at the cursor? (y/n) "), "", Then::ApplyTemplate { text, replace: false }),
+            None => self.ask(&format!("The page holds text: add the template “{name}” at the cursor? (y/n) "), "", Then::ApplyTemplate { name: name.into(), text, replace: false }),
         }
     }
 
     /// The filled template `text` put in the page edited: over the whole page
     /// (`whole`, or when it is blank or holds only its title), else at the cursor
     /// (over the region).
-    pub(super) fn put_template(&mut self, text: &str, whole: bool) {
+    pub(super) fn put_template(&mut self, name: &str, text: &str, whole: bool) {
         let Some(e) = self.editor.as_mut() else { return };
         let page = e.text();
-        let (a, b) = if whole || orgamnesia_core::templates::replaces(&page) {
-            (0, page.chars().count())
+        // Over the whole page, the page remembers the template (`#+TEMPLATE:`)
+        let (a, b, text) = if whole || orgamnesia_core::templates::replaces(&page) {
+            (0, page.chars().count(), orgamnesia_core::templates::mark(text, name, e.format()))
         } else {
-            e.region().unwrap_or((e.cursor, e.cursor))
+            let (a, b) = e.region().unwrap_or((e.cursor, e.cursor));
+            (a, b, text.to_string())
         };
-        e.put(a, b, text);
+        e.put(a, b, &text);
         e.mark = None;
     }
 
@@ -177,6 +178,13 @@ impl App {
         *n += 1;
         if *n <= 3 { self.status = format!("shortcut: {} — {first}", id.replace('_', " ")); }
     }
+}
+
+/// This moment, for the templates.
+pub(super) fn now() -> orgamnesia_core::templates::Now {
+    use chrono::{Datelike, Timelike};
+    let t = chrono::Local::now();
+    orgamnesia_core::templates::Now { year: t.year(), month: t.month(), day: t.day(), hour: t.hour(), minute: t.minute() }
 }
 
 #[cfg(test)]
@@ -195,3 +203,4 @@ mod tests {
         assert_eq!(names(quick_items("", &["/p/Règle.org".into()], &files)), ["Règle*", "Autre", "Ma quête", "Quête"]);
     }
 }
+

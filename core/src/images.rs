@@ -7,11 +7,16 @@
 //! Its size is read as Emacs and Logseq write it: `#+ATTR_ORG: :width 300` on
 //! the line above (org-mode), or `{:height 200, :width 300}` after the link
 //! (Logseq, which adds one at each resize: the last one counts). The first wins.
-//! In a Markdown page, an image is written `![texte](../assets/photo.png)`.
+//! In a Markdown page, an image is written `![texte](../assets/photo.png)`, or
+//! as Obsidian does: `![[photo.png]]`, its size after a `|` (`![[photo.png|300]]`,
+//! `![texte|300x200](photo.png)`).
 
 use crate::assets::{has_extension, EXTENSIONS, VIDEOS};
 use crate::links::link_at;
-use crate::org::{line_bounds, line_start};
+use crate::org::line_bounds;
+
+mod size;
+pub use size::*;
 
 /// A line of the page that is an image.
 #[derive(Debug, Clone, PartialEq)]
@@ -240,12 +245,24 @@ pub fn parse(line: &[char]) -> Option<ImageLine> {
         if bullet && line.get(i + 1) == Some(&' ') { i += 2; }
     }
     let prefix = i;
+    let (mut width, mut height) = (None, None);
     let (target, link_end, logseq_macro) = if line.get(i..i + 2) == Some(&['{', '{'][..]) {
         let (target, end) = video_macro(&line[i..])?;
         (target, i + end, true)
+    } else if line.get(i..i + 3) == Some(&['!', '[', '['][..]) {
+        // Obsidian: `![[cible]]`, `![[cible|300]]`
+        let close = (i + 3..line.len().saturating_sub(1)).find(|&j| line[j] == ']' && line[j + 1] == ']')?;
+        let inner: String = line[i + 3..close].iter().collect();
+        let (target, size) = inner.split_once('|').unwrap_or((&inner, ""));
+        let target = target.trim().to_string();
+        if target.is_empty() || !(is_image(&target) || is_video_file(&target)) { return None; }
+        (width, height) = obsidian_size(size);
+        (target, close + 2, false)
     } else if line.get(i..i + 2) == Some(&['!', '['][..]) {
-        // Markdown: `![texte](cible)`, `![texte](<cible>)`
+        // Markdown: `![texte](cible)`, `![texte](<cible>)`; `![texte|300](cible)` (Obsidian)
         let (target, end) = markdown_image(&line[i..])?;
+        let alt: String = line[i + 2..].iter().take_while(|&&c| c != ']').collect();
+        (width, height) = alt.rsplit_once('|').map_or((None, None), |(_, s)| obsidian_size(s));
         (target, i + end, false)
     } else {
         let link = link_at(line, i).filter(|l| l.description.is_none())?;
@@ -254,7 +271,6 @@ pub fn parse(line: &[char]) -> Option<ImageLine> {
         if target.is_empty() || !(is_image(&target) || is_video_file(&target) || video(&target).is_some()) { return None; }
         (target, link.end, false)
     };
-    let (mut width, mut height) = (None, None);
     let mut j = link_end;
     loop {
         while line.get(j).is_some_and(|c| c.is_whitespace()) { j += 1; }
@@ -278,6 +294,15 @@ pub fn parse(line: &[char]) -> Option<ImageLine> {
         }
     }
     Some(ImageLine { prefix, link_end, target, width, height, logseq_macro })
+}
+
+/// An Obsidian size, after the `|`: `300` (the width), `300x200`.
+pub(crate) fn obsidian_size(s: &str) -> (Option<f64>, Option<f64>) {
+    let px = |v: &str| v.trim().parse::<f64>().ok().filter(|v| *v > 0.0);
+    match s.split_once('x') {
+        Some((w, h)) => match (px(w), px(h)) { (Some(w), Some(h)) => (Some(w), Some(h)), _ => (None, None) },
+        None => (px(s), None),
+    }
 }
 
 /// The Markdown image `![texte](cible)` at the start of `chars`, of an image or
@@ -305,89 +330,6 @@ pub fn macro_to_link(content: &str, at: usize) -> Option<(usize, usize, String)>
     let (start, end) = line_bounds(&chars, at);
     let image = parse(&chars[start..end]).filter(|i| i.logseq_macro)?;
     Some((start + image.prefix, start + image.link_end, format!("[[{}]]", image.target)))
-}
-
-/// Whether a line is an `#+ATTR_ORG:` keyword.
-fn is_attr_org(line: &str) -> bool {
-    line.trim_start().get(..11).is_some_and(|k| k.eq_ignore_ascii_case("#+attr_org:"))
-}
-
-/// The width an `#+ATTR_ORG:` line gives: `:width 300`, `300px`, `50%` or `0.5`.
-pub fn attr_width(line: &str) -> Option<Width> {
-    if !is_attr_org(line) { return None; }
-    let mut words = line.split_whitespace().skip_while(|w| *w != ":width");
-    let value = words.nth(1)?;
-    if let Some(p) = value.strip_suffix('%') {
-        return p.parse::<f64>().ok().filter(|p| *p > 0.0).map(|p| Width::Part(p / 100.0));
-    }
-    let n = value.strip_suffix("px").unwrap_or(value).parse::<f64>().ok().filter(|n| *n > 0.0)?;
-    Some(if value.contains('.') && n <= 1.0 { Width::Part(n) } else { Width::Px(n) })
-}
-
-/// Size the image is drawn at, in px: its natural size `natural`, or the width asked
-/// (`#+ATTR_ORG:` first, then Logseq's), never wider than `max`, its proportions kept.
-pub fn display_size(natural: (f64, f64), attr: Option<Width>, image: &ImageLine, max: f64) -> (f64, f64) {
-    let ratio = if natural.0 > 0.0 { natural.1 / natural.0 } else { 1.0 };
-    let width = match attr {
-        Some(Width::Px(w)) => w,
-        Some(Width::Part(p)) => max * p,
-        None => image.width.or(image.height.map(|h| h / ratio)).unwrap_or(natural.0),
-    };
-    let width = width.min(max).max(1.0);
-    (width, width * ratio)
-}
-
-/// The edit giving the image of the line at page position `at` the size `width` x
-/// `height`: the page range to replace and its new text. With `org`, the size goes to
-/// the `#+ATTR_ORG:` line above (added when missing) and Logseq's sizes are removed;
-/// else it goes after the link, Logseq's way, and `:width` leaves `#+ATTR_ORG:`.
-pub fn resize(content: &str, at: usize, width: f64, height: f64, org: bool) -> Option<(usize, usize, String)> {
-    let chars: Vec<char> = content.chars().collect();
-    let at = at.min(chars.len());
-    let (start, end) = line_bounds(&chars, at);
-    let image = parse(&chars[start..end])?;
-    let link: String = chars[start..start + image.link_end].iter().collect();
-    let (w, h) = (width.round(), height.round());
-    // The `#+ATTR_ORG:` line above, if any: where it starts and its text
-    let above = (start > 0).then(|| {
-        let a = line_start(&chars, start - 1);
-        (a, chars[a..start - 1].iter().collect::<String>())
-    }).filter(|(_, l)| is_attr_org(l));
-    Some(if org {
-        let attr = match &above {
-            Some((_, l)) => set_width(l, Some(w)),
-            None => {
-                let indent: String = chars[start..].iter().take_while(|&&c| c == ' ' || c == '\t').collect();
-                format!("{indent}#+ATTR_ORG: :width {w}")
-            }
-        };
-        (above.as_ref().map_or(start, |(a, _)| *a), end, format!("{attr}\n{link}"))
-    } else {
-        let line = format!("{link}{{:height {h}, :width {w}}}");
-        match above {
-            Some((a, l)) => {
-                let attr = set_width(&l, None);
-                let empty = attr.trim().eq_ignore_ascii_case("#+attr_org:");
-                (a, end, if empty { line } else { format!("{attr}\n{line}") })
-            }
-            None => (start, end, line),
-        }
-    })
-}
-
-/// An `#+ATTR_ORG:` line with its `:width` set to `width`, or removed with `None`.
-fn set_width(line: &str, width: Option<f64>) -> String {
-    let indent = &line[..line.len() - line.trim_start().len()];
-    let mut words: Vec<String> = line.split_whitespace().map(String::from).collect();
-    if let Some(i) = words.iter().position(|w| w == ":width") {
-        let has_value = words.get(i + 1).is_some_and(|v| !v.starts_with(':'));
-        words.drain(i..if has_value { i + 2 } else { i + 1 });
-    }
-    if let Some(w) = width {
-        words.push(":width".into());
-        words.push(w.to_string());
-    }
-    format!("{indent}{}", words.join(" "))
 }
 
 /// Path of the file a link `target` of the page at `page` points to: relative

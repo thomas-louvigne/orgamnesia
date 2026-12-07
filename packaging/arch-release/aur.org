@@ -24,7 +24,7 @@ git clone ssh://aur@aur.archlinux.org/orgamnesia.git ~/aur/orgamnesia
 cp PKGBUILD .SRCINFO ~/aur/orgamnesia/
 cd ~/aur/orgamnesia
 git add PKGBUILD .SRCINFO
-git commit -m "orgamnesia 1.11.0"
+git commit -m "orgamnesia 1.14.1"
 git push origin HEAD:master
 #+END_SRC
 
@@ -33,10 +33,11 @@ branch =master=.
 
 * Each release
 
-Once the release is on GitHub (pushing =main= with a new version makes it),
-=scripts/aur.sh= does all that follows for both packages: copy, commit and push
-to the AUR clones of =~/aur=, the checksum of =orgamnesia-bin= taken from the
-release's package.
+Right after pushing =main= with a new version, =scripts/aur.sh= asks the SSH
+key's passphrase, waits for the release on GitHub (it stops if a workflow,
+CI or Release, fails), then does all that follows for both packages: copy, commit and
+push to the AUR clones of =~/aur=, the checksum of =orgamnesia-bin= taken from
+the release's package, and pushes =main= for that checksum.
 
 By hand: =scripts/bump.sh X.Y.Z= already did the following with the version
 change; once the release's tag is on GitHub, from this folder:

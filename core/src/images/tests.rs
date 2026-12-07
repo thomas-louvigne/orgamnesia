@@ -144,19 +144,19 @@ fn sizes_keep_the_proportions_and_the_text_width() {
 fn resizing_writes_the_chosen_format() {
     let page = "* Titre\n* [[../assets/a.png]]{:height 572, :width 1008}\nfin";
     let at = 9;
-    let (a, b, text) = resize(page, at, 300.0, 170.4, true).unwrap();
+    let (a, b, text) = resize(page, at, 300.0, 170.4, SizeStyle::Org).unwrap();
     assert_eq!((a, b, text.as_str()), (8, 55, "#+ATTR_ORG: :width 300\n* [[../assets/a.png]]"));
-    let (a, b, text) = resize(page, at, 300.0, 170.4, false).unwrap();
+    let (a, b, text) = resize(page, at, 300.0, 170.4, SizeStyle::Logseq).unwrap();
     assert_eq!((a, b, text.as_str()), (8, 55, "* [[../assets/a.png]]{:height 170, :width 300}"));
 
     let page = "texte\n  #+ATTR_ORG: :width 100 :align left\n  [[a.png]]";
-    let (a, _, text) = resize(page, 50, 250.0, 100.0, true).unwrap();
+    let (a, _, text) = resize(page, 50, 250.0, 100.0, SizeStyle::Org).unwrap();
     assert_eq!((a, text.as_str()), (6, "  #+ATTR_ORG: :align left :width 250\n  [[a.png]]"));
-    let (a, _, text) = resize(page, 50, 250.0, 100.0, false).unwrap();
+    let (a, _, text) = resize(page, 50, 250.0, 100.0, SizeStyle::Logseq).unwrap();
     assert_eq!((a, text.as_str()), (6, "  #+ATTR_ORG: :align left\n  [[a.png]]{:height 100, :width 250}"));
     let page = "#+ATTR_ORG: :width 100\n[[a.png]]";
-    assert_eq!(resize(page, 25, 250.0, 100.0, false).unwrap(), (0, 32, "[[a.png]]{:height 100, :width 250}".into()));
-    assert_eq!(resize("du texte", 2, 1.0, 1.0, true), None);
+    assert_eq!(resize(page, 25, 250.0, 100.0, SizeStyle::Logseq).unwrap(), (0, 32, "[[a.png]]{:height 100, :width 250}".into()));
+    assert_eq!(resize("du texte", 2, 1.0, 1.0, SizeStyle::Org), None);
 }
 
 #[test]
@@ -181,4 +181,27 @@ fn webm_files_are_embedded() {
     assert_eq!(line("[[../assets/clip.webm]]").map(|i| i.target), Some("../assets/clip.webm".into()));
     assert_eq!(line("![a](clip.WEBM)").map(|i| i.target), Some("clip.WEBM".into()));
     assert!(is_video_file("clip.webm") && !is_image("clip.webm") && !is_video_file("https://x.org/a.webm"));
+}
+
+#[test]
+fn obsidian_images() {
+    let _md = crate::motion::FormatGuard::set(crate::Format::Markdown);
+    let p = |s: &str| parse(&s.chars().collect::<Vec<_>>()).map(|i| (i.target, i.width, i.height));
+    assert_eq!(p("![[photo.png]]"), Some(("photo.png".into(), None, None)));
+    assert_eq!(p("- ![[a b.png|300]]"), Some(("a b.png".into(), Some(300.0), None)));
+    assert_eq!(p("![[a.png|300x200]]"), Some(("a.png".into(), Some(300.0), Some(200.0))));
+    assert_eq!(p("![chat|250](a.png)"), Some(("a.png".into(), Some(250.0), None)));
+    assert_eq!(p("![[Note]]"), None);
+    // Written back in the link, the old size replaced
+    let r = |s: &str| resize(s, 0, 320.4, 100.0, SizeStyle::Obsidian).unwrap().2;
+    assert_eq!(r("![[a.png|300]]"), "![[a.png|320]]");
+    assert_eq!(r("- ![chat|250](a.png){:width 9}"), "- ![chat|320](a.png)");
+    assert_eq!(r("![a|b](a.png)"), "![a|b|320](a.png)");
+    assert_eq!(SizeStyle::of(crate::Format::Org, "obsidian"), SizeStyle::Org);
+    assert_eq!(SizeStyle::of(crate::Format::Markdown, "org"), SizeStyle::Logseq);
+    // An image added: its name alone in the Obsidian style
+    let md = crate::Format::Markdown;
+    assert_eq!(SizeStyle::of(md, "obsidian").image_link(md, "../assets/a_1_0.png"), "![[a_1_0.png]]");
+    assert_eq!(SizeStyle::of(md, "org").image_link(md, "../assets/a.png"), "![](../assets/a.png)");
+    assert_eq!(SizeStyle::of(crate::Format::Org, "obsidian").image_link(crate::Format::Org, "../assets/a.png"), "[[../assets/a.png]]");
 }

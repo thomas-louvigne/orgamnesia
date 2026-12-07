@@ -42,9 +42,12 @@ impl App {
     }
 
     /// Commit what changed, pull, push: the sync of `git_auto_sync_minutes` and
-    /// `git_sync_on_quit`, on a project under git.
+    /// `git_sync_on_quit`, on a project under git, the extension on, and no merge
+    /// in progress (its conflicts are resolved by hand first, as in the window).
     pub(super) fn sync(&mut self) {
-        if !crate::git::status(&self.project.path).is_some_and(|g| g.repo) { return; }
+        if !self.prefs.git_ext { return; }
+        let ready = crate::git::status(&self.project.path).is_some_and(|g| g.repo && !g.merging && g.conflicts == 0);
+        if !ready { return; }
         let message = self.commit_message();
         self.git(move |p, prefs| {
             // Nothing to commit is no failure

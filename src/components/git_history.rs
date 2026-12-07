@@ -14,28 +14,6 @@ use crate::{
 
 use super::panel;
 
-/// A unified diff, its lines colored by what they are; git's headers left out.
-pub fn diff_view(text: &str) -> impl IntoView + use<> {
-    let lines: Vec<(&'static str, String)> = text.lines()
-        .filter(|l| !["diff --git", "index ", "--- ", "+++ ", "new file mode", "deleted file mode", "similarity index", "rename from", "rename to"]
-            .iter().any(|h| l.starts_with(h)))
-        .map(|l| {
-            let class = match l.chars().next() {
-                Some('+') => "diff-line diff-add",
-                Some('-') => "diff-line diff-del",
-                Some('@') => "diff-line diff-hunk",
-                _ => "diff-line",
-            };
-            (class, l.to_string())
-        })
-        .collect();
-    view! {
-        <pre class="diff-view">
-            {lines.into_iter().map(|(class, l)| view! { <div class=class>{l}</div> }).collect_view()}
-        </pre>
-    }
-}
-
 /// When a commit was made, in the words of `lang`.
 fn date(secs: i64, lang: Lang) -> String {
     let d = js_sys::Date::new(&wasm_bindgen::JsValue::from_f64(secs as f64 * 1000.0));
@@ -157,7 +135,7 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
                                 None => view! { <p class="setting-hint">{t("git_reading", lang())}</p> }.into_any(),
                                 Some(Err(e)) => view! { <p class="setting-hint">{e}</p> }.into_any(),
                                 Some(Ok(text)) if whole.get_untracked() => view! { <pre class="diff-view">{text}</pre> }.into_any(),
-                                Some(Ok(text)) => diff_view(&text).into_any(),
+                                Some(Ok(text)) => view! { <crate::components::diff::DiffSwitch />{crate::components::diff::shown(ctx, &text)} }.into_any(),
                             }}
                         </div>
                     }.into_any(),

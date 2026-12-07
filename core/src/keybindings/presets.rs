@@ -12,7 +12,7 @@ pub(super) fn m(pairs: &[(&str, &[&str])]) -> Bindings {
 
 pub fn default_app() -> Bindings {
     m(&[
-        ("new_page",      &["ctrl+n"]),
+        ("new_page",      &["ctrl+n", "ctrl+t"]),
         ("save",          &["ctrl+s"]),
         ("open_settings", &["ctrl+,"]),
         ("show_shortcuts", &["F1"]),
@@ -21,8 +21,9 @@ pub fn default_app() -> Bindings {
         ("project_replace", &["ctrl+shift+h"]),
         ("add_tag",         &["ctrl+shift+t"]),
         ("close_tab",     &["ctrl+w", "ctrl+shift+w"]),
-        ("next_tab",      &["ctrl+Tab"]),
-        ("prev_tab",      &["ctrl+shift+Tab"]),
+        // Most terminals send Ctrl+Tab as a plain Tab: Ctrl+PageDown / PageUp there
+        ("next_tab",      &["ctrl+Tab", "ctrl+PageDown"]),
+        ("prev_tab",      &["ctrl+shift+Tab", "ctrl+PageUp"]),
         ("page_back",     &["alt+ArrowLeft"]),
         ("page_forward",  &["alt+ArrowRight"]),
         // Editor panes. `ctrl+k` is taken by quick open, so no `ctrl+k …` chords here.
@@ -45,6 +46,8 @@ pub fn default_app() -> Bindings {
         ("switch_project",   &["ctrl+alt+p"]),
         ("journal",          &["ctrl+shift+j"]),
         ("random_page",      &["ctrl+alt+r"]),
+        // Only in the list of the pages: elsewhere the key keeps its work
+        ("delete_page",      &["Delete"]),
         ("capture",          &["ctrl+alt+c"]),
         ("agenda",           &["ctrl+alt+a"]),
         ("journal_previous", &["ctrl+alt+PageUp"]),
@@ -168,6 +171,9 @@ pub fn preset_app(preset: &str) -> Bindings {
             ("git_pull",         &["ctrl+x g shift+f p"]),
             ("git_push",         &["ctrl+x g shift+p p"]),
             ("git_history",      &["ctrl+x g l l"]),
+            // Magit's `m m` (merge), `m a` (abort)
+            ("git_merge",        &["ctrl+x g m m"]),
+            ("git_merge_abort",  &["ctrl+x g m a"]),
             // org-export-dispatch: `C-c C-e l p` (PDF), `C-c C-e h h` (HTML file)
             ("export_pdf",       &["ctrl+c ctrl+e l p"]),
             ("export_html",      &["ctrl+c ctrl+e h h"]),
@@ -177,6 +183,7 @@ pub fn preset_app(preset: &str) -> Bindings {
             // As org-journal's `C-c C-j`, without the second Ctrl
             ("journal",          &["ctrl+c j"]),
             ("random_page",      &["ctrl+c r"]),
+            ("delete_page",      &["Delete"]),
             // org-capture
             ("capture",          &["ctrl+c c"]),
             // org-agenda
@@ -275,6 +282,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("insert_inactive_date", &["ctrl+c !", "ctrl+c shift+!"]),
             // org-footnote-action
             ("insert_footnote",     &["ctrl+c ctrl+x f"]),
+            // org-dblock-update
+            ("refresh_links",       &["ctrl+c ctrl+x ctrl+u"]),
             // org-emphasize (`C-c C-x C-f`) then the marker. Some markers need Shift,
             // depending on the keyboard (QWERTY / AZERTY), hence the second variant.
             ("bold",                &["ctrl+c ctrl+x ctrl+f *", "ctrl+c ctrl+x ctrl+f shift+*"]),
@@ -296,6 +305,13 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("move_line_down",      &["alt+ArrowDown"]),
             // flyspell-goto-next-error
             ("spell_next",          &["ctrl+,"]),
+            // flyspell's C-c $ (`$` shifted on some layouts)
+            ("spell_check",         &["ctrl+c $", "ctrl+c shift+$"]),
+            // smerge-mode: `C-c ^ u` (upper), `C-c ^ l` (lower), `C-c ^ a` (all);
+            // `^` shifted on QWERTY, a dead key on AZERTY known by its place (`[`)
+            ("conflict_ours",       &["ctrl+c ^ u", "ctrl+c shift+^ u", "ctrl+c [ u"]),
+            ("conflict_theirs",     &["ctrl+c ^ l", "ctrl+c shift+^ l", "ctrl+c [ l"]),
+            ("conflict_both",       &["ctrl+c ^ a", "ctrl+c shift+^ a", "ctrl+c [ a"]),
         ]),
         // "classic" and any unknown preset fall back to the classic table.
         _ => m(&[
@@ -317,6 +333,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("insert_link",     &["ctrl+l"]),
             ("insert_date",     &["ctrl+;"]),
             ("insert_footnote", &["ctrl+alt+f"]),
+            // Refresh, as `ctrl+r` in a browser; `ctrl+alt+r` is the random page
+            ("refresh_links",   &["ctrl+shift+r"]),
             ("bold",          &["ctrl+b"]),
             ("italic",        &["ctrl+i"]),
             ("underline",     &["ctrl+u"]),
@@ -327,6 +345,7 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("move_line_down",  &["alt+ArrowDown"]),
             // Spelling, as in Word and LibreOffice
             ("spell_next",      &["F7"]),
+            ("spell_check",     &["shift+F7"]),
         ]),
     }
 }

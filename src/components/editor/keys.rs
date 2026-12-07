@@ -17,7 +17,6 @@ use super::{
     pane::Pane,
 };
 use crate::{
-    actions::follow_link,
     edit,
     folding,
     i18n::t,
@@ -54,6 +53,8 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
         let el = el.clone();
         after_tick(move || pane.track_caret(&el));
     }
+
+    if super::spell::check_key(pane, &e) { return swallow(&e); }
 
     // The key after `M-z` is the character to kill up to
     if let Some(zap) = text_field::zap_key(ctx, &el, &e) {
@@ -144,6 +145,8 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
 /// clipboard, emphasis, Emacs editing…
 pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images, el: &Textarea, action: EditorAction) {
     let ctx = pane.ctx;
+    // Also when the command list or the context menu runs it, not a key
+    let _format = crate::motion::FormatGuard::set(pane.fmt());
     let chars: Vec<char> = el.value().chars().collect();
     let text = |a: usize, b: usize| -> String { pane.page_text(el, a, b) };
     // Replace a..b with `with`, caret after it; the page has changed
@@ -204,7 +207,9 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
                 None => edit::toggle_quote(&chars, start, end, pane.fmt()),
             };
             splice(el, a, b, &with);
-            set_selection(el, sel_start, sel_end);
+            // A quote or a comment done: the text no longer selected, the cursor after it
+            let quote = matches!(action, EditorAction::Quote | EditorAction::Comment);
+            set_selection(el, if quote { sel_end } else { sel_start }, sel_end);
             pane.commit(el);
         }
 
@@ -228,8 +233,8 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
             if let Some(to) = orgamnesia_core::footnotes::other_end(&chars, start, pane.fmt()) {
                 set_cursor(el, to);
                 recenter(el, &chars, to);
-            } else if let Some(name) = edit::linked_page_at(&chars, start, pane.ctx.tags_untracked(), pane.fmt()) {
-                follow_link(ctx, name);
+            } else {
+                crate::actions::follow_at(ctx, &chars, start, pane.fmt());
             }
         }
 
@@ -289,12 +294,8 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         // Worked out on the page: what the view draws in its place (fold, indentation) is not text
         EditorAction::TransposeChars | EditorAction::TransposeWords
         | EditorAction::UpcaseWord | EditorAction::DowncaseWord | EditorAction::CapitalizeWord
-        | EditorAction::DeleteHorizontalSpace | EditorAction::JustOneSpace | EditorAction::DeleteIndentation => {
-            let page: Vec<char> = pane.content.with_untracked(|c| c.chars().collect());
-            if let Some((a, b, with)) = edit::text_edit(action, &page, pane.page_pos(el, caret(el))) {
-                replace_page(pane, el, &page, a, b, &with, edit::caret_after_edit(action, a, &with));
-            }
-        }
+        | EditorAction::DeleteHorizontalSpace | EditorAction::JustOneSpace | EditorAction::DeleteIndentation
+        | EditorAction::ConflictOurs | EditorAction::ConflictTheirs | EditorAction::ConflictBoth => page_edit(pane, el, action),
         EditorAction::FillParagraph => {
             let page: Vec<char> = pane.content.with_untracked(|c| c.chars().collect());
             let pos = pane.page_pos(el, caret(el));
@@ -336,7 +337,18 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         EditorAction::Find | EditorAction::FindPrevious => find.open(false, el),
         EditorAction::Replace => find.open(true, el),
         EditorAction::SpellNext => super::spell::next(pane, el),
+        EditorAction::SpellCheck => super::spell::check(pane),
+        EditorAction::RefreshLinks => if let Some(tab) = ctx.work.active_tab_data() { crate::actions::refresh_links(ctx, tab.path); },
         // Movements are handled above; copy / cut without a selection do nothing
         _ => {}
+    }
+}
+
+/// An edit worked out on the page (`edit::text_edit`): what the view draws in its
+/// place (fold, indentation) is not text. Also the buttons of the conflict bar.
+pub(super) fn page_edit(pane: Pane, el: &Textarea, action: EditorAction) {
+    let page: Vec<char> = pane.content.with_untracked(|c| c.chars().collect());
+    if let Some((a, b, with)) = edit::text_edit(action, &page, pane.page_pos(el, caret(el))) {
+        replace_page(pane, el, &page, a, b, &with, edit::caret_after_edit(action, a, &with));
     }
 }

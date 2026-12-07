@@ -211,6 +211,7 @@ pub fn DisplayTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 >
                     <option value="org">{move || t("image_size_org", lang())}</option>
                     <option value="logseq">{move || t("image_size_logseq", lang())}</option>
+                    <option value="obsidian">{move || t("image_size_obsidian", lang())}</option>
                 </select>
             </div>
             <Check draft get=|p| p.show_excalidraw set=|p, v| p.show_excalidraw = v

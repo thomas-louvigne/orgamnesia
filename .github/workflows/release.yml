@@ -73,10 +73,6 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            .
-            src-tauri
       - uses: taiki-e/install-action@v2
         with:
           tool: trunk,tauri-cli
@@ -97,10 +93,10 @@ jobs:
           name: Orgamnesia ${{ needs.version.outputs.tag }}
           body_path: release-notes.md
           files: |
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/deb/*.deb.sig
-            src-tauri/target/release/bundle/appimage/*.AppImage
-            src-tauri/target/release/bundle/appimage/*.AppImage.sig
+            target/release/bundle/deb/*.deb
+            target/release/bundle/deb/*.deb.sig
+            target/release/bundle/appimage/*.AppImage
+            target/release/bundle/appimage/*.AppImage.sig
 
   macos:
     name: macOS disk image (.dmg)
@@ -115,10 +111,6 @@ jobs:
         with:
           targets: wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            .
-            src-tauri
       - uses: taiki-e/install-action@v2
         with:
           tool: trunk,tauri-cli
@@ -130,9 +122,9 @@ jobs:
         with:
           tag_name: ${{ needs.version.outputs.tag }}
           files: |
-            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
-            src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz
-            src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig
+            target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz
+            target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig
 
   arch:
     name: Arch Linux package (.pkg.tar.zst)
@@ -175,10 +167,6 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            .
-            src-tauri
       - uses: taiki-e/install-action@v2
         with:
           tool: trunk,tauri-cli
@@ -193,8 +181,8 @@ jobs:
         with:
           tag_name: ${{ needs.version.outputs.tag }}
           files: |
-            src-tauri/target/release/bundle/nsis/*-setup.exe
-            src-tauri/target/release/bundle/nsis/*-setup.exe.sig
+            target/release/bundle/nsis/*-setup.exe
+            target/release/bundle/nsis/*-setup.exe.sig
 
   updater:
     name: Updater manifest (latest.json)

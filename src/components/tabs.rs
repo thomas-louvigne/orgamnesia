@@ -12,8 +12,13 @@ const TAB_NAME_MAX: usize = 24;
 pub fn TabBar(#[prop(optional)] pane: Option<bool>) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
 
+    // Right-click on the bar, beside the tabs: a new page
+    let menu = RwSignal::new(None::<(i32, i32)>);
     view! {
-        <div class="tab-bar">
+        <div class="tab-bar" on:contextmenu=move |e: web_sys::MouseEvent| {
+            e.prevent_default();
+            menu.set(Some((e.client_x(), e.client_y())));
+        }>
             <For
                 each=move || ctx.work.tabs.get()
                 key=|t| t.path.clone()
@@ -21,7 +26,30 @@ pub fn TabBar(#[prop(optional)] pane: Option<bool>) -> impl IntoView {
             >
                 <TabItem tab_path=tab.path name=tab.name dirty=tab.dirty pane=pane />
             </For>
+            {move || menu.get().map(|(x, y)| view! {
+                <div>
+                    <div class="ctx-overlay" on:click=move |_| menu.set(None)
+                        on:contextmenu=move |e: web_sys::MouseEvent| { e.prevent_default(); e.stop_propagation(); menu.set(None); } />
+                    <div class="ctx-menu" style=format!("left:{x}px;top:{y}px;")>
+                        {new_page_item(ctx, menu)}
+                    </div>
+                </div>
+            })}
         </div>
+    }
+}
+
+/// The menu line making a new page (as its shortcut does), with that shortcut.
+fn new_page_item(ctx: AppCtx, menu: RwSignal<Option<(i32, i32)>>) -> impl IntoView {
+    view! {
+        <button class="ctx-menu-item" data-shortcut="new_page" on:click=move |e: web_sys::MouseEvent| {
+            e.stop_propagation();
+            menu.set(None);
+            crate::app::run_app_action(ctx, orgamnesia_core::keybindings::AppAction::NewPage);
+        }>
+            <span>{move || t("new_page_title", ctx.lang.get())}</span>
+            {move || ctx.shortcut("new_page").map(|k| view! { <span class="ctx-menu-key">{k}</span> })}
+        </button>
     }
 }
 
@@ -156,6 +184,8 @@ fn TabItem(
                     <div>
                         <div class="ctx-overlay" on:click=move |_| menu.set(None) />
                         <div class="ctx-menu" style=format!("left:{x}px;top:{y}px;")>
+                            {new_page_item(ctx, menu)}
+                            <div class="ctx-menu-sep" role="separator" />
                             <button
                                 class="ctx-menu-item"
                                 data-shortcut="close_tab"

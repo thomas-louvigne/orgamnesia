@@ -59,6 +59,8 @@ impl AppCtx {
                 show_agenda: RwSignal::new(false),
                 zen: RwSignal::new(false),
                 git_history: RwSignal::new(None),
+                show_branches: RwSignal::new(false),
+                diff_split: RwSignal::new(false),
                 show_git_remote: RwSignal::new(false),
                 show_git_branch: RwSignal::new(false),
                 show_clone: RwSignal::new(false),
@@ -67,6 +69,7 @@ impl AppCtx {
                 new_version: RwSignal::new(None),
                 show_shortcuts: RwSignal::new(false),
                 rename_request: RwSignal::new(0),
+                rename_new: RwSignal::new(None),
                 video: RwSignal::new(None),
                 tag_add: RwSignal::new(false),
                 disk_conflicts: RwSignal::new(vec![]),
@@ -181,6 +184,7 @@ impl AppCtx {
         self.ui.show_graph.set(false);
         self.ui.show_agenda.set(false);
         self.ui.git_history.set(None);
+        self.ui.show_branches.set(false);
         self.ui.show_clone.set(false);
         self.ui.show_git_identity.set(false);
     }

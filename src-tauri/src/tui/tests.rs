@@ -1,7 +1,7 @@
 //! The terminal interface driven by its keys and its mouse, on a project made for each test.
 
 use super::*;
-use super::view::{frame_title, git_line};
+use super::view::{answers, frame_title, git_line};
 use orgamnesia_core::keybindings::Keybindings;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::{Direction, Rect};
@@ -9,6 +9,7 @@ use ratatui::style::Modifier;
 
 mod editing;
 mod frames;
+mod merge;
 mod pages;
 
 fn press(app: &mut App, code: KeyCode, m: KeyModifiers) -> bool { app.key(KeyEvent::new(code, m)) }

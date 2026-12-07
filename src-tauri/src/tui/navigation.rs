@@ -50,6 +50,10 @@ impl App {
     /// other end.
     pub(super) fn follow_at_cursor(&mut self) {
         if self.editor.as_mut().is_some_and(|e| e.footnote_jump()) { return; }
+        // A tag lists what it tags (and its page, first)
+        if let Some(tag) = self.editor.as_ref().and_then(|e| {
+            orgamnesia_core::edit::tag_at(&e.text().chars().collect::<Vec<_>>(), e.cursor, self.prefs.tags(), e.format())
+        }) { return self.tag_panel(&tag); }
         match self.link_at_cursor() {
             Some(target) => self.follow(&target),
             None => self.status = "no link under the cursor".into(),
@@ -212,6 +216,7 @@ impl App {
             self.ask_format(name);
             return;
         }
+        let created = existing.is_none();
         let page = match existing {
             Some(page) => page,
             None => match self.project.create(&name, None, self.prefs.tags()) {
@@ -220,5 +225,6 @@ impl App {
             },
         };
         self.edit(&page.path);
+        if created { self.offer_tag_template(&page); }
     }
 }

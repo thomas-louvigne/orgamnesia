@@ -135,3 +135,27 @@ pub async fn git_clone(state: State<'_, AppState>, parent: String, url: String) 
         .await
         .map_err(|e| AppError::Git(e.to_string()))?
 }
+
+/// Merge the branch `name` into this one: `false` when it stopped on conflicts.
+#[tauri::command]
+pub async fn git_merge(state: State<'_, AppState>, name: String) -> Cmd<bool> {
+    with_git(&state, true, move |path, _| crate::git::merge(path, &name)).await
+}
+
+/// Give up the merge (or rebase) in progress.
+#[tauri::command]
+pub async fn git_merge_abort(state: State<'_, AppState>) -> Cmd<String> {
+    with_git(&state, true, |path, _| crate::git::merge_abort(path)).await
+}
+
+/// The files that differ between this branch and `name`.
+#[tauri::command]
+pub async fn git_branch_changes(state: State<'_, AppState>, name: String) -> Cmd<Vec<GitChange>> {
+    with_git(&state, false, move |path, _| crate::git::branch_changes(path, &name)).await
+}
+
+/// What differs in `file` (relative to the root of the repository) from this branch to `name`.
+#[tauri::command]
+pub async fn git_branch_diff(state: State<'_, AppState>, name: String, file: String, old_path: Option<String>) -> Cmd<String> {
+    with_git(&state, false, move |path, _| crate::git::branch_diff(path, &name, &file, old_path.as_deref())).await
+}

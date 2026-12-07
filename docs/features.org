@@ -65,7 +65,11 @@ The projects menu opened with Ctrl+Alt+P:
 
 ** Pages
 - *Create*: the =+= button of the list of pages, the "New page" shortcut, or a right
-  click in the list. A new page starts with its title (=* Name=).
+  click in the list. No window: a page "Untitled" ("Untitled 2"…) opens in a new
+  tab, its name selected in the title to type the real one (Enter); renamed while
+  it holds only its title, the title follows. Left as it was made (blank, or its
+  title only), it goes to the trash when the application quits. In the terminal, the name is asked
+  in the prompt. A new page starts with its title (=* Name=).
 - *Open*: click in the list, quick open, or Ctrl+click on a link.
 - *Filter*: the "Filter the list…" field above the list of pages keeps the pages
   whose name contains the text typed (ignoring case and accents).
@@ -114,16 +118,46 @@ tags nor the search.
 - *Apply*: in quick open, typing "template" offers "Template: Meeting"… (only those of
   the open page's format). On a blank page, or one holding only its title, the
   template takes its place; else a confirmation adds it at the cursor. When the page
-  holds a template already (all its headlines are there), the choice is "Replace the
-  page" or "Add at the cursor". Ctrl+Z undoes.
+  holds a template already, the choice is "Replace the page" or "Add at the cursor".
+  Ctrl+Z undoes.
+- *Remembered*: a template that takes the whole page leaves its name in it,
+  =#+TEMPLATE: Meeting= under the keywords at the top (=template: Meeting= in a
+  Markdown front matter). Emacs ignores this keyword. The page "holds a template"
+  when it has this line, or else when all the template's headlines are in it.
 - *Variables*: ={{title}}= (the page's name), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), and Obsidian-like formats: ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[text]= as it is).
+  ={{links}}= (or ={{liens}}=): the pages pointing to the page, one link per line, in
+  a block that can be brought up to date (see below).
+- *Block of links*: ={{links}}= becomes
+  #+begin_example
+  ,#+BEGIN: links
+  - [[Page A]]
+  - [[Page B]]
+  ,#+END:
+  #+end_example
+  (between =<!-- links -->= and =<!-- /links -->= in Markdown, invisible once
+  rendered). It has the shape of an org-mode dynamic block. *Update the list of
+  links* rewrites only what is between its two lines, with the pages pointing to the
+  page now: right click on the page's title (when the page has a block), right click
+  on the page in the list of the pages, or the command list (=>= in quick open), or
+  Ctrl+Shift+R (Classic) / =C-c C-x C-u= (Emacs, as org-dblock-update). The rest of the
+  page is left as it is. A page without a block says so.
+- *Block of a tag search*: =#+BEGIN: links :tags "open-source+software"=
+  (=<!-- links tags="open-source+software" -->= in Markdown) lists instead
+  what the search finds, written as in the tags frame (=a+b= both, =a-b= a but not
+  b, =a|b= one or the other; a dash inside a word belongs to the tag; the tags of
+  the project are offered as they are typed, in the terminal too): the pages
+  whose page tags match (=#+FILETAGS:=, =tags:=), else their headlines that match,
+  as =[[Page::*Headline]]= (not their sub-headlines, which inherit the tags). The
+  page holding the block is left out. A page can hold several blocks; updating
+  rewrites them all. In a template, the variables are filled when it is applied:
+  =#+BEGIN: links :tags "{{title}}+software"= gives each tag page its own list.
 - *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
   it to the project's trash, after confirmation), a
   field to create an empty one, and "Add the suggested templates": Meeting, Person,
-  Reading, Project, in org-mode or Markdown per the default format, in English or French
-  per the language.
+  Reading, Project, Tag, in org-mode or Markdown per the default format, in English or
+  French per the language.
 
 ** Quick capture
 To note an idea without leaving the page: "Quick capture" (Ctrl+Alt+C in Classic,
@@ -401,11 +435,14 @@ can be kept down for the second key (=Ctrl+X Ctrl+O= works as =Ctrl+X O=).
 - Ctrl+click, or the "Open link" shortcut (Ctrl+Enter in Classic, Ctrl+C Ctrl+O in
   Emacs), opens the page of the link under the cursor and creates it if needed.
   With "A click on a link follows it" (Settings > Links, off by default), a plain
-  click does it too; the cursor is then put in a link with the keyboard.
+  click does it too; the cursor is then put in a link with the keyboard. A right
+  click on a link also offers "Follow link", at the top of the menu (in the TUI too).
 - By default, links ignore case and accents: =[[élody]]= leads to =Elody=.
 - "Insert a link" (Ctrl+L in Classic, Ctrl+C Ctrl+L in Emacs, as org-mode) asks
-  for its target (the pages are proposed) and the text shown; the selected text
-  becomes that text. On a link, it edits it.
+  for its target and the text shown; the selected text becomes that text. On a link,
+  it edits it. The pages matching what is typed are listed under the field: =↑= / =↓=
+  choose one, =Enter= puts the link to it in the page straight away, =Tab= only puts
+  its name in the field (to change the text first), =Esc= closes the list.
 
 ** Aliases
 A page can answer to other names: =#+ALIAS: Drake, Le dragon= (org-mode, on one or
@@ -483,6 +520,15 @@ export numbers them and gathers them at the end of the page.
   sub-headlines inherit them in the tag search).
 - =:example:= in the text is read as a tag too.
 - Tags are links to the page of the same name (can be turned off).
+- Clicking a tag (or following it) lists the pages and headlines it tags, in the
+  tags frame: the frame flashes, its search holds the tag, selected. The page of the
+  same name comes first. Without the tags frame, the click opens that page. In the
+  terminal, the list opens over the page.
+- A tag and the page of the same name are two things: the page can describe the
+  tag. A new page named like a tag offers the template =Tag= (the project's, in the
+  templates folder, else the suggested one): its title, and under "Linked pages" the
+  block of the pages pointing to it (the tagged ones, the others linking to it),
+  kept up to date with *Update the list of links* (see "Page templates").
 - Letters, digits, =_ @ # %= and dashes (=:my-tag:=); dashes can be turned off in
   the settings, to keep only what org-mode reads.
 
@@ -506,6 +552,64 @@ your Emacs configuration (=init.el=), here checked with org 9.8:
 The org files already open must be reopened (or =M-x org-mode= run in them).
 The tag searches of Emacs (=C-c a m=, =C-c \=) then find =my-tag= by its name.
 
+**** Blocks of links in Emacs
+The blocks of links (see "Page templates") are org-mode dynamic blocks. Emacs fills
+them too once [[file:emacs/orgamnesia-links.el][docs/emacs/orgamnesia-links.el]] is loaded, in =init.el=:
+
+#+begin_src emacs-lisp
+(load "~/path/to/orgamnesia/docs/emacs/orgamnesia-links.el")
+#+end_src
+
+Then =C-c C-x C-u= with the cursor on a =#+BEGIN: links= line updates that block;
+=C-u C-c C-x C-u= updates every block of the page (=org-update-all-dblocks=).
+
+How: on =C-c C-x C-u=, org-mode reads the name after =#+BEGIN:= (=links=) and its
+parameters (=:tags "…"=), empties the block, and calls the function
+=org-dblock-write:links= with them, which writes the lines. That function:
+- finds the project: the folder =pages/= above the page (else the page's folder),
+  its =.org= files and those of =journals/=, but =templates/= and hidden folders;
+- without =:tags=: the pages holding a link to this one (=[[name]]=,
+  =[[name::…]]=, =[[folder/name]]=) or its name as a tag (=:name:=, =#name=);
+- with =:tags=: for each page, org-mode's own tag matcher, on its =#+FILETAGS:=
+  first, else on its headlines (=org-map-entries=), skipping the sub-headlines of
+  a headline found;
+- names pages as Orgamnesia does (=Tools/Office= for a page in a folder) and
+  sorts them the same way, so both write the same list.
+
+Example: the project holds
+#+begin_example
+pages/open-source.org        the page of the tag
+pages/Firefox.org            ,#+FILETAGS: :open-source:software:
+pages/Tools/Office.org       ,* TODO LibreOffice :open-source:software:
+                             ,** Installation
+                             ,* Licences :open-source:
+pages/Notes.org              see [[open-source]]
+pages/Photoshop.org          ,* x :software:
+#+end_example
+In =open-source.org=, =C-u C-c C-x C-u= gives
+#+begin_example
+,* Linked pages
+,#+BEGIN: links
+- [[Firefox]]
+- [[Notes]]
+- [[Tools/Office]]
+,#+END:
+
+,* Software
+,#+BEGIN: links :tags "open-source+software"
+- [[Firefox]]
+- [[Tools/Office::*LibreOffice]]
+,#+END:
+#+end_example
+=Firefox= matches by its page tags; in =Office=, only the headline =LibreOffice=
+has both tags (=Installation= inherits them, it is under =LibreOffice=; =Licences=
+lacks =software=); =Photoshop= lacks =open-source=. =Notes= only links to the page.
+
+Differences: org-mode reads a dash as "without" (=a-b=), so a tag with a dash inside
+is given to it as ={^open-source$}=; the dashes in headline tags need the setting
+above. Emacs does not ignore accents in tags (=idee= does not find =:idée:=), and only
+reads the org-mode pages (not the Markdown ones).
+
 ** Tag search
 In the tags frame, with the org-mode syntax:
 - =a+b=: a and b; =a|b=: a or b;
@@ -528,7 +632,8 @@ formats mix in a project.
 
 - *Format of new pages*: chosen on the first run (with the Classic or Emacs
   shortcuts), then in the settings. The setting "Ask the format of each new page"
-  offers =.org= or =.md= at each creation; a name ending in =.md= or =.org= (a
+  offers =.org= or =.md= at each creation from a link (New page takes the default
+  format); a name ending in =.md= or =.org= (a
   =[[Note.md]]= followed) already tells it.
 - *One format only*: with "Only read the pages of this format", the pages of the
   other format are left aside, untouched on the disk.
@@ -603,8 +708,13 @@ As in org-mode, a keyword after the stars of a headline gives its state.
   Ctrl+click on a web link opens it in the browser.
 - The bottom right corner of an image resizes it with the mouse. The size is written
   in the org-mode format (=#+ATTR_ORG: :width 300= on the line above, the default) or
-  the Logseq one (={:height 200, :width 300}= after the link). Both are read; Logseq
-  adds one at each resize, the last one counts.
+  the Logseq one (={:height 200, :width 300}= after the link), or in a Markdown page
+  the Obsidian one (=![[photo.png|300]]=, =![text|300](photo.png)=). All are read;
+  Logseq adds one at each resize, the last one counts.
+- Obsidian's images are read in Markdown pages: =![[photo.png]]=, =![[photo.png|300x200]]=.
+  An image named alone that is not beside the page is looked for in the whole project,
+  the shortest path first, as Obsidian does. With the Obsidian format chosen, an image
+  added to a Markdown page is written so too: =![[photo_1759520598218_0.png]]=.
 - Can be turned off: the links then stay text.
 
 ** Excalidraw drawings
@@ -662,7 +772,8 @@ GStreamer: its plugins for the format must be installed.
 
 ** Tabs
 Each pane has its own tabs. Click to activate, double click to rename the page,
-right click to rename, export as PDF or HTML, or delete, =×= to close.
+right click to make a new page, rename, export as PDF or HTML, or delete, =×= to
+close. Right click on the bar beside the tabs: a new page.
 
 ** Two panes
 Like Emacs windows: split the editor side by side or one above the other, move to
@@ -751,6 +862,8 @@ you know?".
 * Trash
 - A deleted page goes to the project's =.trash/= folder, named =<time>-<page>.org=.
   The folder holds a =.gitignore= that keeps it out of git.
+- In the list of the pages, =Delete= on the page chosen deletes it (window and
+  terminal; the key is changed in Settings > Shortcuts, "Delete the page").
 - Deleting asks for confirmation (red button, focus on Cancel: Enter doesn't
   delete).
 - Right after, "Undo" in the status bar puts the page back and reopens it if it was
@@ -812,7 +925,7 @@ profile gets those of the actions it didn't know.
 *** Application
 | Action                      | Classic          | Emacs                     |
 |-----------------------------+------------------+---------------------------|
-| New page                    | Ctrl+N           | Ctrl+X Ctrl+F             |
+| New page                    | Ctrl+N, Ctrl+T   | Ctrl+X Ctrl+F             |
 | Save                        | Ctrl+S           | Ctrl+X Ctrl+S             |
 | Open settings               | Ctrl+,           | Ctrl+,                    |
 | Quick open                  | Ctrl+K           | Ctrl+X B, Alt+X           |
@@ -822,7 +935,7 @@ profile gets those of the actions it didn't know.
 | Replace in the project      | Ctrl+Shift+H     | Ctrl+X P R, Ctrl+Shift+H  |
 | Add a tag to the page       | Ctrl+Shift+T     | Ctrl+C Ctrl+Q             |
 | Close tab                   | Ctrl+W           | Ctrl+X K                  |
-| Next / previous tab         | Ctrl+Tab / +Shift | Ctrl+X → / Ctrl+X ←      |
+| Next / previous tab         | Ctrl+Tab / +Shift, Ctrl+PageDown / PageUp | Ctrl+X → / Ctrl+X ←      |
 | Previous / next page        | Alt+← / Alt+→    | Alt+← / Alt+→             |
 | Split side by side          | Ctrl+Alt+V       | Ctrl+X 3                  |
 | Split top / bottom          | Ctrl+Alt+H       | Ctrl+X 2                  |
@@ -844,6 +957,8 @@ profile gets those of the actions it didn't know.
 | Pages not created yet       | F9               | F9                        |
 | The list of the pages       | F10              | F3                        |
 
+Splitting the screen puts the cursor in the new pane, where it was.
+
 *** Editor
 | Action                         | Classic             | Emacs                         |
 |--------------------------------+---------------------+-------------------------------|
@@ -852,6 +967,7 @@ profile gets those of the actions it didn't know.
 | Undo / redo                    | Ctrl+Z / Ctrl+Y     | Ctrl+/, Ctrl+X U / Ctrl+Shift+? |
 | New heading, or list item      | Shift+Enter         | Alt+Enter                     |
 | Open link                      | Ctrl+Enter          | Ctrl+C Ctrl+O                 |
+| Update the list of links       | Ctrl+Shift+R        | Ctrl+C Ctrl+X Ctrl+U          |
 | Find / previous                | Ctrl+F, F3 / Shift+F3 | Ctrl+S / Ctrl+R             |
 | Replace                        | Ctrl+H              | Alt+%                         |
 | Next / previous cell, fold     | Tab / Shift+Tab     | Tab / Shift+Tab               |
@@ -923,10 +1039,15 @@ changed, or committed and not pushed yet. Without a remote branch, those changed
 since the last commit. It can be turned off in Settings > Extensions.
 
 A click on "⚠ N in conflict" opens a page in conflict (the next one at each click),
-the cursor on its first =<<<<<<<= marker. Keep what you want, remove the markers and
-save: the page is marked resolved (=git add=) and the count goes down; also when it
+the cursor on its first =<<<<<<<= marker. The markers stand out, and a bar at the
+bottom of the page counts the conflicts left and resolves the one of the cursor (else
+the next one): *Keep mine*, *Keep theirs*, *Keep both* (Emacs: smerge's =C-c ^ u=,
+=C-c ^ l=, =C-c ^ a=; also in the command list). You can also edit by hand and remove
+the markers. Saved without markers, the page is marked resolved (=git add=) and the count goes down; also when it
 is fixed in another editor. A merge is then concluded with Commit; a rebase, in a
-terminal (=git rebase --continue=).
+terminal (=git rebase --continue=). A commit is refused while a page in conflict still
+holds markers, and the automatic sync waits for the merge to be concluded (in the
+terminal too).
 
 When git can't read the folder (for example a folder belonging to another user,
 "dubious ownership"), the frame says so, with what to do.
@@ -951,14 +1072,36 @@ track it.
   (=--autostash=). When the history diverged from the remote, your commits are
   replayed on the remote's (=--rebase=); with "Pull: rebase a diverged history" off,
   the pull only moves forward and is refused then. When both change the same lines, nothing is
-  changed: the app never resolves conflicts, it tells you to merge in a terminal or
-  a git tool.
+  changed: merge the remote branch from "Compare / merge…" (below), then resolve the
+  conflicts in the pages.
 - The common errors come with what to do: SSH key, https identifiers, name and email
   of git, push refused because the remote has new commits…
 - A pull or push refused by SSH asks for the key's passphrase, in the git frame, then
   runs again. It stays in memory until the app closes and is never saved; a key loaded
   in =ssh-agent= needs nothing. The key to use can be set in Settings > Extensions
   (empty: the system's SSH setup). An =https://= remote needs a credential helper.
+
+*** Compare and merge branches (beta)
+The diff and the merge are in beta: they work, but may still change or have rough
+edges. Commit or push your work before merging.
+
+"Compare / merge…", at the end of the branch list (or its shortcut, Emacs
+=C-x g m m=), opens a page: pick a branch, or "Remote branch (@{u})", the remote one
+of the current branch. The files that differ between it and the current branch are
+listed; a click on one shows what differs. *Merge* brings its commits here
+(=git merge=). When both branches changed the same lines, the merge stops and the
+first page in conflict opens with its bar (see above); once every conflict is
+resolved, Commit concludes the merge. "Give up the merge", under the git buttons
+while a merge is in progress (Emacs =C-x g m a=), puts everything back as before it,
+after a confirmation.
+
+Every diff (commit, history, branches) can be shown *Unified* or *Side by side*: the
+old text on the left, the new on the right, each line changed facing its new version.
+
+In the terminal: =git_merge= asks the branch (Tab completes), lists the files that
+differ (Enter: the diff), =m= merges it; in a diff, =s= shows it side by side;
+=git_merge_abort= gives up the merge; the =conflict_ours=, =conflict_theirs=,
+=conflict_both= actions resolve the conflict of the cursor.
 
 *** History of a page
 The clock icon of the git frame (Classic: Ctrl+Shift+L; Emacs: =C-x g l l=) for
@@ -1018,6 +1161,11 @@ in Settings > Spelling, which also tells how to install a dictionary when none i
 - *Right click* on an underlined word: suggestions, and "Add to the dictionary".
   Your own words are kept in =dictionary.txt=, in the settings folder.
 - *Next misspelled word*: F7 in Classic, Ctrl+, in Emacs (as =flyspell-goto-next-error=).
+- *Correct the page*: Shift+F7 in Classic, C-c $ in Emacs, or "Correct the spelling of the page" in
+  the command list (also in the terminal). Each misspelled word is selected in
+  turn, as with =aspell check=: 1 to 8 put a suggestion in its place, i or Space
+  skips it, a adds it to the dictionary, Escape stops. In the window, another key
+  stops too and does its work (a letter typed over the word).
 
 ** Journal
 A page for each day, to write without wondering where it goes. Off by default:
@@ -1187,7 +1335,7 @@ The explanations under a setting are in italics.
 ** Display
 - Appearance: page title, line numbers, headline stars hidden but the last, the text
   of links brought out (in bold, the target dimmed).
-- Images: show them, and the format of their size (org-mode or Logseq).
+- Images: show them, and the format of their size (org-mode, Logseq or Obsidian).
 
 ** Frames
 - The frames around the editor: which are shown, in which column and in which order
@@ -1277,12 +1425,19 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
   folder", "delete folder" ask their folder at the bottom, =Tab= completes it.
 - Templates: "template Meeting" in quick open applies it; "edit template", "new template"
   and "add suggested templates" too. Quick capture: the same shortcut as the window.
+  A new page named like a tag asks whether to apply the template =Tag= (=y=).
+- Tags: following a tag (=open_link=, =Ctrl+click=) lists over the page what it tags,
+  the page of the same name first. "refresh_links" in the command list updates the
+  block of links of the page; a right click in a page holding one offers it too.
+- Insert a link: the prompt "Link to:" completes the page with =Tab=; =Enter= puts the
+  link in the page.
 - Mouse: a click puts the cursor or picks a page, =Ctrl+click= follows a link, the
-  border of the list can be dragged. A right click in the page offers bold, italic,
+  border of the list can be dragged. A right click in the page offers following the link clicked, bold, italic,
   underline and strikethrough for the region (=C-SPC=), and quote or comment for its lines or
   the line clicked, written as the page's format wants them (org-mode or Markdown).
 - Each window's title is the page's =#+TITLE:= (=title:= in Markdown).
-- With several pages open, their names are in a bar above the page; a click opens one.
+- With several pages open, their names are in a bar above the page; a click opens one,
+  a right click offers a new page.
   The page, the popups and the lists have a scrollbar when they run longer than the screen.
 - Images (a line holding only a link to an image file, as in the window) are drawn
   under their link when the page is read, not while it is edited: with the terminal's

@@ -122,9 +122,40 @@ pub fn listed_name(name: &str, path: &str, extension: bool) -> String {
     }
 }
 
+/// The names a new page starts with (`untitled`), in French and in English.
+pub const UNTITLED: [&str; 2] = ["Sans titre", "Untitled"];
+
+/// Whether `name` is one a new page starts with: `Sans titre`, `Untitled 2`,
+/// `Jeux/Sans titre 3`.
+pub fn is_untitled(name: &str) -> bool {
+    let leaf = name.rsplit('/').next().unwrap_or(name);
+    UNTITLED.iter().filter_map(|b| leaf.strip_prefix(b)).any(|rest| {
+        rest.is_empty() || rest.strip_prefix(' ').is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+    })
+}
+
+/// The name of a new page, `base` (`Sans titre`) in `folder` (`""`: at the top), not
+/// taken by one of `files` (case ignored): `Sans titre 2`, `Sans titre 3`… else.
+pub fn untitled(files: &[FileEntry], folder: &str, base: &str) -> String {
+    let prefix = if folder.is_empty() { String::new() } else { format!("{}/", folder.trim_end_matches('/')) };
+    let free = |n: &str| !files.iter().any(|f| f.name.eq_ignore_ascii_case(n));
+    (1..).map(|i| if i == 1 { format!("{prefix}{base}") } else { format!("{prefix}{base} {i}") })
+        .find(|n| free(n)).unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn untitled_takes_the_first_free_name() {
+        let f = |n: &str| FileEntry { name: n.into(), ..Default::default() };
+        assert_eq!(untitled(&[], "", "Sans titre"), "Sans titre");
+        assert_eq!(untitled(&[f("sans titre"), f("Sans titre 2")], "", "Sans titre"), "Sans titre 3");
+        assert_eq!(untitled(&[f("Sans titre")], "Jeux/", "Sans titre"), "Jeux/Sans titre");
+        assert!(is_untitled("Sans titre") && is_untitled("Untitled 2") && is_untitled("Jeux/Sans titre 12"));
+        assert!(!is_untitled("Sans titre bis") && !is_untitled("Sans titre ") && !is_untitled("sans titre") && !is_untitled("Note"));
+    }
 
     #[test]
     fn listed_name_with_the_extension() {

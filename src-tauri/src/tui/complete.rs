@@ -71,7 +71,7 @@ impl App {
                 let files: Vec<String> = self.project.files().iter().map(|f| file_name(&f.path).to_string()).collect();
                 complete_page(&files, &orgamnesia_core::links::percent_decode(&prefix), None, MAX)
             }
-            Kind::OrgTag => complete_page(&self.tag_names(), &prefix, None, MAX),
+            Kind::OrgTag | Kind::QueryTag => complete_page(&self.tag_names(), &prefix, None, MAX),
             Kind::Hashtag => complete_page(&self.link_names(), &prefix, Some(tags.hashtags), MAX),
             _ => complete_page(&self.link_names(), &prefix, None, MAX),
         };
@@ -94,13 +94,14 @@ impl App {
         let names = names(self);
         let Mode::Prompt(p) = &mut self.mode else { return };
         if p.choices.is_empty() {
-            p.choices = complete_page(&names, &p.input, None, MAX);
+            p.choices = complete_page(&names, &p.input(), None, MAX);
             // What is typed is a name already: the others after it
             if p.choices.is_empty() { return; }
             p.choice = 0;
         } else {
             p.choice = (p.choice + 1) % p.choices.len();
         }
-        p.input = p.choices[p.choice].clone();
+        let choice = p.choices[p.choice].clone();
+        p.set_input(&choice);
     }
 }

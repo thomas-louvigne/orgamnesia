@@ -4,6 +4,50 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 1.14.1
+- Développement : un test de la construction org-bloom n'échoue plus au hasard quand les tests tournent en parallèle.
+
+* 1.14.0
+- Supprimer une page depuis la liste des pages : la touche Suppr sur la page choisie l'envoie à la corbeille, après confirmation (aussi dans le terminal). La touche se change dans Paramètres › Raccourcis (« Supprimer la page choisie dans la liste des pages ») ; ailleurs, dans l'éditeur, elle garde son rôle habituel.
+- Une citation ou un commentaire fait sur une sélection laisse le texte désélectionné, le curseur après lui.
+- Terminal : les fenêtres et l'ouverture rapide s'ouvrent au-dessus de la page, qui descend, au lieu de la recouvrir.
+- Terminal : les lignes #+begin_… et #+end_… sont grises, le texte d'un bloc de citation jaune, celui d'un bloc de commentaire bleu-gris.
+- Terminal : Suppr, Ctrl+D et Retour arrière sur une sélection effacent toute la sélection, comme dans la fenêtre.
+- Terminal : la ligne de saisie du bas (le nom d'une nouvelle page, un tag, un lien…) a les raccourcis d'édition du profil : Ctrl+A / Ctrl+E, Ctrl+Espace pour sélectionner, Ctrl+W, Ctrl+Y, les mots… Ce qui est tapé remplace la sélection.
+- Terminal : dans une question, les réponses y et n sont en vert et en rouge.
+- Terminal : le projet ouvert en quittant est celui qui s'ouvre au lancement suivant.
+- Onglet suivant / précédent : Ctrl+PgSuiv / Ctrl+PgPréc en Classique, la plupart des terminaux envoyant Ctrl+Tab comme un simple Tab.
+
+* 1.13.1
+- Blocs de liens : les tags du projet sont proposés pendant la frappe de la recherche de tags (#+BEGIN: links :tags "open-source+lo…, <!-- links tags="… en Markdown), aussi dans le terminal.
+- Compilation : un seul workspace Cargo pour tout le projet (un seul Cargo.lock, un seul dossier target) ; quelques dépendances reçoivent de petites corrections.
+
+* 1.13.0
+- Images d'Obsidian dans les pages Markdown : ![[photo.png]], ![[photo.png|300]], ![[photo.png|300x200]] et ![texte|300](photo.png) s'affichent. Une image nommée seule qui n'est pas à côté de la page est cherchée dans tout le projet, comme le fait Obsidian. Paramètres › Affichage › « Taille d'une image redimensionnée » a un nouveau choix, Obsidian : une image redimensionnée, et une image ajoutée à une page Markdown, s'écrivent alors ainsi.
+- Markdown : les #tags s'affichent comme des liens, comme en org-mode. Ce qui est dans un bloc de code (```) ou dans l'en-tête n'est plus lu comme des titres, des dates d'agenda, des TODO, des tags ou des mots à corriger : le « # commentaire » d'un script shell reste du code.
+- Markdown : les actions lancées depuis la liste des commandes ou le menu du clic droit (plier, déplacer un titre, tableaux…) suivent les titres Markdown (#), comme le faisaient les touches.
+- Clic droit sur un lien : « Suivre le lien » vient en tête du menu (aussi dans le terminal).
+- Séparer l'écran met le curseur dans le nouveau volet, à l'endroit où il était.
+- « Mettre à jour la liste des liens » a un raccourci : Ctrl+Maj+R en Classique, C-c C-x C-u en Emacs (comme org-dblock-update).
+- Git : un commit est refusé tant qu'une page en conflit contient encore des marqueurs (<<<<<<<), qui ne sont donc jamais commités par erreur. Dans le terminal, la synchro automatique (et celle en quittant) attend qu'une fusion soit terminée, et ne tourne plus quand l'extension git est désactivée. Un pull refusé parce que l'historique a divergé renvoie maintenant vers le rebase automatique ou « Comparer / fusionner… ».
+
+* 1.12.1
+- Tags : un clic sur un tag (ou le suivre) liste les pages et les titres qu'il tague, dans le cadre des tags, qui clignote ; sa recherche contient le tag, sélectionné. La page du même nom vient en tête. Dans le terminal, la liste s'ouvre par-dessus la page.
+- Modèle « Tag » : une nouvelle page qui porte le nom d'un tag le propose, avec la liste des pages qui pointent vers elle. Ses blocs de liens (#+BEGIN: links) se mettent à jour avec « Mettre à jour la liste des liens » : clic droit sur le titre de la page ou dans la liste des pages, ou la liste des commandes. Un bloc peut lister à la place ce que trouve une recherche de tags : #+BEGIN: links :tags "open-source+logiciel" liste les pages, sinon les titres, qui ont les deux tags. Emacs peut aussi remplir ces blocs (C-c C-x C-u) avec docs/emacs/orgamnesia-links.el.
+- Un modèle appliqué à toute la page y est retenu (#+TEMPLATE: Réunion, ou template: en Markdown).
+- Insérer un lien : les pages proposées se choisissent avec les flèches, Entrée met tout de suite le lien dans la page.
+- Clic droit sur la barre d'onglets : une nouvelle page.
+
+* 1.12.0
+- Comparer et fusionner des branches (bêta) : « Comparer / fusionner… » en bas de la liste des branches (Emacs C-x g m m) liste les fichiers qui diffèrent d'une autre branche ou de la branche distante, montre ce qui diffère, et la fusionne. Si les deux ont modifié les mêmes lignes, la fusion s'arrête et les pages en conflit s'ouvrent l'une après l'autre ; « Annuler la fusion » (Emacs C-x g m a) remet tout comme avant. Aussi dans le terminal (git_merge, git_merge_abort).
+- Conflits : les marqueurs ressortent et une barre en bas de la page compte les conflits restants et garde votre texte, le leur ou les deux (Emacs : C-c ^ u, C-c ^ l, C-c ^ a, comme smerge). Un pull qui ne peut pas combiner les commits renvoie maintenant vers la fusion plutôt que vers un terminal.
+- Chaque diff (commit, historique, branches) peut s'afficher côte à côte (bêta) : l'ancien texte à gauche, le nouveau à droite. Dans le terminal, s dans un diff.
+
+* 1.11.1
+- Corriger toute la page : chaque faute est sélectionnée à son tour, comme avec =aspell check= ; 1 à 8 mettent une suggestion à sa place, i ou Espace la passe, a l'ajoute au dictionnaire, Échap arrête. Maj+F7 en Classique, C-c $ en Emacs, ou « Corriger l'orthographe de la page » dans la liste des commandes ; aussi dans le terminal.
+- Glisser une page dans la liste ne sélectionne plus de texte.
+- Nouvelle page (Ctrl+N, et maintenant Ctrl+T en Classique) n'ouvre plus de fenêtre : une page « Sans titre » s'ouvre dans un nouvel onglet, son nom sélectionné dans le titre pour taper le vrai ; dans le terminal, le nom est demandé aussitôt. Laissée telle quelle (vide, ou son titre seul), elle part à la corbeille en quittant. L'invite « Find or create page » du terminal disparaît : l'ouverture rapide le fait.
+
 * 1.11.0
 - Rappel des raccourcis : une action qui a un raccourci, faite à la souris (un bouton, un élément du menu du clic droit) ou depuis la liste des commandes, montre ses touches dans une bulle en bas à droite qui monte et s'efface, et dans la barre d'état ; trois fois au plus par action et par session. Dans le terminal, une commande choisie dans la liste rappelle son raccourci dans la ligne d'état. Se désactive dans Paramètres › Raccourcis.
 - La liste des commandes trouve une action par son nom, son identifiant (=split vertical=, =close split=…) et des mots courants : =split screen=, =écran partagé=, =diviser=, =unsplit=…

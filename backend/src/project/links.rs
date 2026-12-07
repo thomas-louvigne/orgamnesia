@@ -16,8 +16,12 @@ pub fn extract_links(content: &str, tags: TagSyntax, format: orgamnesia_core::Fo
     let found = links::scan(&chars, tags.links(format));
     let mut out = Vec::new();
     let mut next = found.iter().peekable();
+    // Markdown: `#include`, `#fff` in a code block are no tags
+    let code = format.code_lines(content);
+    let mut line = 0;
     let mut i = 0;
     while i < chars.len() {
+        if chars[i] == '\n' { line += 1; }
         if let Some(f) = next.next_if(|f| f.start == i) {
             if f.kind == links::Kind::Org || f.page.is_some() {
                 let t = match links::split(&f.target) {
@@ -26,8 +30,9 @@ pub fn extract_links(content: &str, tags: TagSyntax, format: orgamnesia_core::Fo
                 };
                 if !t.is_empty() { out.push(t.to_string()); }
             }
+            line += chars[i + 1..f.end].iter().filter(|&&c| c == '\n').count();
             i = f.end;
-        } else if let Some((tag, end)) = hashtag_at(&chars, i, tags.hashtags) {
+        } else if !code.contains(&line) && let Some((tag, end)) = hashtag_at(&chars, i, tags.hashtags) {
             out.push(tag);
             i = end;
         } else {
@@ -193,6 +198,13 @@ mod tests {
         let t = "Voir #idée et (#Rust) #+TITLE: x # note a#b [[P]] #fin-";
         assert_eq!(extract_links(t, Hashtags::Dashes.into(), orgamnesia_core::Format::Org), vec!["idée", "Rust", "P", "fin"]);
         assert_eq!(extract_links(t, Hashtags::Off.into(), orgamnesia_core::Format::Org), vec!["P"]);
+    }
+
+    #[test]
+    fn no_hashtags_in_markdown_code() {
+        let t = "#avant [[A]]\n```c\n#include <x>\n```\n#après";
+        let md = orgamnesia_core::Format::Markdown;
+        assert_eq!(extract_links(t, Hashtags::Dashes.into(), md), vec!["avant", "A", "après"]);
     }
     #[test]
     fn hashtag_dashes_only_when_allowed() {

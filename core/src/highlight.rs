@@ -60,6 +60,8 @@ fn span_text(class: &str, s: impl Into<String>) -> Node {
 /// The line `line` of a page (no table drawn whole, no code block: see
 /// `code_lines`, `table_heads`) cut into its pieces.
 pub fn line(line: &str, d: &Draw) -> Vec<Node> {
+    // What git leaves around a conflict, to resolve
+    if crate::conflict::is_marker(line) { return vec![span_text("conflict", line)]; }
     let chars: Vec<char> = line.chars().collect();
     let part = |a: usize, b: usize| chars[a..b].iter().collect::<String>();
 
@@ -167,6 +169,12 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
             i = f.end;
             continue;
         }
+        // #hashtag (in both formats)
+        if chars[i] == '#' && let Some((tag, end)) = crate::hashtags::hashtag_at(&chars, i, d.tags.hashtags) {
+            out.push(span("link", vec![text("#"), span_text("link-t", tag)]));
+            i = end;
+            continue;
+        }
         // Markdown: `code`, **bold**, __bold__, *italic*, _italic_, ~~struck~~
         if md {
             if let Some((node, len)) = inline_markup(&chars, i, d) {
@@ -176,12 +184,6 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
             }
             out.push(text(chars[i].to_string()));
             i += 1;
-            continue;
-        }
-        // #hashtag
-        if chars[i] == '#' && let Some((tag, end)) = crate::hashtags::hashtag_at(&chars, i, d.tags.hashtags) {
-            out.push(span("link", vec![text("#"), span_text("link-t", tag)]));
-            i = end;
             continue;
         }
         // :tag: in the text
@@ -345,6 +347,29 @@ pub fn code_lines(lines: &[&str], text: &str) -> std::collections::HashMap<usize
             None => {}
         }
         n += 1;
+    }
+    out
+}
+
+/// The lines inside org-mode's quote and comment blocks (not their `#+begin_…`
+/// and `#+end_…` lines), with their class: `blk-quote` or
+/// `blk-comment`. A block never closed is none.
+pub fn block_lines(lines: &[&str]) -> std::collections::HashMap<usize, &'static str> {
+    let mut out = std::collections::HashMap::new();
+    let mut open: Option<(usize, &str)> = None;
+    for (n, l) in lines.iter().enumerate() {
+        let t = l.trim().to_lowercase();
+        match open {
+            None => for kind in ["quote", "comment"] {
+                if t == format!("#+begin_{kind}") || t.starts_with(&format!("#+begin_{kind} ")) { open = Some((n, kind)); }
+            },
+            Some((from, kind)) if t == format!("#+end_{kind}") => {
+                let class = if kind == "quote" { "blk-quote" } else { "blk-comment" };
+                out.extend((from + 1..n).map(|i| (i, class)));
+                open = None;
+            }
+            _ => {}
+        }
     }
     out
 }

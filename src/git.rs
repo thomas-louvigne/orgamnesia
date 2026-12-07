@@ -69,7 +69,9 @@ pub fn kind_key(kind: GitChangeKind) -> &'static str {
 /// What to do about a git error, when it is a common one (git runs in English).
 pub fn hint(err: &str) -> Option<&'static str> {
     let e = err.to_lowercase();
-    Some(if e.contains("autostash") && e.contains("conflict") {
+    Some(if e.contains("conflict markers left") {
+        "git_hint_markers"
+    } else if e.contains("autostash") && e.contains("conflict") {
         "git_hint_autostash"
     } else if e.contains("conflict") {
         "git_hint_conflict"
@@ -95,8 +97,8 @@ pub fn hint(err: &str) -> Option<&'static str> {
 }
 
 /// The pull was refused because the local and remote changes touch the same
-/// lines, or a merge is in progress with conflicts: the app never resolves
-/// conflicts, it is to be done elsewhere.
+/// lines, or a merge is in progress with conflicts: the remote branch is to be
+/// merged (`merge`), its conflicts resolved in the pages.
 pub fn needs_merge(err: &str) -> bool {
     let e = err.to_lowercase();
     matches!(hint(err), Some("git_hint_diverged" | "git_hint_conflict"))
@@ -455,6 +457,9 @@ pub fn restore(ctx: AppCtx, file: FileEntry, content: String) {
         }
     });
 }
+
+mod merge;
+pub use merge::*;
 
 #[cfg(test)]
 mod tests;

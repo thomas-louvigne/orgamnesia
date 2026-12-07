@@ -167,7 +167,7 @@ pub fn CommitPage() -> impl IntoView {
                                         {move || match diff_text.get() {
                                             None => view! { <p class="setting-hint">{t("git_reading", lang())}</p> }.into_any(),
                                             Some(Err(e)) => view! { <p class="setting-hint">{e}</p> }.into_any(),
-                                            Some(Ok(text)) => crate::components::git_history::diff_view(&text).into_any(),
+                                            Some(Ok(text)) => view! { <crate::components::diff::DiffSwitch />{crate::components::diff::shown(ctx, &text)} }.into_any(),
                                         }}
                                     </li>
                                 })}

@@ -29,6 +29,21 @@ impl Project {
         self.link_names(&resolver, sources)
     }
 
+    /// What a block of links `:tags "query"` lists (see `templates::link_blocks`):
+    /// the pages the tag search finds (`Page`), else their headlines it finds
+    /// (`Page::*Titre`), by page then line; not the page `except` (the one holding the block).
+    pub fn tag_links(&self, query: &str, except: &str, org: OrgTags, keywords: Option<&TodoKeywords>, ignore_case: bool) -> Vec<String> {
+        let resolver = self.resolver(ignore_case);
+        self.search_tags(query, org).into_iter().filter(|h| h.path != except).map(|h| {
+            let name = resolver.link_name(&FileEntry { name: h.page.clone(), path: h.path.clone(), ..Default::default() });
+            let line = self.pages.get(&h.path).and_then(|c| c.lines().nth(h.line)).unwrap_or("");
+            match h.heading.and(orgamnesia_core::links::headline_title(line, keywords, Format::of_page(&h.path))) {
+                Some(title) => format!("{name}::*{title}"),
+                None => name,
+            }
+        }).collect()
+    }
+
     /// The places other pages name the page `path` (its name without its folders,
     /// or an alias, of 3 letters at least) without a link, by page then place; at
     /// most `MAX_MENTIONS`.

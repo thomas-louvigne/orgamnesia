@@ -50,6 +50,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
     // What acts on the pages of a project has nothing to act on in the "preference" one
     let project_only = matches!(action, AppAction::NewPage | AppAction::ProjectSearch | AppAction::ProjectReplace
         | AppAction::AddTag | AppAction::GitCommit | AppAction::GitPull | AppAction::GitPush | AppAction::GitHistory
+        | AppAction::GitMerge | AppAction::GitMergeAbort
         | AppAction::ExportPdf | AppAction::ExportHtml | AppAction::Graph | AppAction::RenamePage
         | AppAction::TodosPanel | AppAction::TagsPanel | AppAction::BacklinksPanel | AppAction::BrokenPanel);
     if project_only && ctx.project.preference.get_untracked() {
@@ -59,7 +60,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
     let tab_count = ctx.work.tabs.with_untracked(|t| t.len());
     let active = ctx.work.active_tab.get_untracked();
     match action {
-        AppAction::NewPage      => ctx.ui.show_new_page.set(true),
+        AppAction::NewPage      => actions::new_untitled(ctx, ""),
         AppAction::OpenSettings => { ctx.close_panels(); ctx.ui.show_settings.set(true) }
         AppAction::ShowShortcuts => ctx.ui.show_shortcuts.update(|s| *s = !*s),
         AppAction::QuickOpen    => ctx.ui.show_quick_open.set(true),
@@ -78,8 +79,11 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         }
         AppAction::PageBack        => actions::history_step(ctx, true),
         AppAction::PageForward     => actions::history_step(ctx, false),
-        AppAction::SplitVertical   => ctx.split_window(SplitKind::Vertical),
-        AppAction::SplitHorizontal => ctx.split_window(SplitKind::Horizontal),
+        AppAction::SplitVertical | AppAction::SplitHorizontal => {
+            let new = ctx.work.split.get_untracked().is_none();
+            ctx.split_window(if action == AppAction::SplitVertical { SplitKind::Vertical } else { SplitKind::Horizontal });
+            if new && let Some(tab) = ctx.work.active_tab_data() { ctx.work.goto.set(Some((tab.path, crate::state::Goto::Twin))); }
+        }
         // With a single pane, closes the tab instead
         AppAction::CloseSplit => if ctx.work.split.get_untracked().is_some() {
             ctx.work.close_window()
@@ -94,6 +98,8 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::GitPull         => crate::git::pull(ctx),
         AppAction::GitPush         => crate::git::push(ctx),
         AppAction::GitHistory      => crate::git::open_active_history(ctx),
+        AppAction::GitMerge        => crate::git::open_branches(ctx),
+        AppAction::GitMergeAbort   => crate::git::merge_abort(ctx),
         AppAction::Graph => if !ctx.pref_untracked(|p| p.graph) {
             ctx.notify_t("graph_off", "");
         } else if ctx.ui.show_graph.get_untracked() {
@@ -144,6 +150,14 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::MovePage => actions::move_current_page(ctx),
         AppAction::RenameFolder => actions::rename_folder(ctx, None),
         AppAction::DeleteFolder => actions::delete_folder(ctx, None),
+        // From the commands: the page shown (the key itself is the list's, see `PagesFrame`)
+        AppAction::DeletePage => {
+            let path = ctx.work.active_tab_data().map(|t| t.path);
+            match ctx.project.files.with_untracked(|fs| fs.iter().find(|f| Some(&f.path) == path.as_ref()).cloned()) {
+                Some(file) => actions::delete_page(ctx, file),
+                None => ctx.notify_t("export_no_page", ""),
+            }
+        }
         AppAction::RandomPage => {
             let shown = ctx.work.active_tab_data().map(|t| t.path);
             let page = ctx.project.files.with_untracked(|fs| orgamnesia_core::pages::random_page(fs, shown.as_deref(), js_sys::Math::random()).cloned());
@@ -287,6 +301,8 @@ pub fn App() -> impl IntoView {
         if text_field::on_zap_key(ctx, &e) { return; }
         let resolution = ctx.keybindings.with_untracked(|kb| crate::keybindings::resolve(kb, &e));
         match resolution {
+            // Its key is the list of the pages' (done there), elsewhere it keeps its work
+            Resolution::Action(Scope::App, id) if id == "delete_page" => ctx.clear_chord_status(),
             Resolution::Action(Scope::App, id) => {
                 ctx.clear_chord_status();
                 e.prevent_default();
@@ -360,6 +376,7 @@ pub fn App() -> impl IntoView {
                     {move || ctx.ui.show_graph.get().then(|| view! { <crate::components::graph::GraphPage /> })}
                     {move || ctx.ui.show_agenda.get().then(|| view! { <crate::components::agenda::AgendaPage /> })}
                     {move || ctx.ui.git_history.get().map(|file| view! { <crate::components::git_history::GitHistoryPage file /> })}
+                    {move || ctx.ui.show_branches.get().then(|| view! { <crate::components::branch_page::BranchPage /> })}
                     {move || ctx.ui.show_clone.get().then(|| view! { <crate::components::git_setup::ClonePage /> })}
                     {move || ctx.ui.show_git_identity.get().then(|| view! { <crate::components::git_setup::IdentityPage /> })}
                 </main>

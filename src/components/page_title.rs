@@ -22,6 +22,10 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
     let title_path = tab.path.clone();
     let title = Memo::new(move |_| content.with(|c| orgamnesia_core::Format::of_page(&title_path).title(c)));
     let fixed = crate::preferences::config_file(&tab.path).is_some();
+    // A page with a block of links (template Tag): the menu brings it up to date
+    let refresh_path = tab.path.clone();
+    let links_path = tab.path.clone();
+    let has_links = Memo::new(move |_| content.with(|c| orgamnesia_core::templates::has_links(c, orgamnesia_core::Format::of_page(&links_path))));
 
     let menu = RwSignal::new(None::<(i32, i32)>);
     let editing = RwSignal::new(None::<EditMode>);
@@ -69,6 +73,14 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
         seen.set_value(n);
         let active = untrack(|| ctx.work.active_tab_data()).is_some_and(|t| t.path == own_path);
         if active && !fixed { start_asked(EditMode::Rename); }
+    });
+    // A page just made (`Sans titre`): its name to type straight away
+    let start_new = start.clone();
+    let new_path = tab.path.clone();
+    Effect::new(move |_| {
+        if ctx.ui.rename_new.with(|p| p.as_ref() != Some(&new_path)) { return; }
+        ctx.ui.rename_new.set(None);
+        if !fixed { start_new(EditMode::Rename); }
     });
     let start_rename = start.clone();
     let start_dbl = start.clone();
@@ -148,6 +160,14 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
                                 t("add_title_tag", lang())
                             }}
                         </button>
+                        {has_links.get().then(|| {
+                            let path = refresh_path.clone();
+                            view! {
+                                <button class="ctx-menu-item" on:click=move |_| { menu.set(None); actions::refresh_links(ctx, path.clone()); }>
+                                    {move || t("shortcut_refresh_links", lang())}
+                                </button>
+                            }
+                        })}
                     </div>
                 }
             })}

@@ -148,8 +148,10 @@ fn PassphraseField(op: crate::state::GitOp, wrong: bool) -> impl IntoView {
     }
 }
 
-/// The value of the "New branch…" entry: no branch name can start with '-'.
+/// The values of the "New branch…" and "Compare / merge…" entries: no branch
+/// name can start with '-'.
 const NEW_BRANCH: &str = "-new";
+const BRANCHES: &str = "-merge";
 
 /// The branch, as a list to switch to another one, or to make a new one.
 #[component]
@@ -182,6 +184,7 @@ fn BranchSelect() -> impl IntoView {
                 // Shown on the current branch until git has switched
                 if let Some(s) = select_ref.get_untracked() { s.set_value(&here); }
                 if picked == NEW_BRANCH { ctx.ui.show_git_branch.set(true); }
+                else if picked == BRANCHES { crate::git::open_branches(ctx); }
                 else if picked != here { crate::git::switch_branch(ctx, picked, false); }
             }>
             {move || current().is_none().then(|| view! { <option value="" selected>{label()}</option> })}
@@ -190,6 +193,7 @@ fn BranchSelect() -> impl IntoView {
                 view! { <option value=n.clone() selected=selected>{n.clone()}</option> }
             }).collect_view()}
             <option value=NEW_BRANCH>{move || t("git_new_branch", lang())}</option>
+            <option value=BRANCHES>{move || t("git_compare_merge", lang())}</option>
         </select>
         <span class="git-caret" aria-hidden="true">"▾"</span>
         </span>
@@ -294,6 +298,14 @@ pub fn GitLine() -> impl IntoView {
                     <HistoryButton />
                 </div>
                 <GitButtons />
+                // A merge stopped on conflicts: given up from here
+                {move || git().merging.then(|| view! {
+                    <button class="git-setup-btn" prop:disabled=move || busy().is_some()
+                        title=move || ctx.with_shortcut("git_abort_title", "git_merge_abort")
+                        on:click=move |_| crate::git::merge_abort(ctx)>
+                        {move || t("git_abort", lang())}
+                    </button>
+                })}
                 {move || ctx.ui.git_passphrase.get().map(|(op, wrong)| view! { <PassphraseField op wrong /> })}
                 {move || ctx.ui.show_git_branch.get().then(|| view! { <crate::components::git_setup::BranchForm /> })}
                 {move || ctx.ui.show_git_remote.get().then(|| view! { <crate::components::git_setup::RemoteForm /> })}

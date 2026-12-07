@@ -94,7 +94,7 @@ pub struct Prefs {
     pub embed_videos: bool,
     pub video_files: bool,
     pub mark_broken_links: bool,
-    /// `org` or `logseq`: see `Settings::image_size_format`.
+    /// `org`, `logseq` or `obsidian`: see `Settings::image_size_format`.
     pub image_size_format: String,
     pub link_preview: bool,
     /// `ctrl` or `hover`: see `Config::link_preview_trigger`.
@@ -194,7 +194,7 @@ impl Prefs {
             embed_videos: s.embed_videos.unwrap_or(true),
             video_files: s.video_files.unwrap_or(false),
             mark_broken_links: s.mark_broken_links.unwrap_or(true),
-            image_size_format: s.image_size_format.clone().filter(|f| f == "logseq")
+            image_size_format: s.image_size_format.clone().filter(|f| f == "logseq" || f == "obsidian")
                 .unwrap_or_else(|| "org".to_string()),
             link_preview: s.link_preview.unwrap_or(true),
             link_preview_trigger: s.link_preview_trigger.clone().filter(|t| t == "hover")

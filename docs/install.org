@@ -28,7 +28,7 @@ cargo tauri build --bundles app   # macOS; or dmg
 cargo tauri build --bundles nsis  # Windows
 #+END_SRC
 
-The result lands in =src-tauri/target/release/=:
+The result lands in =target/release/=:
 
 - =bundle/deb/=: the =.deb= package;
 - =orgamnesia=: the bare program, with =--no-bundle=;
@@ -162,7 +162,7 @@ The repositories may be anywhere. Two ways to sign in:
 1. Write what is new for the users in [[file:../changelog.org][changelog.org]] and
    [[file:../changelog.fr.org][changelog.fr.org]]: a =* X.Y.Z (date)= headline, then
    =- = items in plain text. The release fails without them.
-2. Raise the version (=Cargo.toml= files, =Cargo.lock= files,
+2. Raise the version (=Cargo.toml= files, =Cargo.lock=,
    =src-tauri/tauri.conf.json=, =packaging/arch-release/PKGBUILD=) and push to
    =main=: the release workflow builds the packages, signs them for the updater,
    publishes them with the notes, then =latest.json=, which the installed apps read.

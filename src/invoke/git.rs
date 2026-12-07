@@ -83,3 +83,22 @@ pub async fn git_branches() -> Result<Vec<String>, String> {
 pub async fn git_switch(name: &str, create: bool) -> Result<String, String> {
     call("git_switch", serde_json::json!({ "name": name, "create": create })).await
 }
+
+/// Merge the branch `name` into this one: `false` when it stopped on conflicts.
+pub async fn git_merge(name: &str) -> Result<bool, String> {
+    call("git_merge", serde_json::json!({ "name": name })).await
+}
+
+pub async fn git_merge_abort() -> Result<String, String> {
+    call("git_merge_abort", serde_json::json!({})).await
+}
+
+/// The files that differ between this branch and `name`.
+pub async fn git_branch_changes(name: &str) -> Result<Vec<GitChange>, String> {
+    call("git_branch_changes", serde_json::json!({ "name": name })).await
+}
+
+/// What differs in `file` from this branch to `name`.
+pub async fn git_branch_diff(name: &str, file: &str, old_path: Option<&str>) -> Result<String, String> {
+    call("git_branch_diff", serde_json::json!({ "name": name, "file": file, "oldPath": old_path })).await
+}

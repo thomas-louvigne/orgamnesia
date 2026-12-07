@@ -156,7 +156,7 @@ use super::*;
         let project = Project::open(&crate::slash(&dir), prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder).unwrap();
         let mut app = App::new(project, prefs, Keybindings::with_profiles(None, vec![]));
         let type_in = |app: &mut App, text: &str| {
-            if let Mode::Prompt(p) = &mut app.mode { p.input.clear(); }
+            if let Mode::Prompt(p) = &mut app.mode { p.set_input(""); }
             for c in text.chars() { press(app, KeyCode::Char(c), KeyModifiers::NONE); }
             press(app, KeyCode::Enter, KeyModifiers::NONE);
         };
@@ -172,16 +172,16 @@ use super::*;
         press(&mut app, KeyCode::Right, KeyModifiers::NONE);
         // A folder made in the one chosen
         app.run_action("new_folder");
-        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input == "Jeux/"));
+        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input() == "Jeux/"));
         type_in(&mut app, "Jeux/Quêtes");
         assert!(dir.join("pages/Jeux/Quêtes").is_dir());
         // The page edited moved there, Tab completing the folder; the link follows
         let dragon = crate::slash(dir.join("pages/Jeux/Dragon.org"));
         app.edit(&dragon);
         app.run_action("move_page");
-        if let Mode::Prompt(p) = &mut app.mode { p.input = "Jeux/Q".into(); }
+        if let Mode::Prompt(p) = &mut app.mode { p.set_input("Jeux/Q"); }
         press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
-        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input == "Jeux/Quêtes"));
+        assert!(matches!(&app.mode, Mode::Prompt(p) if p.input() == "Jeux/Quêtes"));
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.editor.as_ref().unwrap().path.ends_with("pages/Jeux/Quêtes/Dragon.org"));
         assert_eq!(std::fs::read_to_string(dir.join("pages/Accueil.org")).unwrap(), "* Accueil\n[[Jeux/Quêtes/Dragon]]\n");
@@ -222,6 +222,31 @@ use super::*;
     }
 
     #[test]
+    fn a_right_click_on_a_link_offers_to_follow_it() {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-tui-menu-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("pages")).unwrap();
+        std::fs::write(dir.join("pages/Alpha.org"), "[[Beta]] alpha").unwrap();
+        std::fs::write(dir.join("pages/Beta.org"), "beta").unwrap();
+        let prefs = settings::Settings::default().prefs();
+        let project = Project::open(&crate::slash(&dir), prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder).unwrap();
+        let mut app = App::new(project, prefs, Keybindings::with_profiles(None, vec![]));
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        app.page_area = Rect::new(30, 0, 40, 10);
+        let first = |app: &App| match &app.mode { Mode::Popup(p) => p.targets.first().cloned(), _ => None };
+        let right = |column| MouseEvent { kind: MouseEventKind::Down(MouseButton::Right), column, row: 1, modifiers: KeyModifiers::NONE };
+        // On the link: following it comes first, and opens its page
+        app.mouse(right(33));
+        assert!(matches!(first(&app), Some(crate::tui::frames::Target::Action("open_link"))));
+        app.open_target();
+        assert!(app.editor.as_ref().unwrap().path.ends_with("Beta.org"));
+        // Elsewhere: not offered
+        app.edit(&format!("{}/pages/Alpha.org", app.project.path));
+        app.mouse(right(42));
+        assert!(!matches!(first(&app), Some(crate::tui::frames::Target::Action("open_link"))));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn splits_the_screen_as_emacs() {
         let dir = std::env::temp_dir().join(format!("orgamnesia-tui-split-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("pages")).unwrap();
@@ -234,11 +259,18 @@ use super::*;
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         let alpha = app.editor.as_ref().unwrap().path.clone();
 
-        // C-x 3: the page in both halves; what is typed in one is in the other
+        // C-x 3: the page in both halves, the cursor in the new one where it was;
+        // what is typed in one is in the other
+        press(&mut app, KeyCode::Char('f'), ctrl);
+        press(&mut app, KeyCode::Char('f'), ctrl);
         press(&mut app, KeyCode::Char('x'), ctrl);
         press(&mut app, KeyCode::Char('3'), KeyModifiers::NONE);
         assert_eq!(app.split_dir, Some(Direction::Horizontal));
+        assert_eq!((app.active_slot, app.editor.as_ref().unwrap().cursor), (1, 2));
+        press(&mut app, KeyCode::Char('a'), ctrl);
         press(&mut app, KeyCode::Char('!'), KeyModifiers::NONE);
+        press(&mut app, KeyCode::Char('x'), ctrl);
+        press(&mut app, KeyCode::Char('o'), KeyModifiers::NONE);
         press(&mut app, KeyCode::Char('x'), ctrl);
         press(&mut app, KeyCode::Char('o'), KeyModifiers::NONE);
         assert_eq!(app.active_slot, 1);
@@ -329,13 +361,16 @@ use super::*;
         // The format of a new page asked
         app.open_or_create("Beta".into());
         assert!(app.prompt().is_some_and(|p| p.label.contains("Beta")));
-        app.prompt_mut().unwrap().input = "md".into();
+        app.prompt_mut().unwrap().set_input("md");
         app.submit();
         assert!(dir.join("pages/Beta.md").exists());
-        // While editing, `new_page` asks the name (Emacs' find-file) and opens the page
+        // `new_page` makes `Sans titre`, edits it and asks its name: the title follows
         app.action("new_page");
-        answer(&mut app, "Alpha");
-        assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Alpha.org")));
+        assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Sans titre.org")));
+        app.prompt_mut().unwrap().set_input("Gamma");
+        app.submit();
+        assert_eq!(std::fs::read_to_string(dir.join("pages/Gamma.org")).unwrap(), "* Gamma\n");
+        assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("Gamma.org") && e.text() == "* Gamma\n"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -368,4 +403,24 @@ use super::*;
         let text = app.editor.as_ref().unwrap().text();
         assert!(text.starts_with("alpha\n[[../assets/pic_") && text.ends_with(".png]]\n"), "{text}");
         assert!(dir.join("assets").read_dir().unwrap().count() == 1);
+    }
+
+    #[test]
+    fn spelling_corrected_one_word_after_the_other() {
+        let (dir, mut app) = app_on("spell-check", &[("Alpha", "une fote, une otre fote")]);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        // The dictionary's answer given (none on the machines of the CI)
+        app.spell_from(super::spell::check_for_test(&["fote", "otre"], &[]), 0);
+        assert_eq!(app.editor.as_ref().map(|e| (e.mark, e.cursor)), Some((Some(4), 8)));
+        let Mode::Spell(c) = &mut app.mode else { panic!("no correction going on") };
+        c.suggestions = vec!["faute".into()];
+        press(&mut app, KeyCode::Char('1'), KeyModifiers::NONE);
+        // On the next one, after the word put in its place: skipped
+        assert!(app.spell_line().is_some_and(|l| l.starts_with("“otre”")));
+        press(&mut app, KeyCode::Char('i'), KeyModifiers::NONE);
+        assert!(app.spell_line().is_some_and(|l| l.starts_with("“fote”")));
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        assert!(app.spell_line().is_none());
+        assert_eq!(app.editor.as_ref().unwrap().text(), "une faute, une otre fote");
+        let _ = std::fs::remove_dir_all(dir);
     }

@@ -88,15 +88,63 @@ fn dialog(insert: Insert, a: usize, b: usize, kind: Kind) -> impl IntoView {
         Kind::Link { target, description } => {
             let target = RwSignal::new(target);
             let description = RwSignal::new(description);
+            // The pages matching the target typed, chosen with ↑/↓ (not a <datalist>:
+            // in the webview, Enter reaches the field before the page highlighted)
             let pages: Vec<String> = ctx.link_names();
+            let suggest_open = RwSignal::new(false);
+            let suggest_sel = RwSignal::new(0usize);
+            let suggestions = StoredValue::new(move || -> Vec<String> {
+                if !suggest_open.get() { return vec![]; }
+                target.with(|tg| if tg.trim().is_empty() { vec![] } else { crate::links::complete_page(&pages, tg.trim(), None, 8) })
+            });
+            let suggestions = move || suggestions.with_value(|f| f());
+            let pick = move |page: String| {
+                target.set(page);
+                suggest_open.set(false);
+                if let Some(text) = target.with_untracked(|tg| (!tg.trim().is_empty()).then(|| edit::format_link(tg, &description.get_untracked()))) {
+                    insert.close((a, b), Some(text));
+                }
+            };
+            let on_target_keys = move |e: web_sys::KeyboardEvent| {
+                let list = suggestions();
+                let n = list.len();
+                if n == 0 { return; }
+                match e.key().as_str() {
+                    "ArrowDown" => suggest_sel.update(|s| *s = (*s + 1) % n),
+                    "ArrowUp" => suggest_sel.update(|s| *s = (*s + n - 1) % n),
+                    // Enter puts the link to the page highlighted in the page; Tab only takes it
+                    "Enter" => pick(list[suggest_sel.get_untracked().min(n - 1)].clone()),
+                    "Tab" => { target.set(list[suggest_sel.get_untracked().min(n - 1)].clone()); suggest_open.set(false); }
+                    "Escape" => suggest_open.set(false),
+                    _ => return,
+                }
+                e.prevent_default();
+                e.stop_propagation();
+            };
             let body = view! {
-                <div class="setting-row">
+                <div class="setting-row tag-field">
                     <label for="insert-link-target">{move || t("link_target", lang())}</label>
-                    <input id="insert-link-target" node_ref=first type="text" class="setting-input" list="insert-link-pages"
-                        prop:value=move || target.get() on:input=move |e| target.set(event_target_value(&e)) />
-                    <datalist id="insert-link-pages">
-                        {pages.into_iter().map(|p| view! { <option value=p /> }).collect_view()}
-                    </datalist>
+                    <input id="insert-link-target" node_ref=first type="text" class="setting-input" autocomplete="off"
+                        prop:value=move || target.get()
+                        on:input=move |e| { target.set(event_target_value(&e)); suggest_open.set(true); suggest_sel.set(0); }
+                        on:keydown=on_target_keys
+                        on:blur=move |_| suggest_open.set(false) />
+                    {move || {
+                        let list = suggestions();
+                        (!list.is_empty()).then(|| view! {
+                            <ul class="tag-suggest link-suggest">
+                                {list.into_iter().enumerate().map(|(i, page)| {
+                                    let chosen = page.clone();
+                                    view! {
+                                        <li class=move || if suggest_sel.get() == i { "selected" } else { "" }
+                                            // mousedown + preventDefault keeps the focus in the field
+                                            on:mousedown=move |e: web_sys::MouseEvent| { e.prevent_default(); pick(chosen.clone()); }
+                                        >{page}</li>
+                                    }
+                                }).collect_view()}
+                            </ul>
+                        })
+                    }}
                 </div>
                 <div class="setting-row">
                     <label for="insert-link-description">{move || t("link_description", lang())}</label>

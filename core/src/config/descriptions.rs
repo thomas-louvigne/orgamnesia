@@ -71,7 +71,7 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
     ("show_line_numbers", "Line numbers in the margin."),
     ("show_extensions", "The extension of the files (.org, .md) in the list of the pages."),
     ("show_images", "Images drawn in the page (a line holding only a link to an image)."),
-    ("image_size_format", "How an image's size is written: org (#+ATTR_ORG: :width 300 on the line above)\nor logseq ({:width 300} after the link)."),
+    ("image_size_format", "How an image's size is written: org (#+ATTR_ORG: :width 300 on the line above),\nlogseq ({:width 300} after the link) or obsidian (![[photo.png|300]], in Markdown pages;\norg in org-mode pages)."),
     ("show_excalidraw", "Excalidraw drawings (.excalidraw.svg, .excalidraw.png) drawn like images."),
     ("show_video_thumbnails", "A line holding only a video link (YouTube, Vimeo, Dailymotion, Twitch, PeerTube) shows\nits thumbnail."),
     ("hide_leading_stars", "Only the last star of a headline shown (  * Title), as Emacs' org-hide-leading-stars."),

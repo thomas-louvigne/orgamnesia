@@ -98,6 +98,41 @@ use super::*;
     }
 
     #[test]
+    fn the_name_of_a_new_page_edited_with_the_shortcuts() {
+        let (dir, mut app) = app_on("prompt-keys", &[("Note", "* Note\n")]);
+        app.kb = Keybindings::with_profiles(Some("emacs"), vec![]);
+        app.new_untitled();
+        let name = app.prompt().unwrap().input();
+        let ctrl = |app: &mut App, c| { press(app, KeyCode::Char(c), KeyModifiers::CONTROL); };
+        ctrl(&mut app, 'a');
+        press(&mut app, KeyCode::Char('X'), KeyModifiers::SHIFT);
+        assert_eq!(app.prompt().unwrap().input(), format!("X{name}"));
+        // The mark set at the end, the line to its start killed
+        ctrl(&mut app, 'e');
+        ctrl(&mut app, ' ');
+        ctrl(&mut app, 'a');
+        ctrl(&mut app, 'w');
+        assert_eq!(app.prompt().unwrap().input(), "");
+        answer(&mut app, "Nom");
+        assert!(dir.join("pages/Nom.org").exists(), "{}", app.status);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn delete_in_the_list_asks_first() {
+        let (dir, mut app) = app_on("delete-key", &[("Note", "* Note\n")]);
+        let note = crate::slash(dir.join("pages/Note.org"));
+        app.list.select(app.rows().iter().position(|r| matches!(r, orgamnesia_core::tree::Row::Page { .. })));
+        press(&mut app, KeyCode::Delete, KeyModifiers::NONE);
+        answer(&mut app, "n");
+        assert!(Path::new(&note).exists());
+        press(&mut app, KeyCode::Delete, KeyModifiers::NONE);
+        answer(&mut app, "y");
+        assert!(!Path::new(&note).exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn a_replacement_in_the_project_undone() {
         let (dir, mut app) = app_on("undo-replace", &[("A", "* A\nchat\n"), ("B", "* B\nchat chat\n")]);
         app.command("undo_replace");
@@ -130,7 +165,7 @@ use super::*;
     #[test]
     fn commit_some_files_and_put_an_old_version_back() {
         let (dir, mut app) = app_on("git", &[("A", "* A\n"), ("B", "* B\n")]);
-        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(args).output().unwrap().status.success(), "{args:?}");
+        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
         git(&["init", "-q"]);
         git(&["config", "user.name", "t"]);
         git(&["config", "user.email", "t@example.com"]);
@@ -166,6 +201,32 @@ use super::*;
         press(&mut app, KeyCode::Down, KeyModifiers::NONE);
         press(&mut app, KeyCode::Char('r'), KeyModifiers::NONE);
         assert_eq!(app.editor.as_ref().unwrap().text(), "* A\n");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn no_sync_during_a_merge_nor_with_git_off() {
+        let (dir, mut app) = app_on("git-sync", &[("A", "* A\n")]);
+        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
+        git(&["init", "-q"]);
+        git(&["config", "user.name", "t"]);
+        git(&["config", "user.email", "t@example.com"]);
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "first"]);
+        std::fs::write(dir.join("pages/A.org"), "* A\nplus\n").unwrap();
+        let changed = || crate::git::changes(&crate::slash(&dir)).unwrap().len();
+        // A merge in progress: nothing committed
+        std::fs::write(dir.join(".git/MERGE_HEAD"), "0000000000000000000000000000000000000000\n").unwrap();
+        app.sync();
+        assert_eq!(changed(), 1);
+        std::fs::remove_file(dir.join(".git/MERGE_HEAD")).unwrap();
+        // The extension off: nothing either
+        app.prefs.git_ext = false;
+        app.sync();
+        assert_eq!(changed(), 1);
+        app.prefs.git_ext = true;
+        app.sync();
+        assert_eq!(changed(), 0);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -67,7 +67,12 @@ Le menu des projets ouvert par Ctrl+Alt+P :
 
 ** Pages
 - *Créer* : bouton =+= de la liste des pages, raccourci « Nouvelle page », ou clic
-  droit dans la liste. Une nouvelle page commence par son titre (=* Nom=).
+  droit dans la liste. Pas de fenêtre : une page « Sans titre » (« Sans titre 2 »…)
+  s'ouvre dans un nouvel onglet, son nom sélectionné dans le titre pour taper le vrai
+  (Entrée) ; renommée tant qu'elle ne contient que son titre, le titre suit. Laissée
+  telle quelle (vide, ou son titre seul), elle part à la corbeille en quittant. Dans le
+  terminal, le nom est demandé dans l'invite. Une nouvelle page commence par son
+  titre (=* Nom=).
 - *Ouvrir* : clic dans la liste, ouverture rapide, ou Ctrl+clic sur un lien.
 - *Filtrer* : le champ « Filtrer la liste… » en haut de la liste des pages ne garde
   que les pages dont le nom contient le texte tapé (sans tenir compte de la casse
@@ -121,16 +126,48 @@ les liens, les tags ou la recherche.
 - *Appliquer* : dans l'ouverture rapide, taper « modèle » propose « Modèle : Réunion »…
   (seuls ceux du format de la page ouverte). Sur une page vide, ou qui n'a que son titre,
   le modèle la remplace ; sinon une confirmation l'ajoute au curseur. Si la page contient
-  déjà un modèle (tous ses titres y sont), on choisit entre « Remplacer la page » et
-  « Ajouter au curseur ». Ctrl+Z annule.
+  déjà un modèle, on choisit entre « Remplacer la page » et « Ajouter au curseur ».
+  Ctrl+Z annule.
+- *Retenu* : un modèle qui prend toute la page y laisse son nom,
+  =#+TEMPLATE: Réunion= sous les mots-clés du haut (=template: Réunion= dans le front
+  matter Markdown). Emacs ignore ce mot-clé. La page « contient un modèle » quand elle
+  a cette ligne, ou sinon quand tous les titres du modèle y sont.
 - *Variables* : ={{title}}= (le nom de la page), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), et des formats à la Obsidian : ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[texte]= tel quel).
+  ={{liens}}= (ou ={{links}}=) : les pages qui pointent vers la page, un lien par
+  ligne, dans un bloc qu'on peut mettre à jour (voir plus bas).
+- *Bloc de liens* : ={{liens}}= devient
+  #+begin_example
+  ,#+BEGIN: links
+  - [[Page A]]
+  - [[Page B]]
+  ,#+END:
+  #+end_example
+  (entre =<!-- links -->= et =<!-- /links -->= en Markdown, invisibles une fois
+  rendus). C'est la forme d'un bloc dynamique d'org-mode. *Mettre à jour la liste
+  des liens* réécrit seulement ce qu'il y a entre ses deux lignes, avec les pages qui
+  pointent vers la page maintenant : clic droit sur le titre de la page (quand elle a
+  un bloc), clic droit sur la page dans la liste des pages, ou la liste des commandes
+  (=>= dans l'ouverture rapide), ou Ctrl+Maj+R (Classique) / =C-c C-x C-u= (Emacs,
+  comme org-dblock-update). Le reste de la page ne bouge pas. Une page sans bloc
+  le signale.
+- *Bloc d'une recherche de tags* : =#+BEGIN: links :tags "open-source+logiciel"=
+  (=<!-- links tags="open-source+logiciel" -->= en Markdown) liste à la
+  place ce que trouve la recherche, écrite comme dans le cadre des tags (=a+b= les
+  deux, =a-b= a mais pas b, =a|b= l'un ou l'autre ; un tiret dans un mot fait partie
+  du tag ; les tags du projet sont proposés pendant la frappe, aussi dans le
+  terminal) : les pages dont les tags de page correspondent (=#+FILETAGS:=, =tags:=),
+  sinon leurs titres qui correspondent, en =[[Page::*Titre]]= (pas leurs sous-titres,
+  qui héritent des tags). La page qui contient le bloc n'y est pas. Une page peut
+  avoir plusieurs blocs ; la mise à jour les réécrit tous. Dans un modèle, les
+  variables sont remplies à l'application : =#+BEGIN: links :tags "{{title}}+logiciel"=
+  donne à chaque page de tag sa propre liste.
 - *Réglages > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
   × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
-  Personne, Lecture, Projet, en org-mode ou en Markdown selon le format par défaut, en
-  français ou en anglais selon la langue.
+  Personne, Lecture, Projet, Tag, en org-mode ou en Markdown selon le format par
+  défaut, en français ou en anglais selon la langue.
 
 ** Capture rapide
 Pour noter une idée sans quitter la page : « Capture rapide » (Ctrl+Alt+C en Classique,
@@ -420,12 +457,16 @@ abandonnée après 4 secondes. On peut garder Ctrl enfoncé pour la deuxième to
   Ctrl+C Ctrl+O en Emacs), ouvre la page du lien sous le curseur et la crée si elle
   n'existe pas. Avec « Un clic sur un lien le suit » (Réglages > Liens, désactivé
   par défaut), un clic simple fait de même ; le curseur se place alors dans un lien
-  au clavier.
+  au clavier. Un clic droit sur un lien propose aussi « Suivre le lien », en tête du
+  menu (dans la TUI aussi).
 - Par défaut, les liens ignorent la casse et les accents : =[[élody]]= mène à
   =Elody=.
 - « Insérer un lien » (Ctrl+L en Classique, Ctrl+C Ctrl+L en Emacs, comme
-  org-mode) demande sa cible (les pages sont proposées) et le texte affiché ; le
-  texte sélectionné devient ce texte. Sur un lien, il le modifie.
+  org-mode) demande sa cible et le texte affiché ; le texte sélectionné devient ce
+  texte. Sur un lien, il le modifie. Les pages qui correspondent à ce qui est tapé
+  sont listées sous le champ : =↑= / =↓= en choisissent une, =Entrée= met tout de
+  suite le lien dans la page, =Tab= met seulement son nom dans le champ (pour changer
+  le texte d'abord), =Échap= ferme la liste.
 
 ** Alias
 Une page peut répondre à d'autres noms : =#+ALIAS: Drake, Le dragon= (org-mode, sur
@@ -507,6 +548,16 @@ son premier renvoi. L'export les numérote et les regroupe en fin de page.
   sous-titres en héritent dans la recherche).
 - =:exemple:= dans le texte est aussi lu comme un tag.
 - Les tags sont des liens vers la page du même nom (désactivable).
+- Cliquer un tag (ou le suivre) liste les pages et les titres qu'il tague, dans le
+  cadre des tags : le cadre clignote, sa recherche contient le tag, sélectionné. La
+  page du même nom vient en tête. Sans le cadre des tags, le clic ouvre cette page.
+  Dans le terminal, la liste s'ouvre par-dessus la page.
+- Un tag et la page du même nom sont deux choses : la page peut décrire le tag. Une
+  nouvelle page qui porte le nom d'un tag propose le modèle =Tag= (celui du projet,
+  dans le dossier des modèles, sinon celui suggéré) : son titre, et sous « Pages
+  liées » le bloc des pages qui pointent vers elle (celles qui ont le tag, les
+  autres qui y mènent), tenu à jour par *Mettre à jour la liste des liens* (voir
+  « Modèles de page »).
 - Lettres, chiffres, =_ @ # %= et tirets (=:mon-tag:=) ; les tirets peuvent être
   désactivés dans les réglages, pour s'en tenir à ce qu'org-mode lit.
 
@@ -531,6 +582,69 @@ Les fichiers org déjà ouverts doivent être rouverts (ou =M-x org-mode= y êtr
 lancé). Les recherches de tags d'Emacs (=C-c a m=, =C-c \=) trouvent alors
 =mon-tag= par son nom.
 
+**** Blocs de liens dans Emacs
+Les blocs de liens (voir « Modèles de page ») sont des blocs dynamiques
+d'org-mode. Emacs les remplit aussi une fois
+[[file:emacs/orgamnesia-links.el][docs/emacs/orgamnesia-links.el]] chargé, dans =init.el= :
+
+#+begin_src emacs-lisp
+(load "~/chemin/vers/orgamnesia/docs/emacs/orgamnesia-links.el")
+#+end_src
+
+Ensuite =C-c C-x C-u=, le curseur sur une ligne =#+BEGIN: links=, met ce bloc à
+jour ; =C-u C-c C-x C-u= met à jour tous les blocs de la page
+(=org-update-all-dblocks=).
+
+Comment : sur =C-c C-x C-u=, org-mode lit le nom après =#+BEGIN:= (=links=) et ses
+paramètres (=:tags "…"=), vide le bloc, et appelle avec eux la fonction
+=org-dblock-write:links=, qui écrit les lignes. Cette fonction :
+- trouve le projet : le dossier =pages/= au-dessus de la page (sinon le dossier de
+  la page), ses fichiers =.org= et ceux de =journals/=, sauf =templates/= et les
+  dossiers cachés ;
+- sans =:tags= : les pages qui ont un lien vers celle-ci (=[[nom]]=, =[[nom::…]]=,
+  =[[dossier/nom]]=) ou son nom en tag (=:nom:=, =#nom=) ;
+- avec =:tags= : pour chaque page, le filtre de tags d'org-mode lui-même, d'abord
+  sur ses =#+FILETAGS:=, sinon sur ses titres (=org-map-entries=), en sautant les
+  sous-titres d'un titre trouvé ;
+- nomme les pages comme Orgamnesia (=Outils/Bureautique= pour une page dans un
+  dossier) et les trie pareil : les deux écrivent la même liste.
+
+Exemple : le projet contient
+#+begin_example
+pages/open-source.org        la page du tag
+pages/Firefox.org            ,#+FILETAGS: :open-source:logiciel:
+pages/Outils/Bureautique.org ,* TODO LibreOffice :open-source:logiciel:
+                             ,** Installation
+                             ,* Licences :open-source:
+pages/Notes.org              voir [[open-source]]
+pages/Photoshop.org          ,* x :logiciel:
+#+end_example
+Dans =open-source.org=, =C-u C-c C-x C-u= donne
+#+begin_example
+,* Pages liées
+,#+BEGIN: links
+- [[Firefox]]
+- [[Notes]]
+- [[Outils/Bureautique]]
+,#+END:
+
+,* Logiciels
+,#+BEGIN: links :tags "open-source+logiciel"
+- [[Firefox]]
+- [[Outils/Bureautique::*LibreOffice]]
+,#+END:
+#+end_example
+=Firefox= correspond par ses tags de page ; dans =Bureautique=, seul le titre
+=LibreOffice= a les deux tags (=Installation= en hérite, il est sous =LibreOffice= ;
+il manque =logiciel= à =Licences=) ; il manque =open-source= à =Photoshop=. =Notes=
+a seulement un lien vers la page.
+
+Différences : org-mode lit un tiret comme « sans » (=a-b=), alors un tag avec un
+tiret au milieu lui est donné en ={^open-source$}= ; les tirets dans les tags
+de titre demandent le réglage ci-dessus. Emacs n'ignore pas les accents dans les
+tags (=idee= ne trouve pas =:idée:=), et ne lit que les pages org-mode (pas les
+pages Markdown).
+
 ** Recherche de tags
 Dans le cadre des tags, avec la syntaxe d'org-mode :
 - =a+b= : a et b ; =a|b= : a ou b ;
@@ -553,7 +667,8 @@ deux formats se mélangent dans un même projet.
 
 - *Format des nouvelles pages* : choisi au premier lancement (avec les raccourcis
   Classique ou Emacs), puis dans les préférences. Le réglage « Demander le format de
-  chaque nouvelle page » fait choisir =.org= ou =.md= à chaque création ; un nom qui
+  chaque nouvelle page » fait choisir =.org= ou =.md= à chaque création par un lien (Nouvelle
+  page prend le format par défaut) ; un nom qui
   finit par =.md= ou =.org= (=[[Note.md]]= suivi) le dit déjà.
 - *Un seul format* : avec « Ne lire que les pages de ce format », les pages de
   l'autre format sont laissées de côté, sans être touchées sur le disque.
@@ -638,8 +753,14 @@ Comme org-mode : un mot-clé après les étoiles d'un titre donne son état.
 - Le coin en bas à droite d'une image la redimensionne à la souris. La taille est
   écrite au choix au format org-mode (=#+ATTR_ORG: :width 300= sur la ligne du
   dessus, par défaut) ou au format Logseq (={:height 200, :width 300}= après le
-  lien). Les deux formats sont lus ; Logseq en ajoute un à chaque redimensionnement,
-  le dernier compte.
+  lien), ou dans une page Markdown au format Obsidian (=![[photo.png|300]]=,
+  =![texte|300](photo.png)=). Tous sont lus ; Logseq en ajoute un à chaque
+  redimensionnement, le dernier compte.
+- Les images d'Obsidian sont lues dans les pages Markdown : =![[photo.png]]=,
+  =![[photo.png|300x200]]=. Une image nommée seule qui n'est pas à côté de la page
+  est cherchée dans tout le projet, le chemin le plus court d'abord, comme Obsidian.
+  Avec le format Obsidian choisi, une image ajoutée à une page Markdown est écrite
+  ainsi aussi : =![[photo_1759520598218_0.png]]=.
 - Désactivable : les liens restent alors du texte.
 
 ** Dessins Excalidraw
@@ -698,7 +819,8 @@ les lit avec GStreamer : ses plugins pour le format doivent être installés.
 
 ** Onglets
 Chaque volet a ses onglets. Clic pour activer, double-clic pour renommer la page,
-clic droit pour renommer, exporter en PDF ou en HTML, ou supprimer, =×= pour fermer.
+clic droit pour créer une page, renommer, exporter en PDF ou en HTML, ou supprimer,
+=×= pour fermer. Clic droit sur la barre à côté des onglets : une nouvelle page.
 
 ** Deux volets
 Comme les fenêtres d'Emacs : séparer l'éditeur côte à côte ou l'un au-dessus de
@@ -792,6 +914,8 @@ liens entrants, tags, à faire, pages non créées, « Le saviez-vous ? ».
 * Corbeille
 - Une page supprimée va dans le dossier =.trash/= du projet, sous le nom
   =<heure>-<page>.org=. Ce dossier contient un =.gitignore= qui le garde hors de git.
+- Dans la liste des pages, =Suppr= sur la page choisie la supprime (fenêtre et
+  terminal ; la touche se change dans Réglages > Raccourcis, « Supprimer la page »).
 - La suppression demande confirmation (bouton rouge, focus sur Annuler : Entrée
   n'efface pas).
 - Juste après, « Annuler » dans la barre d'état remet la page en place et la
@@ -857,7 +981,7 @@ connaissait pas.
 *** Application
 | Action                      | Classique        | Emacs                     |
 |-----------------------------+------------------+---------------------------|
-| Nouvelle page               | Ctrl+N           | Ctrl+X Ctrl+F             |
+| Nouvelle page               | Ctrl+N, Ctrl+T   | Ctrl+X Ctrl+F             |
 | Sauvegarder                 | Ctrl+S           | Ctrl+X Ctrl+S             |
 | Ouvrir les paramètres       | Ctrl+,           | Ctrl+,                    |
 | Ouverture rapide            | Ctrl+K           | Ctrl+X B, Alt+X           |
@@ -867,7 +991,7 @@ connaissait pas.
 | Remplacer dans le projet    | Ctrl+Maj+H       | Ctrl+X P R, Ctrl+Maj+H    |
 | Ajouter un tag à la page    | Ctrl+Maj+T       | Ctrl+C Ctrl+Q             |
 | Fermer l'onglet             | Ctrl+W           | Ctrl+X K                  |
-| Onglet suivant / précédent  | Ctrl+Tab / +Maj  | Ctrl+X → / Ctrl+X ←       |
+| Onglet suivant / précédent  | Ctrl+Tab / +Maj, Ctrl+PgSuiv / PgPréc | Ctrl+X → / Ctrl+X ←       |
 | Page précédente / suivante  | Alt+← / Alt+→    | Alt+← / Alt+→             |
 | Séparer côte à côte         | Ctrl+Alt+V       | Ctrl+X 3                  |
 | Séparer haut / bas          | Ctrl+Alt+H       | Ctrl+X 2                  |
@@ -889,6 +1013,8 @@ connaissait pas.
 | Pages pas encore créées     | F9               | F9                        |
 | La liste des pages          | F10              | F3                        |
 
+Séparer l'écran met le curseur dans le nouveau volet, à l'endroit où il était.
+
 *** Éditeur
 | Action                       | Classique          | Emacs                       |
 |------------------------------+--------------------+-----------------------------|
@@ -897,6 +1023,7 @@ connaissait pas.
 | Annuler / rétablir           | Ctrl+Z / Ctrl+Y    | Ctrl+/, Ctrl+X U / Ctrl+Shift+? |
 | Nouveau titre, ou élément de liste | Maj+Entrée    | Alt+Entrée                  |
 | Suivre le lien               | Ctrl+Entrée        | Ctrl+C Ctrl+O               |
+| Mettre à jour la liste des liens | Ctrl+Maj+R     | Ctrl+C Ctrl+X Ctrl+U        |
 | Rechercher / précédent       | Ctrl+F, F3 / Maj+F3 | Ctrl+S / Ctrl+R            |
 | Remplacer                    | Ctrl+H             | Alt+%                       |
 | Cellule suivante / précédente, plier | Tab / Maj+Tab | Tab / Maj+Tab           |
@@ -971,10 +1098,16 @@ distante, celles modifiées depuis le dernier commit. Elle se désactive dans
 Préférences > Extensions.
 
 Un clic sur « ⚠ N en conflit » ouvre une page en conflit (la suivante à chaque clic),
-le curseur sur son premier marqueur =<<<<<<<=. Gardez ce que vous voulez, retirez
-les marqueurs et enregistrez : la page est marquée résolue (=git add=) et le compteur
+le curseur sur son premier marqueur =<<<<<<<=. Les marqueurs ressortent, et une barre
+en bas de la page compte les conflits restants et résout celui du curseur (sinon le
+suivant) : *Garder le mien*, *Garder le leur*, *Garder les deux* (Emacs : ceux de
+smerge, =C-c ^ u=, =C-c ^ l=, =C-c ^ a= ; aussi dans la liste des commandes). Vous
+pouvez aussi modifier à la main et retirer les marqueurs. Enregistrée sans marqueurs,
+la page est marquée résolue (=git add=) et le compteur
 baisse ; de même quand elle est corrigée dans un autre éditeur. Une fusion se
 termine ensuite avec Commit ; un rebase, dans un terminal (=git rebase --continue=).
+Un commit est refusé tant qu'une page en conflit contient encore des marqueurs, et la
+synchro automatique attend que la fusion soit terminée (dans le terminal aussi).
 
 Quand git ne peut pas lire le dossier (par exemple un dossier appartenant à un autre
 utilisateur, « dubious ownership »), le cadre le dit, avec ce qu'il faut faire.
@@ -1001,8 +1134,8 @@ le nombre de commits à pousser ; une branche sans branche distante est poussée
   sont rejoués sur les siens (=--rebase=) ; avec « Pull : rebaser un historique
   divergent » désactivé, le pull ne fait qu'avancer et il est alors refusé. Quand
   les deux modifient les mêmes
-  lignes, rien n'est changé : le programme ne résout jamais les conflits, il vous
-  invite à fusionner dans un terminal ou un outil git.
+  lignes, rien n'est changé : fusionnez la branche distante depuis « Comparer /
+  fusionner… » (ci-dessous), puis résolvez les conflits dans les pages.
 - Les erreurs courantes sont accompagnées de ce qu'il faut faire : clé SSH,
   identifiants https, nom et e-mail de git, push refusé parce que le dépôt distant
   a de nouveaux commits…
@@ -1012,6 +1145,29 @@ le nombre de commits à pousser ; une branche sans branche distante est poussée
   besoin de rien. La clé à utiliser se choisit dans Préférences > Extensions (vide :
   la configuration SSH du système). Un dépôt distant en =https://= a besoin d'un
   gestionnaire d'identifiants.
+
+*** Comparer et fusionner des branches (bêta)
+Le diff et la fusion sont en bêta : ils fonctionnent, mais peuvent encore changer ou
+avoir des défauts. Commitez ou poussez votre travail avant de fusionner.
+
+« Comparer / fusionner… », en bas de la liste des branches (ou son raccourci, Emacs
+=C-x g m m=), ouvre une page : choisissez une branche, ou « Branche distante (@{u}) »,
+celle de la branche courante. Les fichiers qui diffèrent entre elle et la branche
+courante sont listés ; un clic sur l'un montre ce qui diffère. *Fusionner* apporte ses
+commits ici (=git merge=). Quand les deux branches ont modifié les mêmes lignes, la
+fusion s'arrête et la première page en conflit s'ouvre avec sa barre (voir plus haut) ;
+une fois tous les conflits résolus, Commit termine la fusion. « Annuler la fusion »,
+sous les boutons git pendant une fusion (Emacs =C-x g m a=), remet tout comme avant,
+après confirmation.
+
+Chaque diff (commit, historique, branches) s'affiche *Unifié* ou *Côte à côte* :
+l'ancien texte à gauche, le nouveau à droite, chaque ligne modifiée face à sa nouvelle
+version.
+
+Dans le terminal : =git_merge= demande la branche (Tab complète), liste les fichiers
+qui diffèrent (Entrée : le diff), =m= la fusionne ; dans un diff, =s= l'affiche côte à
+côte ; =git_merge_abort= annule la fusion ; les actions =conflict_ours=,
+=conflict_theirs=, =conflict_both= résolvent le conflit du curseur.
 
 *** Historique d'une page
 L'icône d'horloge du cadre git (Classique : Ctrl+Maj+L ; Emacs : =C-x g l l=)
@@ -1079,6 +1235,12 @@ dictionnaire quand aucun n'est trouvé.
 - *Clic droit* sur un mot souligné : suggestions, et « Ajouter au dictionnaire ».
   Vos mots sont gardés dans =dictionary.txt=, dans le dossier des réglages.
 - *Faute suivante* : F7 en Classique, Ctrl+, en Emacs (comme =flyspell-goto-next-error=).
+- *Corriger la page* : Maj+F7 en Classique, C-c $ en Emacs, ou « Corriger l'orthographe de la page »
+  dans la liste des commandes (aussi dans le terminal). Chaque faute est
+  sélectionnée à son tour, comme avec =aspell check= : 1 à 8 mettent une suggestion
+  à sa place, i ou Espace la passe, a l'ajoute au dictionnaire, Échap arrête. Dans
+  la fenêtre, une autre touche arrête aussi et fait son travail (une lettre tapée
+  remplace le mot).
 
 ** Journal
 Une page par jour, pour noter sans se demander où ranger. Désactivé par défaut :
@@ -1255,7 +1417,7 @@ qui restent telles quelles. « Appliquer » enregistre les changements sans ferm
 ** Affichage
 - Apparence : titre de la page, numéros de ligne, étoiles des titres masquées sauf
   la dernière, texte des liens mis en avant (en gras, la cible estompée).
-- Images : les afficher, et le format de leur taille (org-mode ou Logseq).
+- Images : les afficher, et le format de leur taille (org-mode, Logseq ou Obsidian).
 
 ** Cadres
 - Les cadres autour de l'éditeur : lesquels sont affichés, dans quelle colonne et dans
@@ -1351,13 +1513,21 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
   page », « rename folder », « delete folder » demandent leur dossier en bas, =Tab= le complète.
 - Modèles : « template Réunion » dans l'ouverture rapide l'applique ; « edit template », « new
   template » et « add suggested templates » aussi. Capture rapide : même raccourci que la fenêtre.
+  Une nouvelle page qui porte le nom d'un tag demande s'il faut appliquer le modèle
+  =Tag= (=y=).
+- Tags : suivre un tag (=open_link=, =Ctrl+clic=) liste par-dessus la page ce qu'il
+  tague, la page du même nom en tête. « refresh_links » dans la liste des commandes
+  met à jour le bloc de liens de la page ; un clic droit dans une page qui en a un le
+  propose aussi.
+- Insérer un lien : l'invite « Link to: » complète la page avec =Tab= ; =Entrée= met
+  le lien dans la page.
 - Souris : un clic place le curseur ou choisit une page, =Ctrl+clic= suit un lien, la
-  bordure de la liste se déplace. Un clic droit dans la page propose gras, italique,
+  bordure de la liste se déplace. Un clic droit dans la page propose de suivre le lien cliqué, gras, italique,
   souligné et barré pour la zone (=C-SPC=), et citation ou commentaire pour ses lignes ou la ligne
   cliquée, écrits comme le veut le format de la page (org-mode ou Markdown).
 - Le titre de chaque fenêtre est le =#+TITLE:= de la page (=title:= en Markdown).
 - Avec plusieurs pages ouvertes, leurs noms sont dans une barre au-dessus de la page ;
-  un clic en ouvre une. La page, les popups et les listes ont une barre de défilement
+  un clic en ouvre une, un clic droit propose une nouvelle page. La page, les popups et les listes ont une barre de défilement
   quand ils dépassent de l'écran.
 - Les images (une ligne qui n'est qu'un lien vers un fichier image, comme dans la
   fenêtre) sont dessinées sous leur lien quand la page est lue, pas pendant l'édition :

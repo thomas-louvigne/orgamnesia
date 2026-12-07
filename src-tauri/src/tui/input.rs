@@ -19,6 +19,7 @@ impl App {
             Mode::Prompt(_) => { self.prompt_key(key); true }
             Mode::Quick(_) => return self.quick_key(key),
             Mode::Replace(..) => { self.replace_key(key); true }
+            Mode::Spell(_) => { self.spell_key(key); true }
             Mode::Frame(_) => self.frame_key(key),
             Mode::Suggest(_) => self.suggest_key(key),
         };
@@ -35,6 +36,8 @@ impl App {
             match self.chord.step(&self.kb, token) {
                 Resolution::Pending(keys) => { self.status = format!("{keys} …"); return false; }
                 Resolution::Aborted => { self.status = String::new(); return false; }
+                // Deleting the page is for the list: in the editor the key keeps its work
+                Resolution::Action(id) if id == "delete_page" && self.editor.is_some() => {}
                 Resolution::Action(id) => {
                     // The chord shown while it was typed is done
                     if self.status.ends_with(" …") { self.status.clear(); }
@@ -114,6 +117,8 @@ impl App {
             KeyCode::Char(' ') if p.targets.iter().any(|t| matches!(t, frames::Target::Change { .. })) => self.tick_change(),
             KeyCode::Char('c') if p.targets.iter().any(|t| matches!(t, frames::Target::Change { .. })) => self.commit_ticked(),
             KeyCode::Char('r') if matches!(p.targets.get(p.selected), Some(frames::Target::Commit { .. })) => self.restore_version(),
+            KeyCode::Char('s') if p.diff => p.side = !p.side,
+            KeyCode::Char('m') if matches!(p.targets.first(), Some(frames::Target::BranchChange { .. })) => self.merge_picked(),
             KeyCode::Char('l') if matches!(p.targets.get(p.selected), Some(frames::Target::Unlinked(_))) => {
                 if let Some(frames::Target::Unlinked(m)) = p.targets.get(p.selected).cloned() { self.link_mention(&m); }
             }
@@ -122,20 +127,6 @@ impl App {
                 let back = p.parent.take();
                 self.mode = back.map_or(Mode::Normal, |b| Mode::Popup(*b));
             }
-        }
-    }
-
-    /// A key on the value typed at the bottom: typing, Tab completing, Enter giving it.
-    fn prompt_key(&mut self, key: KeyEvent) {
-        let plain = !key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
-        let Mode::Prompt(p) = &mut self.mode else { return };
-        match key.code {
-            _ if cancel(&self.kb, &key) => { self.mode = Mode::Normal; self.status.clear(); }
-            KeyCode::Enter => self.submit(),
-            KeyCode::Tab => if let Some(names) = p.completes() { self.complete_prompt(names) },
-            KeyCode::Backspace => { p.input.pop(); p.choices.clear(); }
-            KeyCode::Char(c) if plain => { p.input.push(c); p.choices.clear(); }
-            _ => {}
         }
     }
 
@@ -241,12 +232,7 @@ impl App {
                 self.status.clear();
             }
             "quick_open" => self.mode = Mode::Quick(quick::Quick::default()),
-            "new_page" => {
-                // The filter of the list names it; otherwise asked, as Emacs' find-file
-                let name = if editing { String::new() } else { self.filter.trim().to_string() };
-                if name.is_empty() { self.ask("Find or create page: ", "", commands::Then::FindPage); }
-                else { self.open_or_create(name); }
-            }
+            "new_page" => self.new_untitled(),
             "journal" => self.journal(),
             "journal_previous" => self.journal_step(false),
             "journal_next" => self.journal_step(true),
@@ -346,14 +332,12 @@ impl App {
                 if matches!(self.mode, Mode::Frame(_)) { self.mode = Mode::Normal; }
                 self.click_list(m.column, m.row);
                 // Ctrl+click on a link follows it, as in the window; a plain click too when the settings say so
-                if !self.click_page(m.column, m.row) {
-                } else if m.modifiers.contains(KeyModifiers::CONTROL) {
+                if self.click_page(m.column, m.row) && (m.modifiers.contains(KeyModifiers::CONTROL)
+                    || m.modifiers.is_empty() && self.prefs.click_follows_links && self.link_at_cursor().is_some()) {
                     self.follow_at_cursor();
-                } else if m.modifiers.is_empty() && self.prefs.click_follows_links
-                    && let Some(target) = self.link_at_cursor() {
-                    self.follow(&target);
                 }
             }
+            MouseEventKind::Down(MouseButton::Right) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.mode = Mode::Popup(frames::Popup::pick("Tabs".into(), vec![(" New page".into(), frames::Target::Action("new_page"))])),
             MouseEventKind::Down(MouseButton::Right) => self.format_menu(m.column, m.row),
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(false) => self.split = Some(m.column + 1),
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(true) => self.right_split = Some(self.total.saturating_sub(m.column)),
@@ -397,23 +381,26 @@ impl App {
     }
 
     /// A right click in the page: the region kept (else the cursor there), and the
-    /// menu of what to make of it: bold, italic, underline, strikethrough, quote.
+    /// menu of what to make of it: following the link there, bold, italic,
+    /// underline, strikethrough, quote.
     pub(super) fn format_menu(&mut self, column: u16, row: u16) {
         if !matches!(self.mode, Mode::Normal) { return; }
         let region = self.editor.as_ref().is_some_and(|e| e.region().is_some_and(|(a, b)| a < b));
         if !region && !self.click_page(column, row) { return; }
         let item = |label: &str, id| (format!(" {label}"), frames::Target::Action(id));
         let mut items = vec![];
+        if self.link_at_cursor().is_some() { items.push(item("Follow the link", "open_link")); }
         if region {
             items.extend([item("Bold", "bold"), item("Italic", "italic"), item("Underline", "underline"), item("Strikethrough", "strikethrough")]);
         }
         items.extend([item("Quote", "quote"), item("Comment", "comment")]);
+        if self.editor.as_ref().is_some_and(|e| orgamnesia_core::templates::has_links(&e.text(), e.format())) { items.push(item("Update the list of links", "refresh_links")); }
         self.mode = Mode::Popup(frames::Popup::pick("Format".into(), items));
     }
 
     /// A click on a line of a popup list: that line opened.
     pub(super) fn click_popup(&mut self, row: u16) {
-        let a = self.page_area_popup();
+        let a = self.popup_area;
         let Mode::Popup(p) = &mut self.mode else { return };
         if row <= a.y || row + 1 >= a.y + a.height { self.mode = Mode::Normal; return; }
         let i = p.scroll as usize + (row - a.y - 1) as usize;
@@ -485,7 +472,7 @@ impl App {
     pub(super) fn paste(&mut self, text: &str) {
         match &mut self.mode {
             Mode::Quick(q) => q.query.push_str(text.lines().next().unwrap_or_default()),
-            Mode::Prompt(p) => p.input.push_str(text.lines().next().unwrap_or_default()),
+            Mode::Prompt(p) => p.field.paste(text.lines().next().unwrap_or_default()),
             _ => if let Some(e) = &mut self.editor { e.paste(text); },
         }
     }

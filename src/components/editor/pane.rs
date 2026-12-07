@@ -38,6 +38,8 @@ pub struct Pane {
     pub todo_keywords: Memo<Option<TodoKeywords>>,
     /// Page ranges of the words the spelling dictionary doesn't know (see `spell`).
     pub misspelled: RwSignal<Vec<(usize, usize)>>,
+    /// The correction of the whole page going on (see `spell::check`).
+    pub checking: RwSignal<Option<super::spell::Check>>,
     /// The page is a configuration file of the "preference" project (JSON).
     pub config: bool,
     /// Its format (org-mode, Markdown), from its extension.
@@ -81,6 +83,7 @@ impl Pane {
                 ctx.pref(|p| p.todo()).map(|d| content.with(|c| TodoKeywords::for_page(c, &d)))
             }),
             misspelled: RwSignal::new(Vec::new()),
+            checking: RwSignal::new(None),
             config: crate::preferences::config_file(&tab.path).is_some(),
             format: orgamnesia_core::Format::of_path(&tab.path),
         }

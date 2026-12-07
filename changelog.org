@@ -4,6 +4,50 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 1.14.1
+- Development: a test of the org-bloom build no longer fails at random when the tests run in parallel.
+
+* 1.14.0
+- Delete a page from the list of the pages: the Delete key on the page chosen sends it to the trash, after a confirmation (in the terminal too). The key can be changed in Settings › Shortcuts ("Delete the page chosen in the list of the pages"); elsewhere, in the editor, it keeps its usual work.
+- A quote or a comment made on a selection leaves the text no longer selected, the cursor after it.
+- Terminal: the popups and the quick open open above the page, which moves down, instead of covering it.
+- Terminal: the #+begin_… and #+end_… lines are grey, the text of a quote block yellow, that of a comment block blue-grey.
+- Terminal: Delete, Ctrl+D and Backspace on a selection delete the whole selection, as in the window.
+- Terminal: the line typed at the bottom (the name of a new page, a tag, a link…) has the editing shortcuts of the profile: Ctrl+A / Ctrl+E, Ctrl+Space to select, Ctrl+W, Ctrl+Y, the words… What is typed takes the place of the selection.
+- Terminal: in a question, the answers y and n are green and red.
+- Terminal: the project open when quitting is the one opened at the next start.
+- Next / previous tab: Ctrl+PageDown / Ctrl+PageUp in Classic, as most terminals send Ctrl+Tab as a plain Tab.
+
+* 1.13.1
+- Blocks of links: the tags of the project are offered while the tag search is typed (#+BEGIN: links :tags "open-source+lo…, <!-- links tags="… in Markdown), in the terminal too.
+- Building: one Cargo workspace for the whole project (one Cargo.lock, one target folder); some dependencies get small fixes.
+
+* 1.13.0
+- Obsidian images in Markdown pages: ![[photo.png]], ![[photo.png|300]], ![[photo.png|300x200]] and ![text|300](photo.png) are shown. An image named alone that is not beside the page is looked for in the whole project, as Obsidian does. Settings › Display › "Size of a resized image" has a new choice, Obsidian: a resized image, and an image added to a Markdown page, are then written that way.
+- Markdown: #tags are drawn as links, as in org-mode. What is in a code block (```) or in the front matter is no longer read as headlines, agenda dates, TODOs, tags or words to spell-check: a "# comment" of a shell script stays code.
+- Markdown: the actions run from the command list or the right-click menu (fold, move a headline, tables…) follow the Markdown headlines (#), as the keys did.
+- Right click on a link: "Follow link" comes first in the menu (in the terminal too).
+- Splitting the screen puts the cursor in the new pane, where it was.
+- "Update the list of links" has a shortcut: Ctrl+Shift+R in Classic, C-c C-x C-u in Emacs (as org-dblock-update).
+- Git: a commit is refused while a page in conflict still holds conflict markers (<<<<<<<), so they are never committed by mistake. In the terminal, the automatic sync (and the one on quitting) waits for a merge to be concluded, and no longer runs when the git extension is off. A pull refused because the history diverged now points to the automatic rebase or to "Compare / merge…".
+
+* 1.12.1
+- Tags: a click on a tag (or following it) lists the pages and headlines it tags, in the tags frame, which flashes; its search holds the tag, selected. The page of the same name comes first. In the terminal, the list opens over the page.
+- Template "Tag": a new page named like a tag offers it, with the list of the pages pointing to it. Its blocks of links (#+BEGIN: links) are brought up to date with "Update the list of links": right click on the page's title or in the list of the pages, or the command list. A block can list what a tag search finds instead: #+BEGIN: links :tags "open-source+software" lists the pages, else the headlines, with both tags. Emacs can fill these blocks too (C-c C-x C-u) with docs/emacs/orgamnesia-links.el.
+- A template applied to the whole page is remembered in it (#+TEMPLATE: Meeting, or template: in Markdown).
+- Insert a link: the pages proposed are chosen with the arrows, Enter puts the link in the page at once.
+- Right click on the tab bar: a new page.
+
+* 1.12.0
+- Compare and merge branches (beta): "Compare / merge…" at the end of the branch list (Emacs C-x g m m) lists the files that differ from another branch or from the remote one, shows what differs, and merges it. When both changed the same lines, the merge stops and the pages in conflict open one after the other; "Give up the merge" (Emacs C-x g m a) puts everything back. In the terminal too (git_merge, git_merge_abort).
+- Conflicts: the markers stand out and a bar at the bottom of the page counts the conflicts left and keeps your text, theirs or both (Emacs: C-c ^ u, C-c ^ l, C-c ^ a, as smerge). A pull that cannot combine the commits now points to the merge instead of a terminal.
+- Every diff (commit, history, branches) can be shown side by side (beta): the old text on the left, the new on the right. In the terminal, s in a diff.
+
+* 1.11.1
+- Correct the whole page: each misspelled word is selected in turn, as with =aspell check=; 1 to 8 put a suggestion in its place, i or Space skips it, a adds it to the dictionary, Escape stops. Shift+F7 in Classic, C-c $ in Emacs, or "Correct the spelling of the page" in the command list; in the terminal too.
+- Dragging a page in the list no longer selects text.
+- New page (Ctrl+N, and now Ctrl+T in Classic) no longer opens a window: an "Untitled" page opens in a new tab, its name selected in the title to type the real one; in the terminal, the name is asked right after. Left as it was made (blank, or its title only), it goes to the trash when the application quits. The "Find or create page" prompt of the terminal is gone: quick open does it.
+
 * 1.11.0
 - Shortcut reminders: an action that has a shortcut, done with the mouse (a button, a right-click menu item) or from the command list, shows its keys in a toast at the bottom right that rises and fades, and in the status bar; three times at most per action and per session. In the terminal, a command chosen in the list recalls its shortcut in the status line. Turned off in Settings › Shortcuts.
 - The command list finds an action by its name, its id (=split vertical=, =close split=…) and usual words: =split screen=, =split view=, =unsplit=…

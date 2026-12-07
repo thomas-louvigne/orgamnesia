@@ -36,10 +36,9 @@ pub fn new_folder(ctx: AppCtx, parent: Option<String>) {
     });
 }
 
-/// A new page in the folder `folder`: the new page window, its name started.
+/// A new page in the folder `folder`: `Jeux/Sans titre`, its name to type.
 pub fn new_page_in(ctx: AppCtx, folder: String) {
-    ctx.ui.new_page_name.set(format!("{folder}/"));
-    ctx.ui.show_new_page.set(true);
+    super::new_untitled(ctx, &folder);
 }
 
 /// Ask the folder to move the page `file` to (empty: the top), and move it; its

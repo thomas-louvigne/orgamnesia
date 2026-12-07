@@ -70,6 +70,7 @@ pub fn render(text: &str, d: &Draw, selected: Option<&Link>, found: &Found) -> V
     let lines: Vec<&str> = text.split('\n').collect();
     let code = verbatim(&lines, text, d.format);
     let heads = hl::table_heads(&lines);
+    let blocks = if d.format == Format::Markdown { Default::default() } else { hl::block_lines(&lines) };
     let cut = hl::Draw { format: d.format, tags: d.tags, todo: d.todo.cloned(), broken: Some(Box::new(|t: &str| (d.broken)(t))) };
     let mut start = 0;
     lines.iter().enumerate().map(|(n, line)| {
@@ -78,7 +79,14 @@ pub fn render(text: &str, d: &Draw, selected: Option<&Link>, found: &Found) -> V
         match code.get(&n) {
             Some(class) => paint.nodes(&[Node::Span { class: class.to_string(), data: None, children: vec![Node::Text(line.to_string())] }], &mut vec![], false),
             None if heads.contains(&n) => paint.nodes(&[Node::Span { class: "tbl tbl-head".into(), data: None, children: vec![Node::Text(line.to_string())] }], &mut vec![], false),
-            None => paint.nodes(&hl::line(line, &cut), &mut vec![], false),
+            // `#+begin_…` and `#+end_…` (quote, comment, src…): grey, as the keywords
+            None if d.format != Format::Markdown && ["#+begin_", "#+end_"].iter().any(|p| line.trim_start().to_lowercase().starts_with(p)) =>
+                paint.nodes(&[Node::Span { class: "kw".into(), data: None, children: vec![Node::Text(line.to_string())] }], &mut vec![], false),
+            // In a quote or a comment block: its colour under the line's own
+            None => match blocks.get(&n) {
+                Some(class) => paint.nodes(&[Node::Span { class: class.to_string(), data: None, children: hl::line(line, &cut) }], &mut vec![], false),
+                None => paint.nodes(&hl::line(line, &cut), &mut vec![], false),
+            },
         }
         let Paint { mut st, markup, .. } = paint;
         if let Some(l) = selected.filter(|l| l.line == n) {
@@ -149,6 +157,7 @@ impl Paint<'_, '_> {
             "fn" => s.fg(Color::Magenta),
             "fn-def" => s.add_modifier(Modifier::BOLD),
             "tbl" => s.fg(Color::Cyan),
+            "conflict" => s.fg(Color::Indexed(208)).add_modifier(Modifier::BOLD | Modifier::REVERSED),
             "tbl-head" => s.add_modifier(Modifier::BOLD),
             "em-b" => s.add_modifier(Modifier::BOLD),
             "em-i" => s.fg(Color::Green).add_modifier(Modifier::ITALIC),
@@ -161,6 +170,8 @@ impl Paint<'_, '_> {
             "ts-day" => s.fg(Color::Magenta),
             "ts-time" => s.fg(Color::Green).add_modifier(Modifier::BOLD),
             "md-quote" => s.fg(Color::DarkGray).add_modifier(Modifier::ITALIC),
+            "blk-quote" => s.fg(Color::Yellow).add_modifier(Modifier::ITALIC),
+            "blk-comment" => s.fg(Color::Indexed(110)).add_modifier(Modifier::ITALIC),
             // A link: its text first (link_text_first) dims the rest of it
             "link" => s.fg(if first { Color::DarkGray } else { Color::Cyan }),
             "broken" => s.fg(Color::Red),
@@ -306,5 +317,24 @@ mod tests {
         assert_eq!(styled(&lines[1], "Page").fg, Some(Color::DarkGray));
         // A link without text: its target is its text
         assert!(styled(&lines[2], "Autre").add_modifier.contains(Modifier::BOLD));
+    }
+
+    #[test]
+    fn quote_and_comment_blocks_in_their_colours() {
+        let (tags, _) = draw();
+        let d = Draw { format: Format::Org, tags, todo: None, broken: &|_| false, hide_stars: false, live: None, text_first: false };
+        let lines = render("#+begin_quote
+cité [[Page]]
+#+end_quote
+#+begin_comment
+caché
+#+end_comment", &d, None, &Found::default());
+        // The delimiters grey, as the keywords
+        assert_eq!(styled(&lines[0], "#+begin_quote").fg, Some(Color::DarkGray));
+        assert_eq!(styled(&lines[5], "#+end_comment").fg, Some(Color::DarkGray));
+        assert_eq!(styled(&lines[1], "cité").fg, Some(Color::Yellow));
+        // A link keeps its own colour
+        assert_eq!(styled(&lines[1], "Page").fg, Some(Color::Cyan));
+        assert_eq!(styled(&lines[4], "caché").fg, Some(Color::Indexed(110)));
     }
 }

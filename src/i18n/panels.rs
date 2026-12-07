@@ -13,6 +13,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("new_page_title",   Lang::Fr) => "Nouvelle page",
         ("new_page_ph",      Lang::En) => "Page name...",
         ("new_page_ph",      Lang::Fr) => "Nom de la page...",
+        ("untitled",         Lang::En) => "Untitled",
+        ("untitled",         Lang::Fr) => "Sans titre",
         ("create",           Lang::En) => "Create",
         ("create",           Lang::Fr) => "Créer",
         ("no_vault",         Lang::En) => "No vault selected — open Settings to configure a folder.",

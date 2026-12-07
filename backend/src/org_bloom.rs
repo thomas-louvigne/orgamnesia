@@ -213,4 +213,85 @@ mod tests {
         assert_eq!(failure(err, ""), "no output folder. Pass one (org-bloom PROJECT OUTPUT) or set output_dir.");
         assert_eq!(failure("", "a\nb\nc\nd\n"), "b\nc\nd");
     }
+
+    fn temp(test: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-bloom-{test}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn site_config_of_the_project() {
+        let project = temp("config");
+        let p = project.to_str().unwrap();
+        // No config file
+        let none = site_config(p);
+        assert!(!none.exists && none.output_dir.is_none() && none.built_at.is_none());
+        assert!(none.config.ends_with(CONFIG_FILE));
+        // The old name, read when the new one is missing; the site not built yet
+        std::fs::write(project.join(LEGACY_CONFIG_FILE), "[site]\noutput_dir = \"./site\"\n").unwrap();
+        let legacy = site_config(p);
+        assert!(legacy.exists && legacy.config.ends_with(LEGACY_CONFIG_FILE));
+        assert_eq!(legacy.output_dir, Some(project.join("site").display().to_string()));
+        assert_eq!(legacy.built_at, None);
+        // The new name wins; a built site has a date
+        std::fs::write(project.join(CONFIG_FILE), "[site]\noutput_dir = \"out\"\n").unwrap();
+        std::fs::create_dir(project.join("out")).unwrap();
+        let config = site_config(p);
+        assert!(config.config.ends_with(CONFIG_FILE));
+        assert!(config.built_at.is_some_and(|t| t > 0));
+        std::fs::remove_dir_all(&project).unwrap();
+    }
+
+    #[test]
+    fn open_folder_missing() {
+        assert!(matches!(open_folder("/no/such/folder/here"), Err(AppError::FolderNotFound(_))));
+    }
+
+    /// A fake org-bloom: a shell script printing `out` and exiting with `code`.
+    #[cfg(unix)]
+    fn fake(dir: &Path, script: &str) -> String {
+        use std::os::unix::fs::PermissionsExt;
+        let bin = dir.join("fake-org-bloom");
+        std::fs::write(&bin, format!("#!/bin/sh\n{script}\n")).unwrap();
+        std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+        bin.display().to_string()
+    }
+
+    /// `build`, tried again while the fake is "Text file busy": another test forking
+    /// a program at the moment it was written holds it open for writing an instant.
+    #[cfg(unix)]
+    fn build_retried(p: &str, bin: &str, args: &[&str]) -> Result<String, AppError> {
+        for _ in 0..50 {
+            match build(p, bin, args) {
+                Err(AppError::CannotRun { error, .. }) if error.contains("os error 26") => std::thread::sleep(std::time::Duration::from_millis(20)),
+                r => return r,
+            }
+        }
+        build(p, bin, args)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn build_runs_org_bloom() {
+        let project = temp("build");
+        let p = project.to_str().unwrap();
+        // Arguments passed, run from the project, folder and archive read back
+        let bin = fake(&project, "[ \"$1 $3\" = \"build --zip\" ] && [ \"$PWD\" = \"$2\" ] || exit 9\n\
+                                  echo 'Zipped to /s.zip'; echo 'Done. Site written to /s'");
+        assert_eq!(build_retried(p, &bin, &["--zip"]).unwrap(), "/s (/s.zip)");
+        let bin = fake(&project, "echo 'Done. Site written to /s'");
+        assert_eq!(build_retried(p, &bin, &[]).unwrap(), "/s");
+        // A failure gives org-bloom's error
+        let bin = fake(&project, "echo 'Error: bad config' >&2; exit 1");
+        assert!(matches!(build_retried(p, &bin, &[]), Err(AppError::OrgBloom(e)) if e == "bad config"));
+        // A file that can't be run, a command that doesn't exist
+        let not_exec = project.join("not-exec");
+        std::fs::write(&not_exec, "").unwrap();
+        assert!(matches!(build(p, not_exec.to_str().unwrap(), &[]), Err(AppError::CannotRun { .. })));
+        let missing = project.join("missing").display().to_string();
+        assert!(matches!(build(p, &missing, &[]), Err(AppError::OrgBloomNotFound(b)) if b == missing));
+        std::fs::remove_dir_all(&project).unwrap();
+    }
 }

@@ -221,6 +221,11 @@ fn rename_rewrites_links() {
     assert_eq!(p.read(&path_of(&p, "other")).unwrap(), "lien [[new]] #new\n");
     assert_eq!(p.backlinks(&path_of(&p, "new"), false), vec!["other"]);
     assert!(p.broken_links(false).is_empty());
+    // Only its title written: the title follows; with more in it, left as it is
+    assert_eq!(p.read(&path_of(&p, "new")).unwrap(), "* new\n");
+    p.write(&path_of(&p, "new"), "* new\ntexte\n".into(), Prefs::default().tags()).unwrap();
+    p.rename(&path_of(&p, "new"), "newer", &Prefs::default()).unwrap();
+    assert_eq!(p.read(&path_of(&p, "newer")).unwrap(), "* new\ntexte\n");
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -373,5 +378,19 @@ fn refresh_sees_outside_changes_only() {
     assert_eq!(changes.changed.len(), 1);
     assert_eq!(p.tags(OrgTags::default()), vec![TagCount { name: "projet".into(), count: 1 }]);
     assert_eq!(p.search_tags("projet", OrgTags::default()).len(), 1);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn tag_links_list_pages_then_headlines() {
+    let (dir, p) = project("tag-links", &[
+        ("open-source", "#+FILETAGS: :open-source:logiciel:\n"),
+        ("Firefox", "#+FILETAGS: :open-source:logiciel:\n* Usage\n"),
+        ("Bureautique", "* TODO LibreOffice :open-source:logiciel:\n** Installation\n* Licences :open-source:\n"),
+        ("Rien", "* x :logiciel:\n"),
+    ]);
+    let todo = TodoKeywords::parse("TODO | DONE");
+    let links = p.tag_links("open-source+logiciel", &path_of(&p, "open-source"), OrgTags::default(), Some(&todo), true);
+    assert_eq!(links, vec!["Bureautique::*LibreOffice", "Firefox"]);
     std::fs::remove_dir_all(dir).unwrap();
 }

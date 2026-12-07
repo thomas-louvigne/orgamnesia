@@ -25,6 +25,8 @@ pub enum Goto {
     /// Where it already is, this text put in (a template): over the whole page
     /// (`whole`, or when it is blank or holds only its title), else at the cursor.
     Insert { text: String, whole: bool },
+    /// The screen just split: the cursor goes on in the other pane, where it is here.
+    Twin,
 }
 
 /// What the project search pop-in shows; kept while it is closed.
@@ -194,6 +196,10 @@ pub struct Ui {
     pub zen: RwSignal<bool>,
     /// The history window of this page (git extension).
     pub git_history: RwSignal<Option<FileEntry>>,
+    /// The page comparing a branch with this one, and merging it in.
+    pub show_branches: RwSignal<bool>,
+    /// The diffs shown side by side, not unified.
+    pub diff_split: RwSignal<bool>,
     /// The window adding a remote to the project's repository.
     pub show_git_remote: RwSignal<bool>,
     /// The window naming a new branch.
@@ -210,6 +216,8 @@ pub struct Ui {
     pub show_shortcuts: RwSignal<bool>,
     /// Asked to rename the active page (its title's field opens): counts the times.
     pub rename_request: RwSignal<u32>,
+    /// The page just made (`Sans titre`) whose title's field opens, to name it.
+    pub rename_new: RwSignal<Option<String>>,
     /// The video played in the app: the address of the site's player, and the
     /// link to it (to open it in the browser).
     pub video: RwSignal<Option<(String, String)>>,

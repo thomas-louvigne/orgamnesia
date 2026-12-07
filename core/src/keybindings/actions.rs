@@ -14,7 +14,11 @@ pub struct ActionDef<A: 'static> {
 pub enum AppAction {
     NewPage, Save, OpenSettings, ShowShortcuts, QuickOpen, ProjectSearch, ProjectReplace, AddTag, CloseTab, NextTab, PrevTab, PageBack, PageForward,
     SplitVertical, SplitHorizontal, CloseSplit, SingleWindow, OtherWindow, NextRegion, PrevRegion, Quit,
-    GitCommit, GitPull, GitPush, GitHistory, ExportPdf, ExportHtml, Graph, SwitchProject, Journal,
+    GitCommit, GitPull, GitPush, GitHistory,
+    /// Git: a branch compared with this one and merged in (the window's page of
+    /// the branches), a merge stopped on conflicts given up.
+    GitMerge, GitMergeAbort,
+    ExportPdf, ExportHtml, Graph, SwitchProject, Journal,
     /// Open a page of the project picked at random (not the one shown).
     RandomPage,
     /// Only the page, full screen: no columns, tabs nor bars.
@@ -29,6 +33,8 @@ pub enum AppAction {
     /// The folders of the pages: one made, the page open moved to one, one
     /// renamed (moved), one deleted. No shortcut by default.
     NewFolder, MovePage, RenameFolder, DeleteFolder,
+    /// The page chosen in the list of the pages to the trash, asked first.
+    DeletePage,
     /// The agenda of the week (org-mode's `C-c a a`).
     Agenda,
     /// The page of the journal before or after the day shown (today, on
@@ -49,9 +55,12 @@ pub enum EditorAction {
     BackwardSentence, ForwardSentence, BackwardParagraph, ForwardParagraph, BackwardElement, ForwardElement,
     BackToIndentation, PreviousHeading, NextHeading, BackwardHeading, ForwardHeading, UpHeading, OpenLink, SetMark, KeyboardQuit,
     Find, FindPrevious, Replace, TableNextCell, TablePrevCell, GlobalCycle,
-    InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage,
+    InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, RefreshLinks,
     Bold, Italic, Underline, Strikethrough, Quote, Comment, TodoNext, TodoPrev, Schedule, Deadline,
-    PromoteSubtree, DemoteSubtree, MoveLineUp, MoveLineDown, SpellNext,
+    PromoteSubtree, DemoteSubtree, MoveLineUp, MoveLineDown, SpellNext, SpellCheck,
+    /// The git conflict block of the caret (else the next one) resolved: this
+    /// branch's text kept, the other's, or both (`conflict`).
+    ConflictOurs, ConflictTheirs, ConflictBoth,
 }
 
 /// The editor actions the command list (`>`) offers too, in the window and the
@@ -60,10 +69,10 @@ pub enum EditorAction {
 pub const PALETTE_EDITOR_ACTIONS: &[EditorAction] = {
     use EditorAction::*;
     &[
-        InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage,
+        InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, RefreshLinks,
         Bold, Italic, Underline, Strikethrough, Quote, Comment,
         NewHeading, TodoNext, TodoPrev, Schedule, Deadline, PromoteSubtree, DemoteSubtree, GlobalCycle, MoveLineUp, MoveLineDown,
-        Find, Replace, OpenLink, SpellNext,
+        Find, Replace, OpenLink, SpellNext, SpellCheck, ConflictOurs, ConflictTheirs, ConflictBoth,
         UpcaseWord, DowncaseWord, CapitalizeWord, UpcaseRegion, DowncaseRegion, FillParagraph,
         Undo, Redo, SelectAll, DeleteHorizontalSpace, JustOneSpace, DeleteIndentation,
     ]
@@ -136,6 +145,8 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::GitPull, id: "git_pull",      label_key: "shortcut_git_pull" },
     ActionDef { action: AppAction::GitPush, id: "git_push",      label_key: "shortcut_git_push" },
     ActionDef { action: AppAction::GitHistory, id: "git_history", label_key: "shortcut_git_history" },
+    ActionDef { action: AppAction::GitMerge, id: "git_merge", label_key: "shortcut_git_merge" },
+    ActionDef { action: AppAction::GitMergeAbort, id: "git_merge_abort", label_key: "shortcut_git_merge_abort" },
     ActionDef { action: AppAction::ExportPdf, id: "export_pdf",  label_key: "shortcut_export_pdf" },
     ActionDef { action: AppAction::ExportHtml, id: "export_html", label_key: "shortcut_export_html" },
     ActionDef { action: AppAction::Graph, id: "graph", label_key: "shortcut_graph" },
@@ -147,6 +158,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::MovePage, id: "move_page", label_key: "shortcut_move_page" },
     ActionDef { action: AppAction::RenameFolder, id: "rename_folder", label_key: "shortcut_rename_folder" },
     ActionDef { action: AppAction::DeleteFolder, id: "delete_folder", label_key: "shortcut_delete_folder" },
+    ActionDef { action: AppAction::DeletePage, id: "delete_page", label_key: "shortcut_delete_page" },
     ActionDef { action: AppAction::ZenMode, id: "zen_mode", label_key: "shortcut_zen_mode" },
     ActionDef { action: AppAction::RenamePage, id: "rename_page", label_key: "shortcut_rename_page" },
     ActionDef { action: AppAction::TodosPanel, id: "panel_todos", label_key: "shortcut_panel_todos" },
@@ -228,6 +240,7 @@ pub const EDITOR_ACTIONS: &[ActionDef<EditorAction>] = &[
     ActionDef { action: EditorAction::InsertInactiveDate, id: "insert_inactive_date", label_key: "shortcut_insert_inactive_date" },
     ActionDef { action: EditorAction::InsertFootnote, id: "insert_footnote", label_key: "shortcut_insert_footnote" },
     ActionDef { action: EditorAction::InsertImage, id: "insert_image", label_key: "image_insert" },
+    ActionDef { action: EditorAction::RefreshLinks, id: "refresh_links", label_key: "shortcut_refresh_links" },
     ActionDef { action: EditorAction::Bold, id: "bold",                label_key: "shortcut_bold" },
     ActionDef { action: EditorAction::Italic, id: "italic",              label_key: "shortcut_italic" },
     ActionDef { action: EditorAction::Underline, id: "underline",           label_key: "shortcut_underline" },
@@ -243,6 +256,10 @@ pub const EDITOR_ACTIONS: &[ActionDef<EditorAction>] = &[
     ActionDef { action: EditorAction::MoveLineUp, id: "move_line_up",       label_key: "shortcut_move_line_up" },
     ActionDef { action: EditorAction::MoveLineDown, id: "move_line_down",   label_key: "shortcut_move_line_down" },
     ActionDef { action: EditorAction::SpellNext, id: "spell_next",       label_key: "shortcut_spell_next" },
+    ActionDef { action: EditorAction::SpellCheck, id: "spell_check",     label_key: "shortcut_spell_check" },
+    ActionDef { action: EditorAction::ConflictOurs, id: "conflict_ours",     label_key: "shortcut_conflict_ours" },
+    ActionDef { action: EditorAction::ConflictTheirs, id: "conflict_theirs", label_key: "shortcut_conflict_theirs" },
+    ActionDef { action: EditorAction::ConflictBoth, id: "conflict_both",     label_key: "shortcut_conflict_both" },
 ];
 
 /// Preset ids available in the UI (VI intentionally left as a future addition).

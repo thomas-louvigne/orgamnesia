@@ -94,16 +94,29 @@ pub fn set_title(text: &str, title: &str) -> String {
     } else {
         title.to_string()
     };
+    set(text, "title", &quoted)
+}
+
+/// `text` with the top-level `key:` of its front matter set to `value` (written
+/// as it is); a front matter is added when the page has none.
+pub fn set(text: &str, key: &str, value: &str) -> String {
     let Some((fields, _)) = lines(text) else {
-        return format!("---\ntitle: {quoted}\n---\n{text}");
+        return format!("---\n{key}: {value}\n---\n{text}");
     };
     let mut all: Vec<String> = text.split('\n').map(String::from).collect();
-    match value(&fields, "title") {
+    match self::value(&fields, key) {
         // The fields start on the second line
-        Some((n, _)) => all[n + 1] = format!("title: {quoted}"),
-        None => all.insert(1, format!("title: {quoted}")),
+        Some((n, _)) => all[n + 1] = format!("{key}: {value}"),
+        None => all.insert(1, format!("{key}: {value}")),
     }
     all.join("\n")
+}
+
+/// The value of the top-level `key:` of the front matter, if not empty.
+pub fn get(text: &str, key: &str) -> Option<String> {
+    let (fields, _) = lines(text)?;
+    let (_, v) = value(&fields, key)?;
+    Some(unquote(v).to_string()).filter(|t| !t.is_empty())
 }
 
 /// `text` with `tag` added to the `tags:` of its front matter (written as a

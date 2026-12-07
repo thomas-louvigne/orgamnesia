@@ -56,6 +56,8 @@ pub enum Kind {
     Hashtag,
     /// An org-mode tag (`* Title :tag`, `#+FILETAGS:`): accepting adds the closing `:`.
     OrgTag,
+    /// A tag in the tag search of a block of links (`#+BEGIN: links :tags "a+b`).
+    QueryTag,
     /// A headline of a page in `[[Page::*Titre` or `[[*Titre`: accepting also
     /// closes the link with `]]`.
     Place,
@@ -74,7 +76,7 @@ impl Kind {
             Kind::Link | Kind::Place | Kind::HashPlace => "]]",
             Kind::MdLink => ")",
             Kind::OrgTag => ":",
-            Kind::Hashtag => "",
+            Kind::Hashtag | Kind::QueryTag => "",
         }
     }
 
@@ -84,6 +86,7 @@ impl Kind {
             Kind::Link => "[[",
             Kind::Hashtag => "#",
             Kind::OrgTag => ":",
+            Kind::QueryTag => "+",
             Kind::Place => "::",
             Kind::HashPlace => "#",
             Kind::MdLink => "](",
@@ -100,6 +103,7 @@ pub fn being_typed(chars: &[char], caret: usize, tags: crate::TagSyntax, format:
         .or_else(|| tags.links(format).markdown.then(|| md_link_prefix(chars, caret)).flatten()
             .filter(|(_, p)| p.trim().chars().count() >= LINK_MIN_CHARS)
             .map(|(start, p)| (start, p, Kind::MdLink)))
+        .or_else(|| crate::templates::query_tag_prefix(chars, caret, tags.org).map(|(start, p)| (start, p, Kind::QueryTag)))
         .or_else(|| crate::tags::org_tag_prefix(chars, caret, tags.org).map(|(start, p)| (start, p, Kind::OrgTag)))
         .or_else(|| crate::tags::hashtag_prefix(chars, caret, tags.hashtags).map(|(hash, p)| (hash + 1, p, Kind::Hashtag)))
 }

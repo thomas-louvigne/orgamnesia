@@ -8,6 +8,8 @@ pub mod assets;
 pub mod capture;
 pub mod complete;
 pub mod config;
+pub mod conflict;
+pub mod diff;
 pub mod edit;
 pub mod folding;
 pub mod footnotes;

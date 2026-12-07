@@ -28,7 +28,7 @@ cargo tauri build --bundles app   # macOS ; ou dmg
 cargo tauri build --bundles nsis  # Windows
 #+END_SRC
 
-Le résultat est produit dans =src-tauri/target/release/= :
+Le résultat est produit dans =target/release/= :
 
 - =bundle/deb/= : le paquet =.deb= ;
 - =orgamnesia= : le programme seul, avec =--no-bundle= ;
@@ -166,7 +166,7 @@ Les dépôts peuvent être n'importe où. Deux façons de s'y connecter :
    [[file:../changelog.fr.org][changelog.fr.org]] et [[file:../changelog.org][changelog.org]] :
    un titre =* X.Y.Z (date)=, puis des puces =- = en texte simple. Sans elles, la
    publication échoue.
-2. Monter la version (les =Cargo.toml=, les =Cargo.lock=,
+2. Monter la version (les =Cargo.toml=, le =Cargo.lock=,
    =src-tauri/tauri.conf.json=, =packaging/arch-release/PKGBUILD=) et pousser sur
    =main= : la publication compile les paquets, les signe pour les mises à jour,
    les publie avec les notes, puis =latest.json=, que lisent les applications

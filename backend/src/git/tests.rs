@@ -254,10 +254,17 @@ fn pull_over_local_changes_and_diverged_history() {
     assert_eq!((st.conflicts, st.merging), (1, true));
     assert_eq!(st.conflict_files, vec![format!("{t}/a.org")]);
     assert_eq!(mark_resolved(t), 0);
+    // Not committed while its markers are there, all or the file alone
+    for files in [None, Some(&["a.org".to_string()][..])] {
+        let err = commit(t, "fusion", files).unwrap_err().to_string();
+        assert!(err.contains("conflict markers left in: a.org"), "{err}");
+    }
+    assert_eq!(status(t).unwrap().conflicts, 1);
     std::fs::write(two.join("a.org"), "* a\nOne, UN\n2\ntrois\n").unwrap();
     assert_eq!(mark_resolved(t), 1);
     let st = status(t).unwrap();
     assert_eq!((st.conflicts, st.changes), (0, 1));
     assert!(st.conflict_files.is_empty());
+    commit(t, "fusion", None).unwrap();
     std::fs::remove_dir_all(base).unwrap();
 }

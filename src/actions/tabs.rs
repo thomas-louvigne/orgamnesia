@@ -84,6 +84,22 @@ pub fn outside(target: &str) -> Option<Outside> {
     (path != t || drive || ["./", "../", "/", "~/"].iter().any(|p| path.starts_with(p))).then(|| Outside::File(path.to_string()))
 }
 
+/// Follow what is at `pos` in `chars`: a `#tag` or `:tag:` lists what it tags in
+/// the tags frame (its page when that frame is off), a link opens its page.
+/// `false` when nothing there.
+pub fn follow_at(ctx: AppCtx, chars: &[char], pos: usize, format: orgamnesia_core::Format) -> bool {
+    use orgamnesia_core::edit;
+    let tags = ctx.tags_untracked();
+    if let Some(tag) = edit::tag_at(chars, pos, tags, format) {
+        if !crate::a11y::reveal_tag(ctx, tag.clone()) { follow_link(ctx, tag); }
+    } else if let Some(name) = edit::linked_page_at(chars, pos, tags, format) {
+        follow_link(ctx, name);
+    } else {
+        return false;
+    }
+    true
+}
+
 /// Open the page a link points to, creating it when it doesn't exist yet, at the
 /// place the link names (`[[Page::*Titre]]`); a web link opens in the browser, a
 /// link to a file with its application.
@@ -147,11 +163,26 @@ pub fn asks_format(ctx: AppCtx) -> bool {
 /// Create the page `name` in `format` (`None`: the default one), add it to the
 /// list and open it in a new tab.
 pub fn create_page_as(ctx: AppCtx, name: String, format: Option<orgamnesia_core::Format>) {
-    create_page_then(ctx, name, format, Goto::Focus);
+    create_page_then(ctx, name, format, Some(Goto::Focus));
 }
 
-/// The same, the caret then going to `goto` in the new page.
-fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::Format>, goto: Goto) {
+/// A new page `Sans titre` (`Sans titre 2`…) in `folder` (`""`: at the top), in
+/// the default format, opened in a new tab with its name in the title's field
+/// to type the real one (the caret in the page when the title isn't shown).
+pub fn new_untitled(ctx: AppCtx, folder: &str) {
+    if ctx.project.vault_path.get_untracked().is_none() {
+        ctx.ui.status.set(Some(crate::i18n::t("no_vault", ctx.lang.get_untracked()).to_string()));
+        return;
+    }
+    let base = crate::i18n::t("untitled", ctx.lang.get_untracked());
+    let name = ctx.project.files.with_untracked(|fs| orgamnesia_core::pages::untitled(fs, folder, base));
+    let goto = (!ctx.pref_untracked(|p| p.show_page_title)).then_some(Goto::Focus);
+    create_page_then(ctx, name, None, goto);
+}
+
+/// The same, the caret then going to `goto` in the new page; `None`: the
+/// title's field opened instead, to name it.
+fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::Format>, goto: Option<Goto>) {
     // Signals are created here, in the reactive owner, not after the await
     let content = RwSignal::new(String::new());
     let dirty = RwSignal::new(true);
@@ -167,13 +198,52 @@ fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::F
                 });
                 ctx.warn_twin(&file);
                 let path = file.path.clone();
+                offer_tag_template(ctx, &file, content, dirty);
                 push_tab(ctx, Tab { path: file.path, name: file.name, content, dirty, history: StoredValue::new(Default::default()) });
                 // The caret in the new page, to write in it straight away
-                ctx.work.goto.set(Some((path, goto)));
+                match goto {
+                    Some(goto) => ctx.work.goto.set(Some((path, goto))),
+                    None => ctx.ui.rename_new.set(Some(path)),
+                }
             }
             Err(e) => ctx.error("error", &e),
         }
     });
+}
+
+/// A new page named like a tag: offer the template `Tag` (the project's, else the
+/// suggested one), its `{{links}}` the pages pointing to it.
+fn offer_tag_template(ctx: AppCtx, file: &FileEntry, content: RwSignal<String>, dirty: RwSignal<bool>) {
+    use orgamnesia_core::templates::{self, TAG_TEMPLATE};
+    let ignore_case = ctx.pref_untracked(|p| p.case_insensitive_links);
+    let key = |s: &str| orgamnesia_core::names::page_key(s, ignore_case);
+    let title = file.name.rsplit('/').next().unwrap_or(&file.name).to_string();
+    if !ctx.project.tags.with_untracked(|tags| tags.iter().any(|t| key(&t.name) == key(&title))) { return; }
+    let (path, format) = (file.path.clone(), orgamnesia_core::Format::of_page(&file.path));
+    let lang = ctx.lang.get_untracked();
+    spawn_local(async move {
+        let own = invoke::list_templates().await.unwrap_or_default().into_iter()
+            .find(|t| t.name == TAG_TEMPLATE && orgamnesia_core::Format::of_page(&t.path) == format);
+        let text = match own { Some(t) => invoke::read_file(&t.path).await.ok(), None => None }
+            .unwrap_or_else(|| templates::tag_template(lang.as_str(), format).to_string());
+        let names = invoke::get_backlinks(&path).await.unwrap_or_default();
+        let text = templates::with_links(&templates::fill(&text, &title, now()), &names, format);
+        let text = super::links_filled(&path, &text, format).await.ok().flatten().unwrap_or(text);
+        let message = t("tag_page_template", lang).replace("{n}", &names.len().to_string());
+        // Like typing in the page: marked unsaved, then auto-saved if enabled
+        ctx.ask_confirm(message, move || {
+            content.update(|c| if templates::replaces(c) { *c = templates::mark(&text, TAG_TEMPLATE, format) } else { c.push('\n'); c.push_str(&text) });
+            dirty.set(true);
+        });
+    });
+}
+
+/// This moment, for the templates and the captures.
+fn now() -> orgamnesia_core::templates::Now {
+    let d = js_sys::Date::new_0();
+    orgamnesia_core::templates::Now {
+        year: d.get_full_year() as i32, month: d.get_month() + 1, day: d.get_date(), hour: d.get_hours(), minute: d.get_minutes(),
+    }
 }
 
 /// Quick capture: the page notes go to (the day's, else `Inbox`, made if needed)
@@ -190,10 +260,7 @@ pub fn capture(ctx: AppCtx) {
             return;
         }
     }
-    let d = js_sys::Date::new_0();
-    let now = orgamnesia_core::templates::Now {
-        year: d.get_full_year() as i32, month: d.get_month() + 1, day: d.get_date(), hour: d.get_hours(), minute: d.get_minutes(),
-    };
+    let now = now();
     let name = orgamnesia_core::capture::page(ctx.pref_untracked(|p| p.journal), now);
     if work.active_tab_data().is_some() {
         let split_here = work.split.get_untracked().is_none();
@@ -204,7 +271,7 @@ pub fn capture(ctx: AppCtx) {
     match ctx.find_page(&name) {
         Some(file) => open_file(ctx, file, Some(Goto::Capture(now))),
         // In the default format, not asked: a capture goes on without a question
-        None => create_page_then(ctx, name, None, Goto::Capture(now)),
+        None => create_page_then(ctx, name, None, Some(Goto::Capture(now))),
     }
 }
 

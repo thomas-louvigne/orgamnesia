@@ -11,7 +11,8 @@ use super::{frames::Popup, keys, App, Mode};
 /// A value asked at the bottom of the screen, and what it is for.
 pub struct Prompt {
     pub label: String,
-    pub input: String,
+    /// The value typed, in an editor of one line (see `prompt`).
+    pub field: Box<super::editor::Editor>,
     then: Then,
     /// The names Tab went through (completing what was typed), the one shown.
     pub choices: Vec<String>,
@@ -30,8 +31,9 @@ impl Prompt {
     pub(super) fn completes(&self) -> Option<fn(&App) -> Vec<String>> {
         match self.then {
             Then::AddTag | Then::TodoFilter => Some(App::tag_names),
-            Then::LinkTarget { .. } | Then::FindPage => Some(App::link_names),
+            Then::LinkTarget { .. } => Some(App::link_names),
             Then::NewFolder | Then::MovePage(_) | Then::RenameFolder | Then::RenameFolderTo(_) | Then::DeleteFolder => Some(App::folder_names),
+            Then::CompareBranch => Some(App::branch_names),
             _ => None,
         }
     }
@@ -67,8 +69,6 @@ pub(super) enum Then {
     DeletePage(String),
     /// Every page of the trash deleted for good (`y`).
     EmptyTrash,
-    /// The page of this name opened, made when there is none (`new_page`).
-    FindPage,
     /// The format of the new page named so (`ask_format`).
     NewPage(String),
     /// The page at this path renamed.
@@ -87,7 +87,7 @@ pub(super) enum Then {
     DeleteFolderSure(String),
     /// This template (filled) on a page already written: added at the cursor (`y`,
     /// `a`), or put in the page's place (`r`, when it holds a template already).
-    ApplyTemplate { text: String, replace: bool },
+    ApplyTemplate { name: String, text: String, replace: bool },
     /// The JSON settings files of older versions deleted (`y`), or kept for good.
     RemoveJson(Vec<crate::config_files::File>, Box<crate::settings::Settings>),
     /// One of the projects, by its number.
@@ -95,21 +95,45 @@ pub(super) enum Then {
     /// The page at this path, changed on disk while edited: the text edited kept
     /// (`y`, saved) or the one on disk taken.
     DiskConflict(String),
+    /// The branch compared with this one (its files listed, `m` merges it).
+    CompareBranch,
+    /// The merge in progress given up (`y`).
+    MergeAbort,
 }
 
 /// The actions of the shortcuts the terminal does not do.
 pub(super) const NOT_HERE: &[&str] = &["export_pdf", "export_html", "spell_next"];
 
 impl App {
+    /// A new page named like a tag (being edited): offer the template `Tag` (the
+    /// project's, else the suggested one), its `{{links}}` the pages pointing to it.
+    pub(super) fn offer_tag_template(&mut self, page: &orgamnesia_core::FileEntry) {
+        use orgamnesia_core::templates::{self, TAG_TEMPLATE};
+        let ic = self.prefs.case_insensitive_links;
+        let key = |s: &str| orgamnesia_core::names::page_key(s, ic);
+        let title = page.name.rsplit('/').next().unwrap_or(&page.name);
+        if !self.project.tags(self.prefs.tags().org).iter().any(|t| key(&t.name) == key(title)) { return; }
+        let format = Format::of_page(&page.path);
+        let text = self.project.templates().into_iter()
+            .find(|t| t.name == TAG_TEMPLATE && Format::of_page(&t.path) == format)
+            .and_then(|t| self.project.read(&t.path).ok())
+            .unwrap_or_else(|| templates::tag_template(&self.prefs.lang, format).to_string());
+        let names = self.project.backlinks(&page.path, ic);
+        let text = templates::with_links(&templates::fill(&text, title, crate::tui::quick::now()), &names, format);
+        let text = self.links_filled(&page.path, &text, format).unwrap_or(text);
+        let label = format!("Named like a tag: apply the template “Tag”? ({} pages point to it) (y/n) ", names.len());
+        self.ask(&label, "", Then::ApplyTemplate { name: TAG_TEMPLATE.into(), text, replace: false });
+    }
+
     pub(super) fn ask(&mut self, label: &str, input: &str, then: Then) {
-        self.mode = Mode::Prompt(Prompt { label: label.to_string(), input: input.to_string(), then, choices: vec![], choice: 0 });
+        self.mode = Mode::Prompt(Prompt { label: label.to_string(), field: Box::new(super::prompt::field(input)), then, choices: vec![], choice: 0 });
     }
 
     /// The value typed in the prompt given (Enter).
     pub(super) fn submit(&mut self) {
         if !matches!(self.mode, Mode::Prompt(_)) { return; }
-        let Mode::Prompt(Prompt { input, then, .. }) = self.normal() else { return };
-        let input = input.trim().to_string();
+        let Mode::Prompt(p) = self.normal() else { return };
+        let (input, then) = (p.input().trim().to_string(), p.then);
         match then {
             Then::LinkTarget { a, b, text } if !input.is_empty() => self.ask("Description: ", &text, Then::LinkText { a, b, target: input }),
             Then::LinkText { a, b, target } => if let Some(e) = &mut self.editor {
@@ -117,7 +141,7 @@ impl App {
             },
             Then::Image if !input.is_empty() => if let Some(e) = &mut self.editor {
                 match self.project.import_image(&e.path, &input) {
-                    Ok(link) => e.put_lines(&orgamnesia_core::links::write(e.format(), &link, "", true)),
+                    Ok(link) => e.put_lines(&orgamnesia_core::images::SizeStyle::of(e.format(), &self.prefs.image_size_format).image_link(e.format(), &link)),
                     Err(err) => self.status = err.to_string(),
                 }
             },
@@ -183,17 +207,16 @@ impl App {
                 Err(e) => e.to_string(),
             },
             Then::Rename(old) if !input.is_empty() => self.rename(&old, &input),
-            Then::FindPage => self.open_or_create(input.trim().to_string()),
             Then::NewPage(name) => {
                 let format = match input.to_lowercase().as_str() { "md" | "markdown" => Format::Markdown, _ => Format::Org };
                 match self.project.create(&name, Some(format), self.prefs.tags()) {
-                    Ok(page) => { self.folders_changed(); self.edit(&page.path) }
+                    Ok(page) => { self.folders_changed(); self.edit(&page.path); self.offer_tag_template(&page) }
                     Err(e) => self.status = e.to_string(),
                 }
             }
-            Then::ApplyTemplate { text, replace } => match input.to_lowercase().as_str() {
-                "r" if replace => self.put_template(&text, true),
-                "y" | "o" | "yes" | "oui" | "a" => self.put_template(&text, false),
+            Then::ApplyTemplate { name, text, replace } => match input.to_lowercase().as_str() {
+                "r" if replace => self.put_template(&name, &text, true),
+                "y" | "o" | "yes" | "oui" | "a" => self.put_template(&name, &text, false),
                 _ => {}
             },
             Then::NewFolder if !input.is_empty() => match self.project.create_folder(&input) {
@@ -242,6 +265,8 @@ impl App {
                 self.reread(&path, true);
                 self.status = format!("{}: the text on disk taken", self.project.name_of(&path));
             },
+            Then::CompareBranch if !input.is_empty() => self.compare_branch(&input),
+            Then::MergeAbort => if yes(&input) { self.merge_abort() },
             Then::Project(paths) => match input.parse::<usize>().ok().and_then(|n| paths.get(n.wrapping_sub(1))) {
                 Some(path) => self.switch_project(&path.clone()),
                 None => self.status = "no such project".into(),
@@ -284,6 +309,8 @@ impl App {
             "agenda" => self.agenda(agenda::week_start(super::editor::now().day_number()), 0),
             "todo_filter" => self.ask("TODOs shown (open, done, all, dated, undated or a keyword; then tags +a-b): ", &self.todo_filter.clone(), Then::TodoFilter),
             "replace" if editing => self.ask("Replace: ", "", Then::ReplaceFrom),
+            "spell_check" if editing => self.spell_check(),
+            "refresh_links" if editing => self.refresh_links(),
             "add_tag" => self.ask("Tag: ", "", Then::AddTag),
             "project_search" => self.ask("Search the project: ", "", Then::ProjectSearch),
             "project_replace" => self.ask("Replace in the project: ", "", Then::ProjectReplaceFrom),
@@ -302,6 +329,8 @@ impl App {
             "git_pull" => self.git(|p, prefs| crate::git::pull(p, &prefs.git_ssh_key, prefs.git_pull_rebase)),
             "git_push" => self.git(|p, prefs| crate::git::push(p, &prefs.git_ssh_key)),
             "git_history" => self.history(),
+            "git_merge" => self.ask("Branch to compare and merge (Tab completes; @{u}: the remote one): ", "", Then::CompareBranch),
+            "git_merge_abort" => self.ask("Give up the merge in progress (the conflicts resolved are lost)? (y/n) ", "", Then::MergeAbort),
             "graph" => self.links_popup(),
             "random_page" => self.random_page(),
             "zen_mode" => self.zen = !self.zen,
@@ -320,8 +349,12 @@ impl App {
             "open_settings" => self.open_settings(),
             "next_tab" | "prev_tab" => self.next_tab(id == "next_tab"),
             "close_tab" => self.close_tab(),
-            "split_vertical" => self.split(ratatui::layout::Direction::Horizontal),
-            "split_horizontal" => self.split(ratatui::layout::Direction::Vertical),
+            "split_vertical" | "split_horizontal" => {
+                let new = self.other.is_none();
+                self.split(if id == "split_vertical" { ratatui::layout::Direction::Horizontal } else { ratatui::layout::Direction::Vertical });
+                // The cursor goes on in the new window, where it was (a twin of the page)
+                if new && self.other.is_some() { self.swap(); }
+            }
             "close_split" => if self.other.is_some() && self.save() {
                 self.swap();
                 self.single();

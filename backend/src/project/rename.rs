@@ -73,6 +73,11 @@ impl Project {
         if let Some(dir) = new_path.parent() { std::fs::create_dir_all(dir)?; }
         std::fs::rename(old_path, &new_path)?;
         let new_path = crate::slash(&new_path);
+        // A page just made, only its title written (`* Sans titre`): the title follows the name
+        let format = Format::of_page(&new_path);
+        if std::fs::read_to_string(&new_path).is_ok_and(|t| t == format.title_line(super::leaf(&old_name))) {
+            crate::write_atomic(Path::new(&new_path), format.title_line(super::leaf(&new_name)))?;
+        }
         let tags = prefs.tags();
 
         self.forget(old_path);

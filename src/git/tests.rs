@@ -35,6 +35,7 @@ fn hints_for_common_errors() {
     assert_eq!(hint("Applying autostash resulted in conflicts."), Some("git_hint_autostash"));
     assert_eq!(hint("fatal: could not read Username for 'https://github.com'"), Some("git_hint_https"));
     assert_eq!(hint("fatal: detected dubious ownership in repository at '/x'"), Some("git_hint_ownership"));
+    assert_eq!(hint("conflict markers left in: pages/a.org"), Some("git_hint_markers"));
     assert_eq!(hint("something else"), None);
     assert!(needs_merge("fatal: Not possible to fast-forward, aborting."));
     assert!(needs_merge("CONFLICT (content): Merge conflict in a.org\nerror: could not apply abc"));

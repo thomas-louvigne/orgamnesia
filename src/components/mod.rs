@@ -1,7 +1,9 @@
 pub mod agenda;
+pub mod branch_page;
 pub mod commit_page;
 pub mod config_bar;
 pub mod dialogs;
+pub mod diff;
 pub mod editor;
 pub mod empty_state;
 pub mod frames;

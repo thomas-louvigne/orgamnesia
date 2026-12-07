@@ -7,23 +7,34 @@ use super::*;
 /// `#tag` or an org-mode `:tag:` (per `tags`); with the extended links, also
 /// `[[target|text]]`, `[[Page#Titre]]` and `[text](Page.md)`, as read in a page of `format`.
 pub fn linked_page_at(chars: &[char], pos: usize, tags: TagSyntax, format: crate::Format) -> Option<String> {
-    let syntax = tags.links(format);
-    let extended = (syntax != crate::links::LinkSyntax::NONE).then(|| {
-        crate::links::scan(chars, syntax).into_iter().find(|f| pos >= f.start && pos < f.end).map(|f| f.target)
-    }).flatten();
-    extended.or_else(|| wiki_link_at(chars, pos, tags.hashtags))
-        .or_else(|| tags.org.links.then(|| tags::org_tag_at(chars, pos, tags.org)).flatten())
+    under(chars, pos, tags, format).map(|(name, _)| name)
 }
 
-fn wiki_link_at(chars: &[char], pos: usize, hashtags: Hashtags) -> Option<String> {
+/// The `#tag` or org-mode `:tag:` at `pos` (when tags are links, per `tags`):
+/// clicking it lists what it tags instead of opening its page. `None` on a link.
+pub fn tag_at(chars: &[char], pos: usize, tags: TagSyntax, format: crate::Format) -> Option<String> {
+    under(chars, pos, tags, format).and_then(|(name, tag)| tag.then_some(name))
+}
+
+/// The page named at `pos`, and whether it is named by a tag.
+fn under(chars: &[char], pos: usize, tags: TagSyntax, format: crate::Format) -> Option<(String, bool)> {
+    let syntax = tags.links(format);
+    let extended = (syntax != crate::links::LinkSyntax::NONE).then(|| {
+        crate::links::scan(chars, syntax).into_iter().find(|f| pos >= f.start && pos < f.end).map(|f| (f.target, false))
+    }).flatten();
+    extended.or_else(|| wiki_link_at(chars, pos, tags.hashtags))
+        .or_else(|| tags.org.links.then(|| tags::org_tag_at(chars, pos, tags.org).map(|t| (t, true))).flatten())
+}
+
+fn wiki_link_at(chars: &[char], pos: usize, hashtags: Hashtags) -> Option<(String, bool)> {
     let mut i = 0;
     while i < chars.len() {
-        let (found, end) = match (hashtag_at(chars, i, hashtags), link_at(chars, i)) {
-            (Some((tag, end)), _) => (tag, end),
-            (None, Some(link)) => (link.target(chars).trim().to_string(), link.end),
+        let (found, end, tag) = match (hashtag_at(chars, i, hashtags), link_at(chars, i)) {
+            (Some((tag, end)), _) => (tag, end, true),
+            (None, Some(link)) => (link.target(chars).trim().to_string(), link.end, false),
             (None, None) => { i += 1; continue; }
         };
-        if pos >= i && pos < end { return Some(found); }
+        if pos >= i && pos < end { return Some((found, tag)); }
         i = end;
     }
     None

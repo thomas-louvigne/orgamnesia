@@ -3,8 +3,10 @@
 
 mod broken;
 mod completion;
+mod conflict;
 mod dom;
 mod find;
+mod goto;
 mod images;
 mod insert;
 mod keys;
@@ -16,14 +18,13 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
 use crate::{
-    actions::follow_link,
     components::{config_bar::ConfigBar, empty_state::EmptyState, welcome::Welcome, page_title::PageTitle, project_search::ProjectSearchPopin, frames::TagAddPopin, tabs::TabBar},
     edit,
     highlight,
     i18n::t,
     preferences,
     keybindings::EditorAction,
-    state::{AppCtx, Goto, SplitKind, Tab},
+    state::{AppCtx, SplitKind, Tab},
 };
 use broken::BrokenLinks;
 use completion::Completion;
@@ -152,7 +153,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     let mouse_focus = StoredValue::new(false);
     let images = Images::new(pane, wrap_ref, tab.path.clone(), mouse_focus);
     let preview = Preview::new(pane, wrap_ref);
-    goto_target(pane, find, insert, images, tab.clone(), second);
+    goto::goto_target(pane, find, insert, images, tab.clone(), second);
     let checked = config.clone().map(|f| preferences::checked(ctx, content, f));
     let config = config.is_some();
     if !config { spell::watch(pane); }
@@ -168,8 +169,8 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
         if !config { completion.on_input(&el); }
     };
 
-    // Ctrl+Click navigates to (or creates) the page of the wiki link, #tag or
-    // org-mode :tag: under the cursor; a plain click too when the setting says so
+    // Ctrl+Click navigates to (or creates) the page of the wiki link under the
+    // cursor, or lists what its #tag or :tag: tags; a plain click too when the setting says so
     let on_click = move |e: web_sys::MouseEvent| {
         let plain = !e.shift_key() && !e.alt_key() && !e.meta_key()
             && ctx.pref_untracked(|p| p.click_follows_links);
@@ -180,10 +181,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
         if !e.ctrl_key() && start != end { return; }
         let pos = pane.page_pos(&el, start);
         let chars: Vec<char> = content.get_untracked().chars().collect();
-        if let Some(name) = edit::linked_page_at(&chars, pos, pane.ctx.tags_untracked(), pane.fmt()) {
-            e.prevent_default();
-            follow_link(ctx, name);
-        }
+        if crate::actions::follow_at(ctx, &chars, pos, pane.fmt()) { e.prevent_default(); }
     };
 
     // Mouse moves the caret too
@@ -332,6 +330,8 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
             </button>
             })}
             {find.bar()}
+            {spell::check_bar(pane)}
+            {(!config).then(|| conflict::bar(pane))}
             {move || ping.get().map(|(x, top, bottom)| view! {
                 <div
                     class="caret-ping"
@@ -348,7 +348,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
 }
 
 /// The editor's right-click menu at `x`, `y`: the suggestions for a misspelled `word`,
-/// clipboard, emphasis and quote, undo, and adding an image.
+/// following the link under the cursor, clipboard, emphasis and quote, undo, and adding an image.
 #[allow(clippy::too_many_arguments)]
 fn context_menu(
     pane: Pane, find: Find, insert: Insert, images: Images, menu: RwSignal<Option<(i32, i32)>>,
@@ -358,6 +358,12 @@ fn context_menu(
     let selected = pane.area.get_untracked().is_some_and(|el| {
         let (a, b) = dom::get_pos(&el);
         a < b
+    });
+    // The cursor on a link (a right click puts it there): following it comes first
+    let on_link = pane.area.get_untracked().is_some_and(|el| {
+        let chars: Vec<char> = pane.content.get_untracked().chars().collect();
+        let pos = pane.page_pos(&el, dom::get_pos(&el).0);
+        edit::linked_page_at(&chars, pos, ctx.tags_untracked(), pane.fmt()).is_some()
     });
     // An item, with the shortcut of the action `id` at its right
     let item = move |label: &'static str, id: Option<&'static str>, enabled: bool, run: Box<dyn Fn()>| {
@@ -382,6 +388,10 @@ fn context_menu(
         />
         <div class="ctx-menu" role="menu" style=format!("left:{x}px;top:{y}px")>
             {word.map(|w| spell::menu_items(pane, w, menu))}
+            {on_link.then(|| view! {
+                {item("shortcut_open_link", Some("open_link"), true, action(EditorAction::OpenLink))}
+                <div class="ctx-menu-sep" role="separator" />
+            })}
             {item("shortcut_cut", Some("cut"), selected, action(EditorAction::Cut))}
             {item("shortcut_copy", Some("copy"), selected, action(EditorAction::Copy))}
             {item("shortcut_paste", Some("paste"), true, action(EditorAction::Paste))}
@@ -419,78 +429,4 @@ fn menu_item(label: impl IntoView + 'static, enabled: bool, menu: RwSignal<Optio
             {label}
         </button>
     }
-}
-
-/// Jump to a link (from the "pages not created" list), a line (from a tag search)
-/// or the place a link names, asked for this page, in the focused pane; or an
-/// editing action to do there.
-fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images, tab: Tab, second: bool) {
-    let ctx = pane.ctx;
-    Effect::new(move |_| {
-        let Some((path, goto)) = ctx.work.goto.get() else { return };
-        if path != tab.path || ctx.work.focus_second.get_untracked() != second { return; }
-        // Once the editor is there
-        if pane.area.get().is_none() { return; }
-        ctx.work.goto.set(None);
-        let chars: Vec<char> = tab.content.get_untracked().chars().collect();
-        let range = match goto {
-            Goto::Link(target) => {
-                let ci = ctx.pref_untracked(|p| p.case_insensitive_links);
-                crate::links::find_link(&chars, &target, ci, ctx.tags_untracked())
-            }
-            Goto::Line(n) => {
-                let start = edit::nth_line_start(&chars, n);
-                Some((start, start))
-            }
-            Goto::Range(a, b) => Some((a.min(chars.len()), b.min(chars.len()))),
-            Goto::Place(place) => {
-                let text = tab.content.get_untracked();
-                let found = orgamnesia_core::links::find(&text, &place, pane.todo_keywords.get_untracked().as_ref(), pane.fmt());
-                if found.is_none() { ctx.notify_t("link_place_missing", &place); }
-                // The caret at the start of the headline or target, nothing selected
-                found.map(|(a, _)| (a, a))
-            }
-            Goto::Focus => {
-                pane.focus();
-                None
-            }
-            // The textarea kept its selection while the command list had the focus
-            Goto::Action(action) => {
-                pane.focus();
-                if let Some(el) = pane.area.get_untracked() { keys::run_action(pane, find, insert, images, &el, action); }
-                None
-            }
-            Goto::Capture(now) => {
-                pane.focus();
-                if let Some(el) = pane.area.get_untracked() {
-                    // Now, not at the next tick (`pane.focus`): the browser inserts only in the element focused
-                    let _ = el.focus();
-                    let value = el.value();
-                    let len = value.chars().count();
-                    let end = dom::splice(&el, len, len, &orgamnesia_core::capture::entry(&value, now));
-                    dom::set_cursor(&el, end);
-                    pane.track_caret(&el);
-                }
-                None
-            }
-            Goto::Insert { text, whole } => {
-                pane.focus();
-                if let Some(el) = pane.area.get_untracked() {
-                    // Now, not at the next tick (`pane.focus`): the browser inserts only in the element focused
-                    let _ = el.focus();
-                    let value = el.value();
-                    let (from, to) = if whole || orgamnesia_core::templates::replaces(&value) {
-                        (0, value.chars().count())
-                    } else {
-                        dom::get_pos(&el)
-                    };
-                    let end = dom::splice(&el, from, to, &text);
-                    dom::set_cursor(&el, end);
-                    pane.track_caret(&el);
-                }
-                None
-            }
-        };
-        if let Some((start, end)) = range { pane.select_page_range(start, end, true); }
-    });
 }
