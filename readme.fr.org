@@ -147,6 +147,7 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [X] Mentions non liées : les pages qui citent la page ouverte sans lien, avec un bouton pour lier
 - [X] Capture rapide : un raccourci (=Ctrl+Alt+C=, =C-c c=) ouvre à côté de la page celle du jour (ou =Inbox=) sur une nouvelle note ; à nouveau, il la referme. Aussi dans le terminal
 - [ ] Revue de la semaine (pages modifiées, TODO ouverts)
+- [ ] Extension Todoist : importer les tâches dans une page (dates, labels en tags, priorité), renvoyer les DONE et les nouvelles tâches, reliées par une propriété =:TODOIST_ID:=
 - [X] Agenda : les =SCHEDULED:= et =DEADLINE:= des pages, par date, dans un cadre
 - [X] Vue agenda : un calendrier du journal, pour passer d'un jour à l'autre et ouvrir la page d'une date
 - [X] Alias (=#+ALIAS:=, =alias::= de Logseq) : une page qui répond à plusieurs noms

@@ -143,6 +143,7 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [X] Unlinked mentions: the pages naming the open page without a link, with a button to link them
 - [X] Quick capture: a shortcut (=Ctrl+Alt+C=, =C-c c=) opens the day's page (or =Inbox=) beside the page, on a new note; again, it closes it. In the terminal too
 - [ ] Weekly review (pages changed, open TODOs)
+- [ ] Todoist extension: import the tasks into a page (dates, labels as tags, priority), send back the DONE and the new tasks, keyed by a =:TODOIST_ID:= property
 - [X] Agenda: the =SCHEDULED:= and =DEADLINE:= of the pages, by date, in a frame
 - [X] Agenda view: a calendar of the journal, to move from day to day and open the page of a date
 - [X] Aliases (=#+ALIAS:=, Logseq's =alias::=): a page answering to several names
