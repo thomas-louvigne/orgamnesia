@@ -14,6 +14,7 @@ fn frame_label(frame: Frame) -> &'static str {
         Frame::Pages => "show_pages",
         Frame::Settings => "show_settings_button",
         Frame::Backlinks => "show_backlinks",
+        Frame::Mentions => "show_mentions",
         Frame::Tags => "show_tags",
         Frame::Todos => "show_todos",
         Frame::Broken => "show_broken_links",

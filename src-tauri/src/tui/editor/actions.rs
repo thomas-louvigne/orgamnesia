@@ -134,6 +134,10 @@ impl Editor {
                 let (a, b, with, cursor) = orgamnesia_core::footnotes::insert(&self.text, c, self.format());
                 self.replace(a, b, &with, cursor, Change::Other);
             }
+            InsertTagLinks => {
+                let (a, b, with, cursor) = orgamnesia_core::templates::insert_tag_block(&self.text, c, self.format());
+                self.replace(a, b, &with, cursor, Change::Other);
+            }
             TodoNext | TodoPrev => {
                 let Some(keywords) = todo else { return false };
                 // Done, a repeated headline goes to its next dates, another gets its CLOSED date

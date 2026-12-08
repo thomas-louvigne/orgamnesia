@@ -5,6 +5,7 @@ mod backlinks;
 mod broken;
 mod buttons;
 mod git;
+mod mentions;
 mod org_bloom;
 mod pages;
 pub mod project;
@@ -20,6 +21,7 @@ use backlinks::BacklinksFrame;
 use broken::BrokenFrame;
 use buttons::{Brand, GraphButton, QuitButton, SettingsButton};
 use git::GitLine;
+use mentions::MentionsFrame;
 use org_bloom::OrgBloomFrame;
 use pages::PagesFrame;
 use project::ProjectSwitcher;
@@ -57,6 +59,7 @@ fn frame_view(frame: Frame, right: bool) -> AnyView {
         Frame::Pages => view! { <PagesFrame /> }.into_any(),
         Frame::Settings => view! { <SettingsButton /> }.into_any(),
         Frame::Backlinks => view! { <BacklinksFrame /> }.into_any(),
+        Frame::Mentions => view! { <MentionsFrame /> }.into_any(),
         Frame::Tags => view! { <TagsFrame /> }.into_any(),
         Frame::Todos => view! { <TodosFrame /> }.into_any(),
         Frame::Broken => view! { <BrokenFrame right /> }.into_any(),

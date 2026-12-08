@@ -74,6 +74,15 @@ fn edits_as_the_window_does() {
 }
 
 #[test]
+fn tag_links_block_inserted() {
+    let mut e = Editor::new("/p/a.org".into(), "* T", true);
+    e.goto(3);
+    assert!(e.action("insert_tag_links", 10, None));
+    e.insert("logiciel");
+    assert_eq!(e.text(), "* T\n#+BEGIN: links :tags \"logiciel\"\n#+END:\n");
+}
+
+#[test]
 fn footnotes_inserted_and_followed() {
     let mut e = Editor::new("/p/a.org".into(), "* T\nTexte.", true);
     e.goto(9);

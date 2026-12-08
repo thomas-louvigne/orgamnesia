@@ -1,5 +1,5 @@
 //! The window over the page (shortcuts, history, links…) and the frames of the
-//! window shown in it (backlinks and unlinked mentions, tags, TODO, broken
+//! window shown in it (backlinks, unlinked mentions, tags, TODO, broken
 //! links): what each line leads to, and opening it.
 
 use orgamnesia_core::{AgendaHit, Frame};
@@ -115,15 +115,16 @@ impl App {
             Frame::Backlinks => {
                 let Some(path) = self.current_path() else { return ("Backlinks".into(), vec![]) };
                 let name = crate::project::files::page_name(&path);
-                let mut items: Vec<(String, Target)> = self.project.backlinks(&path, names).into_iter().map(|p| {
+                let items = self.project.backlinks(&path, names).into_iter().map(|p| {
                     (crate::project::files::page_name(&p), Target::Mention(p, name.clone()))
                 }).collect();
-                let mentions = self.project.unlinked_mentions(&path, self.prefs.tags(), names);
-                if !mentions.is_empty() {
-                    items.push((format!("Unlinked mentions ({}), l: link", mentions.len()), Target::None));
-                    items.extend(mentions.into_iter().map(|m| (format!("  {}: {}", m.page, m.context), Target::Unlinked(m))));
-                }
                 (format!("Linking to {name}"), items)
+            }
+            Frame::Mentions => {
+                let Some(path) = self.current_path() else { return ("Unlinked mentions".into(), vec![]) };
+                let mentions = self.project.unlinked_mentions(&path, self.prefs.tags(), names);
+                let title = format!("Unlinked mentions ({}), l: link", mentions.len());
+                (title, mentions.into_iter().map(|m| (format!("{}: {}", m.page, m.context), Target::Unlinked(m))).collect())
             }
             Frame::Broken => {
                 let mut items = vec![];
@@ -147,8 +148,22 @@ impl App {
             self.focus_frame(frame);
             return;
         }
-        let (title, items) = self.frame_items(frame);
+        let (title, items) = self.panel_items(frame);
         self.mode = Mode::Popup(Popup::pick(title, items));
+    }
+
+    /// What the popup of a frame lists: the backlinks with, below, the unlinked
+    /// mentions when no column shows their frame (`l` links one there too).
+    fn panel_items(&self, frame: Frame) -> (String, Vec<(String, Target)>) {
+        let (title, mut items) = self.frame_items(frame);
+        if frame == Frame::Backlinks && !self.frame_shown_here(Frame::Mentions) {
+            let (head, mentions) = self.frame_items(Frame::Mentions);
+            if !mentions.is_empty() {
+                items.push((head, Target::None));
+                items.extend(mentions.into_iter().map(|(l, t)| (format!("  {l}"), t)));
+            }
+        }
+        (title, items)
     }
 
     /// The headlines and pages holding the tag `tag`; first, the page of that name.
@@ -215,7 +230,7 @@ impl App {
         self.status = format!("{} linked in {}", m.text, m.page);
         let in_popup = self.popup().is_some_and(|p| p.targets.iter().any(|t| matches!(t, Target::Unlinked(_))));
         if in_popup {
-            let (_, items) = self.frame_items(Frame::Backlinks);
+            let (_, items) = self.panel_items(Frame::Backlinks);
             if let Mode::Popup(p) = &mut self.mode {
                 let selected = p.selected;
                 *p = Popup::pick(std::mem::take(&mut p.title), items);

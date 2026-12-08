@@ -66,6 +66,10 @@ use super::*;
     fn unlinked_mentions_made_links() {
         let (dir, mut app) = app_on("mentions", &[("Dragon", "#+ALIAS: Wyrm\n* Dragon\n"), ("Conte", "Un dragon et un wyrm.\n")]);
         app.edit(&crate::slash(dir.join("pages/Dragon.org")));
+        // Their own frame; without it in a column, below the backlinks of F8
+        let (title, items) = app.frame_items(orgamnesia_core::Frame::Mentions);
+        assert_eq!((title.as_str(), items.len()), ("Unlinked mentions (2), l: link", 2));
+        assert!(app.frame_items(orgamnesia_core::Frame::Backlinks).1.is_empty());
         app.right_column = false;
         press(&mut app, KeyCode::F(8), KeyModifiers::NONE);
         assert_eq!(app.popup().unwrap().lines, ["Unlinked mentions (2), l: link", "  Conte: Un dragon et un wyrm.", "  Conte: Un dragon et un wyrm."]);

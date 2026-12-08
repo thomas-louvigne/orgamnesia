@@ -282,6 +282,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("insert_inactive_date", &["ctrl+c !", "ctrl+c shift+!"]),
             // org-footnote-action
             ("insert_footnote",     &["ctrl+c ctrl+x f"]),
+            // C-c C-x: the org-mode prefix of dynamic blocks
+            ("insert_tag_links",    &["ctrl+c ctrl+x l"]),
             // org-dblock-update
             ("refresh_links",       &["ctrl+c ctrl+x ctrl+u"]),
             // org-emphasize (`C-c C-x C-f`) then the marker. Some markers need Shift,
@@ -333,6 +335,7 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("insert_link",     &["ctrl+l"]),
             ("insert_date",     &["ctrl+;"]),
             ("insert_footnote", &["ctrl+alt+f"]),
+            ("insert_tag_links", &["ctrl+alt+k"]),
             // Refresh, as `ctrl+r` in a browser; `ctrl+alt+r` is the random page
             ("refresh_links",   &["ctrl+shift+r"]),
             ("bold",          &["ctrl+b"]),

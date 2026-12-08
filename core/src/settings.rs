@@ -167,6 +167,7 @@ pub struct Config {
     /// Frames shown around the editor: pages menu, backlinks, tags, pages not created.
     pub show_pages: Option<bool>,
     pub show_backlinks: Option<bool>,
+    pub show_mentions: Option<bool>,
     pub show_tags: Option<bool>,
     pub show_broken_links: Option<bool>,
     /// The "Did you know?" frame.

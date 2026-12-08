@@ -339,6 +339,7 @@ pub(super) fn frame_title(frame: orgamnesia_core::Frame, title: String) -> Line<
         Frame::Project => Color::Magenta,
         Frame::Git => Color::Green,
         Frame::Backlinks => Color::Blue,
+        Frame::Mentions => Color::LightBlue,
         Frame::Tags => Color::Indexed(141),
         Frame::Todos => Color::Red,
         Frame::Broken => Color::Yellow,
@@ -351,7 +352,7 @@ pub(super) fn frame_title(frame: orgamnesia_core::Frame, title: String) -> Line<
 /// window and its tips, not its buttons (brand, settings, quit, graph, org-bloom).
 pub(super) fn tui_frames(frames: Vec<orgamnesia_core::Frame>) -> Vec<orgamnesia_core::Frame> {
     use orgamnesia_core::Frame;
-    frames.into_iter().filter(|f| matches!(f, Frame::Project | Frame::Git | Frame::Pages | Frame::Backlinks | Frame::Tags | Frame::Todos | Frame::Broken | Frame::Tips)).collect()
+    frames.into_iter().filter(|f| matches!(f, Frame::Project | Frame::Git | Frame::Pages | Frame::Backlinks | Frame::Mentions | Frame::Tags | Frame::Todos | Frame::Broken | Frame::Tips)).collect()
 }
 
 /// What the title of a window shows of the page `path`: the title written in

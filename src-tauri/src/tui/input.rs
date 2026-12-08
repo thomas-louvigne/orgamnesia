@@ -362,7 +362,7 @@ impl App {
         // The pages have their own clicks; the lines of the project and git nothing
         if frame == Frame::Pages { return false; }
         if frame == Frame::Tips { self.tip += 1; return true; }
-        if !matches!(frame, Frame::Todos | Frame::Tags | Frame::Backlinks | Frame::Broken) { return true; }
+        if !matches!(frame, Frame::Todos | Frame::Tags | Frame::Backlinks | Frame::Mentions | Frame::Broken) { return true; }
         self.focus_frame(frame);
         let (_, items) = self.frame_items(frame);
         let state = self.frame_state.entry(frame).or_default();

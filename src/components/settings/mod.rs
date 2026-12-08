@@ -76,7 +76,7 @@ fn reset_tab(tab: Tab, p: &mut Prefs, d: Prefs) {
         Tab::Display => take!(show_page_title, show_page_nav, show_line_numbers, show_extensions, show_images, image_size_format, show_excalidraw,
             show_video_thumbnails, hide_leading_stars, live_preview, ligatures, link_text_first),
         Tab::Frames => take!(layout, show_brand, show_project, show_git, show_pages,
-            show_backlinks, show_tags, show_broken_links, show_todos, show_org_bloom, show_graph, show_tips, show_quit_button,
+            show_backlinks, show_mentions, show_tags, show_broken_links, show_todos, show_org_bloom, show_graph, show_tips, show_quit_button,
             show_settings_button),
         Tab::Themes => take!(theme),
         Tab::Shortcuts => take!(emacs_mark, webkit_emoji_shortcuts, shortcut_tips),

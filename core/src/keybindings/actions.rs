@@ -55,7 +55,7 @@ pub enum EditorAction {
     BackwardSentence, ForwardSentence, BackwardParagraph, ForwardParagraph, BackwardElement, ForwardElement,
     BackToIndentation, PreviousHeading, NextHeading, BackwardHeading, ForwardHeading, UpHeading, OpenLink, SetMark, KeyboardQuit,
     Find, FindPrevious, Replace, TableNextCell, TablePrevCell, GlobalCycle,
-    InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, RefreshLinks,
+    InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, InsertTagLinks, RefreshLinks,
     Bold, Italic, Underline, Strikethrough, Quote, Comment, TodoNext, TodoPrev, Schedule, Deadline,
     PromoteSubtree, DemoteSubtree, MoveLineUp, MoveLineDown, SpellNext, SpellCheck,
     /// The git conflict block of the caret (else the next one) resolved: this
@@ -69,7 +69,7 @@ pub enum EditorAction {
 pub const PALETTE_EDITOR_ACTIONS: &[EditorAction] = {
     use EditorAction::*;
     &[
-        InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, RefreshLinks,
+        InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, InsertTagLinks, RefreshLinks,
         Bold, Italic, Underline, Strikethrough, Quote, Comment,
         NewHeading, TodoNext, TodoPrev, Schedule, Deadline, PromoteSubtree, DemoteSubtree, GlobalCycle, MoveLineUp, MoveLineDown,
         Find, Replace, OpenLink, SpellNext, SpellCheck, ConflictOurs, ConflictTheirs, ConflictBoth,
@@ -240,6 +240,7 @@ pub const EDITOR_ACTIONS: &[ActionDef<EditorAction>] = &[
     ActionDef { action: EditorAction::InsertInactiveDate, id: "insert_inactive_date", label_key: "shortcut_insert_inactive_date" },
     ActionDef { action: EditorAction::InsertFootnote, id: "insert_footnote", label_key: "shortcut_insert_footnote" },
     ActionDef { action: EditorAction::InsertImage, id: "insert_image", label_key: "image_insert" },
+    ActionDef { action: EditorAction::InsertTagLinks, id: "insert_tag_links", label_key: "shortcut_insert_tag_links" },
     ActionDef { action: EditorAction::RefreshLinks, id: "refresh_links", label_key: "shortcut_refresh_links" },
     ActionDef { action: EditorAction::Bold, id: "bold",                label_key: "shortcut_bold" },
     ActionDef { action: EditorAction::Italic, id: "italic",              label_key: "shortcut_italic" },

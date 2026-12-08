@@ -29,6 +29,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("shortcut_spell_next",      Lang::Fr) => "Aller à la faute d'orthographe suivante",
         ("shortcut_spell_check",     Lang::En) => "Correct the spelling of the page, one word after the other",
         ("shortcut_spell_check",     Lang::Fr) => "Corriger l'orthographe de la page, un mot après l'autre",
+        ("shortcut_insert_tag_links", Lang::En) => "Insert a list of links to the pages with tags",
+        ("shortcut_insert_tag_links", Lang::Fr) => "Insérer une liste de liens vers les pages qui ont des tags",
         ("shortcut_refresh_links",   Lang::En) => "Update the list of the pages pointing here (template Tag)",
         ("shortcut_refresh_links",   Lang::Fr) => "Mettre à jour la liste des pages qui pointent ici (modèle Tag)",
         ("links_refreshed",          Lang::En) => "List of links updated",

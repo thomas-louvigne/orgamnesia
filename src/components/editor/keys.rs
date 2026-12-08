@@ -228,6 +228,12 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
             set_cursor(el, cursor);
             pane.commit(el);
         }
+        EditorAction::InsertTagLinks => {
+            let (a, b, with, cursor) = orgamnesia_core::templates::insert_tag_block(&chars, end, pane.fmt());
+            splice(el, a, b, &with);
+            set_cursor(el, cursor);
+            pane.commit(el);
+        }
         EditorAction::OpenLink => {
             // On a footnote: to its definition, or back to its reference
             if let Some(to) = orgamnesia_core::footnotes::other_end(&chars, start, pane.fmt()) {

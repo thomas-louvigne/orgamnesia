@@ -163,6 +163,10 @@ les liens, les tags ou la recherche.
   avoir plusieurs blocs ; la mise à jour les réécrit tous. Dans un modèle, les
   variables sont remplies à l'application : =#+BEGIN: links :tags "{{title}}+logiciel"=
   donne à chaque page de tag sa propre liste.
+  *Insérer une liste de liens vers les pages qui ont des tags* (Ctrl+Alt+K en
+  Classique, =C-c C-x l= en Emacs, ou la liste des commandes, aussi dans le
+  terminal) pose un bloc vide sur sa propre ligne, le curseur entre les guillemets
+  où les tags se complètent ; taper la recherche, puis mettre à jour la liste.
 - *Réglages > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
   × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
@@ -481,8 +485,10 @@ Sous les liens entrants, les endroits où d'autres pages écrivent le nom de la 
 affichée (ou un de ses alias) en texte simple : mots entiers, sans tenir compte de
 la casse ni des accents, hors des liens et des lignes =#+= ; noms de 3 lettres au
 moins. Un clic ouvre la page sur la mention ; « Lier » en fait un lien
-(=[[Dragon][dragon]]= quand le texte diffère du nom). Dans le terminal, elles
-suivent les liens entrants (F8) ; =l= lie celle choisie.
+(=[[Dragon][dragon]]= quand le texte diffère du nom). C'est un cadre à part
+(=mentions=), sous les liens entrants par défaut, qu'on affiche ou masque et
+déplace dans Réglages > Affichage. Dans le terminal, le même cadre ; sans lui
+dans une colonne, elles suivent les liens entrants (F8). =l= lie celle choisie.
 
 ** Liens vers un titre ou une cible
 Un lien peut viser un endroit d'une page, écrit comme l'option de recherche
@@ -891,8 +897,9 @@ liens entrants, tags, à faire, pages non créées, « Le saviez-vous ? ».
 
 [[file:images/side-panel.png]]
 
-- *Liens entrants* : les pages qui ont un lien vers la page affichée, puis ses
-  mentions non liées (voir [[#mentions-non-liées][Mentions non liées]]).
+- *Liens entrants* : les pages qui ont un lien vers la page affichée.
+- *Mentions non liées* : les pages qui la nomment sans lien (voir
+  [[#mentions-non-liées][Mentions non liées]]).
 - *Tags* : tous les tags du projet avec leur nombre, et la recherche de tags.
   Le =+= de l'en-tête ajoute un tag à la page affichée (dans =#+FILETAGS:=) ; le =+=
   d'un tag de la liste l'y ajoute directement.

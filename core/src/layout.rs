@@ -15,6 +15,8 @@ pub enum Frame {
     /// Button opening the settings.
     Settings,
     Backlinks,
+    /// Where other pages name the page without a link, each to make a link.
+    Mentions,
     Tags,
     /// Headlines of the project with a TODO keyword.
     Todos,
@@ -31,9 +33,9 @@ pub enum Frame {
 }
 
 impl Frame {
-    pub const ALL: [Frame; 13] = [
+    pub const ALL: [Frame; 14] = [
         Frame::Brand, Frame::Project, Frame::Git, Frame::OrgBloom, Frame::Pages, Frame::Settings,
-        Frame::Graph, Frame::Backlinks, Frame::Tags, Frame::Todos, Frame::Broken, Frame::Quit, Frame::Tips,
+        Frame::Graph, Frame::Backlinks, Frame::Mentions, Frame::Tags, Frame::Todos, Frame::Broken, Frame::Quit, Frame::Tips,
     ];
 
     /// Its name in `settings.yaml`.
@@ -45,6 +47,7 @@ impl Frame {
             Frame::Pages => "pages",
             Frame::Settings => "settings",
             Frame::Backlinks => "backlinks",
+            Frame::Mentions => "mentions",
             Frame::Tags => "tags",
             Frame::Todos => "todos",
             Frame::Broken => "broken",
@@ -62,12 +65,12 @@ impl Frame {
     /// Whether it takes a share of the height of its column (a list), rather
     /// than only the height of its content.
     pub fn grows(self) -> bool {
-        matches!(self, Frame::Pages | Frame::Backlinks | Frame::Tags | Frame::Todos | Frame::Broken)
+        matches!(self, Frame::Pages | Frame::Backlinks | Frame::Mentions | Frame::Tags | Frame::Todos | Frame::Broken)
     }
 
     /// The column it is in when none was chosen.
     fn default_right(self) -> bool {
-        matches!(self, Frame::Graph | Frame::Backlinks | Frame::Tags | Frame::Todos | Frame::Broken | Frame::Quit | Frame::Tips)
+        matches!(self, Frame::Graph | Frame::Backlinks | Frame::Mentions | Frame::Tags | Frame::Todos | Frame::Broken | Frame::Quit | Frame::Tips)
     }
 }
 
@@ -94,7 +97,7 @@ impl Default for Layout {
     fn default() -> Self {
         Self {
             left: vec![Frame::Brand, Frame::Project, Frame::Git, Frame::OrgBloom, Frame::Pages, Frame::Settings],
-            right: vec![Frame::Quit, Frame::Graph, Frame::Backlinks, Frame::Tags, Frame::Todos, Frame::Broken, Frame::Tips],
+            right: vec![Frame::Quit, Frame::Graph, Frame::Backlinks, Frame::Mentions, Frame::Tags, Frame::Todos, Frame::Broken, Frame::Tips],
         }
     }
 }
@@ -188,8 +191,8 @@ mod tests {
     #[test]
     fn moves() {
         let mut l = Layout::default();
-        // The positions below are those of the right column without it
-        l.right.retain(|f| *f != Frame::Tips);
+        // The positions below are those of the right column without them (tips, mentions)
+        l.right.retain(|f| !matches!(f, Frame::Tips | Frame::Mentions));
         l.move_frame(Frame::Git, Move::OtherColumn, |_| false);
         assert_eq!(l.right.last(), Some(&Frame::Git));
         assert!(!l.left.contains(&Frame::Git));

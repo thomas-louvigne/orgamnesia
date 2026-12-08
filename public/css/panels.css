@@ -115,10 +115,6 @@
 }
 
 /* Unlinked mentions: the page, its line, a button making it a link */
-.mentions-header {
-    padding: 10px 16px 4px; color: var(--fg-dim); font-size: var(--fs-meta);
-    border-top: 1px solid var(--border); margin-top: 6px;
-}
 .mention-item {
     display: flex; align-items: center; gap: 8px; padding: 4px 16px;
     cursor: pointer; font-size: var(--fs-ui); border-left: 2px solid transparent;

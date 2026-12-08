@@ -41,6 +41,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("no_backlinks",     Lang::Fr) => "Aucun lien entrant",
         ("unlinked_mentions", Lang::En) => "Unlinked mentions",
         ("unlinked_mentions", Lang::Fr) => "Mentions non liées",
+        ("no_unlinked_mentions", Lang::En) => "No unlinked mentions",
+        ("no_unlinked_mentions", Lang::Fr) => "Aucune mention non liée",
         ("link_mention",     Lang::En) => "Link",
         ("link_mention",     Lang::Fr) => "Lier",
         ("link_mention_title", Lang::En) => "Make this mention a link to the page",

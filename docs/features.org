@@ -153,6 +153,10 @@ tags nor the search.
   page holding the block is left out. A page can hold several blocks; updating
   rewrites them all. In a template, the variables are filled when it is applied:
   =#+BEGIN: links :tags "{{title}}+software"= gives each tag page its own list.
+  *Insert a list of links to the pages with tags* (Ctrl+Alt+K in Classic,
+  =C-c C-x l= in Emacs, or the command list, in the terminal too) puts an empty
+  block on its own line, the caret between the quotes where the tags complete;
+  type the search, then update the list.
 - *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
   it to the project's trash, after confirmation), a
   field to create an empty one, and "Add the suggested templates": Meeting, Person,
@@ -452,11 +456,13 @@ backlinks, the graph and the completion of links count it. A page's own name win
 over another page's alias. Renaming a page leaves the links naming an alias as they are.
 
 ** Unlinked mentions
-Under the backlinks, the places other pages write the name of the page shown (or one
+In their own frame (=mentions=, under the backlinks by default), the places other pages write the name of the page shown (or one
 of its aliases) as plain text: whole words, ignoring case and accents, outside links
 and =#+= lines; names of 3 letters at least. A click opens the page on the mention;
-"Link" makes it a link (=[[Dragon][dragon]]= when the text differs from the name). In
-the terminal, they follow the backlinks (F8); =l= makes the one chosen a link.
+"Link" makes it a link (=[[Dragon][dragon]]= when the text differs from the name).
+Settings > Display shows or hides the frame and moves it. The terminal has the same
+frame; without it in a column, they follow the backlinks (F8). =l= makes the one
+chosen a link.
 
 ** Links to a headline or a target
 A link can lead to a place in a page, written as org-mode's search option
@@ -839,8 +845,9 @@ you know?".
 
 [[file:images/side-panel.png]]
 
-- *Backlinks*: the pages linking to the page shown, then its unlinked mentions
-  (see [[#unlinked-mentions][Unlinked mentions]]).
+- *Backlinks*: the pages linking to the page shown.
+- *Unlinked mentions*: the pages naming it without a link (see
+  [[#unlinked-mentions][Unlinked mentions]]).
 - *Tags*: every tag of the project with its count, and the tag search. The =+= of the
   header adds a tag to the page shown (in =#+FILETAGS:=); the =+= of a tag in the list
   adds that one directly.

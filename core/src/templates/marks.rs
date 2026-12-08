@@ -133,6 +133,19 @@ pub fn query_tag_prefix(chars: &[char], caret: usize, org: crate::OrgTags) -> Op
     Some((start, chars[start..caret].iter().collect()))
 }
 
+/// An empty block of links by tag search inserted at `pos` (on a line of its
+/// own): what to replace (`from..to`), with what, and where the caret goes,
+/// between the quotes of the search, where the tags complete.
+pub fn insert_tag_block(chars: &[char], pos: usize, format: Format) -> (usize, usize, String, usize) {
+    let (begin, end) = match format {
+        Format::Org => ("#+BEGIN: links :tags \"", "\"\n#+END:\n"),
+        Format::Markdown => ("<!-- links tags=\"", "\" -->\n<!-- /links -->\n"),
+    };
+    let newline = if pos > 0 && chars.get(pos - 1) != Some(&'\n') { "\n" } else { "" };
+    let caret = pos + newline.chars().count() + begin.chars().count();
+    (pos, pos, format!("{newline}{begin}{end}"), caret)
+}
+
 /// `text` with each of its blocks of links listing what `list` gives for its tag
 /// search (`None`: the pages pointing to the page); `None` when it holds no block,
 /// or they are up to date.
@@ -170,6 +183,22 @@ mod tests {
         assert_eq!(at("#+BEGIN: links :tags \"a\" x", dashes), None);
         assert_eq!(at("#+BEGIN: linksx :tags a", dashes), None);
         assert_eq!(at("texte :tags a", dashes), None);
+    }
+
+    #[test]
+    fn tag_block_inserted_on_its_own_line() {
+        let ins = |s: &str, pos, f| insert_tag_block(&s.chars().collect::<Vec<_>>(), pos, f);
+        let (a, b, with, caret) = ins("* T\nx", 5, Format::Org);
+        assert_eq!((a, b, caret), (5, 5, 28));
+        assert_eq!(with, "\n#+BEGIN: links :tags \"\"\n#+END:\n");
+        let mut page: String = "* T\nx".into();
+        page.insert_str(a, &with);
+        let chars: Vec<char> = page.chars().collect();
+        // The caret lands where the tags complete, and the block reads as a tag search
+        assert_eq!(query_tag_prefix(&chars, caret, crate::OrgTags { links: true, dashes: true }), Some((caret, String::new())));
+        assert_eq!(link_blocks(&page, Format::Org), vec![None]);
+        let (_, _, md, caret) = ins("", 0, Format::Markdown);
+        assert_eq!((md.as_str(), caret), ("<!-- links tags=\"\" -->\n<!-- /links -->\n", 17));
     }
 
     #[test]

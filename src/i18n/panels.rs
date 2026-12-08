@@ -211,6 +211,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("show_pages",       Lang::Fr) => "Menu des pages",
         ("show_backlinks",   Lang::En) => "Backlinks",
         ("show_backlinks",   Lang::Fr) => "Liens entrants",
+        ("show_mentions",    Lang::En) => "Unlinked mentions",
+        ("show_mentions",    Lang::Fr) => "Mentions non liées",
         ("show_tags",        Lang::En) => "Tags",
         ("show_tags",        Lang::Fr) => "Tags",
         ("show_broken_links", Lang::En) => "Pages not created",
