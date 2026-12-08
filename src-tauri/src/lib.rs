@@ -8,7 +8,7 @@ use std::sync::Mutex;
 
 pub use orgamnesia_backend::{
     command, error, expand_home, git, git_program, home_dir, keybindings, lock, open_with_system,
-    org_bloom, project, resource_dir, set_resource_dir, settings, slash, spell, tags, write_atomic,
+    org_bloom, project, resource_dir, set_resource_dir, settings, slash, spell, tags, terminal, write_atomic,
 };
 
 use error::AppError;
@@ -30,6 +30,8 @@ pub struct AppState {
     pub spell: Mutex<spell::Speller>,
     /// The new version found, until it is installed.
     pub update: Mutex<Option<tauri_plugin_updater::Update>>,
+    /// The shell of the terminal under the editor, once opened.
+    pub terminal: Mutex<Option<terminal::Terminal>>,
 }
 
 impl AppState {
@@ -42,6 +44,7 @@ impl AppState {
             watcher: Mutex::new(None),
             spell: Mutex::new(spell::Speller::default()),
             update: Mutex::new(None),
+            terminal: Mutex::new(None),
         }
     }
 

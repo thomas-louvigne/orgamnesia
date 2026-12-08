@@ -60,6 +60,8 @@ pub fn default_app() -> Bindings {
         ("panel_backlinks",  &["F8"]),
         ("panel_broken",     &["F9"]),
         ("panel_pages",      &["F10"]),
+        // As the drop-down terminals (Guake, Yakuake)
+        ("terminal",         &["F12"]),
     ])
 }
 
@@ -198,6 +200,7 @@ pub fn preset_app(preset: &str) -> Bindings {
             ("panel_backlinks",  &["F8"]),
             ("panel_broken",     &["F9"]),
             ("panel_pages",      &["F3"]),
+            ("terminal",         &["F12"]),
         ]),
         _ => default_app(),
     }

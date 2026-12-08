@@ -23,7 +23,7 @@ fn the_interface_calls_the_registered_commands() {
         .filter_map(|c| c.trim().rsplit("::").next()).filter(|c| !c.is_empty()).collect();
     let invoke = [
         include_str!("../../../src/invoke.rs"), include_str!("../../../src/invoke/git.rs"),
-        include_str!("../../../src/invoke/config.rs"),
+        include_str!("../../../src/invoke/config.rs"), include_str!("../../../src/invoke/terminal.rs"),
     ].concat();
     let called: HashSet<&str> = ["call(\"", "tauri_invoke_raw(\""].iter()
         .flat_map(|call| invoke.split(call).skip(1))
@@ -189,4 +189,17 @@ fn files_and_images() {
     std::fs::write(&script, "#!/bin/sh\n").unwrap();
     assert!(app::open_file_link(script.to_string_lossy().to_string()).is_err());
     assert!(app::open_file_link(format!("{path}/missing.pdf")).is_err());
+}
+
+#[test]
+fn the_shell_output_is_cut_between_whole_characters() {
+    use super::terminal::whole_chars;
+    let e = "é".as_bytes();
+    assert_eq!(whole_chars(b"abc"), 3);
+    assert_eq!(whole_chars(&[b'a', e[0]]), 1);
+    assert_eq!(whole_chars(&[b'a', e[0], e[1]]), 3);
+    let smile = "😀".as_bytes();
+    assert_eq!(whole_chars(&smile[..3]), 0);
+    assert_eq!(whole_chars(smile), 4);
+    assert_eq!(whole_chars(b""), 0);
 }

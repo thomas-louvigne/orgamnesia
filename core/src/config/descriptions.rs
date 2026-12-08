@@ -117,6 +117,9 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
     ("git_sync_on_quit", "The same sync (commit, pull, push) when the app quits."),
     ("graph_enabled", "Graph extension: the pages and their links drawn in 3D."),
     ("journal_enabled", "Journal extension: a shortcut opens the page of the day, named by its date (2026-11-24)."),
+    ("terminal_enabled", "Terminal extension: the user's shell under the editor, shown or hidden by its shortcut (F12)."),
+    ("terminal_folder", "Terminal extension: the folder the shell starts in, relative to the project (empty: the project's root)."),
+    ("terminal_shell", "Terminal extension: the shell started, as bash or /usr/bin/fish (empty: the user's, $SHELL)."),
     ("journal_folder", "Folder of the journal's pages, next to pages/ (an existing posts/ or daily/ is taken instead)."),
 ];
 
@@ -138,7 +141,8 @@ pub const SECTIONS: &[(&str, &[&str])] = &[
     ("Spelling", &["spell_enabled", "spell_language", "spell_dict_dir"]),
     ("Extensions", &["org_bloom_enabled", "org_bloom_path", "org_bloom_zip", "org_bloom_no_external_deps", "git_status_enabled",
         "git_ssh_key", "git_fetch_minutes", "git_pull_rebase", "git_unpushed_marker", "git_commit_push", "git_commit_template",
-        "git_auto_sync_minutes", "git_sync_on_quit", "graph_enabled", "journal_enabled", "journal_folder"]),
+        "git_auto_sync_minutes", "git_sync_on_quit", "graph_enabled", "journal_enabled", "journal_folder", "terminal_enabled",
+        "terminal_folder", "terminal_shell"]),
 ];
 
 /// What the app writes at the top of `settings.yaml`.

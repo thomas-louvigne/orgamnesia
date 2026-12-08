@@ -141,7 +141,8 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [ ] Weekly review (pages changed, open TODOs)
 - [ ] Todoist extension: import the tasks into a page (dates, labels as tags, priority), send back the DONE and the new tasks, keyed by a =:TODOIST_ID:= property
 - [ ] Bring notes back: orphan pages (no link at all), what was written a year ago
-- [ ] Terminal in the editor
+- [X] Terminal in the editor (window)
+- [X] Terminal in the editor: in the terminal interface
 - [ ] Multiple cursors
 - [ ] Sync the files with Amazon S3 (or a compatible storage)
 - [ ] Terminal: ratatui's tables (agenda, git) and calendar (journal)

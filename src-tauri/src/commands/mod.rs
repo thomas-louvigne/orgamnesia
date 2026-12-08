@@ -12,6 +12,7 @@ pub mod pages;
 pub mod projects;
 pub mod search;
 pub mod spell;
+pub mod terminal;
 pub mod theme;
 pub mod update;
 #[cfg(test)]

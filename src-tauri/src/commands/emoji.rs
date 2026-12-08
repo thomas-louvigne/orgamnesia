@@ -25,7 +25,9 @@ fn send_key(webview: tauri::webview::PlatformWebview) {
     for kind in [gdk::EventType::KeyPress, gdk::EventType::KeyRelease] {
         let mut event = gdk::Event::new(kind);
         event.set_device(device.as_ref());
-        // gdk-rs has no setters for the fields of a key event
+        // gdk-rs has no setters for the fields of a key event.
+        // SAFETY: `event` was just made as a KeyPress/KeyRelease, so it is a
+        // GdkEventKey; we own it and nothing else holds it while we write.
         unsafe {
             let event: *const gdk::ffi::GdkEvent = event.to_glib_none().0;
             let key = event as *mut gdk::ffi::GdkEventKey;

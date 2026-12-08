@@ -360,3 +360,47 @@ fn the_answers_of_a_question_coloured() {
         assert_eq!(coloured("Delete “n”? (y/n) "), [y.clone(), n.clone()]);
         assert_eq!(coloured("Replace? (y/Space: yes, n: no, !: all)"), [y, n]);
 }
+
+#[test]
+fn the_keys_sent_to_the_shell() {
+    use super::shell::key_bytes;
+    let k = |code, m| key_bytes(&KeyEvent::new(code, m), false);
+    assert_eq!(k(KeyCode::Char('c'), KeyModifiers::CONTROL), [3]);
+    assert_eq!(k(KeyCode::Char('b'), KeyModifiers::ALT), b"\x1bb");
+    assert_eq!(k(KeyCode::Right, KeyModifiers::CONTROL), b"\x1b[1;5C");
+    assert_eq!(k(KeyCode::F(5), KeyModifiers::NONE), b"\x1b[15~");
+    assert_eq!(k(KeyCode::Enter, KeyModifiers::NONE), b"\r");
+    // Full-screen programs ask for the arrows of the application mode
+    assert_eq!(key_bytes(&KeyEvent::new(KeyCode::Up, KeyModifiers::NONE), true), b"\x1bOA");
+}
+
+#[cfg(unix)]
+#[test]
+fn the_shell_under_the_page_runs_hides_and_ends_with_exit() {
+    let (dir, mut app) = app_on("shell", &[("a", "* A\n")]);
+    app.page_area = Rect::new(0, 0, 120, 60);
+    let wait = |app: &mut App, done: &dyn Fn(&App) -> bool| {
+        let start = std::time::Instant::now();
+        while !done(app) {
+            assert!(start.elapsed().as_secs() < 10, "the shell does not answer");
+            app.shell_news();
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    };
+    press(&mut app, KeyCode::F(12), KeyModifiers::NONE);
+    assert!(matches!(app.mode, Mode::Shell));
+    // The keys typed are the shell's: `mark42` is its answer, not the command echoed back
+    for c in "echo mark$((40+2))".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
+    press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+    wait(&mut app, &|a| a.shell.as_ref().is_some_and(|s| s.contents().contains("mark42")));
+    // Its shortcut hides it, the shell kept; again, shown with the keys
+    press(&mut app, KeyCode::F(12), KeyModifiers::NONE);
+    assert!(matches!(app.mode, Mode::Normal) && app.shell.as_ref().is_some_and(|s| !s.shown));
+    press(&mut app, KeyCode::F(12), KeyModifiers::NONE);
+    assert!(matches!(app.mode, Mode::Shell));
+    for c in "exit".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
+    press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+    wait(&mut app, &|a| a.shell.is_none());
+    assert!(matches!(app.mode, Mode::Normal));
+    let _ = std::fs::remove_dir_all(&dir);
+}

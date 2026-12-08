@@ -58,13 +58,14 @@ fn migrate(dir: &Path) -> Option<String> {
     profiles.extend(named.iter().map(|(_, _, p)| p.clone()));
     let (active, files) = Keybindings::with_profiles(active.as_deref(), profiles).to_files();
 
-    if let Some(text) = &old {
-        let _ = config_files::archive_as(dir, "keybindings", text);
+    // An old file goes only once kept as a version: else it is the user's only copy
+    if let Some(text) = &old && config_files::archive_as(dir, "keybindings", text).is_ok() {
         let _ = std::fs::remove_file(dir.join(OLD_FILE));
     }
     for (file, text, _) in &named {
-        let _ = config_files::archive(dir, file, text);
-        let _ = std::fs::remove_file(config_files::path(dir, file));
+        if config_files::archive(dir, file, text).is_ok() {
+            let _ = std::fs::remove_file(config_files::path(dir, file));
+        }
     }
     let _ = std::fs::create_dir_all(dir.join(config_files::PROFILES_DIR));
     for (name, profile) in files {
@@ -110,6 +111,16 @@ mod tests {
         assert_eq!(config.keybindings(Some("Mine")).app_binds("save"), &["ctrl+j".to_string()]);
         // Nothing left to bring up to date
         assert_eq!(load(&dir, &mut ConfigState::default()), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn old_file_kept_when_it_cannot_be_archived() {
+        let dir = folder("no-archive");
+        std::fs::write(dir.join(OLD_FILE), r#"{"active_profile": "emacs"}"#).unwrap();
+        std::fs::write(dir.join("history"), "").unwrap(); // a file where the versions go: archiving fails
+        load(&dir, &mut ConfigState::default());
+        assert!(dir.join(OLD_FILE).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -181,6 +181,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("shortcut_git_merge", Lang::Fr) => "Git : comparer et fusionner une branche… (bêta)",
         ("shortcut_git_merge_abort", Lang::En) => "Git: give up the merge in progress",
         ("shortcut_git_merge_abort", Lang::Fr) => "Git : annuler la fusion en cours",
+        ("shortcut_terminal", Lang::En) => "Terminal: show or hide",
+        ("shortcut_terminal", Lang::Fr) => "Terminal : afficher ou cacher",
         ("shortcut_graph",   Lang::En) => "Graph of the pages",
         ("shortcut_graph",   Lang::Fr) => "Graphe des pages",
         ("shortcut_journal", Lang::En) => "Page of the day (journal)",

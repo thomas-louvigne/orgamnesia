@@ -42,6 +42,8 @@ impl App {
             }
             None => right,
         };
+        // The shell under the page, when shown
+        let (right, shell_area) = self.shell_split(right);
         self.frame_areas.clear();
         self.list_area = Rect::default();
         for (frames, col) in [(&left_frames, left_col), (&right_frames, right_col)] {
@@ -112,6 +114,8 @@ impl App {
             }
             _ => f.render_widget(Block::bordered(), active),
         }
+        // After the page: the cursor the shell's when it has the keys
+        self.draw_shell(f, shell_area);
         if let (Some(s), Some(e)) = (self.suggest(), &self.editor) {
             let a = self.page_area;
             let (x, y) = ((e.screen_col() + e.gutter()).saturating_sub(e.left) as u16, e.row().saturating_sub(e.top) as u16);

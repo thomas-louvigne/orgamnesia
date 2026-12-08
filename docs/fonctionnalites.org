@@ -1010,6 +1010,7 @@ connaissait pas.
 | Exporter la page en PDF     | Ctrl+P           | Ctrl+C Ctrl+E L P         |
 | Exporter la page en HTML    | Ctrl+Maj+E       | Ctrl+C Ctrl+E H H         |
 | Graphe des pages (bêta)     | Ctrl+Maj+M       | Ctrl+C G                  |
+| Terminal : afficher/cacher  | F12              | F12                       |
 | Page du jour (journal)      | Ctrl+Maj+J       | Ctrl+C J                  |
 | Page au hasard              | Ctrl+Alt+R       | Ctrl+C R                  |
 | Mode zen                    | F11, Ctrl+Alt+Z  | F11, Ctrl+C Z             |
@@ -1264,6 +1265,23 @@ Une page par jour, pour noter sans se demander où ranger. Désactivé par défa
   que le projet a un dossier =posts/= ou =daily/= (org-roam), c'est lui qui est
   pris. Dans un dossier sans =pages/=, les jours restent avec les autres pages.
   Les pages datées déjà dans =pages/= y restent : rien n'est déplacé.
+
+** Terminal
+Votre shell sous l'éditeur, dans le dossier du projet, comme dans un IDE. Activé
+par défaut ; se désactive dans Paramètres > Extensions (le shell est alors arrêté).
+Dans l'interface terminal aussi, dans un panneau sous la page (un clic dedans lui
+donne les touches, un clic ailleurs les reprend).
+
+- *Afficher / cacher* : F12, comme les terminaux déroulants (Guake, Yakuake) : il
+  descend sous l'éditeur, puis remonte. Affiché, toutes les touches vont au shell
+  sauf F12.
+- Le shell continue de tourner caché. Après =exit=, F12 en démarre un nouveau.
+- Couleurs et police du thème en vigueur.
+- Ses réglages, sous lui dans Paramètres > Extensions (=terminal_folder= et
+  =terminal_shell= dans =settings.yaml=) : le *dossier* où il démarre, relatif au
+  projet ou absolu (vide, par défaut : la racine du projet ouvert), et le *shell*,
+  avec ses arguments (=fish=, =zsh -l= ; vide : le vôtre, =$SHELL=). Les deux comptent
+  au prochain shell démarré, dans l'interface terminal aussi.
 
 ** Graphe (bêta)
 Les pages du projet et les liens entre elles, dessinés en 3D dans la zone principale.
@@ -1568,6 +1586,10 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
 - Un lien vers un titre (=[[Page::*Titre]]=, =[[*Titre]]=, =<<cible>>=) ouvre la page dessus.
 - Une page modifiée sur le disque par un autre programme (outil de synchro, la fenêtre)
   est relue ; avec des modifications non enregistrées, on demande quel texte garder.
+- Terminal (=F12=) : le shell dans un panneau sous la page, dans le dossier du projet.
+  =F12= lui donne les touches, puis le cache ; un clic dedans lui donne les touches, un
+  clic ailleurs les reprend. Pas d'historique qui défile ni de sélection à la souris
+  dans le panneau.
 
 ** Raccourcis incompatibles avec le terminal
 | Raccourci (profil Emacs)                  | Action                       | Pourquoi                                                                                                   |

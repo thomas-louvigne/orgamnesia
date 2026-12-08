@@ -1,4 +1,4 @@
-//! The tabs of the extensions (org-bloom, git, graph), of the spelling (its
+//! The tabs of the extensions (org-bloom, git, graph, terminal, journal), of the spelling (its
 //! dictionaries) and of the trash.
 
 use super::*;
@@ -82,6 +82,37 @@ pub fn ExtensionsTab(draft: RwSignal<Prefs>) -> impl IntoView {
             <hr class="setting-separator" />
             <Check draft get=|p| p.graph set=|p, v| p.graph = v
                 label="graph_enabled" hint="graph_hint" shortcut="graph" />
+            <hr class="setting-separator" />
+            <Check draft get=|p| p.terminal set=|p, v| p.terminal = v
+                label="terminal_enabled" hint="terminal_hint" shortcut="terminal" />
+            <div class="setting-row setting-sub">
+                <label for="terminal-folder">{move || t("terminal_folder", lang())}</label>
+                <input
+                    id="terminal-folder"
+                    type="text"
+                    class="setting-input"
+                    spellcheck="false"
+                    prop:disabled=move || !draft.with(|p| p.terminal)
+                    placeholder=move || t("terminal_folder_ph", lang())
+                    prop:value=move || draft.with(|p| p.terminal_folder.clone())
+                    on:input=move |e| draft.update(|p| p.terminal_folder = event_target_value(&e))
+                />
+                <span class="setting-hint">{move || t("terminal_folder_hint", lang())}</span>
+            </div>
+            <div class="setting-row setting-sub">
+                <label for="terminal-shell">{move || t("terminal_shell", lang())}</label>
+                <input
+                    id="terminal-shell"
+                    type="text"
+                    class="setting-input"
+                    spellcheck="false"
+                    prop:disabled=move || !draft.with(|p| p.terminal)
+                    placeholder=move || t("terminal_shell_ph", lang())
+                    prop:value=move || draft.with(|p| p.terminal_shell.clone())
+                    on:input=move |e| draft.update(|p| p.terminal_shell = event_target_value(&e))
+                />
+                <span class="setting-hint">{move || t("terminal_shell_hint", lang())}</span>
+            </div>
             <hr class="setting-separator" />
             <Check draft get=|p| p.journal set=|p, v| p.journal = v
                 label="journal_enabled" hint="journal_hint" shortcut="journal" />

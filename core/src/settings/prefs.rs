@@ -53,6 +53,11 @@ pub struct Prefs {
     pub graph: bool,
     pub show_graph: bool,
     pub journal: bool,
+    pub terminal: bool,
+    /// See `Config::terminal_folder`; empty: the project's root.
+    pub terminal_folder: String,
+    /// See `Config::terminal_shell`; empty: the user's.
+    pub terminal_shell: String,
     /// See `Config::journal_folder`.
     pub journal_folder: String,
     /// See `Config::templates_folder`.
@@ -159,6 +164,9 @@ impl Prefs {
             graph: s.graph_enabled.unwrap_or(false),
             show_graph: s.show_graph.unwrap_or(true),
             journal: s.journal_enabled.unwrap_or(false),
+            terminal: s.terminal_enabled.unwrap_or(true),
+            terminal_folder: s.terminal_folder.clone().unwrap_or_default(),
+            terminal_shell: s.terminal_shell.clone().unwrap_or_default(),
             journal_folder: s.journal_folder.clone().unwrap_or_else(|| "journals".to_string()),
             templates_folder: s.templates_folder.clone().filter(|f| !f.trim().is_empty()).unwrap_or_else(|| "templates".to_string()),
             show_excalidraw: s.show_excalidraw.unwrap_or(true),
@@ -282,6 +290,9 @@ impl Prefs {
             graph_enabled: Some(self.graph),
             show_graph: Some(self.show_graph),
             journal_enabled: Some(self.journal),
+            terminal_enabled: Some(self.terminal),
+            terminal_folder: some(&self.terminal_folder),
+            terminal_shell: some(&self.terminal_shell),
             journal_folder: Some(self.journal_folder.clone()),
             templates_folder: Some(self.templates_folder.clone()),
             show_excalidraw: Some(self.show_excalidraw),
@@ -373,6 +384,12 @@ impl Prefs {
     /// The frames shown in a column (true: the right one), top to bottom.
     pub fn column(&self, right: bool) -> Vec<Frame> {
         self.layout.column(right).iter().copied().filter(|f| self.frame_shown(*f)).collect()
+    }
+
+    /// The folder the shell starts in: `terminal_folder` in `project` (an absolute
+    /// one as it is), the project's root when empty.
+    pub fn terminal_dir(&self, project: &std::path::Path) -> std::path::PathBuf {
+        project.join(self.terminal_folder.trim())
     }
 
     /// The TODO keywords of the settings; `None` when they are off.

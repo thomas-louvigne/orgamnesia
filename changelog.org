@@ -4,6 +4,11 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.0.0
+- Terminal: your shell under the editor, as in an IDE. F12 shows or hides it (the key can be changed in Settings › Shortcuts, "Terminal: show or hide"); it slides down under the editor, and the shell keeps running while hidden. It starts at the root of the project open. On by default, turned off in Settings › Extensions, where its folder (relative to the project) and its shell (fish, zsh -l…) can be chosen too. Colours and font of the theme in effect.
+- Terminal interface: the shell too, in a panel under the page. F12 gives it the keys, again hides it; a click in it gives it the keys, a click elsewhere takes them back.
+- Shortcuts: an old shortcuts file that cannot be kept as a version is no longer deleted.
+
 * 1.14.1
 - Development: a test of the org-bloom build no longer fails at random when the tests run in parallel.
 

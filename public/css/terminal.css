@@ -1,0 +1,22 @@
+/* The terminal under the editor (terminal extension): it slides down into view
+   by its shortcut, and back out; xterm.js draws in .terminal-host. */
+.terminal-panel {
+    flex: 0 0 auto;
+    height: 0;
+    overflow: hidden;
+    background: var(--bg);
+    transition: height .18s ease-out;
+}
+.terminal-panel.open {
+    height: 40vh;
+    border-top: 2px solid var(--border);
+}
+.terminal-host {
+    height: 100%;
+    padding: 4px 0 4px 8px;
+    box-sizing: border-box;
+}
+.zen .terminal-panel { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .terminal-panel { transition: none; }
+}

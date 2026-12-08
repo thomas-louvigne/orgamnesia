@@ -145,7 +145,8 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [ ] Revue de la semaine (pages modifiées, TODO ouverts)
 - [ ] Extension Todoist : importer les tâches dans une page (dates, labels en tags, priorité), renvoyer les DONE et les nouvelles tâches, reliées par une propriété =:TODOIST_ID:=
 - [ ] Faire remonter les notes : les pages orphelines (sans aucun lien), ce qui était écrit il y a un an
-- [ ] Terminal dans l'éditeur
+- [X] Terminal dans l'éditeur (fenêtre)
+- [X] Terminal dans l'éditeur : dans l'interface terminal
 - [ ] Curseurs multiples
 - [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
 - [ ] Terminal : tableaux (agenda, git) et calendrier (journal) de ratatui

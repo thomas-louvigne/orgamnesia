@@ -1,6 +1,6 @@
 [package]
 name = "orgamnesia-backend"
-version = "1.14.1"
+version = "2.0.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "What Orgamnesia does with projects, pages, git and configuration, without an interface"
@@ -13,3 +13,4 @@ toml               = "1"
 notify-debouncer-mini = "0.5"
 orgamnesia-core    = { path = "../core" }
 spellbook          = "0.4"
+portable-pty       = "0.9"
