@@ -57,6 +57,7 @@ impl AppCtx {
                 show_commit: RwSignal::new(false),
                 show_graph: RwSignal::new(false),
                 show_agenda: RwSignal::new(false),
+                terminal: RwSignal::new(false),
                 zen: RwSignal::new(false),
                 git_history: RwSignal::new(None),
                 show_branches: RwSignal::new(false),

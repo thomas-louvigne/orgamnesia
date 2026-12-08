@@ -11,6 +11,7 @@ pub mod project;
 pub mod settings;
 pub mod spell;
 pub mod tags;
+pub mod terminal;
 pub mod watch;
 
 use std::path::{Path, PathBuf};

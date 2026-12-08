@@ -140,7 +140,8 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [ ] MCP server: search, read, backlinks, tags, TODOs and page creation from Claude Desktop, Claude Code or another client
 - [ ] Weekly review (pages changed, open TODOs)
 - [ ] Bring notes back: orphan pages (no link at all), what was written a year ago
-- [ ] Terminal in the editor
+- [X] Terminal in the editor (window)
+- [X] Terminal in the editor: in the terminal interface
 - [ ] Multiple cursors
 - [ ] Sync the files with Amazon S3 (or a compatible storage)
 - [ ] Terminal: ratatui's tables (agenda, git) and calendar (journal)

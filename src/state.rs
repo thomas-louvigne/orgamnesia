@@ -192,6 +192,8 @@ pub struct Ui {
     pub show_graph: RwSignal<bool>,
     /// The agenda of the week (org-mode's `C-c a a`).
     pub show_agenda: RwSignal<bool>,
+    /// The terminal under the editor (terminal extension), shown.
+    pub terminal: RwSignal<bool>,
     /// Zen mode: only the page, full screen.
     pub zen: RwSignal<bool>,
     /// The history window of this page (git extension).

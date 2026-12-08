@@ -209,6 +209,13 @@ pub struct Config {
     pub show_graph: Option<bool>,
     /// Journal extension: a shortcut opens the page of the day, named by its date.
     pub journal_enabled: Option<bool>,
+    /// Terminal extension: the user's shell under the editor, shown by a shortcut.
+    pub terminal_enabled: Option<bool>,
+    /// Terminal extension: the folder the shell starts in, relative to the project
+    /// (none: the project's root).
+    pub terminal_folder: Option<String>,
+    /// Terminal extension: the shell started (none: the user's, `$SHELL`).
+    pub terminal_shell: Option<String>,
     /// Journal extension: the folder of the pages of the days, next to `pages/`
     /// (`journals`; an existing `posts/` or `daily/` is taken instead).
     pub journal_folder: Option<String>,

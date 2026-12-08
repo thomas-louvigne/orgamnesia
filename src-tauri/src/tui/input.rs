@@ -20,6 +20,7 @@ impl App {
             Mode::Quick(_) => return self.quick_key(key),
             Mode::Replace(..) => { self.replace_key(key); true }
             Mode::Spell(_) => { self.spell_key(key); true }
+            Mode::Shell => { self.shell_key(key); true }
             Mode::Frame(_) => self.frame_key(key),
             Mode::Suggest(_) => self.suggest_key(key),
         };
@@ -232,6 +233,7 @@ impl App {
                 self.status.clear();
             }
             "quick_open" => self.mode = Mode::Quick(quick::Quick::default()),
+            "terminal" => self.toggle_shell(),
             "new_page" => self.new_untitled(),
             "journal" => self.journal(),
             "journal_previous" => self.journal_step(false),
@@ -327,9 +329,10 @@ impl App {
             MouseEventKind::Down(MouseButton::Left) if self.border_at(m.column).is_some() => self.dragging = self.border_at(m.column),
             MouseEventKind::Down(MouseButton::Left) if self.popup().is_some_and(|p| !p.targets.is_empty()) => self.click_popup(m.row),
             MouseEventKind::Down(MouseButton::Left) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.click_tab(m.column),
+            MouseEventKind::Down(MouseButton::Left) if self.shell.as_ref().is_some_and(|s| s.shown && s.area.contains(ratatui::layout::Position::new(m.column, m.row))) => self.mode = Mode::Shell,
             MouseEventKind::Down(MouseButton::Left) if self.click_frame(m.column, m.row, None) => {}
             MouseEventKind::Down(MouseButton::Left) => {
-                if matches!(self.mode, Mode::Frame(_)) { self.mode = Mode::Normal; }
+                if matches!(self.mode, Mode::Frame(_) | Mode::Shell) { self.mode = Mode::Normal; }
                 self.click_list(m.column, m.row);
                 // Ctrl+click on a link follows it, as in the window; a plain click too when the settings say so
                 if self.click_page(m.column, m.row) && (m.modifiers.contains(KeyModifiers::CONTROL)
@@ -473,6 +476,7 @@ impl App {
         match &mut self.mode {
             Mode::Quick(q) => q.query.push_str(text.lines().next().unwrap_or_default()),
             Mode::Prompt(p) => p.field.paste(text.lines().next().unwrap_or_default()),
+            Mode::Shell => self.shell_paste(text),
             _ => if let Some(e) = &mut self.editor { e.paste(text); },
         }
     }

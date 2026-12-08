@@ -40,6 +40,8 @@ pub enum AppAction {
     /// The page of the journal before or after the day shown (today, on
     /// another page), as org-journal's `C-c C-b` / `C-c C-f`.
     JournalPrevious, JournalNext,
+    /// The terminal under the editor (terminal extension), shown or hidden.
+    Terminal,
 }
 
 /// Editor actions.
@@ -169,6 +171,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::JournalPrevious, id: "journal_previous", label_key: "shortcut_journal_previous" },
     ActionDef { action: AppAction::JournalNext, id: "journal_next", label_key: "shortcut_journal_next" },
     ActionDef { action: AppAction::PagesPanel, id: "panel_pages", label_key: "shortcut_panel_pages" },
+    ActionDef { action: AppAction::Terminal, id: "terminal", label_key: "shortcut_terminal" },
 ];
 
 /// Every editor action, whatever the profile: a profile simply leaves the ones

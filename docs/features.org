@@ -947,6 +947,7 @@ profile gets those of the actions it didn't know.
 | Export the page as PDF      | Ctrl+P           | Ctrl+C Ctrl+E L P         |
 | Export the page as HTML     | Ctrl+Shift+E     | Ctrl+C Ctrl+E H H         |
 | Graph of the pages (beta)   | Ctrl+Shift+M     | Ctrl+C G                  |
+| Terminal: show or hide      | F12              | F12                       |
 | Page of the day (journal)   | Ctrl+Shift+J     | Ctrl+C J                  |
 | Random page                 | Ctrl+Alt+R       | Ctrl+C R                  |
 | Zen mode                    | F11, Ctrl+Alt+Z  | F11, Ctrl+C Z             |
@@ -1182,6 +1183,23 @@ turn it on in Settings > Extensions.
   =posts/= or =daily/= folder (org-roam), that one is taken. In a folder without
   =pages/=, the days stay with the other pages. Dated pages already in =pages/=
   stay there: nothing is moved.
+
+** Terminal
+Your shell under the editor, in the project's folder, as in an IDE. On by
+default; turned off in Settings > Extensions (the shell is then stopped).
+In the terminal interface too, in a panel under the page (a click in it gives
+it the keys, a click elsewhere takes them back).
+
+- *Show / hide*: F12, as the drop-down terminals (Guake, Yakuake): it slides
+  down under the editor, and back out. While shown, every key goes to the shell
+  but F12.
+- The shell keeps running while hidden. After =exit=, F12 starts a new one.
+- Colours and font of the theme in effect.
+- Its settings, under it in Settings > Extensions (=terminal_folder= and
+  =terminal_shell= in =settings.yaml=): the *folder* it starts in, relative to the
+  project or absolute (empty, the default: the root of the project open), and the
+  *shell*, with its arguments (=fish=, =zsh -l=; empty: yours, =$SHELL=). Both count
+  from the next shell started, in the terminal interface too.
 
 ** Graph (beta)
 The pages of the project and the links between them, drawn in 3D in the main area.
@@ -1468,6 +1486,9 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
 - A link to a headline (=[[Page::*Titre]]=, =[[*Titre]]=, =<<cible>>=) opens the page on it.
 - A page changed on disk by another program (a sync tool, the window) is read again;
   with unsaved changes, which text to keep is asked.
+- Terminal (=F12=): the shell in a panel under the page, in the project's folder. =F12=
+  gives it the keys, again hides it; a click in it gives it the keys, a click elsewhere
+  takes them back. No scrollback and no selection with the mouse in the panel.
 
 ** Shortcuts the terminal can't do
 | Shortcut (Emacs profile)                  | Action                       | Why                                                                                                        |

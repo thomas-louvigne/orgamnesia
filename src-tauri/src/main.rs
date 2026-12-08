@@ -51,6 +51,10 @@ Usage:
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::terminal::terminal_open,
+            commands::terminal::terminal_write,
+            commands::terminal::terminal_resize,
+            commands::terminal::terminal_close,
             commands::config::get_settings,
             commands::config::set_settings,
             commands::config::get_keybindings,

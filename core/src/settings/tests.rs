@@ -69,3 +69,21 @@ fn prefs_round_trip_through_settings() {
     assert_eq!(s.projects, vec!["/x".to_string()]);
     assert_eq!(Prefs::default().to_settings(vec![]).vault_path, None);
 }
+
+#[test]
+fn the_terminal_starts_in_the_project_unless_told_otherwise() {
+    use std::path::Path;
+    let mut prefs = Prefs::default();
+    let project = Path::new("/notes");
+    assert_eq!(prefs.terminal_dir(project), project);
+    prefs.terminal_folder = " docs ".into();
+    assert_eq!(prefs.terminal_dir(project), project.join("docs"));
+    #[cfg(unix)]
+    {
+        prefs.terminal_folder = "/tmp".into();
+        assert_eq!(prefs.terminal_dir(project), Path::new("/tmp"));
+    }
+    // Missing from settings.yaml: the project's root, and not written back
+    let c = Prefs::default().to_settings(vec![]).config;
+    assert!(c.terminal_folder.is_none() && c.terminal_shell.is_none());
+}

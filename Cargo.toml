@@ -6,7 +6,7 @@ members = ["core", "backend", "src-tauri"]
 
 [package]
 name = "orgamnesia-ui"
-version = "1.14.1"
+version = "2.0.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -26,6 +26,7 @@ web-sys = { version = "0.3", features = [
     "Navigator", "Clipboard", "Node", "NodeList", "DomTokenList",
     "HtmlImageElement", "HtmlMediaElement", "HtmlVideoElement", "Blob", "BlobPropertyBag", "Url", "Location",
     "HtmlCanvasElement", "CanvasRenderingContext2d", "CssStyleDeclaration",
+    "ResizeObserver",
 ] }
 serde              = { version = "1", features = ["derive"] }
 serde_json         = "1"

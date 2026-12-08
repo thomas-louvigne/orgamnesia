@@ -128,6 +128,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::BacklinksPanel => crate::a11y::focus_frame(ctx, orgamnesia_core::Frame::Backlinks),
         AppAction::BrokenPanel => crate::a11y::focus_frame(ctx, orgamnesia_core::Frame::Broken),
         AppAction::PagesPanel => crate::a11y::focus_frame(ctx, orgamnesia_core::Frame::Pages),
+        AppAction::Terminal => crate::components::terminal::toggle(ctx),
         AppAction::Journal => if !ctx.pref_untracked(|p| p.journal) {
             ctx.notify_t("journal_off", "");
         } else {
@@ -289,6 +290,7 @@ pub fn App() -> impl IntoView {
     crate::emoji::listen();
     crate::components::frames::project::listen(ctx);
     crate::keybindings::listen_tips(ctx);
+    crate::components::terminal::listen(ctx);
     // Global keyboard shortcuts (app-level; editor actions are handled in the editor)
     let kb_handle = window_event_listener(ev::keydown, move |e: web_sys::KeyboardEvent| {
         // WebKitGTK opens its emoji picker on these keys unless the page keeps them
@@ -297,6 +299,14 @@ pub fn App() -> impl IntoView {
             && !ctx.pref_untracked(|p| p.webkit_emoji_shortcuts)
         {
             e.prevent_default();
+        }
+        // In the terminal the keys are the shell's, but the one hiding it
+        if crate::components::terminal::has_focus() {
+            if crate::components::terminal::is_toggle(ctx, &e) {
+                e.prevent_default();
+                run_app_action(ctx, AppAction::Terminal);
+            }
+            return;
         }
         if text_field::on_zap_key(ctx, &e) { return; }
         let resolution = ctx.keybindings.with_untracked(|kb| crate::keybindings::resolve(kb, &e));
@@ -343,6 +353,8 @@ pub fn App() -> impl IntoView {
     let left = Memo::new(move |_| !ctx.pref(|p| p.column(false)).is_empty());
     let right = Memo::new(move |_| !ctx.pref(|p| p.column(true)).is_empty());
     let has_column = move |r: bool| if r { right.get() } else { left.get() };
+    // A Memo too: the terminal mounted again would lose its shell
+    let terminal_on = Memo::new(move |_| ctx.pref(|p| p.terminal));
 
     view! {
         <div class=move || format!("app{}{}", if ctx.ui.drag.get().is_some() { " resizing" } else { "" }, if ctx.ui.zen.get() { " zen" } else { "" })>
@@ -371,6 +383,7 @@ pub fn App() -> impl IntoView {
                         })
                     }}
                     <EditorSplit />
+                    {move || terminal_on.get().then(|| view! { <crate::components::terminal::TerminalPanel /> })}
                     {move || ctx.ui.show_settings.get().then(|| view! { <SettingsPage /> })}
                     {move || ctx.ui.show_commit.get().then(|| view! { <crate::components::commit_page::CommitPage /> })}
                     {move || ctx.ui.show_graph.get().then(|| view! { <crate::components::graph::GraphPage /> })}

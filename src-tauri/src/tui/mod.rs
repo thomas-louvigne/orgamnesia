@@ -22,6 +22,7 @@ mod navigation;
 mod pages;
 mod panes;
 mod prompt;
+mod shell;
 mod spell;
 
 use std::path::{Path, PathBuf};
@@ -170,6 +171,8 @@ pub(super) enum Mode {
     Replace(String, String),
     /// The page's spelling corrected one word after the other.
     Spell(Box<spell::Check>),
+    /// The shell under the page (see `shell`): every key its own, but the terminal's shortcut.
+    Shell,
 }
 
 struct App {
@@ -259,6 +262,8 @@ struct App {
     /// Watches the project's folder (see `watch_disk`): set when a page changed
     /// there. `None` (not watched): the folder is read again at each pause.
     disk_watch: Option<(crate::watch::Watcher, std::sync::Arc<std::sync::atomic::AtomicBool>)>,
+    /// The shell under the page, once started (terminal extension).
+    shell: Option<shell::Shell>,
 }
 
 impl App {
@@ -269,7 +274,7 @@ impl App {
             filter: String::new(), list: ListState::default(), editor: None, link: None,
             scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, tip: clock_nanos() as usize, todo_filter: String::new(),
             page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
-            projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None,
+            projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None, shell: None,
             mode: Mode::Normal, frame_state: Default::default(), frame_areas: vec![], right_column: true,
         };
         app.list.select_first();
@@ -365,11 +370,18 @@ impl App {
     fn run(&mut self, terminal: &mut DefaultTerminal) -> std::io::Result<()> {
         let minutes = |n: u64| std::time::Duration::from_secs(n * 60);
         let (mut synced, mut fetched, mut looked) = (std::time::Instant::now(), None::<std::time::Instant>, None::<std::time::Instant>);
+        let mut idle = std::time::Instant::now();
         loop {
             terminal.draw(|f| self.draw(f))?;
-            if event::poll(std::time::Duration::from_secs(1))? {
+            // The shell's output drawn as it comes, the pauses' work still once a second
+            let wait = if self.shell.is_some() { std::time::Duration::from_millis(30) } else { std::time::Duration::from_secs(1) };
+            if event::poll(wait)? {
                 // Between keys only: what runs git waits for a pause
             } else {
+                // Drawn again at each turn: the shell's news only needs taking (and its end seeing)
+                self.shell_news();
+                if idle.elapsed().as_secs() < 1 { continue; }
+                idle = std::time::Instant::now();
                 // The git sync every so many minutes (git_auto_sync_minutes)
                 if self.prefs.git_auto_sync > 0 && synced.elapsed() >= minutes(self.prefs.git_auto_sync) {
                     synced = std::time::Instant::now();

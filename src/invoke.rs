@@ -10,6 +10,8 @@ mod git;
 pub use git::*;
 mod config;
 pub use config::*;
+mod terminal;
+pub use terminal::*;
 
 #[wasm_bindgen]
 extern "C" {

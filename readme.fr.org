@@ -144,7 +144,8 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [ ] Serveur MCP : chercher, lire, rétroliens, tags, TODO et créer des pages depuis Claude Desktop, Claude Code ou un autre client
 - [ ] Revue de la semaine (pages modifiées, TODO ouverts)
 - [ ] Faire remonter les notes : les pages orphelines (sans aucun lien), ce qui était écrit il y a un an
-- [ ] Terminal dans l'éditeur
+- [X] Terminal dans l'éditeur (fenêtre)
+- [X] Terminal dans l'éditeur : dans l'interface terminal
 - [ ] Curseurs multiples
 - [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
 - [ ] Terminal : tableaux (agenda, git) et calendrier (journal) de ratatui

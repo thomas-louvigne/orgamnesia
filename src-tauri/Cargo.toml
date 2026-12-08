@@ -1,6 +1,6 @@
 [package]
 name = "orgamnesia"
-version = "1.14.1"
+version = "2.0.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -32,6 +32,7 @@ tokio              = { version = "1", features = ["sync"] }
 orgamnesia-core = { path = "../core" }
 orgamnesia-backend = { path = "../backend" }
 tauri-plugin-updater = "2"
+vt100 = "0.18.1"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk                = "0.18"
