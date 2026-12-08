@@ -44,7 +44,7 @@ impl Shell {
     }
 
     /// What the screen of the shell shows, as text.
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(super) fn contents(&self) -> String {
         self.screen.lock().map(|p| p.screen().contents()).unwrap_or_default()
     }
