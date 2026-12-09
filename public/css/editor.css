@@ -164,8 +164,8 @@
     overflow-y: auto;
 }
 .empty-logo {
-    width: 72px; height: 72px;
-    margin-bottom: 20px;
+    width: 128px; height: 128px;
+    margin-bottom: 24px;
     pointer-events: none; user-select: none;
 }
 .empty-title {

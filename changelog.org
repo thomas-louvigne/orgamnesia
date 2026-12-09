@@ -4,6 +4,10 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.1.1
+- The logo of the home page is bigger.
+- Development: a test of the terminal no longer depends on the user's shell configuration file.
+
 * 2.1.0
 - Unlinked mentions: a frame of their own, under the backlinks by default; shown, hidden or moved in Settings › Display. The same in the terminal interface.
 - "Link the unlinked mentions of the page", in the commands (Ctrl+K then >): every mention of the page made a link at once. No shortcut by default, one can be given in Settings › Shortcuts.
