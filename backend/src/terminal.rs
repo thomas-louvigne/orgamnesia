@@ -99,7 +99,17 @@ mod tests {
     #[test]
     fn runs_a_command_and_ends_with_the_shell() {
         // The command echoed back is `mark$((40+2))`: `mark42` is the shell's output
-        assert!(run("", b"echo mark$((40+2)); exit\n").contains("mark42"));
+        assert!(run("sh", b"echo mark$((40+2)); exit\n").contains("mark42"));
+    }
+
+    #[test]
+    fn the_users_shell_starts() {
+        // Only that it writes: the user's rc may drop keys typed before it is ready
+        let dir = crate::testing::folder("terminal-default");
+        let (tx, rx) = mpsc::channel();
+        let _term = Terminal::start("", &dir, 80, 24, move |_| { let _ = tx.send(()); }, || {}).unwrap();
+        rx.recv_timeout(Duration::from_secs(10)).expect("the shell writes its prompt");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
