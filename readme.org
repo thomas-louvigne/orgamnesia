@@ -8,7 +8,7 @@
 
 [[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Download]] · [[file:docs/features.org][All the features]] · [[file:readme.fr.org][🇫🇷 Français]]
 
-[[https://youtu.be/TbY1UtvPjaU][file:docs/images/demo-poster.png]]
+▶ [[https://youtu.be/MY84U8FTezM][Watch the demo]]
 
 #+BEGIN_QUOTE
 *Written with AI (Anthropic's Claude).* Review the code as you would any other
