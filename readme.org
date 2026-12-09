@@ -107,6 +107,9 @@ Every detail, with all the shortcuts: [[file:docs/features.org][docs/features.or
 
 [[file:docs/images/tui.png]]
 
+| [[file:docs/images/tui-agenda.png]] | [[file:docs/images/tui-git.png]] |
+| Agenda and calendar                | Git history                     |
+
  Type to filter the pages, =Enter= edits the page right there, drawn in colour as in the window; =Esc= saves it and goes back to the pages. The shortcuts are those of your keybinding profile, the editing ones done by the same code as the window's (moving, region, kill ring, folding, tables, TODO states, emphasis, dates, links, search and replace, git, projects); =F1= lists them. The mouse moves the cursor, picks a page and drags the border of the pages. The screen splits as in Emacs (=C-x 2=, =C-x 3=). Not in the terminal yet: export (HTML, PDF).
 
 * Your data
@@ -141,11 +144,8 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [ ] Weekly review (pages changed, open TODOs)
 - [ ] Todoist extension: import the tasks into a page (dates, labels as tags, priority), send back the DONE and the new tasks, keyed by a =:TODOIST_ID:= property
 - [ ] Bring notes back: orphan pages (no link at all), what was written a year ago
-- [X] Terminal in the editor (window)
-- [X] Terminal in the editor: in the terminal interface
 - [ ] Multiple cursors
 - [ ] Sync the files with Amazon S3 (or a compatible storage)
-- [ ] Terminal: ratatui's tables (agenda, git) and calendar (journal)
 - [ ] Terminal: tests of what is drawn (snapshots of =TestBackend=)
 
 * License

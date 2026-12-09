@@ -241,6 +241,7 @@ impl App {
             "capture" => self.capture(),
             "new_folder" | "move_page" | "rename_folder" | "delete_folder" => { self.folder_action(id); }
             "open_link" if editing => self.follow_at_cursor(),
+            "preview_link" => self.preview_at_cursor(),
             "open_link" => {
                 if self.link.is_none() { self.next_link(true); }
                 self.follow_chosen();

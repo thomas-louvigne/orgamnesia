@@ -1,6 +1,8 @@
 //! The git extension in the terminal: commit (all, or the files ticked), pull and
 //! push, the history of a page and its versions restored.
 
+use ratatui::style::{Color, Style};
+
 use super::{commands::Then, frames::{Popup, Target}, App, Mode};
 
 /// The short form of a commit hash.
@@ -68,12 +70,14 @@ impl App {
             Ok(commits) => commits,
             Err(e) => { self.mode = Mode::Popup(Popup::text(title, vec![e.to_string()])); return; }
         };
+        // The commits made here, on no remote yet, in yellow
+        let styles = commits.iter().map(|c| if c.local { Style::new().fg(Color::Yellow) } else { Style::new() }).collect();
         let items = commits.into_iter().map(|c| {
             let date = chrono::DateTime::from_timestamp(c.date, 0).map(|d| d.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default();
-            let line = format!("{date}  {}  {}  {}", short(&c.hash), c.author, c.subject);
+            let line = format!("{date}\t{}{}\t{}\t{}", short(&c.hash), if c.local { " ↑" } else { "" }, c.author, c.subject);
             (line, Target::Commit { hash: c.hash, file: c.path, page: path.clone() })
         }).collect();
-        self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Enter: its changes · r: put this version back · Esc"), ..Popup::pick(title, items) });
+        self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Enter: its changes · r: put this version back · ↑ not pushed · Esc"), table: true, styles, ..Popup::pick(title, items) });
     }
 
     /// The version of the page of `Target::Commit` put back in the editor, as an
@@ -105,9 +109,9 @@ impl App {
         use orgamnesia_core::GitChangeKind as K;
         let items = changes.into_iter().map(|c| {
             let kind = match c.kind { K::Added => "added", K::Modified => "modified", K::Deleted => "deleted", K::Renamed => "renamed" };
-            (format!("[x] {:<9} {}", kind, c.path), Target::Change { file: c.path, old: c.old_path })
+            (format!("[x]\t{kind}\t{}", c.path), Target::Change { file: c.path, old: c.old_path })
         }).collect();
-        self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Space: tick · Enter: changes · c: commit · Esc"), ..Popup::pick("Commit".into(), items) });
+        self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Space: tick · Enter: changes · c: commit · Esc"), table: true, ..Popup::pick("Commit".into(), items) });
     }
 
     /// The line of the commit's files chosen ticked, or no longer.

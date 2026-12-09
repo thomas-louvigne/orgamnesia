@@ -3,13 +3,13 @@
 
 use leptos::prelude::*;
 
-use super::{dom, keys, Find, Images, Insert, Pane};
+use super::{dom, keys, Find, Images, Insert, Pane, Preview};
 use crate::{edit, state::{Goto, Tab}};
 
 /// Jump to a link (from the "pages not created" list), a line (from a tag search)
 /// or the place a link names, asked for this page, in the focused pane; or an
 /// editing action to do there.
-pub(super) fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images, tab: Tab, second: bool) {
+pub(super) fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images, preview: Preview, tab: Tab, second: bool) {
     let ctx = pane.ctx;
     Effect::new(move |_| {
         let Some((path, goto)) = ctx.work.goto.get() else { return };
@@ -42,7 +42,7 @@ pub(super) fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images
             // The textarea kept its selection while the command list had the focus
             Goto::Action(action) => {
                 pane.focus();
-                if let Some(el) = pane.area.get_untracked() { keys::run_action(pane, find, insert, images, &el, action); }
+                if let Some(el) = pane.area.get_untracked() { keys::run_action(pane, find, insert, images, preview, &el, action); }
                 None
             }
             Goto::Capture(now) => {

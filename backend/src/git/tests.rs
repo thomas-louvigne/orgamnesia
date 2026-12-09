@@ -228,6 +228,10 @@ fn pull_over_local_changes_and_diverged_history() {
     commit(o, "trois", None).unwrap();
     push(o, "").unwrap();
     commit(t, "local", None).unwrap();
+    // The commit not pushed marked in the history of the page, not the others
+    let l = log(t, &format!("{t}/b.org")).unwrap();
+    assert!(l[0].subject == "local" && l[0].local, "{l:?}");
+    assert!(log(t, &format!("{t}/a.org")).unwrap().iter().all(|c| !c.local));
     assert!(diverged(&pull(t, "", false).unwrap_err().to_string()));
     pull(t, "", true).unwrap();
     let st = status(t).unwrap();

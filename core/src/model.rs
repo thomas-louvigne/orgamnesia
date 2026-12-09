@@ -130,6 +130,9 @@ pub struct GitCommit {
     /// Path of the page in that commit, relative to the root of the repository
     /// (it may have been renamed since).
     pub path: String,
+    /// On no remote branch yet: made here, not pushed.
+    #[serde(default)]
+    pub local: bool,
 }
 
 /// Where org-bloom builds the site of a project, as its config file says.
@@ -201,7 +204,7 @@ pub struct TodoHit {
 }
 
 /// A page's name, or one of its aliases, written in another page without a link.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct MentionHit {
     /// The page writing it, and its file.
     pub page: String,

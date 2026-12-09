@@ -462,7 +462,9 @@ and =#+= lines; names of 3 letters at least. A click opens the page on the menti
 "Link" makes it a link (=[[Dragon][dragon]]= when the text differs from the name).
 Settings > Display shows or hides the frame and moves it. The terminal has the same
 frame; without it in a column, they follow the backlinks (F8). =l= makes the one
-chosen a link.
+chosen a link. "Link the unlinked mentions of the page", in the commands (=>= in
+quick open; no shortcut by default, one can be given in Settings > Shortcuts), makes
+them all links at once, in the window and the terminal.
 
 ** Links to a headline or a target
 A link can lead to a place in a page, written as org-mode's search option
@@ -496,6 +498,10 @@ In Settings > Display, the preview is turned on or off, and shows:
 The bubble closes when the mouse leaves the link and the bubble, on typing or
 scrolling.
 
+From the keyboard, the command "Preview the link at the cursor" (Ctrl+K then
+=>preview=, no shortcut by default) shows the bubble of the link at the cursor;
+running it again closes it. In the terminal the preview opens over the page, Esc closes it.
+
 ** Dates
 "Insert a date" (Ctrl+; in Classic, Ctrl+C . in Emacs) asks for a day, today's
 first, and a time if wanted, and inserts an org-mode timestamp: =<2026-10-26 Mon>=,
@@ -510,7 +516,11 @@ the week of a day, a double click opens its page (made when there is none); =‹
 change the month. "Previous day of the journal" / "Next day of the journal"
 (Ctrl+Alt+PageUp / PageDown in Classic, C-c ← / C-c → in Emacs) open the page of the
 journal before or after the day shown (today, from another page). In the terminal,
-the agenda starts with the calendar as text: =[25]= today, =24•= a day of the journal.
+the calendar is left of the agenda: today reversed, the week shown in yellow, the
+days of the journal green and underlined; the agenda, and the lists of git (history,
+commit, branches), are tables in aligned columns.
+
+[[file:images/tui-agenda.png]]
 
 ** Footnotes
 =[fn:1]= in org-mode, =[^1]= in Markdown; the definition on a line of its own:
@@ -1114,7 +1124,8 @@ differ (Enter: the diff), =m= merges it; in a diff, =s= shows it side by side;
 *** History of a page
 The clock icon of the git frame (Classic: Ctrl+Shift+L; Emacs: =C-x g l l=) for
 the page shown, or "Git history…" in the right-click menu of a tab or of a page of
-the pages list: the commits that changed the page, newest first, following its renames. For each, what
+the pages list: the commits that changed the page, newest first, following its renames; those not pushed yet, on no
+remote branch, in another colour and marked =↑= (yellow in the terminal). For each, what
 it changed, or the page as it was then. "Restore this version" puts it back: in its
 tab when the page is open (the editor's undo takes it back), else on disk, after
 confirmation.
@@ -1487,6 +1498,8 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
   shows its changes in colour, =c= commits the ticked ones); the history of a page shows
   what each commit changed (=Enter=), =r= puts that version back in the editor (undo
   takes it back).
+
+  [[file:images/tui-git.png]]
 - Commands of the terminal (=>= in quick open): "delete page" (to the trash), "trash"
   (=Enter= brings a page back), "empty trash", "undo replace" (the last replacement in
   the project).

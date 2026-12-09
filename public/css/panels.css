@@ -353,6 +353,9 @@ pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .history-item.active { background: var(--bg3); border-left-color: var(--accent); }
 .history-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-ui); color: var(--fg); }
 .history-meta { font-size: var(--fs-meta); color: var(--fg-dim); }
+/* A commit made here, on no remote yet */
+.history-item.local .history-subject, .history-local { color: var(--accent2); }
+.history-local { font-size: var(--fs-meta); font-weight: 600; }
 .history-view { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
 .history-view .diff-view { flex: 1; max-height: none; }
 .history-switch { display: flex; gap: 4px; }

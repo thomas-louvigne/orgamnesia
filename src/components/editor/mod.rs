@@ -153,7 +153,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     let mouse_focus = StoredValue::new(false);
     let images = Images::new(pane, wrap_ref, tab.path.clone(), mouse_focus);
     let preview = Preview::new(pane, wrap_ref);
-    goto::goto_target(pane, find, insert, images, tab.clone(), second);
+    goto::goto_target(pane, find, insert, images, preview, tab.clone(), second);
     let checked = config.clone().map(|f| preferences::checked(ctx, content, f));
     let config = config.is_some();
     if !config { spell::watch(pane); }
@@ -277,7 +277,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
                 on:keydown=move |e: web_sys::KeyboardEvent| {
                     // Ctrl alone may be showing the preview
                     if e.key() != "Control" { preview.hide(); }
-                    keys::on_keydown(pane, completion, find, insert, images, e)
+                    keys::on_keydown(pane, completion, find, insert, images, preview, e)
                 }
                 // Undo / redo from the context menu: the page's own history, as the keys
                 on:beforeinput=move |e: web_sys::InputEvent| {
@@ -342,7 +342,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
             {completion.popup()}
             {preview.bubble()}
             {insert.dialog()}
-            {move || menu.get().map(|(x, y)| context_menu(pane, find, insert, images, menu, menu_word.get_untracked(), x, y, !config))}
+            {move || menu.get().map(|(x, y)| context_menu(pane, find, insert, images, preview, menu, menu_word.get_untracked(), x, y, !config))}
         </div>
     }
 }
@@ -351,7 +351,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
 /// following the link under the cursor, clipboard, emphasis and quote, undo, and adding an image.
 #[allow(clippy::too_many_arguments)]
 fn context_menu(
-    pane: Pane, find: Find, insert: Insert, images: Images, menu: RwSignal<Option<(i32, i32)>>,
+    pane: Pane, find: Find, insert: Insert, images: Images, preview: Preview, menu: RwSignal<Option<(i32, i32)>>,
     word: Option<spell::Word>, x: i32, y: i32, with_images: bool,
 ) -> impl IntoView {
     let ctx = pane.ctx;
@@ -377,7 +377,7 @@ fn context_menu(
         })
     };
     let action = move |a: EditorAction| -> Box<dyn Fn()> {
-        Box::new(move || if let Some(el) = pane.area.get_untracked() { keys::run_action(pane, find, insert, images, &el, a); })
+        Box::new(move || if let Some(el) = pane.area.get_untracked() { keys::run_action(pane, find, insert, images, preview, &el, a); })
     };
     view! {
         <div

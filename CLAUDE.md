@@ -56,7 +56,9 @@ Parity: everything works in the window **and** the TUI. The usual path:
 ## Checks
 
 - `scripts/check.sh`: the CI (clippy `-D warnings` + tests for core, interface,
-  backend). Run it before saying something is done. One crate while working:
+  backend). Run it before saying something is done.
+- `python3 scripts/tui-shots.py`: the terminal's screenshots of the docs
+  (`docs/images/tui*.png`), drawn from `tui/tests/shots.rs` (a demo project). One crate while working:
   `(cd core && cargo test -q nom_du_test)`.
 
 ## Release

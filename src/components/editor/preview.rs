@@ -1,5 +1,6 @@
 //! Preview of the page a link leads to, in a bubble under the link: shown with
-//! Ctrl held over the link, or once the mouse rests on it (per the settings).
+//! Ctrl held over the link, or once the mouse rests on it (per the settings), or
+//! for the link at the caret by an action of the keyboard.
 //! For `[[Page::*Titre]]`, only that headline and its subtree.
 
 use leptos::prelude::*;
@@ -64,6 +65,28 @@ impl Preview {
         };
         if self.shown.with_untracked(|s| s.as_ref().is_some_and(|s| s.target == target)) { return; }
         if !hover && !e.ctrl_key() { self.hide(); return; }
+        self.show(&wrap, target, rect, hover);
+    }
+
+    /// The preview of the link at the caret (`pos` in `chars`), shown at once; again, hidden.
+    pub fn at_caret(self, el: &super::dom::Textarea, chars: &[char], pos: usize) {
+        let ctx = self.pane.ctx;
+        if self.shown.get_untracked().is_some() { return self.hide(); }
+        let Some(wrap) = self.wrap.get_untracked() else { return };
+        // The middle of the caret's line, in the window: the link drawn there
+        let found = super::dom::caret_coords(el, chars, pos).and_then(|(x, top, bottom)| {
+            let r = el.get_bounding_client_rect();
+            link_at(&wrap, r.left() + x + 1.0, r.top() + (top + bottom) / 2.0)
+        });
+        match found {
+            Some((target, rect)) => self.show(&wrap, target, rect, false),
+            None => ctx.notify_t("no_link_at_cursor", ""),
+        }
+    }
+
+    /// The bubble of `target`, the link drawn in `rect`: after a rest of the mouse
+    /// when `delayed`, else at once.
+    fn show(self, wrap: &web_sys::HtmlDivElement, target: String, rect: web_sys::DomRect, delayed: bool) {
         if self.over.with_value(|o| o.as_ref() == Some(&target)) { return; }
         self.over.set_value(Some(target.clone()));
         let n = self.seq.get_value() + 1;
@@ -82,7 +105,7 @@ impl Preview {
                 self.shown.set(Some(Shown { target, html, message, x, y, above }));
             });
         };
-        if hover { after_ms(HOVER_DELAY_MS, show) } else { show() }
+        if delayed { after_ms(HOVER_DELAY_MS, show) } else { show() }
     }
 
     /// What the bubble shows for a link to `target`: the highlighted text of the

@@ -274,6 +274,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("git_history_title", Lang::Fr) => "Historique",
         ("git_history_empty", Lang::En) => "This page was never committed.",
         ("git_history_empty", Lang::Fr) => "Cette page n'a jamais été commitée.",
+        ("git_history_local", Lang::En) => "not pushed yet",
+        ("git_history_local", Lang::Fr) => "pas encore poussé",
         ("git_history_error", Lang::En) => "Could not read the history",
         ("git_history_error", Lang::Fr) => "Impossible de lire l'historique",
         ("git_history_changes", Lang::En) => "Changes",

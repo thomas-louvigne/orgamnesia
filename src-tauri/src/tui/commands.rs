@@ -333,6 +333,7 @@ impl App {
             "git_merge_abort" => self.ask("Give up the merge in progress (the conflicts resolved are lost)? (y/n) ", "", Then::MergeAbort),
             "graph" => self.links_popup(),
             "random_page" => self.random_page(),
+            "link_mentions" => self.link_all_mentions(),
             "zen_mode" => self.zen = !self.zen,
             "panel_todos" => self.panel(Frame::Todos),
             "panel_tags" => self.panel(Frame::Tags),

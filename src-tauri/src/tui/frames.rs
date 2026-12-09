@@ -25,6 +25,12 @@ pub struct Popup {
     pub parent: Option<Box<Popup>>,
     /// A diff shown side by side (`s`), not unified.
     pub side: bool,
+    /// Its lines a table: their cells cut at the tabs, in aligned columns.
+    pub table: bool,
+    /// The style of each line of the table (none: the default one).
+    pub styles: Vec<ratatui::style::Style>,
+    /// The calendar of the agenda left of its lines: the day of its month, the days styled.
+    pub calendar: Option<(time::Date, ratatui::widgets::calendar::CalendarEventStore)>,
 }
 
 /// What a line of a popup leads to.
@@ -115,8 +121,11 @@ impl App {
             Frame::Backlinks => {
                 let Some(path) = self.current_path() else { return ("Backlinks".into(), vec![]) };
                 let name = crate::project::files::page_name(&path);
-                let items = self.project.backlinks(&path, names).into_iter().map(|p| {
-                    (crate::project::files::page_name(&p), Target::Mention(p, name.clone()))
+                // Their names, as the links write them: opened by their file
+                let resolver = self.resolver();
+                let items = self.project.backlinks(&path, names).into_iter().filter_map(|n| {
+                    let file = resolver.resolve(&n)?.path.clone();
+                    Some((n, Target::Mention(file, name.clone())))
                 }).collect();
                 (format!("Linking to {name}"), items)
             }
@@ -219,6 +228,21 @@ impl App {
         self.hits = None;
         self.edit(&path);
         if let Some(e) = &mut self.editor && e.path == path { e.goto_line(line); }
+    }
+
+    /// Every unlinked mention of the page shown made a link.
+    pub(super) fn link_all_mentions(&mut self) {
+        let Some(path) = self.current_path() else { return };
+        let hits = self.project.unlinked_mentions(&path, self.prefs.tags(), self.prefs.case_insensitive_links);
+        let mut paths: Vec<String> = hits.iter().map(|h| h.path.clone()).collect();
+        paths.dedup();
+        for p in paths {
+            let format = orgamnesia_core::Format::of_page(&p);
+            let syntax = self.prefs.tags().links(format);
+            let mine: Vec<_> = hits.iter().filter(|h| h.path == p).cloned().collect();
+            self.change_page(&p, |text| orgamnesia_core::mentions::link_all(text, &mine, format, syntax));
+        }
+        self.status = if hits.is_empty() { "no unlinked mentions".into() } else { format!("{} mentions made links", hits.len()) };
     }
 
     /// The unlinked mention `m` made a link to its page; the popup listing it

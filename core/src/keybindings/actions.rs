@@ -42,6 +42,8 @@ pub enum AppAction {
     JournalPrevious, JournalNext,
     /// The terminal under the editor (terminal extension), shown or hidden.
     Terminal,
+    /// Every unlinked mention of the page shown made a link (no shortcut by default).
+    LinkMentions,
 }
 
 /// Editor actions.
@@ -55,7 +57,7 @@ pub enum EditorAction {
     ForwardChar, BackwardChar, NextLine, PreviousLine, ForwardWord, BackwardWord,
     BeginningOfBuffer, EndOfBuffer, ScrollDown, ScrollUp, Recenter,
     BackwardSentence, ForwardSentence, BackwardParagraph, ForwardParagraph, BackwardElement, ForwardElement,
-    BackToIndentation, PreviousHeading, NextHeading, BackwardHeading, ForwardHeading, UpHeading, OpenLink, SetMark, KeyboardQuit,
+    BackToIndentation, PreviousHeading, NextHeading, BackwardHeading, ForwardHeading, UpHeading, OpenLink, PreviewLink, SetMark, KeyboardQuit,
     Find, FindPrevious, Replace, TableNextCell, TablePrevCell, GlobalCycle,
     InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, InsertTagLinks, RefreshLinks,
     Bold, Italic, Underline, Strikethrough, Quote, Comment, TodoNext, TodoPrev, Schedule, Deadline,
@@ -74,7 +76,7 @@ pub const PALETTE_EDITOR_ACTIONS: &[EditorAction] = {
         InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, InsertTagLinks, RefreshLinks,
         Bold, Italic, Underline, Strikethrough, Quote, Comment,
         NewHeading, TodoNext, TodoPrev, Schedule, Deadline, PromoteSubtree, DemoteSubtree, GlobalCycle, MoveLineUp, MoveLineDown,
-        Find, Replace, OpenLink, SpellNext, SpellCheck, ConflictOurs, ConflictTheirs, ConflictBoth,
+        Find, Replace, OpenLink, PreviewLink, SpellNext, SpellCheck, ConflictOurs, ConflictTheirs, ConflictBoth,
         UpcaseWord, DowncaseWord, CapitalizeWord, UpcaseRegion, DowncaseRegion, FillParagraph,
         Undo, Redo, SelectAll, DeleteHorizontalSpace, JustOneSpace, DeleteIndentation,
     ]
@@ -99,6 +101,7 @@ pub fn aliases(id: &str) -> &'static [&'static str] {
         "split_vertical" | "split_horizontal" => &["split screen", "split view", "écran partagé", "écran scindé", "diviser"],
         "close_split" | "single_window" => &["unsplit", "close split screen", "fermer le split"],
         "other_window" => &["switch split", "autre volet"],
+        "link_mentions" => &["unlinked mentions", "mentions non liées", "lier"],
         _ => &[],
     }
 }
@@ -172,6 +175,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::JournalNext, id: "journal_next", label_key: "shortcut_journal_next" },
     ActionDef { action: AppAction::PagesPanel, id: "panel_pages", label_key: "shortcut_panel_pages" },
     ActionDef { action: AppAction::Terminal, id: "terminal", label_key: "shortcut_terminal" },
+    ActionDef { action: AppAction::LinkMentions, id: "link_mentions", label_key: "shortcut_link_mentions" },
 ];
 
 /// Every editor action, whatever the profile: a profile simply leaves the ones
@@ -230,6 +234,7 @@ pub const EDITOR_ACTIONS: &[ActionDef<EditorAction>] = &[
     ActionDef { action: EditorAction::ForwardElement, id: "forward_element",   label_key: "shortcut_forward_element" },
     ActionDef { action: EditorAction::UpHeading, id: "up_heading",             label_key: "shortcut_up_heading" },
     ActionDef { action: EditorAction::OpenLink, id: "open_link",           label_key: "shortcut_open_link" },
+    ActionDef { action: EditorAction::PreviewLink, id: "preview_link",     label_key: "shortcut_preview_link" },
     ActionDef { action: EditorAction::SetMark, id: "set_mark",            label_key: "shortcut_set_mark" },
     ActionDef { action: EditorAction::KeyboardQuit, id: "keyboard_quit",       label_key: "shortcut_keyboard_quit" },
     ActionDef { action: EditorAction::Find, id: "find",                label_key: "shortcut_find" },

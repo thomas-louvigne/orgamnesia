@@ -80,6 +80,14 @@ use super::*;
         assert_eq!(app.popup().unwrap().lines, ["Conte", "Unlinked mentions (1), l: link", "  Conte: Un [[Dragon][dragon]] et un wyrm."]);
         press(&mut app, KeyCode::Char('l'), KeyModifiers::NONE);
         assert_eq!(std::fs::read_to_string(&conte).unwrap(), "Un [[Dragon][dragon]] et un [[Wyrm][wyrm]].\n");
+        // All at once, from the commands
+        std::fs::write(&conte, "Un dragon et un wyrm.\n").unwrap();
+        app.project.refresh(app.prefs.tags()).unwrap();
+        app.mode = Mode::Normal;
+        app.edit(&crate::slash(dir.join("pages/Dragon.org")));
+        app.run_action("link_mentions");
+        assert_eq!(std::fs::read_to_string(&conte).unwrap(), "Un [[Dragon][dragon]] et un [[Wyrm][wyrm]].\n");
+        assert_eq!(app.status, "2 mentions made links");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -260,7 +268,7 @@ use super::*;
         // The agenda shows it today; `t` marks it done (in the page open), S-→ moves it a day
         app.run_action("agenda");
         let shown = app.popup().unwrap().lines.join("\n");
-        assert!(shown.contains("Scheduled: TODO Écrire"), "{shown}");
+        assert!(shown.contains("Scheduled:\tTODO Écrire"), "{shown}");
         press(&mut app, KeyCode::Char('t'), KeyModifiers::NONE);
         assert!(app.editor.as_ref().unwrap().text().starts_with("#+TODO: TODO | DONE\n* DONE Écrire\nCLOSED: ["), "{} / {}", app.status, app.editor.as_ref().unwrap().text());
         press(&mut app, KeyCode::Right, KeyModifiers::SHIFT);

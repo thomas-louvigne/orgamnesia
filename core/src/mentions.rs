@@ -82,6 +82,16 @@ pub fn link(text: &str, start: usize, end: usize, seen: &str, target: &str, form
     Some(vec![Edit { a, b, text: link }])
 }
 
+/// The edits making every mention of `hits` written in `text` a link (see `link`),
+/// in the order of the text; `None` when none is left.
+pub fn link_all(text: &str, hits: &[crate::MentionHit], format: Format, syntax: LinkSyntax) -> Option<Vec<Edit>> {
+    let mut edits: Vec<Edit> = hits.iter().filter_map(|h| link(text, h.start, h.end, &h.text, &h.target, format, syntax)).flatten().collect();
+    edits.sort_by_key(|e| e.a);
+    // Two hits moved onto the same words: made a link once
+    edits.dedup_by(|e, kept| e.a < kept.b);
+    (!edits.is_empty()).then_some(edits)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,6 +100,16 @@ mod tests {
         let chars: Vec<char> = text.chars().collect();
         let names: Vec<String> = names.iter().map(|n| n.to_string()).collect();
         find(text, &names, LinkSyntax::ALL).iter().map(|f| chars[f.start..f.end].iter().collect()).collect()
+    }
+
+    #[test]
+    fn every_mention_of_a_page_linked() {
+        let hit = |start, end, text: &str, target: &str| crate::MentionHit { start, end, text: text.into(), target: target.into(), ..Default::default() };
+        let text = "Un wyrm et un dragon.";
+        let hits = [hit(14, 20, "dragon", "Dragon"), hit(3, 7, "wyrm", "Wyrm")];
+        let edits = link_all(text, &hits, Format::Org, LinkSyntax::ALL).unwrap();
+        assert_eq!(crate::agenda::apply(text, &edits), "Un [[Wyrm][wyrm]] et un [[Dragon][dragon]].");
+        assert!(link_all("rien", &hits, Format::Org, LinkSyntax::ALL).is_none());
     }
 
     #[test]

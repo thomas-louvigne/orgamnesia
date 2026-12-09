@@ -489,6 +489,10 @@ moins. Un clic ouvre la page sur la mention ; « Lier » en fait un lien
 (=mentions=), sous les liens entrants par défaut, qu'on affiche ou masque et
 déplace dans Réglages > Affichage. Dans le terminal, le même cadre ; sans lui
 dans une colonne, elles suivent les liens entrants (F8). =l= lie celle choisie.
+« Lier les mentions non liées de la page », dans les commandes (=>= dans
+l'ouverture rapide ; sans raccourci par défaut, on peut lui en donner un dans
+Réglages > Raccourcis), en fait des liens toutes à la fois, dans la fenêtre et le
+terminal.
 
 ** Liens vers un titre ou une cible
 Un lien peut viser un endroit d'une page, écrit comme l'option de recherche
@@ -522,6 +526,10 @@ Dans Préférences > Affichage, l'aperçu s'active ou se désactive, et s'affich
 La bulle se ferme quand la souris quitte le lien et la bulle, à la frappe ou au
 défilement.
 
+Au clavier, la commande « Aperçu du lien sous le curseur » (Ctrl+K puis =>aperçu=,
+sans raccourci par défaut) montre la bulle du lien où se trouve le curseur ; la
+relancer la ferme. Dans le terminal, l'aperçu s'ouvre par-dessus la page, Échap le ferme.
+
 ** Dates
 « Insérer une date » (Ctrl+; en Classique, Ctrl+C . en Emacs) demande un jour,
 aujourd'hui d'abord, et une heure si on veut, et insère une date org-mode :
@@ -537,8 +545,12 @@ le journal. Un clic affiche la semaine d'un jour, un double clic ouvre sa page
 (créée s'il n'y en a pas) ; =‹ ›= changent de mois. « Jour précédent du journal » /
 « Jour suivant du journal » (Ctrl+Alt+Page préc. / Page suiv. en Classique, C-c ← /
 C-c → en Emacs) ouvrent la page du journal avant ou après le jour affiché
-(aujourd'hui, depuis une autre page). Dans le terminal, l'agenda commence par le
-calendrier en texte : =[25]= aujourd'hui, =24•= un jour du journal.
+(aujourd'hui, depuis une autre page). Dans le terminal, le calendrier est à gauche
+de l'agenda : aujourd'hui en inverse, la semaine affichée en jaune, les jours du
+journal en vert soulignés ; l'agenda et les listes de git (historique, commit,
+branches) sont des tableaux en colonnes alignées.
+
+[[file:images/tui-agenda.png]]
 
 ** Notes de bas de page
 =[fn:1]= en org-mode, =[^1]= en Markdown ; la définition sur une ligne à elle :
@@ -1181,7 +1193,8 @@ côte ; =git_merge_abort= annule la fusion ; les actions =conflict_ours=,
 L'icône d'horloge du cadre git (Classique : Ctrl+Maj+L ; Emacs : =C-x g l l=)
 pour la page affichée, ou « Historique git… » dans le menu du clic droit d'un onglet
 ou d'une page de la liste des pages : les commits qui ont modifié la page, du plus récent au plus ancien, en
-suivant ses renommages. Pour chacun, ses modifications, ou la page telle qu'elle
+suivant ses renommages ; ceux qui ne sont pas encore poussés, sur aucune branche distante,
+d'une autre couleur et marqués =↑= (en jaune dans le terminal). Pour chacun, ses modifications, ou la page telle qu'elle
 était alors. « Restaurer cette version » la remet : dans son onglet si la page est
 ouverte (l'annulation de l'éditeur la défait), sinon sur le disque, après
 confirmation.
@@ -1580,6 +1593,8 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
   =Entrée= montre leurs différences en couleur, =c= commite les cochés) ; l'historique
   d'une page montre ce que chaque commit a changé (=Entrée=), =r= remet cette version
   dans l'éditeur (annuler la reprend).
+
+  [[file:images/tui-git.png]]
 - Commandes du terminal (=>= dans l'ouverture rapide) : « delete page » (à la corbeille),
   « trash » (=Entrée= ramène une page), « empty trash », « undo replace » (le dernier
   remplacement dans le projet).

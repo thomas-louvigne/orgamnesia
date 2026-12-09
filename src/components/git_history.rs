@@ -108,9 +108,9 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
                     }.into_any(),
                     Some(list) => view! {
                         <ul class="history-list" role="listbox">
-                            {list.into_iter().enumerate().map(|(i, c)| view! {
+                            {list.into_iter().enumerate().map(|(i, c)| { let local = c.local; view! {
                                 <li
-                                    class=move || if selected.get() == Some(i) { "history-item list-item active" } else { "history-item list-item" }
+                                    class=move || format!("history-item list-item{}{}", if local { " local" } else { "" }, if selected.get() == Some(i) { " active" } else { "" })
                                     role="option"
                                     tabindex="0"
                                     aria-selected=move || (selected.get() == Some(i)).to_string()
@@ -119,8 +119,9 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
                                 >
                                     <span class="history-subject">{c.subject.clone()}</span>
                                     <span class="history-meta">{move || format!("{} · {}", date(c.date, lang()), c.author)}</span>
+                                    {local.then(|| view! { <span class="history-local">{move || format!("↑ {}", t("git_history_local", lang()))}</span> })}
                                 </li>
-                            }).collect_view()}
+                            }}).collect_view()}
                         </ul>
                         <div class="history-view">
                             <div class="history-switch" role="group">

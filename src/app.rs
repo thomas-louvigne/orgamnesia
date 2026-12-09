@@ -159,6 +159,20 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
                 None => ctx.notify_t("export_no_page", ""),
             }
         }
+        AppAction::LinkMentions => if let Some(page) = ctx.work.active_tab_data().map(|t| t.path) {
+            spawn_local(async move {
+                let hits = match invoke::get_unlinked_mentions(&page).await { Ok(h) => h, Err(e) => return ctx.error("error", &e) };
+                if hits.is_empty() { return ctx.notify_t("no_unlinked_mentions", ""); }
+                let mut paths: Vec<String> = hits.iter().map(|h| h.path.clone()).collect();
+                paths.dedup();
+                ctx.notify_t("mentions_linked", &hits.len().to_string());
+                for path in paths {
+                    let format = orgamnesia_core::Format::of_page(&path);
+                    let (syntax, mine) = (ctx.tags().links(format), hits.iter().filter(|h| h.path == path).cloned().collect::<Vec<_>>());
+                    actions::change_page(ctx, path, move |text| orgamnesia_core::mentions::link_all(text, &mine, format, syntax), || {});
+                }
+            });
+        },
         AppAction::RandomPage => {
             let shown = ctx.work.active_tab_data().map(|t| t.path);
             let page = ctx.project.files.with_untracked(|fs| orgamnesia_core::pages::random_page(fs, shown.as_deref(), js_sys::Math::random()).cloned());

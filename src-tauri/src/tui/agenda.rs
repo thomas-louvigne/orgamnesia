@@ -3,29 +3,28 @@
 
 use orgamnesia_core::{agenda::{self, When}, edit::Stamp, AgendaHit, Format};
 
+use ratatui::{style::{Color, Modifier, Style}, widgets::calendar::CalendarEventStore};
+
 use super::{commands::Then, frames::{Popup, Target}, App, Mode};
 
-/// The calendar of the month of the week from `from`, as lines: `[24]` today,
-/// `24•` a day having a page in the journal, `▸` the week shown.
-fn calendar_lines(from: i64, today: i64, journal: &std::collections::HashSet<i64>) -> Vec<String> {
-    const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    let (y, m, _) = agenda::date_of(from);
-    let mut lines = vec![format!("{} {y}   (• a page of the journal)", MONTHS[m as usize - 1]), "   Mo  Tu  We  Th  Fr  Sa  Su".into()];
-    for week in agenda::month_grid(from).chunks(7) {
-        let mut line = String::from(if week[0] == from { "▸" } else { " " });
-        for &day in week {
-            let (_, dm, d) = agenda::date_of(day);
-            line.push_str(&match (dm == m, day == today, journal.contains(&day)) {
-                (false, _, _) => "    ".to_string(),
-                (true, true, _) => format!("[{d:>2}]"),
-                (true, false, true) => format!(" {d:>2}•"),
-                (true, false, false) => format!(" {d:>2} "),
-            });
-        }
-        lines.push(line.trim_end().to_string());
+/// A day as the calendar widget takes it.
+fn date(day: i64) -> time::Date {
+    let (y, m, d) = agenda::date_of(day);
+    time::Date::from_calendar_date(y, time::Month::try_from(m as u8).unwrap_or(time::Month::January), d as u8).unwrap_or(time::Date::MIN)
+}
+
+/// The calendar of the month of the week from `from`: today reversed, the days
+/// having a page in the journal green and underlined, the week shown bold.
+fn calendar(from: i64, today: i64, journal: &std::collections::HashSet<i64>) -> (time::Date, CalendarEventStore) {
+    let mut store = CalendarEventStore::default();
+    for &day in journal { store.add(date(day), Style::new().fg(Color::Green).add_modifier(Modifier::UNDERLINED)); }
+    for day in from..from + 7 {
+        let style = store.0.get(&date(day)).copied().unwrap_or_default();
+        store.add(date(day), style.add_modifier(Modifier::BOLD).fg(Color::Yellow));
     }
-    lines.push(String::new());
-    lines
+    let style = store.0.get(&date(today)).copied().unwrap_or_default();
+    store.add(date(today), style.add_modifier(Modifier::REVERSED));
+    (date(from), store)
 }
 
 /// What puts a headline of the agenda on its day, as org-mode writes it.
@@ -50,19 +49,17 @@ impl App {
         let today = super::editor::now().day_number();
         let hits = self.project.agenda(self.prefs.todo().as_ref(), from, 7, today);
         let journal: std::collections::HashSet<i64> = self.project.files().iter().filter_map(|f| agenda::day_of_name(&f.name)).collect();
-        let calendar = calendar_lines(from, today, &journal);
-        let (mut rows, mut items): (Vec<Option<AgendaHit>>, Vec<(String, Target)>) =
-            (vec![None; calendar.len()], calendar.into_iter().map(|l| (l, Target::None)).collect());
+        let (mut rows, mut items): (Vec<Option<AgendaHit>>, Vec<(String, Target)>) = (vec![], vec![]);
         for day in from..from + 7 {
             let s = Stamp { year: 1970, month: 1, day: 1, time: None, active: true, rest: String::new() }.on(day);
             let name = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][agenda::weekday(day) as usize];
-            items.push((format!("{name} {}{}", s.date_field(), if day == today { "  (today)" } else { "" }), Target::None));
+            items.push((format!("{name}\t{}\t{}", s.date_field(), if day == today { "(today)" } else { "" }), Target::None));
             rows.push(None);
             for h in hits.iter().filter(|h| h.day == day) {
                 let time = h.time.as_deref().map(|t| format!("{t} ")).unwrap_or_default();
                 let label = agenda_label(h);
                 let kw = h.keyword.as_deref().map(|k| format!("{k} ")).unwrap_or_default();
-                items.push((format!("  {:<14} {time}{label}{}{kw}{}", h.page, if label.is_empty() { "" } else { " " }, h.title), Target::Page(h.path.clone(), h.line)));
+                items.push((format!("  {}\t{time}{label}\t{kw}{}", h.page, h.title), Target::Page(h.path.clone(), h.line)));
                 rows.push(Some(h.clone()));
             }
         }
@@ -72,6 +69,8 @@ impl App {
         };
         if p.targets.get(selected).is_some_and(|t| *t != Target::None) { p.selected = selected; }
         p.agenda = Some((from, rows));
+        p.calendar = Some(calendar(from, today, &journal));
+        p.table = true;
         self.mode = Mode::Popup(p);
     }
 
@@ -124,10 +123,13 @@ mod tests {
 
     #[test]
     fn the_calendar_of_the_agenda() {
+        use ratatui::widgets::calendar::DateStyler;
         let day = |d| agenda::day_of(2026, 11, d);
-        let lines = calendar_lines(day(23), day(25), &[day(24), day(30)].into());
-        assert_eq!(lines[..3], ["November 2026   (• a page of the journal)", "   Mo  Tu  We  Th  Fr  Sa  Su", "                           1"]);
-        assert_eq!(lines[6], "▸ 23  24•[25] 26  27  28  29");
-        assert_eq!(lines[7], "  30•");
+        let (shown, store) = calendar(day(23), day(25), &[day(24), day(30)].into());
+        assert_eq!(shown, date(day(23)));
+        assert_eq!(store.get_style(date(day(25))), Style::new().fg(Color::Yellow).add_modifier(Modifier::BOLD | Modifier::REVERSED));
+        assert_eq!(store.get_style(date(day(24))), Style::new().fg(Color::Yellow).add_modifier(Modifier::UNDERLINED | Modifier::BOLD));
+        assert_eq!(store.get_style(date(day(30))), Style::new().fg(Color::Green).add_modifier(Modifier::UNDERLINED));
+        assert_eq!(store.get_style(date(day(22))), Style::new());
     }
 }

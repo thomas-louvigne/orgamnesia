@@ -96,8 +96,12 @@ use super::*;
         let broken = app.frame_items(orgamnesia_core::Frame::Broken).1;
         assert!(broken.iter().any(|(l, _)| l.starts_with("Rien")), "{broken:?}");
         app.edit(&format!("{}/pages/B.org", app.project.path));
-        let back: Vec<String> = app.frame_items(orgamnesia_core::Frame::Backlinks).1.into_iter().map(|(l, _)| l).collect();
-        assert_eq!(back, ["A"]);
+        let back = app.frame_items(orgamnesia_core::Frame::Backlinks).1;
+        assert_eq!(back.iter().map(|(l, _)| l.as_str()).collect::<Vec<_>>(), ["A"]);
+        // Opened by its file, not its name
+        app.open(back[0].1.clone());
+        assert_eq!(app.editor.as_ref().unwrap().path, a);
+        app.edit(&format!("{}/pages/B.org", app.project.path));
         // A narrow screen has no right column: the shortcut opens the frame over the page
         app.right_column = false;
         press(&mut app, KeyCode::F(8), KeyModifiers::NONE);
@@ -403,4 +407,20 @@ fn the_shell_under_the_page_runs_hides_and_ends_with_exit() {
     wait(&mut app, &|a| a.shell.is_none());
     assert!(matches!(app.mode, Mode::Normal));
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+
+#[test]
+fn the_page_of_a_link_previewed() {
+    let (dir, mut app) = app_on("preview", &[("A", "See [[B::*Two]].\n"), ("B", "* One\nx\n* Two\ny\n")]);
+    app.edit(&crate::slash(dir.join("pages/A.org")));
+    app.editor.as_mut().unwrap().goto(6);
+    app.run_action("preview_link");
+    // The headline the link names and its text, not the rest of the page
+    assert_eq!(app.popup().unwrap().lines, ["* Two", "y"]);
+    app.mode = Mode::Normal;
+    app.editor.as_mut().unwrap().goto(0);
+    app.run_action("preview_link");
+    assert_eq!(app.status, "no link under the cursor");
+    std::fs::remove_dir_all(&dir).unwrap();
 }

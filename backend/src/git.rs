@@ -297,58 +297,6 @@ pub fn switch(path: &str, name: &str, create: bool) -> Result<String, AppError> 
     run(c.arg(name))
 }
 
-/// The commits that changed `file` (a full path), newest first, following its renames.
-pub fn log(path: &str, file: &str) -> Result<Vec<GitCommit>, AppError> {
-    let root = toplevel(path)?;
-    let out = run(git(&root).args(["log", "--follow", "--name-only", "--format=%x1e%H%x1f%at%x1f%an%x1f%s", "--"]).arg(file))?;
-    Ok(parse_log(&out))
-}
-
-/// Read the output of `git log --name-only --format=%x1e%H%x1f%at%x1f%an%x1f%s`.
-fn parse_log(out: &str) -> Vec<GitCommit> {
-    out.split('\x1e').filter_map(|rec| {
-        let mut lines = rec.lines().filter(|l| !l.trim().is_empty());
-        let mut head = lines.next()?.split('\x1f');
-        let (hash, date, author, subject) = (head.next()?, head.next()?, head.next()?, head.next().unwrap_or_default());
-        Some(GitCommit {
-            hash: hash.to_string(),
-            date: date.parse().unwrap_or(0),
-            author: author.to_string(),
-            subject: subject.to_string(),
-            path: lines.next_back()?.trim().to_string(),
-        })
-    }).collect()
-}
-
-/// What `commit` changed in `file` (relative to the root of the repository).
-pub fn commit_diff(path: &str, hash: &str, file: &str) -> Result<String, AppError> {
-    check_hash(hash)?;
-    let root = toplevel(path)?;
-    run(git(&root).args(["show", "--no-color", "--format=", "-M", hash, "--", file]))
-}
-
-/// The text of `file` (relative to the root of the repository) in `commit`.
-pub fn show(path: &str, hash: &str, file: &str) -> Result<String, AppError> {
-    check_hash(hash)?;
-    let root = toplevel(path)?;
-    let out = git(&root).arg("show").arg(format!("{hash}:{file}")).stdin(Stdio::null()).output()?;
-    if !out.status.success() {
-        return Err(AppError::Git(String::from_utf8_lossy(&out.stderr).trim().to_string()));
-    }
-    // Not trimmed: the page comes back as it was
-    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
-}
-
-/// Ok when `hash` is a commit hash (hexadecimal): never read by git as an option
-/// (`--output=<file>` would have `git show` write a file anywhere).
-fn check_hash(hash: &str) -> Result<(), AppError> {
-    if !hash.is_empty() && hash.chars().all(|c| c.is_ascii_hexdigit()) {
-        Ok(())
-    } else {
-        Err(AppError::Git(format!("not a commit hash: '{hash}'")))
-    }
-}
-
 /// The name and email git signs the commits of `path` with (empty when not set).
 pub fn identity(path: &str) -> (String, String) {
     let get = |key: &str| run(git(path).args(["config", "--get", key])).unwrap_or_default();
@@ -493,6 +441,8 @@ fn parse_changes(out: &str) -> Vec<GitChange> {
     changes
 }
 
+mod history;
+pub use history::*;
 mod merge;
 pub use merge::*;
 

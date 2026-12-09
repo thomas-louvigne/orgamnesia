@@ -5,7 +5,7 @@ use orgamnesia_core::FileEntry;
 use ratatui::layout::{Constraint, Layout, Margin, Position, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Clear, List, ListItem, ListState, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, Tabs, Wrap};
+use ratatui::widgets::{Block, Clear, List, ListItem, ListState, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, Tabs, Wrap, Row, Table, TableState, calendar::Monthly};
 
 use super::*;
 
@@ -32,7 +32,7 @@ impl App {
             rest
         } else { right };
         // A popup or the quick open: on top of the page, the page pushed under it
-        let lines = match &self.mode { Mode::Popup(p) => Some(p.lines.len().max(1) as u16 + 2), Mode::Quick(_) => Some(u16::MAX), _ => None };
+        let lines = match &self.mode { Mode::Popup(p) => Some(p.lines.len().max(if p.calendar.is_some() { 8 } else { 1 }) as u16 + 2), Mode::Quick(_) => Some(u16::MAX), _ => None };
         self.popup_area = Rect::default();
         let right = match lines {
             Some(n) => {
@@ -151,6 +151,20 @@ impl App {
                 };
                 Line::from(l.as_str()).style(s)
             }).collect() };
+            if p.table {
+                let block = Block::bordered().title(format!(" {} — {} ", p.title, p.keys.unwrap_or("↑↓ Enter, Esc closes")));
+                let mut inner = block.inner(right);
+                f.render_widget(block, right);
+                if let Some((day, store)) = &p.calendar {
+                    let [cal, rest] = Layout::horizontal([Constraint::Length(23), Constraint::Fill(1)]).areas(inner);
+                    f.render_widget(Monthly::new(*day, store).show_month_header(Style::new().add_modifier(Modifier::BOLD))
+                        .show_weekdays_header(Style::new().fg(Color::DarkGray)), cal);
+                    inner = rest;
+                }
+                table(f, p, inner, list);
+                scrollbar(f, right, p.lines.len(), p.scroll as usize);
+                return;
+            }
             let keys = p.keys.unwrap_or(if list { "↑↓ Enter, Esc closes" } else if p.diff { "↑↓, s: side by side (beta), any other key closes" } else { "↑↓, any other key closes" });
             let empty = if p.lines.is_empty() { vec![Line::from("(nothing)")] } else { text };
             let total = empty.len();
@@ -414,6 +428,20 @@ pub(super) fn answers(question: &str) -> Vec<Span<'static>> {
     }
     spans.push(Span::raw(chars[start..].iter().collect::<String>()));
     spans
+}
+
+/// The lines of the popup `p` as a table: cells cut at the tabs, each column
+/// as wide as its widest cell, the last one the rest.
+fn table(f: &mut ratatui::Frame, p: &frames::Popup, area: Rect, list: bool) {
+    let rows: Vec<Vec<&str>> = p.lines.iter().map(|l| l.split('\t').collect()).collect();
+    let n = rows.iter().map(Vec::len).max().unwrap_or(1);
+    let widths: Vec<Constraint> = (0..n).map(|c| if c + 1 == n { Constraint::Fill(1) } else {
+        Constraint::Length(rows.iter().filter_map(|r| r.get(c)).map(|s| unicode_width::UnicodeWidthStr::width(*s)).max().unwrap_or(0) as u16)
+    }).collect();
+    let mut state = TableState::default().with_offset(p.scroll as usize).with_selected(list.then_some(p.selected));
+    let rows = rows.into_iter().enumerate().map(|(i, r)| Row::new(r).style(p.styles.get(i).copied().unwrap_or_default()));
+    f.render_stateful_widget(Table::new(rows, widths)
+        .row_highlight_style(Style::new().add_modifier(Modifier::REVERSED)), area, &mut state);
 }
 
 fn scrollbar(f: &mut ratatui::Frame, area: Rect, total: usize, top: usize) {

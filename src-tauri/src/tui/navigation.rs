@@ -60,6 +60,22 @@ impl App {
         }
     }
 
+    /// The page the link under the cursor leads to, over the page (its first 40
+    /// lines; for `[[Page::*Titre]]`, that headline and its subtree), as the window's preview.
+    pub(super) fn preview_at_cursor(&mut self) {
+        let Some(target) = self.link_at_cursor() else { self.status = "no link under the cursor".into(); return };
+        let (name, place) = links::split(&target);
+        let Some(file) = self.resolver().resolve(name).cloned() else { self.status = format!("{name}: no such page yet"); return };
+        let text = self.project.read(&file.path).unwrap_or_default();
+        let format = orgamnesia_core::Format::of_page(&file.path);
+        let part: String = match place.and_then(|p| links::find(&text, p, self.prefs.todo().as_ref(), format)) {
+            Some((a, _)) => text.chars().skip(a).take(links::section_end(&text, a, format) - a).collect(),
+            None => text,
+        };
+        let lines = part.trim_end().lines().take(40).map(String::from).collect();
+        self.mode = Mode::Popup(super::frames::Popup::text(format!("Preview: {target}"), lines));
+    }
+
     /// The target of the link under the cursor of the page, if any.
     pub(super) fn link_at_cursor(&self) -> Option<String> {
         let (line, col) = self.editor.as_ref()?.line_col();

@@ -15,6 +15,7 @@ use super::{
     images::Images,
     insert::Insert,
     pane::Pane,
+    preview::Preview,
 };
 use crate::{
     edit,
@@ -44,7 +45,7 @@ fn swallow(e: &web_sys::KeyboardEvent) {
     e.stop_propagation();
 }
 
-pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert, images: Images, e: web_sys::KeyboardEvent) {
+pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert, images: Images, preview: Preview, e: web_sys::KeyboardEvent) {
     let ctx = pane.ctx;
     // Headlines are those of the page's format while the key is handled
     let _format = crate::motion::FormatGuard::set(pane.fmt());
@@ -136,14 +137,14 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
         EditorAction::PromoteSubtree | EditorAction::DemoteSubtree => shift_subtree(pane, &e, &el, action),
         _ => {
             swallow(&e);
-            run_action(pane, find, insert, images, &el, action);
+            run_action(pane, find, insert, images, preview, &el, action);
         }
     }
 }
 
 /// An editor action of the keybindings (or of the context menu): motions,
 /// clipboard, emphasis, Emacs editing…
-pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images, el: &Textarea, action: EditorAction) {
+pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images, preview: Preview, el: &Textarea, action: EditorAction) {
     let ctx = pane.ctx;
     // Also when the command list or the context menu runs it, not a key
     let _format = crate::motion::FormatGuard::set(pane.fmt());
@@ -234,6 +235,7 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
             set_cursor(el, cursor);
             pane.commit(el);
         }
+        EditorAction::PreviewLink => preview.at_caret(el, &chars, start),
         EditorAction::OpenLink => {
             // On a footnote: to its definition, or back to its reference
             if let Some(to) = orgamnesia_core::footnotes::other_end(&chars, start, pane.fmt()) {
