@@ -151,6 +151,9 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [ ] Curseurs multiples
 - [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
 - [ ] Terminal : tests de ce qui est dessiné (instantanés de =TestBackend=)
+- [ ] Revoir le parcours des conflits git, pour ne jamais passer par un terminal : un pull qui s'arrête sur les conflits pour les résoudre dans les pages, continuer un rebase, fichiers supprimés d'un côté ou binaires (garder le mien, le leur, supprimer), modifications restées dans le stash
+- [ ] Moins de popups : les intégrer dans la zone principale de l'application (l'aide des raccourcis, la nouvelle version d'abord)
+- [ ] Versions espagnole, allemande et chinoise de l'application
 
 * Licence
 

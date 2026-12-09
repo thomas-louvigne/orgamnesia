@@ -147,6 +147,9 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [ ] Multiple cursors
 - [ ] Sync the files with Amazon S3 (or a compatible storage)
 - [ ] Terminal: tests of what is drawn (snapshots of =TestBackend=)
+- [ ] Rework the git conflict path, so it never needs a terminal: a pull that stops on the conflicts to resolve them in the pages, continue a rebase, files deleted on one side or binary (keep mine, theirs, delete), local changes left in the stash
+- [ ] Fewer popups: bring them into the main area of the app (the shortcuts cheat sheet, the new version first)
+- [ ] Spanish, German and Chinese versions of the app
 
 * License
 
