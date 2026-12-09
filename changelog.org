@@ -4,6 +4,15 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.1.0
+- Unlinked mentions: a frame of their own, under the backlinks by default; shown, hidden or moved in Settings › Display. The same in the terminal interface.
+- "Link the unlinked mentions of the page", in the commands (Ctrl+K then >): every mention of the page made a link at once. No shortcut by default, one can be given in Settings › Shortcuts.
+- "Preview the link at the cursor", in the commands: the preview bubble of a link without the mouse. In the terminal interface, the preview opens over the page.
+- Insert a list of links to the pages with some tags (Ctrl+Alt+K in Classic, C-c C-x l in Emacs).
+- Git history: the commits not pushed yet are marked, in another colour.
+- Terminal interface: the agenda and the git lists in aligned columns, the calendar beside the agenda.
+- Terminal interface: a page chosen in the backlinks frame opens again.
+
 * 2.0.0
 - Terminal: your shell under the editor, as in an IDE. F12 shows or hides it (the key can be changed in Settings › Shortcuts, "Terminal: show or hide"); it slides down under the editor, and the shell keeps running while hidden. It starts at the root of the project open. On by default, turned off in Settings › Extensions, where its folder (relative to the project) and its shell (fish, zsh -l…) can be chosen too. Colours and font of the theme in effect.
 - Terminal interface: the shell too, in a panel under the page. F12 gives it the keys, again hides it; a click in it gives it the keys, a click elsewhere takes them back.
