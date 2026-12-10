@@ -337,6 +337,10 @@ pub fn App() -> impl IntoView {
                 ctx.clear_chord_status();
                 if let Some(action) = EditorAction::from_id(&id) && text_field::run(ctx, &e, action) {
                     e.prevent_default();
+                } else if id == "keyboard_quit" {
+                    // With no mark to let go of, C-g is Escape: it closes the popup, cancels the dialog
+                    e.prevent_default();
+                    press_escape(&e);
                 }
             }
             Resolution::Pending(keys) => {
@@ -462,5 +466,18 @@ mod tests {
         assert_eq!(cycle(Some(0), 3, -1), Some(2));
         assert_eq!(cycle(None, 3, 1), Some(1));
         assert_eq!(cycle(Some(0), 0, 1), None);
+    }
+}
+
+/// Press Escape where `e` was pressed: the popups and dialogs close on it.
+fn press_escape(e: &web_sys::KeyboardEvent) {
+    let init = web_sys::KeyboardEventInit::new();
+    init.set_key("Escape");
+    init.set_code("Escape");
+    init.set_bubbles(true);
+    init.set_cancelable(true);
+    let target = e.target().or_else(|| web_sys::window().map(Into::into));
+    if let (Some(target), Ok(esc)) = (target, web_sys::KeyboardEvent::new_with_keyboard_event_init_dict("keydown", &init)) {
+        let _ = target.dispatch_event(&esc);
     }
 }
