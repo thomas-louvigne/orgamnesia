@@ -80,7 +80,8 @@ mod tests {
 
     /// What `shell` writes, started in a new folder, given `input`, until it ends.
     fn run(shell: &str, input: &[u8]) -> String {
-        let dir = crate::testing::folder("terminal");
+        // A folder per shell: tests run in parallel, one would remove the other's
+        let dir = crate::testing::folder(&format!("terminal-{}", shell.replace(' ', "_")));
         let (tx, rx) = mpsc::channel();
         let done = tx.clone();
         let mut term = Terminal::start(shell, &dir, 80, 24,
