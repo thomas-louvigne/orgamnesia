@@ -63,7 +63,14 @@ impl App {
     /// The page the link under the cursor leads to, over the page (its first 40
     /// lines; for `[[Page::*Titre]]`, that headline and its subtree), as the window's preview.
     pub(super) fn preview_at_cursor(&mut self) {
-        let Some(target) = self.link_at_cursor() else { self.status = "no link under the cursor".into(); return };
+        match self.link_at_cursor() {
+            Some(target) => self.preview_of(target),
+            None => self.status = "no link under the cursor".into(),
+        }
+    }
+
+    /// The page the link `target` leads to, read, in the tab of the preview.
+    pub(super) fn preview_of(&mut self, target: String) {
         let (name, place) = links::split(&target);
         let Some(file) = self.resolver().resolve(name).cloned() else { self.status = format!("{name}: no such page yet"); return };
         let text = self.project.read(&file.path).unwrap_or_default();
@@ -73,7 +80,8 @@ impl App {
             None => text,
         };
         let lines = part.trim_end().lines().take(40).map(String::from).collect();
-        self.mode = Mode::Popup(super::frames::Popup::text(format!("Preview: {target}"), lines));
+        let p = super::frames::Popup::text(format!("Preview: {target}"), lines);
+        self.show_screen(super::screens::Screen::Preview(target), p);
     }
 
     /// The target of the link under the cursor of the page, if any.

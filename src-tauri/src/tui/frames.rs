@@ -31,6 +31,8 @@ pub struct Popup {
     pub styles: Vec<ratatui::style::Style>,
     /// The calendar of the agenda left of its lines: the day of its month, the days styled.
     pub calendar: Option<(time::Date, ratatui::widgets::calendar::CalendarEventStore)>,
+    /// The special screen it is, shown in its tab in the place of the page (see `screens`).
+    pub screen: Option<orgamnesia_core::special::Special>,
 }
 
 /// What a line of a popup leads to.
@@ -182,7 +184,7 @@ impl App {
             let place = h.heading.map(|t| format!(" › {t}")).unwrap_or_default();
             (format!("{}{place}", h.page), Target::Page(h.path, h.line))
         })).collect();
-        self.mode = Mode::Popup(Popup::pick(format!("Tag {tag}"), items));
+        self.show_screen(super::screens::Screen::Tag(tag.to_string()), Popup::pick(format!("Tag {tag}"), items));
     }
 
     /// The first line of the page `path` naming `name` (a link to it), else its first line.

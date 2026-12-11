@@ -394,3 +394,18 @@ fn tag_links_list_pages_then_headlines() {
     assert_eq!(links, vec!["Bureautique::*LibreOffice", "Firefox"]);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn only_a_page_is_opened_alone() {
+    let dir = crate::testing::folder("project-alone-kinds");
+    std::fs::create_dir_all(&dir).unwrap();
+    let open = |name: &str| {
+        let path = dir.join(name);
+        std::fs::write(&path, "x").unwrap();
+        Project::open_file(path.to_str().unwrap(), Hashtags::Dashes.into(), Formats::default(), "journals", "templates")
+    };
+    assert!(open("note.org").is_ok());
+    assert!(open("note.md").is_ok());
+    assert!(matches!(open("photo.png"), Err(AppError::NotAPageFile(_))));
+    assert!(matches!(open("notes.txt"), Err(AppError::NotAPageFile(_))));
+}

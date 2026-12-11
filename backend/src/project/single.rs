@@ -18,6 +18,8 @@ impl Project {
     /// The file `file` alone as the project: its folder is the project's, but
     /// it is the only page; nothing is created around it.
     pub fn open_file(file: &str, tags: TagSyntax, formats: Formats, journal: &str, templates: &str) -> Result<Self, AppError> {
+        // Only a page: another file would be shown and saved as one
+        if !page_file(file) { return Err(AppError::NotAPageFile(file.to_string())); }
         let file = crate::slash(std::fs::canonicalize(file)?);
         let dir = Path::new(&file).parent().ok_or_else(|| AppError::NotAFolder(file.clone()))?.to_path_buf();
         Self::load(&crate::slash(&dir), dir, Some(file), tags, formats, journal, templates)

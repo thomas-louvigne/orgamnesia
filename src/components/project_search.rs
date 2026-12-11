@@ -1,6 +1,5 @@
-//! Search and replace in every page of the project: a pop-in over the focused
-//! pane, at the height of the page title. What it shows is kept while it is
-//! closed (`Ui::search`); the last replacement can be undone.
+//! Search and replace in every page of the project, in its tab. What it shows is
+//! kept while it is closed (`Ui::search`); the last replacement can be undone.
 
 use leptos::{html, prelude::*};
 use wasm_bindgen::JsCast;
@@ -72,7 +71,13 @@ pub fn focus_editor() {
 
 fn close(ctx: AppCtx) {
     ctx.ui.search.open.set(None);
-    focus_editor();
+    actions::close_special(ctx, crate::state::Special::Search);
+}
+
+/// Open the search in its tab, with the replacement (`replace`) or not.
+pub fn open(ctx: AppCtx, replace: bool) {
+    ctx.ui.search.open.set(Some(replace));
+    actions::open_special(ctx, crate::state::Special::Search);
 }
 
 /// Replace the matches not left out, after confirmation. The pages with unsaved
@@ -144,9 +149,9 @@ async fn after_change(ctx: AppCtx) {
     run_search(ctx);
 }
 
-/// The pop-in, shown in the focused pane while `Ui::search.open` is set.
+/// The search, in its tab.
 #[component]
-pub fn ProjectSearchPopin() -> impl IntoView {
+pub fn ProjectSearchPage() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
     let s = ctx.ui.search;
@@ -200,8 +205,8 @@ pub fn ProjectSearchPopin() -> impl IntoView {
         r.pages.iter().flat_map(|p| p.hits.iter().map(move |h| (p.page.clone(), p.path.clone(), h.start, h.end)))
             .collect::<Vec<_>>()
     });
+    // In the pane of the search, its tab kept: back to it with the keys of the tabs
     let open_hit = move |page: String, path: String, start: usize, end: usize| {
-        ctx.ui.search.open.set(None);
         actions::open_file(ctx, FileEntry { name: page, path, ..Default::default() }, Some(Goto::Range(start, end)));
     };
     let open_selected = move || {
@@ -257,9 +262,8 @@ pub fn ProjectSearchPopin() -> impl IntoView {
     };
 
     view! {
-        <div class="ps-backdrop" on:mousedown=move |_| close(ctx) />
         <div
-            class="title-popin project-search"
+            class="main-panel project-search"
             role="dialog"
             aria-label=move || t("shortcut_project_search", lang())
             // Escape from anywhere in it (a checkbox, a button), not only its fields

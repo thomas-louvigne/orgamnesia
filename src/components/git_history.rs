@@ -2,7 +2,7 @@
 //! changed it, what each one changed or the page as it was then, and putting a
 //! version back.
 
-use leptos::{ev, prelude::*};
+use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::{
@@ -27,7 +27,7 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
     let lang = move || ctx.lang.get();
     let close = move || ctx.ui.git_history.set(None);
     let root = NodeRef::<leptos::html::Div>::new();
-    panel::opened(ctx, root, close);
+    panel::opened(root);
     // None while git is read
     let commits = RwSignal::new(None::<Vec<GitCommit>>);
     let selected = RwSignal::new(None::<usize>);
@@ -88,14 +88,11 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
         }
     };
 
-    let esc = window_event_listener(ev::keydown, move |e| {
-        if e.key() == "Escape" && ctx.ui.confirm.with_untracked(Option::is_none) { close(); }
-    });
-    on_cleanup(move || esc.remove());
 
     let name = file.name.clone();
     view! {
-        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_history_title", lang())>
+        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_history_title", lang())
+            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" && ctx.ui.confirm.with_untracked(Option::is_none) { close(); }>
             <div class="modal-header">
                 <h2>{move || format!("{} — {name}", t("git_history_title", lang()))}</h2>
                 <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>

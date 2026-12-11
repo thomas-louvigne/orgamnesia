@@ -3,7 +3,7 @@
 //! a button opening the video in the browser instead; a video file of the
 //! project (`.webm`) in the webview's own player.
 
-use leptos::{ev, prelude::*};
+use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::{i18n::t, invoke, state::AppCtx};
@@ -17,9 +17,12 @@ pub fn VideoPlayer(
 ) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.video.set(None);
-    let esc = window_event_listener(ev::keydown, move |e| if e.key() == "Escape" { close(); });
-    on_cleanup(move || esc.remove());
+    let close = move || {
+        crate::actions::close_special(ctx, crate::state::Special::Video);
+        ctx.ui.video.set(None);
+    };
+    let root = NodeRef::<leptos::html::Div>::new();
+    super::panel::opened(root);
     let file = embed.starts_with("blob:");
     let open = move |_| {
         let url = url.clone();
@@ -29,9 +32,8 @@ pub fn VideoPlayer(
         close();
     };
     view! {
-        <div class="modal-overlay" on:click=move |_| close()>
-            <div class="modal video-modal" role="dialog" aria-label=move || t("video_player", lang())
-                on:click=|e| e.stop_propagation()>
+            <div node_ref=root class="main-panel video-modal" tabindex="-1" role="region" aria-label=move || t("video_player", lang())
+                on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { close(); }>
                 <div class="modal-header">
                     <h2>{move || t("video_player", lang())}</h2>
                     <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>
@@ -53,6 +55,5 @@ pub fn VideoPlayer(
                     <button class="btn-primary" on:click=move |_| close()>{move || t("close", lang())}</button>
                 </div>
             </div>
-        </div>
     }
 }

@@ -507,6 +507,7 @@ show_tips	¿Sabías que…?
 tips_title	¿Sabías que…?
 tips_next	Siguiente consejo
 shortcut_switch_project	Cambiar de proyecto
+shortcut_open_file	Abrir un archivo…
 project_frame_off	El marco del proyecto abierto está oculto (Ajustes, Visualización).
 git_history_no_page	Abre una página para ver su historial
 shortcut_export_pdf	Exportar la página en PDF
@@ -632,6 +633,7 @@ git_aborted	Git: fusión abandonada
 git_abort_error	No se pudo abandonar la fusión
 git_no_merge	Ninguna fusión en curso
 git_diff_layout	Presentación de los cambios
+git_diff_title	Cambios
 git_diff_unified	Unificada
 git_diff_split	Lado a lado (beta)
 git_remote_error	No se pudo añadir el remoto
@@ -876,6 +878,7 @@ err_no_project	Ningún proyecto abierto
 err_vault_not_found	Carpeta del proyecto no encontrada:
 err_not_a_folder	No es una carpeta:
 err_not_a_page	No es una página del proyecto abierto:
+err_not_a_page_file	Solo se pueden abrir páginas .org y .md:
 err_page_exists	Esta página ya existe:
 err_changed_on_disk	No guardado, la página cambió en el disco:
 err_invalid_name	Nombre de página no válido:

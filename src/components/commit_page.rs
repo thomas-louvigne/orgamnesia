@@ -20,7 +20,7 @@ use super::panel;
 pub fn CommitPage() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.show_commit.set(false);
+    let close = move || crate::actions::close_special(ctx, crate::state::Special::Commit);
     // None while git is read
     let changes = RwSignal::new(None::<Vec<GitChange>>);
     let message = RwSignal::new(String::new());
@@ -28,18 +28,15 @@ pub fn CommitPage() -> impl IntoView {
     let edited = StoredValue::new(false);
     // The files to commit (paths), all at first
     let chosen = RwSignal::new(HashSet::<String>::new());
-    // The file whose changes are shown, and them (None while read)
-    let open_diff = RwSignal::new(None::<String>);
-    let diff_text = RwSignal::new(None::<Result<String, String>>);
     let area_ref = NodeRef::<leptos::html::Textarea>::new();
     let root = NodeRef::<leptos::html::Div>::new();
-    panel::opened(ctx, root, close);
+    panel::opened(root);
 
     spawn_local(async move {
         match invoke::git_changes().await {
             Ok(list) if list.is_empty() => {
                 ctx.notify_t("git_nothing_to_commit", "");
-                let _ = ctx.ui.show_commit.try_set(false);
+                crate::actions::close_special(ctx, crate::state::Special::Commit);
             }
             Ok(list) => {
                 let _ = message.try_set(git::proposed_message(ctx, &list));
@@ -48,7 +45,7 @@ pub fn CommitPage() -> impl IntoView {
             }
             Err(e) => {
                 ctx.error("git_commit_error", &e);
-                let _ = ctx.ui.show_commit.try_set(false);
+                crate::actions::close_special(ctx, crate::state::Special::Commit);
             }
         }
     });
@@ -75,17 +72,9 @@ pub fn CommitPage() -> impl IntoView {
             message.set(if picked.is_empty() { String::new() } else { git::proposed_message(ctx, &picked) });
         }
     };
+    // A file's changes, in their tab beside
     let show_diff = move |c: GitChange| {
-        if open_diff.get_untracked().as_deref() == Some(c.path.as_str()) {
-            open_diff.set(None);
-            return;
-        }
-        open_diff.set(Some(c.path.clone()));
-        diff_text.set(None);
-        spawn_local(async move {
-            let got = invoke::git_diff(&c.path, c.old_path.as_deref()).await;
-            if open_diff.get_untracked().as_deref() == Some(c.path.as_str()) { let _ = diff_text.try_set(Some(got)); }
-        });
+        crate::components::diff::open(ctx, c.path.clone(), async move { invoke::git_diff(&c.path, c.old_path.as_deref()).await });
     };
 
     let can_commit = move || chosen.with(|c| !c.is_empty()) && message.with(|m| !m.trim().is_empty());
@@ -144,7 +133,7 @@ pub fn CommitPage() -> impl IntoView {
                         </label>
                         <ul class="commit-files">
                             {list.into_iter().map(|c| {
-                                let (p_check, p_box, p_open, p_diff) = (c.path.clone(), c.path.clone(), c.path.clone(), c.path.clone());
+                                let (p_check, p_box) = (c.path.clone(), c.path.clone());
                                 let change = c.clone();
                                 view! {
                                 <li>
@@ -157,20 +146,10 @@ pub fn CommitPage() -> impl IntoView {
                                     </span>
                                     <button class="commit-path"
                                         title=move || t("git_show_diff", lang())
-                                        aria-expanded=move || (open_diff.get().as_deref() == Some(p_open.as_str())).to_string()
                                         on:click=move |_| show_diff(change.clone())>
                                         {c.path.clone()}
                                     </button>
                                 </li>
-                                {move || (open_diff.get().as_deref() == Some(p_diff.as_str())).then(|| view! {
-                                    <li class="commit-diff">
-                                        {move || match diff_text.get() {
-                                            None => view! { <p class="setting-hint">{t("git_reading", lang())}</p> }.into_any(),
-                                            Some(Err(e)) => view! { <p class="setting-hint">{e}</p> }.into_any(),
-                                            Some(Ok(text)) => view! { <crate::components::diff::DiffSwitch />{crate::components::diff::shown(ctx, &text)} }.into_any(),
-                                        }}
-                                    </li>
-                                })}
                             }}).collect_view()}
                         </ul>
                     }.into_any() }

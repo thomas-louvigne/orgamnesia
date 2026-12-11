@@ -2,8 +2,12 @@ use leptos::prelude::*;
 
 use crate::{i18n::{t, Lang}, keybindings::Keybindings};
 
+pub use orgamnesia_core::special::Special;
 pub use orgamnesia_core::{BrokenLink, FileEntry, GitChange, GitChangeKind, GitCommit, GitStatus, UpdateInfo, VersionNotes, Prefs, ReplaceOutcome, ReplaceSkip, SearchOptions, SearchResults, Session, Settings, SiteConfig, SplitKind, TagCount, TagHit, TodoHit, VaultChanges};
 mod ctx;
+
+/// The changes of a file in their tab: its title, and them (None while read).
+pub type DiffShown = (String, Option<Result<String, String>>);
 
 /// Where to put the cursor in a page being opened.
 #[derive(Debug, Clone, PartialEq)]
@@ -65,6 +69,20 @@ impl Tab {
             dirty: RwSignal::new(dirty),
             history: StoredValue::new(Default::default()),
         }
+    }
+
+    /// The tab of the special screen `special`, named `name`.
+    pub fn special(special: Special, name: String) -> Self {
+        Self::new(&FileEntry { path: special.path(), name, ..Default::default() }, String::new(), false)
+    }
+
+    /// Its special screen, when it is not a page.
+    pub fn special_screen(&self) -> Option<Special> {
+        Special::of(&self.path)
+    }
+
+    pub fn is_special(&self) -> bool {
+        self.special_screen().is_some()
     }
 }
 
@@ -178,7 +196,6 @@ pub struct Workspace {
 #[derive(Clone, Copy)]
 pub struct Ui {
     pub show_projects: RwSignal<bool>,
-    pub show_settings: RwSignal<bool>,
     /// The SSH passphrase is asked, to run this again; `true` when the last one was refused.
     pub git_passphrase: RwSignal<Option<(GitOp, bool)>>,
     /// The app holds a passphrase: a refusal now means it is not the right one.
@@ -190,35 +207,22 @@ pub struct Ui {
     /// The window of the first run (format of the pages, shortcuts).
     pub show_welcome: RwSignal<bool>,
     pub show_quick_open: RwSignal<bool>,
-    pub show_commit: RwSignal<bool>,
-    /// The graph of the pages (graph extension).
-    pub show_graph: RwSignal<bool>,
-    /// The agenda of the week (org-mode's `C-c a a`).
-    pub show_agenda: RwSignal<bool>,
     /// The terminal under the editor (terminal extension), shown.
     pub terminal: RwSignal<bool>,
     /// Zen mode: only the page, full screen.
     pub zen: RwSignal<bool>,
     /// The history window of this page (git extension).
     pub git_history: RwSignal<Option<FileEntry>>,
-    /// The page comparing a branch with this one, and merging it in.
-    pub show_branches: RwSignal<bool>,
     /// The diffs shown side by side, not unified.
     pub diff_split: RwSignal<bool>,
     /// The window adding a remote to the project's repository.
     pub show_git_remote: RwSignal<bool>,
     /// The window naming a new branch.
     pub show_git_branch: RwSignal<bool>,
-    /// The window cloning a repository as a new project.
-    pub show_clone: RwSignal<bool>,
-    /// The window asking the name and email git signs the commits with.
-    pub show_git_identity: RwSignal<bool>,
     /// The new version offered, in its window.
     pub update: RwSignal<Option<UpdateInfo>>,
     /// The new version found, even skipped or closed: told on the empty editor.
     pub new_version: RwSignal<Option<UpdateInfo>>,
-    /// The cheat sheet of the shortcuts (F1).
-    pub show_shortcuts: RwSignal<bool>,
     /// Asked to rename the active page (its title's field opens): counts the times.
     pub rename_request: RwSignal<u32>,
     /// The page just made (`Sans titre`) whose title's field opens, to name it.
@@ -226,6 +230,8 @@ pub struct Ui {
     /// The video played in the app: the address of the site's player, and the
     /// link to it (to open it in the browser).
     pub video: RwSignal<Option<(String, String)>>,
+    /// The changes of a file shown in their tab: its title, and them (None while read).
+    pub diff: RwSignal<Option<DiffShown>>,
     pub search: ProjectSearch,
     /// Open pages changed on disk while they have unsaved changes: which version
     /// to keep is asked for each, one after the other.
@@ -266,7 +272,13 @@ pub struct AppCtx {
 }
 
 impl Workspace {
+    /// The page of the active tab: none when that tab is a special screen (the settings…).
     pub fn active_tab_data(&self) -> Option<Tab> {
+        self.active_tab_any().filter(|t| !t.is_special())
+    }
+
+    /// The active tab, a page or a special screen.
+    pub fn active_tab_any(&self) -> Option<Tab> {
         let idx = self.active_tab.get()?;
         self.tabs.with(|tabs| tabs.get(idx).cloned())
     }
@@ -285,7 +297,7 @@ impl Workspace {
         if self.split.get_untracked().is_none() || self.focus_second.get_untracked() == second {
             return;
         }
-        let current = self.active_tab_data().map(|t| t.path);
+        let current = self.active_tab_any().map(|t| t.path);
         let idx = self.other_path.get_untracked().and_then(|p| self.tab_index(&p));
         if idx.is_some() {
             self.active_tab.set(idx);
@@ -297,7 +309,7 @@ impl Workspace {
     /// Path of the page shown in a pane (`second`: right / bottom one).
     pub fn pane_path(&self, second: bool) -> Option<String> {
         if self.focus_second.get() == second {
-            self.active_tab_data().map(|t| t.path)
+            self.active_tab_any().map(|t| t.path)
         } else {
             self.other_path.get()
         }

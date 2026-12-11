@@ -56,6 +56,10 @@ et entre lesquels on bascule par le menu des projets.
 - Un projet dont le dossier n'existe plus (disque débranché, dossier déplacé) est
   écarté du menu, mais gardé dans la liste : il revient avec son dossier.
 - Changer de projet avec des onglets non sauvegardés demande confirmation.
+- « Ouvrir un fichier » (Ctrl+O en Classique, Ctrl+X Ctrl+V en Emacs, ou dans
+  l'ouverture rapide) choisit un fichier : une page du projet s'ouvre dans son onglet,
+  un autre fichier est édité seul, comme donné en ligne de commande. Dans le terminal,
+  son chemin se tape en bas.
 - Sans projet ouvert, l'écran d'accueil propose d'en ouvrir ou d'en créer un et liste les
   projets récents.
 
@@ -385,10 +389,10 @@ avec ses sous-titres, comme =M-S-<right>= / =M-S-<left>= dans Emacs
 - Pendant la recherche, les tableaux sont affichés en texte.
 
 *** Dans tout le projet
-« Rechercher dans le projet » (Ctrl+Maj+F, =C-x p g= en Emacs) ouvre une fenêtre en
-haut du volet, au niveau du titre de la page. Les résultats arrivent pendant la
-frappe, groupés par page, avec la ligne autour de chaque occurrence ; ↑ / ↓ en
-choisissent un, Entrée ou un clic ouvre la page dessus. Les pages non enregistrées
+« Rechercher dans le projet » (Ctrl+Maj+F, =C-x p g= en Emacs) s'ouvre dans un onglet.
+Les résultats arrivent pendant la frappe, groupés par page, avec la ligne autour de
+chaque occurrence ; ↑ / ↓ en choisissent un, Entrée ou un clic ouvre la page dessus,
+la recherche restant dans son onglet. Les pages non enregistrées
 sont cherchées dans leur texte en cours. Options : respecter la casse et les
 accents (Aa), mots entiers (ab), expression régulière (.*).
 
@@ -396,7 +400,7 @@ accents (Aa), mots entiers (ab), expression régulière (.*).
 chaque occurrence montre l'ancien et le nouveau texte, et des cases permettent de
 laisser de côté une page ou une occurrence. Après confirmation, les pages non
 enregistrées sont enregistrées puis le remplacement est fait. « Annuler », dans la
-barre d'état ou la fenêtre, remet les pages du dernier remplacement comme avant
+barre d'état ou la recherche, remet les pages du dernier remplacement comme avant
 (sauf celles modifiées depuis).
 
 [[file:images/find.png]]
@@ -528,7 +532,7 @@ défilement.
 
 Au clavier, la commande « Aperçu du lien sous le curseur » (Ctrl+K puis =>aperçu=,
 sans raccourci par défaut) montre la bulle du lien où se trouve le curseur ; la
-relancer la ferme. Dans le terminal, l'aperçu s'ouvre par-dessus la page, Échap le ferme.
+relancer la ferme. Dans le terminal, l'aperçu s'ouvre dans un onglet, Échap le ferme.
 
 ** Dates
 « Insérer une date » (Ctrl+; en Classique, Ctrl+C . en Emacs) demande un jour,
@@ -569,7 +573,7 @@ son premier renvoi. L'export les numérote et les regroupe en fin de page.
 - Cliquer un tag (ou le suivre) liste les pages et les titres qu'il tague, dans le
   cadre des tags : le cadre clignote, sa recherche contient le tag, sélectionné. La
   page du même nom vient en tête. Sans le cadre des tags, le clic ouvre cette page.
-  Dans le terminal, la liste s'ouvre par-dessus la page.
+  Dans le terminal, la liste s'ouvre dans un onglet.
 - Un tag et la page du même nom sont deux choses : la page peut décrire le tag. Une
   nouvelle page qui porte le nom d'un tag propose le modèle =Tag= (celui du projet,
   dans le dossier des modèles, sinon celui suggéré) : son titre, et sous « Pages
@@ -1006,6 +1010,7 @@ connaissait pas.
 | Ouverture rapide            | Ctrl+K           | Ctrl+X B, Alt+X           |
 | Aide-mémoire des raccourcis | F1               | F1, Ctrl+H B              |
 | Changer de projet           | Ctrl+Alt+P       | Ctrl+X P P, Ctrl+Alt+P    |
+| Ouvrir un fichier           | Ctrl+O           | Ctrl+X Ctrl+V             |
 | Rechercher dans le projet   | Ctrl+Maj+F       | Ctrl+X P G, Ctrl+Maj+F    |
 | Remplacer dans le projet    | Ctrl+Maj+H       | Ctrl+X P R, Ctrl+Maj+H    |
 | Ajouter un tag à la page    | Ctrl+Maj+T       | Ctrl+C Ctrl+Q             |
@@ -1016,7 +1021,7 @@ connaissait pas.
 | Séparer haut / bas          | Ctrl+Alt+H       | Ctrl+X 2                  |
 | Fermer le volet             | Ctrl+Alt+W       | Ctrl+X 0                  |
 | Garder seulement ce volet   | Ctrl+Alt+O       | Ctrl+X 1                  |
-| Autre volet                 | Ctrl+O           | Ctrl+X O, Ctrl+O          |
+| Autre volet                 | F6               | Ctrl+X O, Ctrl+O          |
 | Zone suivante / précédente  | F6 / Maj+F6      | F6 / Maj+F6               |
 | Quitter                     | Ctrl+Q           | Ctrl+X Ctrl+C             |
 | Exporter la page en PDF     | Ctrl+P           | Ctrl+C Ctrl+E L P         |
@@ -1173,7 +1178,8 @@ avoir des défauts. Commitez ou poussez votre travail avant de fusionner.
 « Comparer / fusionner… », en bas de la liste des branches (ou son raccourci, Emacs
 =C-x g m m=), ouvre une page : choisissez une branche, ou « Branche distante (@{u}) »,
 celle de la branche courante. Les fichiers qui diffèrent entre elle et la branche
-courante sont listés ; un clic sur l'un montre ce qui diffère. *Fusionner* apporte ses
+courante sont listés ; un clic sur l'un montre ce qui diffère dans un onglet à côté,
+l'éditeur divisé s'il le faut (de même pour les fichiers d'un commit). *Fusionner* apporte ses
 commits ici (=git merge=). Quand les deux branches ont modifié les mêmes lignes, la
 fusion s'arrête et la première page en conflit s'ouvre avec sa barre (voir plus haut) ;
 une fois tous les conflits résolus, Commit termine la fusion. « Annuler la fusion »,
@@ -1416,10 +1422,17 @@ Les thèmes intégrés, un bon point de départ, sont dans les sources, dans
 =public/css/themes/= ; *Dupliquer* les copie aussi.
 
 * Préférences
-Les préférences (Ctrl+,) s'ouvrent dans la zone principale, par-dessus les pages,
-qui restent telles quelles. « Appliquer » enregistre les changements sans fermer
-(un point signale qu'il y en a), « Sauvegarder » enregistre et ferme, « Annuler » ou
-Échap ferme sans enregistrer, comme le fait l'ouverture d'une page.
+Les préférences (Ctrl+,) s'ouvrent dans un onglet, à côté des pages : les raccourcis
+des onglets passent de l'un à l'autre, et l'écran peut aller dans l'un ou l'autre
+volet d'une division. De même pour les autres écrans : agenda, graphe, commit,
+branches, historique d'une page, clonage, identité git, nouvelle version, aide-mémoire
+des raccourcis, vidéo, recherche dans le projet, modifications d'un fichier ; dans le
+terminal l'agenda, l'historique, le commit, les branches, les raccourcis,
+=settings.yaml=, la corbeille, la liste d'un tag, les liens d'une page et l'aperçu
+d'un lien. Les écrans qui gardent ce qu'on y tape (préférences, commit, recherche…)
+le conservent pendant qu'un autre onglet est affiché. « Appliquer » enregistre les changements
+sans fermer (un point signale qu'il y en a), « Sauvegarder » enregistre et ferme
+l'onglet, « Annuler » ou Échap le ferme sans enregistrer.
 
 [[file:images/settings-editing.png]]
 

@@ -170,29 +170,42 @@ impl App {
         match Project::open(path, self.prefs.tags(), self.prefs.formats(), &self.prefs.journal_folder, &self.prefs.templates_folder) {
             Ok(project) => {
                 super::prune_trash(&project, &self.prefs);
-                self.project = project;
-                self.folders_changed();
-                self.watch_disk();
-                self.disk_conflicts.clear();
-                self.tabs.clear();
-                self.back.clear();
-                self.forward.clear();
-                self.hits = None;
-                self.filter.clear();
-                self.list.select_first();
-                self.moved();
+                self.take_project(project);
                 self.status = format!("project {}", crate::project::files::page_name(path));
             }
             Err(e) => self.status = e.to_string(),
         }
     }
 
-    /// `settings.yaml` in the editor; what is saved counts at the next start.
+    /// `project` in the place of the open one: its pages listed, no tab open.
+    pub(super) fn take_project(&mut self, project: Project) {
+        self.project = project;
+        self.folders_changed();
+        self.watch_disk();
+        self.disk_conflicts.clear();
+        self.tabs.clear();
+        self.screens.clear();
+        self.back.clear();
+        self.forward.clear();
+        self.hits = None;
+        self.filter.clear();
+        self.list.select_first();
+        self.moved();
+    }
+
+    /// The path of `settings.yaml`.
+    pub(super) fn settings_path(&self) -> Option<String> {
+        self.config_dir.as_ref().map(|d| crate::slash(crate::config_files::path(d, &crate::config_files::File::Settings)))
+    }
+
+    /// `settings.yaml` in the editor, in its tab; what is saved counts at the next start.
     pub(super) fn open_settings(&mut self) {
-        let Some(path) = self.config_dir.as_ref().map(|d| crate::config_files::path(d, &crate::config_files::File::Settings)) else { return };
+        let Some(path) = self.settings_path() else { return };
         if !self.close() { return; }
+        if matches!(self.mode, Mode::Popup(_)) { self.mode = Mode::Normal; }
+        self.screen_tab(super::screens::Screen::Settings);
         let text = std::fs::read_to_string(&path).unwrap_or_default();
-        let mut e = Editor::new(crate::slash(&path), &text, false);
+        let mut e = Editor::new(path, &text, false);
         e.prefs = super::editor::EditPrefs::from(&self.prefs);
         self.editor = Some(e);
         self.status = "settings.yaml: saved, it counts at the next start".into();
@@ -201,29 +214,32 @@ impl App {
     /// The next (previous) page opened in the editor.
     pub(super) fn next_tab(&mut self, forward: bool) {
         if self.tabs.is_empty() { return; }
-        let here = self.editor.as_ref().and_then(|e| self.tabs.iter().position(|t| *t == e.path));
+        let here = self.tab_here().and_then(|h| self.tabs.iter().position(|t| *t == h));
         let n = self.tabs.len();
         let i = match here { Some(i) if forward => (i + 1) % n, Some(i) => (i + n - 1) % n, None => n - 1 };
         let path = self.tabs[i].clone();
-        self.edit(&path);
+        self.go_tab(&path);
     }
 
     /// A click on the bar of the pages opened at column `x`: that page edited.
     pub(super) fn click_tab(&mut self, x: u16) {
         // As `Tabs` draws them: a space, the name, a space, the divider
         let mut end = self.tab_bar.x;
-        let names: Vec<String> = self.tabs.iter().map(|t| crate::project::files::page_name(t)).collect();
+        let names: Vec<String> = self.tabs.iter().map(|t| super::screens::tab_name(t)).collect();
         let Some(i) = names.iter().position(|n| { end += ratatui::text::Line::from(n.as_str()).width() as u16 + 3; x < end }) else { return };
         let path = self.tabs[i].clone();
-        self.edit(&path);
+        self.go_tab(&path);
     }
 
     /// The page edited closed (saved), the one opened before it in its place.
     pub(super) fn close_tab(&mut self) {
-        let Some(path) = self.editor.as_ref().map(|e| e.path.clone()) else { return };
-        if !self.close() { return; }
-        self.tabs.retain(|t| *t != path);
-        if let Some(last) = self.tabs.last().cloned() { self.edit(&last); }
+        let Some(path) = self.tab_here() else { return };
+        match orgamnesia_core::special::Special::of(&path) {
+            Some(s) if self.screen_shown() == Some(s) => self.close_screen(s),
+            Some(s) => { if !self.close() { return; } self.close_screen(s) }
+            None => { if !self.close() { return; } self.tabs.retain(|t| *t != path) }
+        }
+        self.after_tab_closed();
     }
 
     /// From the editor to the pages, and back.

@@ -48,11 +48,16 @@ fn ensure_folder(path: &str) -> Cmd<()> {
     Ok(std::fs::create_dir_all(p)?)
 }
 
-/// File picker (for the SSH key), opening in `start` when it exists.
+/// File picker (for the SSH key; with `pages`, only the `.org` and `.md`
+/// files), opening in `start` when it exists.
 #[tauri::command]
-pub async fn pick_file(app: AppHandle, start: Option<String>) -> Cmd<Option<String>> {
+pub async fn pick_file(app: AppHandle, start: Option<String>, pages: Option<bool>) -> Cmd<Option<String>> {
     use tauri_plugin_dialog::DialogExt;
     let mut picker = app.dialog().file();
+    if pages == Some(true) {
+        let exts: Vec<&str> = orgamnesia_core::Format::ALL.iter().map(|f| f.ext()).collect();
+        picker = picker.add_filter("Pages", &exts);
+    }
     if let Some(dir) = start.map(|d| crate::expand_home(&d)).filter(|d| std::path::Path::new(d).is_dir()) {
         picker = picker.set_directory(dir);
     }

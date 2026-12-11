@@ -7,7 +7,7 @@ mod shortcuts;
 mod tabs;
 mod theme_editor;
 
-use leptos::{ev, html, prelude::*};
+use leptos::{html, prelude::*};
 use wasm_bindgen_futures::spawn_local;
 
 use crate::{
@@ -101,13 +101,9 @@ pub fn SettingsPage() -> impl IntoView {
     let kb = KbDraft::new(ctx);
     let conflicts = kb.conflicts;
 
-    let esc_handle = window_event_listener(ev::keydown, move |e| {
-        if e.key() == "Escape" { ctx.ui.show_settings.set(false); }
-    });
-    on_cleanup(move || esc_handle.remove());
 
     let page_ref = NodeRef::<html::Div>::new();
-    super::panel::opened(ctx, page_ref, move || ctx.ui.show_settings.set(false));
+    super::panel::opened(page_ref);
 
     // What was last loaded/applied; the page differs from it when there is
     // something to apply. `None` until the saved settings have been read.
@@ -145,7 +141,7 @@ pub fn SettingsPage() -> impl IntoView {
                     }
                     baseline.set(Some(applied));
                     ctx.ui.status.set(Some(t("settings_saved", Lang::from_code(&prefs.lang)).to_string()));
-                    if close { ctx.ui.show_settings.set(false); }
+                    if close { crate::actions::close_special(ctx, crate::state::Special::Settings); }
                 }
                 Err(e) => ctx.error("error", &e),
             }
@@ -176,7 +172,7 @@ pub fn SettingsPage() -> impl IntoView {
             File::Settings
         };
         let open = move || {
-            ctx.ui.show_settings.set(false);
+            crate::actions::close_special(ctx, crate::state::Special::Settings);
             preferences::open(ctx, file.clone(), None);
         };
         if has_changes() {
@@ -194,13 +190,14 @@ pub fn SettingsPage() -> impl IntoView {
     };
 
     view! {
-        <div node_ref=page_ref class="main-panel" tabindex="-1">
+        <div node_ref=page_ref class="main-panel" tabindex="-1"
+            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { crate::actions::close_special(ctx, crate::state::Special::Settings); }>
             <div class="modal-header">
                 <h2>{move || t("settings", lang())}</h2>
                 <button
                     class="btn-close"
                     aria-label=move || t("close", lang())
-                    on:click=move |_| ctx.ui.show_settings.set(false)
+                    on:click=move |_| crate::actions::close_special(ctx, crate::state::Special::Settings)
                 >"×"</button>
             </div>
 
@@ -248,7 +245,7 @@ pub fn SettingsPage() -> impl IntoView {
                 })}
                 <button
                     class="btn-secondary"
-                    on:click=move |_| ctx.ui.show_settings.set(false)
+                    on:click=move |_| crate::actions::close_special(ctx, crate::state::Special::Settings)
                 >{move || t("cancel", lang())}</button>
                 <button
                     class=move || if has_changes() { "btn-secondary pending" } else { "btn-secondary" }

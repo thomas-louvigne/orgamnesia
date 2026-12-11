@@ -90,7 +90,7 @@ fn track_session(ctx: AppCtx, owner: &Owner) {
         let session = ctx.project.vault_path.get().map(|project| Session {
             project,
             tabs: work.tabs.with(|tabs| tabs.iter().map(|t| t.path.clone()).collect()),
-            active: work.active_tab_data().map(|t| t.path),
+            active: work.active_tab_any().map(|t| t.path),
             split: work.split.get(),
             other: work.other_path.get(),
             focus_second: work.focus_second.get(),

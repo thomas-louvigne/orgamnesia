@@ -35,6 +35,7 @@ pub async fn offer(ctx: AppCtx) {
     ctx.ui.new_version.set(Some(info.clone()));
     if ctx.pref_untracked(|p| p.skipped_update == info.version) { return; }
     ctx.ui.update.set(Some(info));
+    crate::actions::open_special(ctx, crate::state::Special::Update);
 }
 
 /// Look for a new version now (from the settings), saying what was found.
@@ -46,6 +47,7 @@ pub fn check_now(ctx: AppCtx) {
                 ctx.ui.status.set(None);
                 ctx.ui.new_version.set(Some(info.clone()));
                 ctx.ui.update.set(Some(info));
+                crate::actions::open_special(ctx, crate::state::Special::Update);
             }
             Ok(None) => ctx.notify_t("update_none", env!("CARGO_PKG_VERSION")),
             Err(e) => ctx.error("update_error", &e),

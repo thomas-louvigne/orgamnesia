@@ -18,7 +18,10 @@ pub enum AppAction {
     /// Git: a branch compared with this one and merged in (the window's page of
     /// the branches), a merge stopped on conflicts given up.
     GitMerge, GitMergeAbort,
-    ExportPdf, ExportHtml, Graph, SwitchProject, Journal,
+    ExportPdf, ExportHtml, Graph, SwitchProject,
+    /// A file picked and opened: a page of the project in its tab, another one edited alone.
+    OpenFile,
+    Journal,
     /// Open a page of the project picked at random (not the one shown).
     RandomPage,
     /// Only the page, full screen: no columns, tabs nor bars.
@@ -156,6 +159,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::ExportHtml, id: "export_html", label_key: "shortcut_export_html" },
     ActionDef { action: AppAction::Graph, id: "graph", label_key: "shortcut_graph" },
     ActionDef { action: AppAction::SwitchProject, id: "switch_project", label_key: "shortcut_switch_project" },
+    ActionDef { action: AppAction::OpenFile, id: "open_file", label_key: "shortcut_open_file" },
     ActionDef { action: AppAction::Journal, id: "journal", label_key: "shortcut_journal" },
     ActionDef { action: AppAction::RandomPage, id: "random_page", label_key: "shortcut_random_page" },
     ActionDef { action: AppAction::Capture, id: "capture", label_key: "shortcut_capture" },

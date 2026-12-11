@@ -1,10 +1,11 @@
 //! A diff of the git extension shown: unified (its lines coloured by what they
-//! are) or side by side (`orgamnesia_core::diff`), as the switch of its page says.
+//! are) or side by side (`orgamnesia_core::diff`), as the switch of its page says;
+//! a file's changes in their own tab, beside the list they come from.
 
 use leptos::prelude::*;
 use orgamnesia_core::diff::{side_by_side, RowKind};
 
-use crate::{i18n::t, state::AppCtx};
+use crate::{i18n::t, state::{AppCtx, Special}};
 
 /// Git's lines before the first change of a file, left out.
 const HEADERS: &[&str] = &["diff --git", "index ", "--- ", "+++ ", "new file mode", "deleted file mode", "similarity index", "rename from", "rename to"];
@@ -73,6 +74,46 @@ pub fn DiffSwitch() -> impl IntoView {
         <div class="history-switch" role="group" aria-label=move || t("git_diff_layout", lang())>
             {button(false, "git_diff_unified")}
             {button(true, "git_diff_split")}
+        </div>
+    }
+}
+
+/// Show the changes of `title`, read by `read`, in their tab beside the screen
+/// they come from.
+pub fn open(ctx: AppCtx, title: String, read: impl std::future::Future<Output = Result<String, String>> + 'static) {
+    ctx.ui.diff.set(Some((title.clone(), None)));
+    crate::actions::open_special_beside(ctx, Special::Diff);
+    wasm_bindgen_futures::spawn_local(async move {
+        let got = read.await;
+        // Only if they are still the ones asked for
+        ctx.ui.diff.update(|d| if let Some((shown, text)) = d && *shown == title { *text = Some(got); });
+    });
+}
+
+/// The tab of the changes of a file.
+#[component]
+pub fn DiffPage() -> impl IntoView {
+    let ctx = expect_context::<AppCtx>();
+    let lang = move || ctx.lang.get();
+    let close = move || {
+        crate::actions::close_special(ctx, Special::Diff);
+        ctx.ui.diff.set(None);
+    };
+    let title = move || ctx.ui.diff.with(|d| d.as_ref().map(|(t, _)| t.clone()).unwrap_or_default());
+    view! {
+        <div class="main-panel" tabindex="-1" role="region" aria-label=title
+            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { close(); }>
+            <div class="modal-header">
+                <h2>{title}</h2>
+                <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>
+            </div>
+            <div class="modal-body">
+                {move || match ctx.ui.diff.with(|d| d.as_ref().map(|(_, text)| text.clone())).flatten() {
+                    None => view! { <p class="setting-hint">{t("git_reading", lang())}</p> }.into_any(),
+                    Some(Err(e)) => view! { <p class="setting-hint">{e}</p> }.into_any(),
+                    Some(Ok(text)) => view! { <DiffSwitch />{shown(ctx, &text)} }.into_any(),
+                }}
+            </div>
         </div>
     }
 }

@@ -1,7 +1,7 @@
 //! The window offering a new version of the app: what changed in each version
 //! since the running one, then install it, later, or skip it.
 
-use leptos::{ev, prelude::*};
+use leptos::prelude::*;
 use orgamnesia_core::Package;
 use wasm_bindgen_futures::spawn_local;
 
@@ -23,9 +23,12 @@ pub fn UpdateModal(info: UpdateInfo) -> impl IntoView {
     let lang = move || ctx.lang.get();
     // Downloading and installing: the window stays, its buttons off
     let busy = RwSignal::new(false);
-    let close = move || if !busy.get_untracked() { ctx.ui.update.set(None); };
-    let esc = window_event_listener(ev::keydown, move |e| if e.key() == "Escape" { close(); });
-    on_cleanup(move || esc.remove());
+    let close = move || if !busy.get_untracked() {
+        actions::close_special(ctx, crate::state::Special::Update);
+        ctx.ui.update.set(None);
+    };
+    let root = NodeRef::<leptos::html::Div>::new();
+    super::panel::opened(root);
 
     let version = info.version.clone();
     let skip = move || {
@@ -68,9 +71,8 @@ pub fn UpdateModal(info: UpdateInfo) -> impl IntoView {
     let changes = info.changes.clone();
     let current = info.current.clone();
     view! {
-        <div class="modal-overlay" on:click=move |_| close()>
-            <div class="modal update-modal" role="dialog" aria-label=move || t("update_title", lang())
-                on:click=|e| e.stop_propagation()>
+            <div node_ref=root class="main-panel update-modal" tabindex="-1" role="region" aria-label=move || t("update_title", lang())
+                on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { close(); }>
                 <div class="modal-header">
                     <h2>{move || format!("{} {title}", t("update_title", lang()))}</h2>
                     <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>
@@ -119,6 +121,5 @@ pub fn UpdateModal(info: UpdateInfo) -> impl IntoView {
                     </button>
                 </div>
             </div>
-        </div>
     }
 }

@@ -234,6 +234,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("git_no_merge", Lang::Fr) => "Aucune fusion en cours",
         ("git_diff_layout", Lang::En) => "Layout of the changes",
         ("git_diff_layout", Lang::Fr) => "Présentation des modifications",
+        ("git_diff_title", Lang::En) => "Changes",
+        ("git_diff_title", Lang::Fr) => "Modifications",
         ("git_diff_unified", Lang::En) => "Unified",
         ("git_diff_unified", Lang::Fr) => "Unifié",
         ("git_diff_split", Lang::En) => "Side by side (beta)",

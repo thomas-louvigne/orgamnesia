@@ -115,6 +115,7 @@ fn error_text(err: &BackendError, lang: Lang) -> String {
         "vault_not_found" => "err_vault_not_found",
         "not_a_folder" => "err_not_a_folder",
         "not_a_page" => "err_not_a_page",
+        "not_a_page_file" => "err_not_a_page_file",
         "page_exists" => "err_page_exists",
         "changed_on_disk" => "err_changed_on_disk",
         "invalid_name" => "err_invalid_name",
@@ -411,6 +412,11 @@ pub async fn install_update() -> Result<(), String> {
 /// A file picker opening in `start`.
 pub async fn pick_file(start: Option<&str>) -> Result<Option<String>, String> {
     call("pick_file", serde_json::json!({ "start": start })).await
+}
+
+/// A file picker of the pages (`.org`, `.md`) opening in `start`.
+pub async fn pick_page(start: Option<&str>) -> Result<Option<String>, String> {
+    call("pick_file", serde_json::json!({ "start": start, "pages": true })).await
 }
 
 /// A file picker for images.

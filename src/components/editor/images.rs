@@ -372,11 +372,13 @@ impl Images {
         let ctx = self.pane.ctx;
         if images::is_video_file(&url) {
             ctx.ui.video.set(Some((image_url(&image_src(&self.page.get_value(), &url)), url)));
+            crate::actions::open_special(ctx, crate::state::Special::Video);
             return true;
         }
         if ctx.pref_untracked(|p| p.embed_videos) && let Some(video) = images::video(&url) {
             let parent = web_sys::window().and_then(|w| w.location().hostname().ok()).unwrap_or_else(|| "localhost".into());
             ctx.ui.video.set(Some((video.embed_url(&parent), url)));
+            crate::actions::open_special(ctx, crate::state::Special::Video);
             return true;
         }
         spawn_local(async move {

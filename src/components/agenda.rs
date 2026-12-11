@@ -112,9 +112,9 @@ fn when_label(h: &AgendaHit, lang: Lang) -> String {
 pub fn AgendaPage() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.show_agenda.set(false);
+    let close = move || crate::actions::close_special(ctx, crate::state::Special::Agenda);
     let root = NodeRef::<leptos::html::Div>::new();
-    panel::opened(ctx, root, close);
+    panel::opened(root);
 
     let today = actions::today();
     let from = RwSignal::new(agenda::week_start(today));

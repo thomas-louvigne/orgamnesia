@@ -5,7 +5,7 @@ use orgamnesia_core::{agenda::{self, When}, edit::Stamp, AgendaHit, Format};
 
 use ratatui::{style::{Color, Modifier, Style}, widgets::calendar::CalendarEventStore};
 
-use super::{commands::Then, frames::{Popup, Target}, App, Mode};
+use super::{commands::Then, frames::{Popup, Target}, App};
 
 /// A day as the calendar widget takes it.
 fn date(day: i64) -> time::Date {
@@ -71,7 +71,7 @@ impl App {
         p.agenda = Some((from, rows));
         p.calendar = Some(calendar(from, today, &journal));
         p.table = true;
-        self.mode = Mode::Popup(p);
+        self.show_screen(super::screens::Screen::Agenda(from), p);
     }
 
     /// A key on the agenda: `t` the next TODO state, `s`/`d` its dates, `f`/`b`

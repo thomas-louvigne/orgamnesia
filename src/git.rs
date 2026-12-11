@@ -232,13 +232,11 @@ pub fn open_commit(ctx: AppCtx) {
     spawn_local(async move {
         let known = invoke::git_identity().await.is_ok_and(|(name, email)| !name.is_empty() && !email.is_empty());
         if !known {
-            ctx.close_panels();
-            ctx.ui.show_git_identity.set(true);
+            crate::actions::open_special(ctx, crate::state::Special::Identity);
             return;
         }
         if actions::save_dirty_tabs(ctx).await {
-            ctx.close_panels();
-            ctx.ui.show_commit.set(true);
+            crate::actions::open_special(ctx, crate::state::Special::Commit);
         }
     });
 }
@@ -257,7 +255,7 @@ pub fn commit(ctx: AppCtx, message: String, files: Option<Vec<String>>, and_push
             }
             Err(e) => {
                 report(ctx, "git_commit_error", &e);
-                if hint(&e) == Some("git_hint_identity") { ctx.ui.show_git_identity.set(true); }
+                if hint(&e) == Some("git_hint_identity") { crate::actions::open_special(ctx, crate::state::Special::Identity); }
             }
         }
     });
@@ -409,8 +407,8 @@ pub fn open_conflict(ctx: AppCtx, n: usize) {
 /// Open the history of `file`.
 pub fn open_history(ctx: AppCtx, file: FileEntry) {
     if git_ready(ctx) {
-        ctx.close_panels();
         ctx.ui.git_history.set(Some(file));
+        actions::open_special(ctx, crate::state::Special::History);
     }
 }
 

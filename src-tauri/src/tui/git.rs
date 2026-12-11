@@ -63,7 +63,11 @@ impl App {
     /// The commits of the page in view: Enter shows what one changed, `r` puts
     /// that version back in the editor (undo takes it back).
     pub(super) fn history(&mut self) {
-        let Some(path) = self.current_path() else { return };
+        if let Some(path) = self.current_path() { self.history_of(path); }
+    }
+
+    /// The commits of the page `path`, in the tab of the history.
+    pub(super) fn history_of(&mut self, path: String) {
         let title = format!("History: {}", crate::project::files::page_name(&path));
         let commits = match crate::git::log(&self.project.path, &path) {
             Ok(commits) if commits.is_empty() => vec![],
@@ -77,7 +81,8 @@ impl App {
             let line = format!("{date}\t{}{}\t{}\t{}", short(&c.hash), if c.local { " ↑" } else { "" }, c.author, c.subject);
             (line, Target::Commit { hash: c.hash, file: c.path, page: path.clone() })
         }).collect();
-        self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Enter: its changes · r: put this version back · ↑ not pushed · Esc"), table: true, styles, ..Popup::pick(title, items) });
+        let p = Popup { keys: Some("↑↓ · Enter: its changes · r: put this version back · ↑ not pushed · Esc"), table: true, styles, ..Popup::pick(title, items) };
+        self.show_screen(super::screens::Screen::History(path), p);
     }
 
     /// The version of the page of `Target::Commit` put back in the editor, as an
@@ -111,7 +116,7 @@ impl App {
             let kind = match c.kind { K::Added => "added", K::Modified => "modified", K::Deleted => "deleted", K::Renamed => "renamed" };
             (format!("[x]\t{kind}\t{}", c.path), Target::Change { file: c.path, old: c.old_path })
         }).collect();
-        self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Space: tick · Enter: changes · c: commit · Esc"), table: true, ..Popup::pick("Commit".into(), items) });
+        self.show_screen(super::screens::Screen::Commit, Popup { keys: Some("↑↓ · Space: tick · Enter: changes · c: commit · Esc"), table: true, ..Popup::pick("Commit".into(), items) });
     }
 
     /// The line of the commit's files chosen ticked, or no longer.

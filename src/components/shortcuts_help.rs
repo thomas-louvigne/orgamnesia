@@ -1,6 +1,6 @@
 //! The cheat sheet (F1): the shortcuts of the active profile, by theme, with a search.
 
-use leptos::{ev, html, prelude::*};
+use leptos::{html, prelude::*};
 use orgamnesia_core::names::fold;
 
 use crate::{
@@ -64,17 +64,13 @@ fn filter(sections: Vec<(&'static str, Vec<Entry>)>, q: &str, lang: Lang) -> Vec
 pub fn ShortcutsHelp() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.show_shortcuts.set(false);
+    let close = move || crate::actions::close_special(ctx, crate::state::Special::Shortcuts);
 
     let query = RwSignal::new(String::new());
     let input_ref = NodeRef::<html::Input>::new();
     Effect::new(move |_| {
         if let Some(el) = input_ref.get() { let _ = el.focus(); }
     });
-    let esc_handle = window_event_listener(ev::keydown, move |e| {
-        if e.key() == "Escape" { close(); }
-    });
-    on_cleanup(move || esc_handle.remove());
 
     let shown = move || {
         let all = ctx.keybindings.with(|kb| ctx.prefs.with(|p| sections(kb, p)));
@@ -82,12 +78,11 @@ pub fn ShortcutsHelp() -> impl IntoView {
     };
 
     view! {
-        <div class="quick-open-overlay" on:click=move |_| close()>
             <div
-                class="quick-open-modal shortcuts-help"
-                role="dialog"
+                class="main-panel shortcuts-help"
+                role="region"
                 aria-label=move || t("shortcuts_help_title", lang())
-                on:click=|e: web_sys::MouseEvent| e.stop_propagation()
+                on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { close(); }
             >
                 <div class="shortcuts-help-header">
                     <h2>{move || t("shortcuts_help_title", lang())}</h2>
@@ -136,6 +131,5 @@ pub fn ShortcutsHelp() -> impl IntoView {
                     {move || t("shortcuts_help_edit", lang())}
                 </div>
             </div>
-        </div>
     }
 }

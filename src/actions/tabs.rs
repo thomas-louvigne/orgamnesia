@@ -1,6 +1,7 @@
 //! The tabs: opening a page or following a link in one, creating a page, closing them.
 
 use super::*;
+use crate::state::Special;
 
 /// Add `tab` and make it the active one; when its page got opened meanwhile
 /// (two quick clicks), only activate the existing tab.
@@ -15,8 +16,6 @@ fn push_tab(ctx: AppCtx, tab: Tab) {
 
 /// Open `file` in a tab (or activate its tab); with `goto`, also move the cursor there.
 pub fn open_file(ctx: AppCtx, file: FileEntry, goto: Option<Goto>) {
-    // Also for the page already shown: it is below them
-    ctx.close_panels();
     let go = move |path: String| {
         if let Some(g) = goto { ctx.work.goto.set(Some((path, g))); }
     };
@@ -281,6 +280,70 @@ pub fn close_tab(ctx: AppCtx, idx: usize) {
     if idx >= len { return; }
     ctx.work.tabs.update(|tabs| { tabs.remove(idx); });
     ctx.work.active_tab.update(|active| *active = active_after_close(*active, idx, len));
+}
+
+/// The key of the title of the special screen `special`, its tab's name (none
+/// for the terminal's own screens).
+fn special_title(special: Special) -> Option<&'static str> {
+    Some(match special {
+        Special::Settings => "settings",
+        Special::Agenda => "agenda_title",
+        Special::Graph => "graph_title",
+        Special::Commit => "git_commit_title",
+        Special::Branches => "git_branches_title",
+        Special::History => "git_history_title",
+        Special::Clone => "git_clone_title",
+        Special::Identity => "git_identity_title",
+        Special::Update => "update_title",
+        Special::Shortcuts => "shortcuts_help_title",
+        Special::Video => "video_player",
+        Special::Search => "shortcut_project_search",
+        Special::Diff => "git_diff_title",
+        Special::Trash | Special::Tag | Special::Links | Special::Preview => return None,
+    })
+}
+
+/// The tab of `special`: the existing one's index, else a new one added (not shown).
+fn special_tab(ctx: AppCtx, special: Special) -> usize {
+    if let Some(idx) = ctx.work.tab_index(&special.path()) { return idx; }
+    let name = special_title(special).map_or(special.id(), |k| t(k, ctx.lang.get_untracked())).to_string();
+    ctx.work.tabs.update(|tabs| tabs.push(Tab::special(special, name)));
+    ctx.work.tabs.with_untracked(|t| t.len()) - 1
+}
+
+/// Show the special screen `special` in a tab of the focused pane: its tab when
+/// open, else a new one.
+pub fn open_special(ctx: AppCtx, special: Special) {
+    let idx = special_tab(ctx, special);
+    ctx.work.active_tab.set(Some(idx));
+}
+
+/// Show the special screen `special` in the other pane, the editor split when
+/// it is not: the focused one stays as it is (a commit's list, its diff beside).
+pub fn open_special_beside(ctx: AppCtx, special: Special) {
+    let work = ctx.work;
+    if work.split.get_untracked().is_none() {
+        if work.active_tab_any().is_none() { return open_special(ctx, special); }
+        ctx.split_window(orgamnesia_core::SplitKind::Vertical);
+    }
+    special_tab(ctx, special);
+    work.other_path.set(Some(special.path()));
+}
+
+/// Close the special screen `special` when it is the focused tab, else show it.
+pub fn toggle_special(ctx: AppCtx, special: Special) {
+    if ctx.work.active_tab_any().is_some_and(|t| t.path == special.path()) { close_special(ctx, special) } else { open_special(ctx, special) }
+}
+
+/// Close the tab of the special screen `special`, if open.
+pub fn close_special(ctx: AppCtx, special: Special) {
+    close_tab_of(ctx, &special.path());
+}
+
+/// Whether the special screen `special` is shown in a pane (tracked).
+pub fn special_shown(ctx: AppCtx, special: Special) -> bool {
+    let path = Some(special.path());
+    ctx.work.pane_path(false) == path || (ctx.work.split.get().is_some() && ctx.work.pane_path(true) == path)
 }
 
 /// Close every tab.

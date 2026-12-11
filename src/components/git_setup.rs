@@ -2,7 +2,7 @@
 //! project's repository, making a branch. In the main area: who signs the commits,
 //! and cloning a repository as a new project.
 
-use leptos::{ev, prelude::*};
+use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::{
@@ -90,16 +90,14 @@ pub fn BranchForm() -> impl IntoView {
 pub fn IdentityPage() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.show_git_identity.set(false);
+    let close = move || crate::actions::close_special(ctx, crate::state::Special::Identity);
     let root = NodeRef::<leptos::html::Div>::new();
-    panel::opened(ctx, root, close);
+    panel::opened(root);
     let name = RwSignal::new(String::new());
     let email = RwSignal::new(String::new());
     let busy = RwSignal::new(false);
     let input_ref = NodeRef::<leptos::html::Input>::new();
     Effect::new(move |_| if let Some(el) = input_ref.get() { let _ = el.focus(); });
-    let esc = window_event_listener(ev::keydown, move |e| if e.key() == "Escape" { close(); });
-    on_cleanup(move || esc.remove());
     // What git knew already, if anything
     spawn_local(async move {
         if let Ok((n, e)) = invoke::git_identity().await {
@@ -115,7 +113,7 @@ pub fn IdentityPage() -> impl IntoView {
         spawn_local(async move {
             match invoke::git_set_identity(&name.get_untracked(), &email.get_untracked()).await {
                 Ok(()) => {
-                    ctx.ui.show_git_identity.set(false);
+                    crate::actions::close_special(ctx, crate::state::Special::Identity);
                     git::open_commit(ctx);
                 }
                 Err(e) => {
@@ -131,7 +129,8 @@ pub fn IdentityPage() -> impl IntoView {
     };
 
     view! {
-        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_identity_title", lang())>
+        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_identity_title", lang())
+            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { close(); }>
             <div class="modal-header">
                 <h2>{move || t("git_identity_title", lang())}</h2>
                 <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>
@@ -162,9 +161,9 @@ pub fn ClonePage() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
     let busy = RwSignal::new(false);
-    let close = move || if !busy.get_untracked() { ctx.ui.show_clone.set(false); };
+    let close = move || if !busy.get_untracked() { crate::actions::close_special(ctx, crate::state::Special::Clone); };
     let root = NodeRef::<leptos::html::Div>::new();
-    panel::opened(ctx, root, close);
+    panel::opened(root);
     let url = RwSignal::new(String::new());
     // Beside the open project, else in the home folder
     let parent = RwSignal::new(ctx.project.vault_path.get_untracked()
@@ -173,8 +172,6 @@ pub fn ClonePage() -> impl IntoView {
         .unwrap_or_else(|| "~".to_string()));
     let input_ref = NodeRef::<leptos::html::Input>::new();
     Effect::new(move |_| if let Some(el) = input_ref.get() { let _ = el.focus(); });
-    let esc = window_event_listener(ev::keydown, move |e| if e.key() == "Escape" { close(); });
-    on_cleanup(move || esc.remove());
 
     let can_clone = move || !busy.get() && url.with(|u| !u.trim().is_empty()) && parent.with(|p| !p.trim().is_empty());
     let do_clone = move || {
@@ -185,7 +182,7 @@ pub fn ClonePage() -> impl IntoView {
             match invoke::git_clone(&parent.get_untracked(), &url.get_untracked()).await {
                 Ok(path) => {
                     ctx.notify_t("git_cloned", &path);
-                    ctx.ui.show_clone.set(false);
+                    crate::actions::close_special(ctx, crate::state::Special::Clone);
                     actions::open_project(ctx, path).await;
                 }
                 Err(e) => {
@@ -197,7 +194,8 @@ pub fn ClonePage() -> impl IntoView {
     };
 
     view! {
-        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_clone_title", lang())>
+        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_clone_title", lang())
+            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { close(); }>
             <div class="modal-header">
                 <h2>{move || t("git_clone_title", lang())}</h2>
                 <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>

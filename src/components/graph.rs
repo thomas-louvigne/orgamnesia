@@ -109,9 +109,9 @@ fn count_frames(fps: RwSignal<u32>, frames: u32, since: f64) {
 pub fn GraphPage() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.show_graph.set(false);
+    let close = move || crate::actions::close_special(ctx, crate::state::Special::Graph);
     let root = NodeRef::<leptos::html::Div>::new();
-    panel::opened(ctx, root, close);
+    panel::opened(root);
 
     // Not a signal: drawn by hand, never compared
     let drawn = StoredValue::new(None::<Drawn>);
@@ -165,11 +165,13 @@ pub fn GraphPage() -> impl IntoView {
             }
             Err(e) => {
                 ctx.error("graph_error", &e);
-                let _ = ctx.ui.show_graph.try_set(false);
+                crate::actions::close_special(ctx, crate::state::Special::Graph);
             }
         }
     });
-    let current = Memo::new(move |_| ctx.work.active_tab_data().map(|t| t.path));
+    // The page shown beside the graph, in the other pane
+    let current = Memo::new(move |_| ctx.work.active_tab_data().map(|t| t.path)
+        .or_else(|| ctx.work.split.get().and(ctx.work.other_path.get()).filter(|p| !orgamnesia_core::special::is_special(p))));
 
     // The page under the pixel (x, y) of the canvas, the nearest to the camera
     let page_at = move |x: f64, y: f64| -> Option<usize> {
@@ -365,6 +367,7 @@ pub fn GraphPage() -> impl IntoView {
         if let Some(i) = page_at(e.offset_x() as f64, e.offset_y() as f64) { open(i); }
     };
     let on_key = move |e: ev::KeyboardEvent| {
+        if e.key() == "Escape" && ctx.ui.confirm.with_untracked(Option::is_none) { return close(); }
         // A button of the graph keeps its own Space and Enter
         if e.target().is_some_and(|t| t.dyn_ref::<web_sys::HtmlButtonElement>().is_some()) { return; }
         match e.key().as_str() {
@@ -382,16 +385,13 @@ pub fn GraphPage() -> impl IntoView {
         e.prevent_default();
     };
 
-    let esc = window_event_listener(ev::keydown, move |e| {
-        if e.key() == "Escape" && ctx.ui.confirm.with_untracked(Option::is_none) { close(); }
-    });
     // The names come back once the graph stops moving
     let up = window_event_listener(ev::mouseup, move |_| if down.with_value(Option::is_some) {
         down.set_value(None);
         redraw();
     });
     let resize = window_event_listener(ev::resize, move |_| redraw());
-    on_cleanup(move || { esc.remove(); up.remove(); resize.remove(); });
+    on_cleanup(move || { up.remove(); resize.remove(); });
 
     view! {
         <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("graph_title", lang()) on:keydown=on_key>

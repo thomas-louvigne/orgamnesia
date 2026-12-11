@@ -31,7 +31,7 @@ pub fn EmptyState() -> impl IntoView {
             {move || ctx.ui.new_version.get().map(|info| {
                 let version = info.version.clone();
                 view! {
-                    <button class="empty-update" on:click=move |_| ctx.ui.update.set(Some(info.clone()))>
+                    <button class="empty-update" on:click=move |_| { ctx.ui.update.set(Some(info.clone())); crate::actions::open_special(ctx, crate::state::Special::Update) }>
                         {t("update_banner", lang())} " " <strong>{version}</strong>
                     </button>
                 }
@@ -47,7 +47,7 @@ pub fn EmptyState() -> impl IntoView {
                                 {t("open_project", lang())}
                             </button>
                             {ctx.pref(|p| p.git_ext).then(|| view! {
-                                <button class="btn-secondary" on:click=move |_| { ctx.close_panels(); ctx.ui.show_clone.set(true) }>
+                                <button class="btn-secondary" on:click=move |_| { crate::actions::open_special(ctx, crate::state::Special::Clone) }>
                                     {t("git_clone_title", lang())}
                                 </button>
                             })}

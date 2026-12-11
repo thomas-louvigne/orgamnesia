@@ -97,6 +97,8 @@ pub(super) enum Then {
     MakeProject,
     ProjectFolder,
     MovePages(String),
+    /// The file at the path typed, opened (`open_file`).
+    OpenFile,
     /// The page at this path, changed on disk while edited: the text edited kept
     /// (`y`, saved) or the one on disk taken.
     DiskConflict(String),
@@ -274,6 +276,7 @@ impl App {
             Then::MergeAbort => if yes(&input) { self.merge_abort() },
             Then::MakeProject => if yes(&input) { self.ask_project_folder() },
             Then::ProjectFolder if !input.is_empty() => self.ask_move_pages(input),
+            Then::OpenFile if !input.is_empty() => self.open_file(&input),
             Then::MovePages(folder) => self.make_project(&folder, yes(&input)),
             Then::Project(paths) => match input.parse::<usize>().ok().and_then(|n| paths.get(n.wrapping_sub(1))) {
                 Some(path) => self.switch_project(&path.clone()),
@@ -351,6 +354,7 @@ impl App {
             "panel_pages" => if self.back_to_list() { self.mode = Mode::Normal; },
             "rename_page" => self.ask_rename(),
             "create_project" => self.ask_project_folder(),
+            "open_file" => { let dir = format!("{}/", self.project.path.trim_end_matches('/')); self.ask("File to open: ", &dir, Then::OpenFile) }
             "switch_project" => {
                 let paths = self.projects.clone();
                 let list: Vec<String> = paths.iter().enumerate().map(|(i, p)| format!("{} {}", i + 1, crate::project::files::page_name(p))).collect();
@@ -397,7 +401,7 @@ impl App {
                              ("Tab", "next link (pages)"), ("Mouse", "click a page or a place; drag the border")] {
             lines.push(format!("  {what:<28} {keys}"));
         }
-        self.mode = Mode::Popup(Popup::text(format!("Shortcuts: {}", self.kb.active_profile), lines));
+        self.show_screen(super::screens::Screen::Shortcuts, Popup::text(format!("Shortcuts: {}", self.kb.active_profile), lines));
     }
 
     fn add_tag(&mut self, tag: &str) {

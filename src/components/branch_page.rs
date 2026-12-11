@@ -2,11 +2,11 @@
 //! remote branch of this one) compared with this one, file by file with what
 //! differs in each, then merged in.
 
-use leptos::{ev, prelude::*};
+use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::{
-    components::diff::{shown, DiffSwitch},
+    components::diff,
     git,
     i18n::t,
     invoke,
@@ -22,9 +22,9 @@ const UPSTREAM: &str = "@{u}";
 pub fn BranchPage() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.show_branches.set(false);
+    let close = move || crate::actions::close_special(ctx, crate::state::Special::Branches);
     let root = NodeRef::<leptos::html::Div>::new();
-    panel::opened(ctx, root, close);
+    panel::opened(root);
     let current = move || ctx.project.git.with(|g| g.as_ref().and_then(|g| g.branch.clone())).unwrap_or_default();
     let upstream = ctx.project.git.with_untracked(|g| g.as_ref().is_some_and(|g| g.upstream));
 
@@ -38,28 +38,19 @@ pub fn BranchPage() -> impl IntoView {
         let _ = picked.try_set(list.first().cloned());
         let _ = names.try_set(list);
     });
-    // What differs (None while read), the file whose diff is shown and it
+    // What differs (None while read); a file's changes open in their tab beside
     let changes = RwSignal::new(None::<Result<Vec<GitChange>, String>>);
-    let open_diff = RwSignal::new(None::<String>);
-    let diff_text = RwSignal::new(None::<Result<String, String>>);
     Effect::new(move |_| {
         let Some(name) = picked.get() else { return };
         changes.set(None);
-        open_diff.set(None);
         spawn_local(async move {
             let got = invoke::git_branch_changes(&name).await;
             if picked.get_untracked().as_deref() == Some(name.as_str()) { let _ = changes.try_set(Some(got)); }
         });
     });
     let show_diff = move |c: GitChange| {
-        if open_diff.get_untracked().as_deref() == Some(c.path.as_str()) { open_diff.set(None); return; }
         let Some(name) = picked.get_untracked() else { return };
-        open_diff.set(Some(c.path.clone()));
-        diff_text.set(None);
-        spawn_local(async move {
-            let got = invoke::git_branch_diff(&name, &c.path, c.old_path.as_deref()).await;
-            if open_diff.get_untracked().as_deref() == Some(c.path.as_str()) { let _ = diff_text.try_set(Some(got)); }
-        });
+        diff::open(ctx, format!("{name} : {}", c.path), async move { invoke::git_branch_diff(&name, &c.path, c.old_path.as_deref()).await });
     };
     let label = move |n: &str| if n == UPSTREAM { t("git_upstream_branch", lang()).to_string() } else { n.to_string() };
     let merge = move || {
@@ -68,13 +59,9 @@ pub fn BranchPage() -> impl IntoView {
         git::merge(ctx, name);
     };
 
-    let esc = window_event_listener(ev::keydown, move |e| {
-        if e.key() == "Escape" && ctx.ui.confirm.with_untracked(Option::is_none) { close(); }
-    });
-    on_cleanup(move || esc.remove());
-
     view! {
-        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_branches_title", lang())>
+        <div node_ref=root class="main-panel" tabindex="-1" role="region" aria-label=move || t("git_branches_title", lang())
+            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" && ctx.ui.confirm.with_untracked(Option::is_none) { close(); }>
             <div class="modal-header">
                 <h2>{move || t("git_branches_title", lang())}</h2>
                 <button class="btn-close" aria-label=move || t("close", lang()) on:click=move |_| close()>"×"</button>
@@ -99,7 +86,6 @@ pub fn BranchPage() -> impl IntoView {
                         <p class="commit-files-title">{format!("{} ({})", t("git_files_differ", lang()), list.len())}</p>
                         <ul class="commit-files">
                             {list.into_iter().map(|c| {
-                                let (p_open, p_diff) = (c.path.clone(), c.path.clone());
                                 let change = c.clone();
                                 view! {
                                     <li>
@@ -107,20 +93,10 @@ pub fn BranchPage() -> impl IntoView {
                                             {t(git::kind_key(c.kind), lang()).trim_end_matches([':', ' ']).to_string()}
                                         </span>
                                         <button class="commit-path" title=move || t("git_show_diff", lang())
-                                            aria-expanded=move || (open_diff.get().as_deref() == Some(p_open.as_str())).to_string()
                                             on:click=move |_| show_diff(change.clone())>
                                             {c.path.clone()}
                                         </button>
                                     </li>
-                                    {move || (open_diff.get().as_deref() == Some(p_diff.as_str())).then(|| view! {
-                                        <li class="commit-diff">
-                                            {move || match diff_text.get() {
-                                                None => view! { <p class="setting-hint">{t("git_reading", lang())}</p> }.into_any(),
-                                                Some(Err(e)) => view! { <p class="setting-hint">{e}</p> }.into_any(),
-                                                Some(Ok(text)) => view! { <DiffSwitch />{shown(ctx, &text)} }.into_any(),
-                                            }}
-                                        </li>
-                                    })}
                                 }
                             }).collect_view()}
                         </ul>

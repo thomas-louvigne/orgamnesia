@@ -31,7 +31,8 @@ pub fn default_app() -> Bindings {
         ("split_horizontal", &["ctrl+alt+h"]),
         ("close_split",      &["ctrl+alt+w"]),
         ("single_window",    &["ctrl+alt+o"]),
-        ("other_window",     &["ctrl+o"]),
+        // Ctrl+O opens a file, as everywhere: F6 goes to the other pane
+        ("open_file",        &["ctrl+o"]),
         // Pages, editor panes, side panel
         ("next_region",      &["F6"]),
         ("prev_region",      &["shift+F6"]),
@@ -182,6 +183,8 @@ pub fn preset_app(preset: &str) -> Bindings {
             ("graph",            &["ctrl+c g"]),
             // project.el: `C-x p p` (project-switch-project)
             ("switch_project",   &["ctrl+x p p", "ctrl+alt+p"]),
+            // find-alternate-file's keys: `C-x C-f` makes a page
+            ("open_file",        &["ctrl+x ctrl+v"]),
             // As org-journal's `C-c C-j`, without the second Ctrl
             ("journal",          &["ctrl+c j"]),
             ("random_page",      &["ctrl+c r"]),

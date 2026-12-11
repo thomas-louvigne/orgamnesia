@@ -10,8 +10,7 @@ use crate::{i18n::t, invoke, state::{AppCtx, GitOp}};
 /// Open the page of the branches: one compared with this one, and merged in.
 pub fn open_branches(ctx: AppCtx) {
     if git_ready(ctx) && ctx.project.git_busy.get_untracked().is_none() {
-        ctx.close_panels();
-        ctx.ui.show_branches.set(true);
+        crate::actions::open_special(ctx, crate::state::Special::Branches);
     }
 }
 
@@ -26,7 +25,7 @@ pub fn merge(ctx: AppCtx, name: String) {
             Ok(false) => open_conflict(ctx, 0),
             Err(e) => {
                 report(ctx, "git_merge_error", &e);
-                if hint(&e) == Some("git_hint_identity") { ctx.ui.show_git_identity.set(true); }
+                if hint(&e) == Some("git_hint_identity") { crate::actions::open_special(ctx, crate::state::Special::Identity); }
             }
         }
     });

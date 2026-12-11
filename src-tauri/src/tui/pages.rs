@@ -214,7 +214,7 @@ impl App {
         match self.project.trash_list() {
             Ok(pages) => {
                 let items = pages.into_iter().map(|f| (format!("  {}", f.name), Target::Trashed(f.path))).collect();
-                self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Enter: bring it back · Esc"), ..Popup::pick("Trash".into(), items) });
+                self.show_screen(super::screens::Screen::Trash, Popup { keys: Some("↑↓ · Enter: bring it back · Esc"), ..Popup::pick("Trash".into(), items) });
             }
             Err(e) => self.status = e.to_string(),
         }
@@ -247,12 +247,19 @@ impl App {
 
     /// The links of the page in view and the pages linking to it (the graph, as text).
     pub(super) fn links_popup(&mut self) {
-        let Some(path) = self.current_path() else { return };
+        if let Some(path) = self.current_path() { self.links_of(path); }
+    }
+
+    /// The links of the page `path` and the pages linking to it, in their tab.
+    pub(super) fn links_of(&mut self, path: String) {
         let mut lines = vec!["Links of this page".to_string()];
-        lines.extend(self.page_links().into_iter().map(|l| format!("  → {}", l.target)));
+        // The text edited, else the saved one
+        let text = match &self.editor { Some(e) if e.path == path => e.text(), _ => self.project.read(&path).unwrap_or_default() };
+        lines.extend(super::highlight::links(&text, &self.draw_of(&path, None, &|_| false)).into_iter().map(|l| format!("  → {}", l.target)));
         lines.push(String::new());
         lines.push("Pages linking here".into());
         lines.extend(self.project.backlinks(&path, self.prefs.case_insensitive_links).into_iter().map(|p| format!("  ← {}", crate::project::files::page_name(&p))));
-        self.mode = Mode::Popup(Popup::text(format!("Links: {}", crate::project::files::page_name(&path)), lines));
+        let p = Popup::text(format!("Links: {}", crate::project::files::page_name(&path)), lines);
+        self.show_screen(super::screens::Screen::Links(path), p);
     }
 }

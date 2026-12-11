@@ -18,13 +18,13 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
 use crate::{
-    components::{config_bar::ConfigBar, empty_state::EmptyState, welcome::Welcome, page_title::PageTitle, project_search::ProjectSearchPopin, frames::TagAddPopin, tabs::TabBar},
+    components::{panel, config_bar::ConfigBar, empty_state::EmptyState, welcome::Welcome, page_title::PageTitle, frames::TagAddPopin, tabs::TabBar},
     edit,
     highlight,
     i18n::t,
     preferences,
     keybindings::EditorAction,
-    state::{AppCtx, SplitKind, Tab},
+    state::{AppCtx, Special, SplitKind, Tab},
 };
 use broken::BrokenLinks;
 use completion::Completion;
@@ -61,8 +61,17 @@ pub fn EditorArea(second: bool) -> impl IntoView {
     // The focused pane shows the active tab, the other one `other_path`
     let path = Memo::new(move |_| ctx.work.pane_path(second));
     let focused = move || ctx.work.split.get().is_none() || ctx.work.focus_second.get() == second;
-    // Not `open` itself: showing the replace field must not mount the pop-in again
-    let searching = Memo::new(move |_| ctx.ui.search.open.get().is_some());
+    // The screens holding what is typed, shown here once: kept mounted while their tab is open (see `panel::kept`)
+    let kept = RwSignal::new(Vec::<String>::new());
+    Effect::new(move |_| {
+        let (here, there) = (path.get(), ctx.work.split.get().and_then(|_| ctx.work.pane_path(!second)));
+        let open = ctx.work.tabs.with(|tabs| tabs.iter().map(|t| t.path.clone()).collect::<Vec<_>>());
+        kept.update(|k| {
+            // Shown in the other pane now: kept there
+            k.retain(|p| open.contains(p) && there.as_ref() != Some(p));
+            if let Some(p) = here.filter(|p| Special::of(p).is_some_and(panel::kept)) && !k.contains(&p) { k.push(p); }
+        });
+    });
 
     // When this pane takes the focus (C-x o, C-o…), the keyboard must follow:
     // put the text cursor in its editor.
@@ -100,12 +109,10 @@ pub fn EditorArea(second: bool) -> impl IntoView {
                 (split == Some(SplitKind::Vertical) || (second && split == Some(SplitKind::Horizontal)))
                     .then(|| view! { <div class="pane-tabs"><TabBar pane=second /></div> })
             }}
-            // The project search, at the height of the page title
-            {move || (focused() && searching.get()).then(|| view! { <ProjectSearchPopin /> })}
             {move || (focused() && ctx.ui.tag_add.get()).then(|| view! { <TagAddPopin /> })}
             {move || ctx.pref(|p| p.show_page_title).then(|| {
                 let p = path.try_get().flatten()?;
-                let tab = ctx.work.tabs.with(|tabs| tabs.iter().find(|t| t.path == p).cloned())?;
+                let tab = ctx.work.tabs.with(|tabs| tabs.iter().find(|t| t.path == p && !t.is_special()).cloned())?;
                 Some(view! { <PageTitle tab=tab /> })
             }).flatten()}
             {move || {
@@ -119,6 +126,8 @@ pub fn EditorArea(second: bool) -> impl IntoView {
             {move || match path.try_get().flatten() {
                 None if !second && ctx.ui.show_welcome.get() => view! { <Welcome /> }.into_any(),
                 None => view! { <EmptyState /> }.into_any(),
+                Some(p) if Special::of(&p).is_some_and(panel::kept) => ().into_any(),
+                Some(p) if let Some(special) = Special::of(&p) => panel::screen(ctx, special),
                 Some(p) => {
                     let tab = ctx.work.tabs.get_untracked().into_iter().find(|t| t.path == p);
                     match tab {
@@ -127,6 +136,16 @@ pub fn EditorArea(second: bool) -> impl IntoView {
                     }
                 }
             }}
+            <For each=move || kept.get() key=|p| p.clone() let:p>
+                {
+                    let special = Special::of(&p);
+                    view! {
+                        <div class="kept-screen" style=move || if path.try_get().flatten().as_ref() == Some(&p) { "" } else { "display:none;" }>
+                            {special.map(|s| panel::screen(ctx, s))}
+                        </div>
+                    }
+                }
+            </For>
             </div>
         </div>
     }

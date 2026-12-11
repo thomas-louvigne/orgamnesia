@@ -29,7 +29,7 @@ pub fn SettingsButton() -> impl IntoView {
                 class="btn-settings"
                 data-shortcut="open_settings"
                 title=move || ctx.with_shortcut("settings_btn", "open_settings")
-                on:click=move |_| { ctx.close_panels(); ctx.ui.show_settings.set(true) }
+                on:click=move |_| { crate::actions::open_special(ctx, crate::state::Special::Settings) }
             >
                 {move || t("settings_btn", ctx.lang.get())}
             </button>
@@ -47,7 +47,7 @@ pub fn GraphButton() -> impl IntoView {
                 class="git-btn bloom-btn"
                 data-shortcut="graph"
                 title=move || ctx.with_shortcut("graph_title", "graph")
-                aria-pressed=move || ctx.ui.show_graph.get().to_string()
+                aria-pressed=move || crate::actions::special_shown(ctx, crate::state::Special::Graph).to_string()
                 on:click=move |_| crate::app::run_app_action(ctx, AppAction::Graph)
             >
                 <span aria-hidden="true">"◎"</span>

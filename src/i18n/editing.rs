@@ -229,6 +229,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("tips_next",        Lang::Fr) => "Astuce suivante",
         ("shortcut_switch_project", Lang::En) => "Switch project",
         ("shortcut_switch_project", Lang::Fr) => "Changer de projet",
+        ("shortcut_open_file", Lang::En) => "Open a file…",
+        ("shortcut_open_file", Lang::Fr) => "Ouvrir un fichier…",
         ("project_frame_off", Lang::En) => "The open project frame is hidden (Settings, Display).",
         ("project_frame_off", Lang::Fr) => "Le cadre Projet ouvert est masqué (Réglages, Affichage).",
         ("git_history_no_page", Lang::En) => "Open a page to see its history",

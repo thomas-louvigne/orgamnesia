@@ -25,8 +25,8 @@ impl App {
         self.tab_bar = Rect::default();
         let right = if self.tabs.len() > 1 && !self.zen {
             let [bar, rest] = Layout::vertical([Constraint::Length(1), Constraint::Fill(1)]).areas(right);
-            let here = self.editor.as_ref().and_then(|e| self.tabs.iter().position(|t| *t == e.path));
-            let names = self.tabs.iter().map(|t| crate::project::files::page_name(t));
+            let here = self.tab_here().and_then(|h| self.tabs.iter().position(|t| *t == h));
+            let names = self.tabs.iter().map(|t| super::screens::tab_name(t));
             f.render_widget(Tabs::new(names).select(here).highlight_style(Style::new().add_modifier(Modifier::REVERSED)), bar);
             self.tab_bar = bar;
             rest
@@ -34,7 +34,10 @@ impl App {
         // A popup or the quick open: on top of the page, the page pushed under it
         let lines = match &self.mode { Mode::Popup(p) => Some(p.lines.len().max(if p.calendar.is_some() { 8 } else { 1 }) as u16 + 2), Mode::Quick(_) => Some(u16::MAX), _ => None };
         self.popup_area = Rect::default();
+        // A special screen: the whole place of the page, as a page in its tab
+        let screen = self.screen_shown().is_some();
         let right = match lines {
+            Some(_) if screen => { self.popup_area = right; right }
             Some(n) => {
                 let [top, rest] = Layout::vertical([Constraint::Length(n.min(right.height / 2)), Constraint::Fill(1)]).areas(right);
                 self.popup_area = top;

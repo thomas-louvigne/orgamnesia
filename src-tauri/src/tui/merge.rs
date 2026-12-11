@@ -23,7 +23,8 @@ impl App {
             let kind = match c.kind { K::Added => "added", K::Modified => "modified", K::Deleted => "deleted", K::Renamed => "renamed" };
             (format!("{kind}\t{}", c.path), Target::BranchChange { branch: name.to_string(), file: c.path, old: c.old_path })
         }).collect();
-        self.mode = Mode::Popup(Popup { keys: Some("↑↓ · Enter: changes · m: merge it here · Esc"), table: true, ..Popup::pick(format!("Compared with {name} (beta)"), items) });
+        let p = Popup { keys: Some("↑↓ · Enter: changes · m: merge it here · Esc"), table: true, ..Popup::pick(format!("Compared with {name} (beta)"), items) };
+        self.show_screen(super::screens::Screen::Branches(name.to_string()), p);
     }
 
     /// The branch of the popup comparing it merged into this one.

@@ -11,6 +11,7 @@ mod editing;
 mod frames;
 mod merge;
 mod pages;
+mod screens;
 mod shots;
 
 fn press(app: &mut App, code: KeyCode, m: KeyModifiers) -> bool { app.key(KeyEvent::new(code, m)) }

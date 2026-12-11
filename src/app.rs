@@ -9,14 +9,13 @@ use crate::{
         frames::Column,
         editor::EditorSplit,
         quick_open::QuickOpenModal,
-        settings::SettingsPage,
         new_page_modal::NewPageModal,
         tabs::TabBar,
     },
     i18n::t,
     invoke,
     keybindings::{AppAction, EditorAction, Resolution, Scope},
-    state::{AppCtx, Drag, SplitKind},
+    state::{AppCtx, Drag, Special, SplitKind},
     session,
     storage,
     text_field,
@@ -61,11 +60,11 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
     let active = ctx.work.active_tab.get_untracked();
     match action {
         AppAction::NewPage      => actions::new_untitled(ctx, ""),
-        AppAction::OpenSettings => { ctx.close_panels(); ctx.ui.show_settings.set(true) }
-        AppAction::ShowShortcuts => ctx.ui.show_shortcuts.update(|s| *s = !*s),
+        AppAction::OpenSettings => { crate::actions::open_special(ctx, crate::state::Special::Settings) }
+        AppAction::ShowShortcuts => actions::toggle_special(ctx, Special::Shortcuts),
         AppAction::QuickOpen    => ctx.ui.show_quick_open.set(true),
-        AppAction::ProjectSearch  => ctx.ui.search.open.set(Some(false)),
-        AppAction::ProjectReplace => ctx.ui.search.open.set(Some(true)),
+        AppAction::ProjectSearch  => crate::components::project_search::open(ctx, false),
+        AppAction::ProjectReplace => crate::components::project_search::open(ctx, true),
         AppAction::AddTag => if ctx.work.active_tab_data().is_some() {
             ctx.ui.tag_add.set(true);
         } else {
@@ -102,18 +101,10 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::GitMergeAbort   => crate::git::merge_abort(ctx),
         AppAction::Graph => if !ctx.pref_untracked(|p| p.graph) {
             ctx.notify_t("graph_off", "");
-        } else if ctx.ui.show_graph.get_untracked() {
-            ctx.ui.show_graph.set(false);
         } else {
-            ctx.close_panels();
-            ctx.ui.show_graph.set(true);
+            actions::toggle_special(ctx, Special::Graph);
         },
-        AppAction::Agenda => if ctx.ui.show_agenda.get_untracked() {
-            ctx.ui.show_agenda.set(false);
-        } else {
-            ctx.close_panels();
-            ctx.ui.show_agenda.set(true);
-        },
+        AppAction::Agenda => actions::toggle_special(ctx, Special::Agenda),
         // The title of the page opens its field to rename it
         AppAction::RenamePage => if ctx.work.active_tab_data().is_none() {
             ctx.notify_t("export_no_page", "");
@@ -182,6 +173,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
             }
         }
         // The menu lives in the project frame
+        AppAction::OpenFile => actions::pick_and_open_file(ctx),
         AppAction::SwitchProject => if !ctx.pref_untracked(|p| p.frame_shown(orgamnesia_core::Frame::Project)) {
             ctx.notify_t("project_frame_off", "");
         } else {
@@ -402,14 +394,6 @@ pub fn App() -> impl IntoView {
                     }}
                     <EditorSplit />
                     {move || terminal_on.get().then(|| view! { <crate::components::terminal::TerminalPanel /> })}
-                    {move || ctx.ui.show_settings.get().then(|| view! { <SettingsPage /> })}
-                    {move || ctx.ui.show_commit.get().then(|| view! { <crate::components::commit_page::CommitPage /> })}
-                    {move || ctx.ui.show_graph.get().then(|| view! { <crate::components::graph::GraphPage /> })}
-                    {move || ctx.ui.show_agenda.get().then(|| view! { <crate::components::agenda::AgendaPage /> })}
-                    {move || ctx.ui.git_history.get().map(|file| view! { <crate::components::git_history::GitHistoryPage file /> })}
-                    {move || ctx.ui.show_branches.get().then(|| view! { <crate::components::branch_page::BranchPage /> })}
-                    {move || ctx.ui.show_clone.get().then(|| view! { <crate::components::git_setup::ClonePage /> })}
-                    {move || ctx.ui.show_git_identity.get().then(|| view! { <crate::components::git_setup::IdentityPage /> })}
                 </main>
                 {move || has_column(true).then(|| view! {
                     <Resizer which=Drag::Panel />
@@ -425,9 +409,6 @@ pub fn App() -> impl IntoView {
             {move || ctx.ui.prompt.get().is_some().then(|| view! { <dialogs::PromptDialog /> })}
             {move || ctx.ui.disk_conflicts.with(|q| !q.is_empty()).then(|| view! { <dialogs::DiskConflictDialog /> })}
             {move || ctx.ui.show_new_page.get().then(|| view! { <NewPageModal /> })}
-            {move || ctx.ui.update.get().map(|info| view! { <crate::components::update_modal::UpdateModal info /> })}
-            {move || ctx.ui.show_shortcuts.get().then(|| view! { <crate::components::shortcuts_help::ShortcutsHelp /> })}
-            {move || ctx.ui.video.get().map(|(embed, url)| view! { <crate::components::video_player::VideoPlayer embed url /> })}
             {move || ctx.ui.key_toast.get().map(|(_, label, keys)| view! {
                 <div class="key-toast" role="status">
                     <span class="key-toast-keys">{crate::keybindings::key_caps(&keys).into_iter().map(|cap| match cap {

@@ -16,6 +16,22 @@ impl App {
         }
     }
 
+    /// The file `path` opened (`open_file`): a page of the project edited; another
+    /// one edited alone, the project left (its pages saved first).
+    pub(super) fn open_file(&mut self, path: &str) {
+        let path = crate::slash(crate::expand_home(path.trim()));
+        if self.project.files().iter().any(|f| f.path == path) { return self.edit(&path); }
+        if !self.close() { return; }
+        let p = &self.prefs;
+        match crate::project::Project::open_file(&path, p.tags(), p.formats(), &p.journal_folder, &p.templates_folder) {
+            Ok(project) => {
+                self.take_project(project);
+                self.open_start_file(&path);
+            }
+            Err(e) => self.status = e.to_string(),
+        }
+    }
+
     /// The folder of the project to make for the file edited alone.
     pub(super) fn ask_project_folder(&mut self) {
         let Some(file) = self.project.single_file() else {

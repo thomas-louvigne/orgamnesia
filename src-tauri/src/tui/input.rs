@@ -15,6 +15,8 @@ impl App {
         // Each mode its keys; a frame or the suggestions let the others go on
         let taken = match self.mode {
             Mode::Normal => false,
+            // A screen in its tab: the keys of the tabs go on to their shortcuts
+            Mode::Popup(_) if self.screen_shown().is_some() && ["next_tab", "prev_tab", "close_tab"].iter().any(|id| keys::bound(&self.kb, &key, id)) => false,
             Mode::Popup(_) => { self.popup_key(key); true }
             Mode::Prompt(_) => { self.prompt_key(key); true }
             Mode::Quick(_) => return self.quick_key(key),
@@ -123,6 +125,12 @@ impl App {
             KeyCode::Char('l') if matches!(p.targets.get(p.selected), Some(frames::Target::Unlinked(_))) => {
                 if let Some(frames::Target::Unlinked(m)) = p.targets.get(p.selected).cloned() { self.link_mention(&m); }
             }
+            // A screen in its tab: only Esc and q close it (its tab with it)
+            KeyCode::Esc | KeyCode::Char('q') if let Some(s) = p.screen => {
+                self.close_screen(s);
+                self.after_tab_closed();
+            }
+            _ if p.screen.is_some() => {}
             // Closed: back to the popup it came from, if any
             _ => {
                 let back = p.parent.take();
@@ -328,8 +336,8 @@ impl App {
         self.set_pointer(self.dragging.is_some() || self.border_at(m.column).is_some());
         match m.kind {
             MouseEventKind::Down(MouseButton::Left) if self.border_at(m.column).is_some() => self.dragging = self.border_at(m.column),
-            MouseEventKind::Down(MouseButton::Left) if self.popup().is_some_and(|p| !p.targets.is_empty()) => self.click_popup(m.row),
             MouseEventKind::Down(MouseButton::Left) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.click_tab(m.column),
+            MouseEventKind::Down(MouseButton::Left) if self.popup().is_some_and(|p| !p.targets.is_empty()) => self.click_popup(m.row),
             MouseEventKind::Down(MouseButton::Left) if self.shell.as_ref().is_some_and(|s| s.shown && s.area.contains(ratatui::layout::Position::new(m.column, m.row))) => self.mode = Mode::Shell,
             MouseEventKind::Down(MouseButton::Left) if self.click_frame(m.column, m.row, None) => {}
             MouseEventKind::Down(MouseButton::Left) => {

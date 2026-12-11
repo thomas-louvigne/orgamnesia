@@ -507,6 +507,7 @@ show_tips	Schon gewusst?
 tips_title	Schon gewusst?
 tips_next	Nächster Tipp
 shortcut_switch_project	Projekt wechseln
+shortcut_open_file	Datei öffnen…
 project_frame_off	Der Rahmen des offenen Projekts ist ausgeblendet (Einstellungen, Anzeige).
 git_history_no_page	Eine Seite öffnen, um ihren Verlauf zu sehen
 shortcut_export_pdf	Seite als PDF exportieren
@@ -632,6 +633,7 @@ git_aborted	Git: Merge abgebrochen
 git_abort_error	Der Merge konnte nicht abgebrochen werden
 git_no_merge	Kein Merge läuft
 git_diff_layout	Darstellung der Änderungen
+git_diff_title	Änderungen
 git_diff_unified	Vereinheitlicht
 git_diff_split	Nebeneinander (Beta)
 git_remote_error	Das Remote konnte nicht hinzugefügt werden
@@ -876,6 +878,7 @@ err_no_project	Kein Projekt offen
 err_vault_not_found	Projektordner nicht gefunden:
 err_not_a_folder	Kein Ordner:
 err_not_a_page	Keine Seite des offenen Projekts:
+err_not_a_page_file	Nur .org- und .md-Seiten lassen sich öffnen:
 err_page_exists	Diese Seite gibt es schon:
 err_changed_on_disk	Nicht gespeichert, die Seite wurde auf der Festplatte geändert:
 err_invalid_name	Ungültiger Seitenname:

@@ -64,6 +64,8 @@ fn TabItem(
 ) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let config = crate::preferences::config_file(&tab_path).is_some();
+    // A special screen (the settings…): no page to rename, export or delete
+    let special = orgamnesia_core::special::is_special(&tab_path);
     let path = StoredValue::new(tab_path);
     let index = move || path.with_value(|p| ctx.work.tab_index(p));
 
@@ -91,6 +93,7 @@ fn TabItem(
 
     let name_for_edit = name.clone();
     let start_rename = move || {
+        if special { return; }
         edit_value.set(name_for_edit.clone());
         editing.set(true);
     };
@@ -210,6 +213,7 @@ fn TabItem(
                             >
                                 {move || t("close_all_tabs", ctx.lang.get())}
                             </button>
+                            {(!special).then(|| view! {
                             <div class="ctx-menu-sep" role="separator" />
                             <button
                                 class="ctx-menu-item"
@@ -265,6 +269,7 @@ fn TabItem(
                             >
                                 {move || t("delete_page", ctx.lang.get())}
                             </button>
+                            })}
                         </div>
                     </div>
                 }

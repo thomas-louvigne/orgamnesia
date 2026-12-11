@@ -54,6 +54,9 @@ between from the projects menu.
 - A project whose folder no longer exists (an unplugged disk, a folder moved) is
   left out of the menu, but kept in the list: it comes back with its folder.
 - Switching projects with unsaved tabs asks for confirmation.
+- "Open a file" (Ctrl+O in Classic, Ctrl+X Ctrl+V in Emacs, or in quick open) picks a
+  file: a page of the project opens in its tab, another file is edited alone, as when
+  given on the command line. In the terminal its path is typed at the bottom.
 - With no project open, the welcome screen offers to open or create one and lists the
   recent projects.
 
@@ -367,16 +370,15 @@ together with its sub-headlines, as Emacs' =M-S-<right>= / =M-S-<left>= do
 - While finding, tables are shown as text.
 
 *** In the whole project
-"Search the project" (Ctrl+Shift+F, =C-x p g= in Emacs) opens a pop-in at the top of
-the pane, at the height of the page title. The results come while typing, grouped
-by page, with the line around each match; ↑ / ↓ pick one, Enter or a click opens
-the page on it. Pages with unsaved changes are searched in their current text.
+"Search the project" (Ctrl+Shift+F, =C-x p g= in Emacs) opens in a tab. The results
+come while typing, grouped by page, with the line around each match; ↑ / ↓ pick one,
+Enter or a click opens the page on it, the search staying in its tab. Pages with unsaved changes are searched in their current text.
 Options: match case and accents (Aa), whole words (ab), regular expression (.*).
 
 "Replace in the project" (Ctrl+Shift+H, =C-x p r=) adds the replace field: each match
 shows the old and the new text, and checkboxes leave a page or a match out. After
 confirmation, the pages with unsaved changes are saved, then the replacement is
-made. "Undo", in the status bar or the pop-in, puts the pages of the last
+made. "Undo", in the status bar or the search, puts the pages of the last
 replacement back as they were (but the ones changed since).
 
 [[file:images/find.png]]
@@ -500,7 +502,7 @@ scrolling.
 
 From the keyboard, the command "Preview the link at the cursor" (Ctrl+K then
 =>preview=, no shortcut by default) shows the bubble of the link at the cursor;
-running it again closes it. In the terminal the preview opens over the page, Esc closes it.
+running it again closes it. In the terminal the preview opens in a tab, Esc closes it.
 
 ** Dates
 "Insert a date" (Ctrl+; in Classic, Ctrl+C . in Emacs) asks for a day, today's
@@ -539,7 +541,7 @@ export numbers them and gathers them at the end of the page.
 - Clicking a tag (or following it) lists the pages and headlines it tags, in the
   tags frame: the frame flashes, its search holds the tag, selected. The page of the
   same name comes first. Without the tags frame, the click opens that page. In the
-  terminal, the list opens over the page.
+  terminal, the list opens in a tab.
 - A tag and the page of the same name are two things: the page can describe the
   tag. A new page named like a tag offers the template =Tag= (the project's, in the
   templates folder, else the suggested one): its title, and under "Linked pages" the
@@ -948,6 +950,7 @@ profile gets those of the actions it didn't know.
 | Quick open                  | Ctrl+K           | Ctrl+X B, Alt+X           |
 | Shortcuts cheat sheet       | F1               | F1, Ctrl+H B              |
 | Switch project              | Ctrl+Alt+P       | Ctrl+X P P, Ctrl+Alt+P    |
+| Open a file                 | Ctrl+O           | Ctrl+X Ctrl+V             |
 | Search the project          | Ctrl+Shift+F     | Ctrl+X P G, Ctrl+Shift+F  |
 | Replace in the project      | Ctrl+Shift+H     | Ctrl+X P R, Ctrl+Shift+H  |
 | Add a tag to the page       | Ctrl+Shift+T     | Ctrl+C Ctrl+Q             |
@@ -958,7 +961,7 @@ profile gets those of the actions it didn't know.
 | Split top / bottom          | Ctrl+Alt+H       | Ctrl+X 2                  |
 | Close pane                  | Ctrl+Alt+W       | Ctrl+X 0                  |
 | Keep only this pane         | Ctrl+Alt+O       | Ctrl+X 1                  |
-| Other pane                  | Ctrl+O           | Ctrl+X O, Ctrl+O          |
+| Other pane                  | F6               | Ctrl+X O, Ctrl+O          |
 | Next / previous region      | F6 / Shift+F6    | F6 / Shift+F6             |
 | Quit                        | Ctrl+Q           | Ctrl+X Ctrl+C             |
 | Export the page as PDF      | Ctrl+P           | Ctrl+C Ctrl+E L P         |
@@ -1106,7 +1109,8 @@ edges. Commit or push your work before merging.
 "Compare / merge…", at the end of the branch list (or its shortcut, Emacs
 =C-x g m m=), opens a page: pick a branch, or "Remote branch (@{u})", the remote one
 of the current branch. The files that differ between it and the current branch are
-listed; a click on one shows what differs. *Merge* brings its commits here
+listed; a click on one shows what differs in a tab beside, the editor split if needed
+(the same for the files of a commit). *Merge* brings its commits here
 (=git merge=). When both branches changed the same lines, the merge stops and the
 first page in conflict opens with its bar (see above); once every conflict is
 resolved, Commit concludes the merge. "Give up the merge", under the git buttons
@@ -1332,9 +1336,16 @@ The built-in themes, a good starting point, are in the sources, in
 =public/css/themes/=; *Duplicate* also copies them.
 
 * Settings
-The settings (Ctrl+,) open in the main area, over the pages, which stay as they
-are. "Apply" saves the changes without closing (a dot shows there are some), "Save"
-saves and closes, "Cancel" or Escape closes without saving, as does opening a page.
+The settings (Ctrl+,) open in a tab, beside the pages: the tab shortcuts go from
+one to the other, and the screen can be shown in either pane of a split. So do the
+other screens: agenda, graph, commit, branches, history of a page, cloning, git
+identity, new version, shortcuts cheat sheet, video, project search, the changes of
+a file; in the terminal the agenda, history, commit, branches, shortcuts,
+=settings.yaml=, trash, a tag's list, a page's links and a link's preview. The
+screens holding what is typed (settings, commit, search…) keep it while another tab
+is shown. "Apply" saves the changes
+without closing (a dot shows there are some), "Save" saves and closes the tab,
+"Cancel" or Escape closes it without saving.
 The explanations under a setting are in italics.
 
 [[file:images/settings-editing.png]]

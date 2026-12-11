@@ -13,6 +13,8 @@ pub enum AppError {
     NotAFolder(String),
     /// The path is not a page of the open project.
     NotAPage(String),
+    /// The file to open is no page: neither `.org` nor `.md`.
+    NotAPageFile(String),
     /// A page with this name already exists.
     PageExists(String),
     /// The page changed on disk since the app last read or wrote it.
@@ -79,6 +81,7 @@ impl AppError {
             Self::VaultNotFound(p) => ("vault_not_found", some(p), None),
             Self::NotAFolder(p)    => ("not_a_folder", some(p), None),
             Self::NotAPage(p)      => ("not_a_page", some(p), None),
+            Self::NotAPageFile(p)  => ("not_a_page_file", some(p), None),
             Self::PageExists(n)    => ("page_exists", some(n), None),
             Self::ChangedOnDisk(p) => ("changed_on_disk", some(p), None),
             Self::InvalidName(n)   => ("invalid_name", some(n), None),
@@ -120,7 +123,7 @@ mod tests {
     fn every_error_has_a_code_and_a_text() {
         let all = [
             AppError::Io(std::io::Error::other("disk")), AppError::NoProject, AppError::VaultNotFound("v".into()),
-            AppError::NotAFolder("f".into()), AppError::NotAPage("p".into()), AppError::PageExists("e".into()),
+            AppError::NotAFolder("f".into()), AppError::NotAPage("p".into()), AppError::NotAPageFile("x.pdf".into()), AppError::PageExists("e".into()),
             AppError::ChangedOnDisk("d".into()),            AppError::InvalidName("n".into()), AppError::OrgBloom("o".into()), AppError::OrgBloomNotFound("b".into()),
             AppError::CannotRun { program: "x".into(), error: "y".into() }, AppError::FolderNotFound("d".into()),
             AppError::Settings("s".into()), AppError::ConfigInvalid("c".into()), AppError::Dialog,

@@ -202,6 +202,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("err_not_a_folder",     Lang::Fr) => "Ce n'est pas un dossier :",
         ("err_not_a_page",       Lang::En) => "Not a page of the open project:",
         ("err_not_a_page",       Lang::Fr) => "Pas une page du projet ouvert :",
+        ("err_not_a_page_file",  Lang::En) => "Only .org and .md pages can be opened:",
+        ("err_not_a_page_file",  Lang::Fr) => "Seules les pages .org et .md peuvent s'ouvrir :",
         ("err_page_exists",      Lang::En) => "This page already exists:",
         ("err_page_exists",      Lang::Fr) => "Cette page existe déjà :",
         ("err_changed_on_disk",  Lang::En) => "Not saved, the page changed on disk:",

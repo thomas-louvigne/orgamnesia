@@ -4,6 +4,13 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.3.0
+- Les préférences et les autres écrans (agenda, graphe, commit, branches, historique d'une page, clonage, identité git, nouvelle version, aide-mémoire des raccourcis, vidéo, recherche dans le projet) s'ouvrent dans un onglet à côté des pages : les raccourcis des onglets passent de l'un à l'autre, et un écran peut aller dans l'un ou l'autre volet d'une division, mode zen compris. Ce qu'on tape dans les préférences, le commit ou la recherche est gardé pendant qu'un autre onglet est affiché.
+- Dans un commit ou une branche comparée, un clic sur un fichier montre ses modifications dans un onglet à côté de la liste, l'éditeur divisé s'il le faut.
+- Dans le terminal aussi, l'agenda, l'historique, le commit, les branches, les raccourcis, settings.yaml, la corbeille, la liste d'un tag, les liens d'une page et l'aperçu d'un lien s'ouvrent dans un onglet ; Échap ou q le ferme.
+- « Ouvrir un fichier » (Ctrl+O en Classique, Ctrl+X Ctrl+V en Emacs, ou dans l'ouverture rapide) : une page du projet s'ouvre dans son onglet, un autre fichier .org ou .md est édité seul. Dans le terminal, son chemin se tape en bas. Les autres fichiers sont refusés. En Classique, Ctrl+O ne va plus à l'autre volet : F6 le fait.
+- Le logo de la page d'accueil est encore plus grand.
+
 * 2.2.0
 - L'interface existe aussi en allemand et en espagnol (Réglages › Général › Langue), avec les modèles proposés, les dates et les astuces. Ces traductions n'ont pas encore été relues par quelqu'un dont c'est la langue : les corrections sont bienvenues dans src/i18n/de.tsv et src/i18n/es.tsv.
 - De nouvelles astuces « Le saviez-vous ? » sur les dernières fonctionnalités : le projet du dossier courant, une page donnée en ligne de commande, un projet créé pour une page seule, les mentions non liées, l'aperçu des liens, la liste des liens par tags, le terminal, C-g.

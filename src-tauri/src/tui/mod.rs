@@ -22,6 +22,7 @@ mod navigation;
 mod pages;
 mod panes;
 mod prompt;
+mod screens;
 mod shell;
 mod single;
 mod spell;
@@ -272,6 +273,8 @@ struct App {
     disk_watch: Option<(crate::watch::Watcher, std::sync::Arc<std::sync::atomic::AtomicBool>)>,
     /// The shell under the page, once started (terminal extension).
     shell: Option<shell::Shell>,
+    /// What makes each special screen open in a tab again (see `screens`).
+    screens: std::collections::HashMap<orgamnesia_core::special::Special, screens::Screen>,
 }
 
 impl App {
@@ -282,7 +285,7 @@ impl App {
             filter: String::new(), list: ListState::default(), editor: None, link: None,
             scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, tip: clock_nanos() as usize, todo_filter: String::new(),
             page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
-            projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None, shell: None,
+            projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None, shell: None, screens: Default::default(),
             mode: Mode::Normal, frame_state: Default::default(), frame_areas: vec![], right_column: true,
         };
         app.list.select_first();
