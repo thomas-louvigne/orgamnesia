@@ -195,6 +195,21 @@ pub async fn open_vault(path: &str) -> Result<Vec<FileEntry>, String> {
     call("open_vault", serde_json::json!({ "path": path })).await
 }
 
+/// The page given on the command line, and whether it is edited alone (told once).
+pub async fn startup_file() -> Result<Option<(String, bool)>, String> {
+    call("startup_file", serde_json::json!({})).await
+}
+
+/// Edit the page `file` alone, outside any project; its entry, the only page.
+pub async fn open_file_alone(file: &str) -> Result<Vec<FileEntry>, String> {
+    call("open_file_alone", serde_json::json!({ "file": file })).await
+}
+
+/// A project made in `folder` for the page `file` edited alone; where the page now is.
+pub async fn make_project(file: &str, folder: &str, move_all: bool) -> Result<String, String> {
+    call("make_project", serde_json::json!({ "file": file, "folder": folder, "moveAll": move_all })).await
+}
+
 /// An `assets/` folder to offer the project (see `src-tauri/src/commands/projects.rs`).
 #[derive(Debug, Clone, Deserialize)]
 pub struct AssetsOffer {

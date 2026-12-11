@@ -1441,12 +1441,24 @@ next. Keep your notes under git or backed up, and report what goes wrong.
 [[file:images/tui.png]]
 
 =orgamnesia -nw [folder]= (as Emacs; =--tui= and =-t= work too) opens the project
-(else the last one opened) in the terminal, without a window:
+in the terminal, without a window. Without a folder, as =orgamnesia= for the window,
+it opens the project of the current folder (the nearest folder above with
+=pages/= or =content/=), else the last one opened:
 
 #+begin_src sh
-orgamnesia -nw              # the last project opened
+orgamnesia -nw              # the project here, else the last one opened
 orgamnesia --tui ~/notes    # this folder
 #+end_src
+
+The window takes a folder the same way: =orgamnesia ~/notes=.
+
+A page given (=orgamnesia note.org=, =orgamnesia -nw note.md=) opens in its
+project when it is in its =pages/= or =content/= folder. Else it is edited
+alone: the list of the pages holds only it, and nothing is created around it.
+A project is offered at start, and the button /Create a project/ of the pages
+frame (=>create_project= in the terminal's command list) makes one: its folder
+picked, then every =.org= and =.md= page of the file's folder moved into its
+=pages/=, or only this page copied there.
 
 The settings and shortcuts are the window's (the same
 files), and editing is done by the same code: moving, region, kill and yank, folding,

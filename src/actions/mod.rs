@@ -17,6 +17,7 @@ mod folders;
 mod history;
 mod pages;
 mod project;
+mod single;
 mod tabs;
 
 pub use agenda::{change_page, now, today};
@@ -25,6 +26,7 @@ pub use folders::*;
 pub use history::*;
 pub use pages::*;
 pub use project::*;
+pub use single::*;
 pub use tabs::*;
 
 /// The text of the page at `path` on disk; a configuration file of the

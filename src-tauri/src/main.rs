@@ -5,16 +5,23 @@ use orgamnesia_lib::{AppState, commands};
 fn main() {
     if orgamnesia_lib::git::answer_askpass() { return; }
     let mut args = std::env::args().skip(1);
-    match args.next().as_deref() {
+    let first = args.next();
+    match first.as_deref() {
         Some("-h" | "--help") => {
             println!("Orgamnesia {}: a personal wiki in org-mode or Markdown
 
 Usage:
-  orgamnesia                   open the window
-  orgamnesia -nw [folder]      open the project in the terminal (beta), else the last one
+  orgamnesia [folder|page]     open the project, or the page, in the window
+  orgamnesia -nw [folder|page] the same in the terminal (beta)
                                (also --tui, -t)
   orgamnesia -h, --help        show this help
-  orgamnesia -V, --version     show the version", env!("CARGO_PKG_VERSION"));
+  orgamnesia -V, --version     show the version
+
+The project opened is the folder given, else the one of the current folder
+(it, or the nearest folder above, with a pages/ or content/ folder), else the
+last one opened. A page (.org, .md) opens in its project when it is in its
+pages/ or content/ folder; else it is edited alone, and a project can be
+made for it.", env!("CARGO_PKG_VERSION"));
             return;
         }
         Some("-V" | "--version") => {
@@ -32,18 +39,24 @@ Usage:
         }
         _ => {}
     }
+    // `orgamnesia [folder or page]`: what to open (see `start`)
+    let folder = first;
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState::new())
-        .setup(|app| {
+        .setup(move |app| {
             use tauri::Manager;
             // Git and the dictionaries installed with the app (Windows)
             if let Ok(dir) = app.path().resource_dir() { orgamnesia_lib::set_resource_dir(dir); }
             if let Ok(dir) = app.path().app_config_dir() {
                 orgamnesia_lib::settings::migrate_legacy_config(&dir);
                 let state = app.state::<AppState>();
-                let settings = orgamnesia_lib::settings::load(&dir, &mut orgamnesia_lib::lock(&state.config));
+                let mut settings = orgamnesia_lib::settings::load(&dir, &mut orgamnesia_lib::lock(&state.config));
+                let start = orgamnesia_lib::start(folder, settings.vault_path.clone());
+                // A file alone leaves the last project remembered as it is
+                if start.project.is_some() { settings.vault_path = start.project.clone(); }
+                *orgamnesia_lib::lock(&state.startup_file) = start.file.map(|f| (f, start.project.is_none()));
                 *orgamnesia_lib::lock(&state.settings) = settings;
                 // Without watching, the files changed outside the app are only read on the next start
                 *orgamnesia_lib::lock(&state.config_watcher) = orgamnesia_lib::config_files::watch(app.handle().clone(), dir).ok();
@@ -73,6 +86,9 @@ Usage:
             commands::projects::check_disk,
             commands::projects::assets_offer,
             commands::projects::answer_assets,
+            commands::projects::startup_file,
+            commands::projects::open_file_alone,
+            commands::projects::make_project,
             commands::pages::read_file,
             commands::pages::write_file,
             commands::pages::create_page,

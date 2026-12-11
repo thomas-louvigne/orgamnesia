@@ -200,7 +200,8 @@ pub fn on_exit(app: &AppHandle) {
 
 fn save_on_exit(state: &AppState, dir: &std::path::Path) {
     let prefs = state.prefs();
-    let path = crate::lock(&state.project).as_ref().map(|p| p.path.clone());
+    // A file edited alone: the other files of its folder are not pages to clean
+    let path = crate::lock(&state.project).as_ref().filter(|p| p.single_file().is_none()).map(|p| p.path.clone());
     if let Some(path) = path {
         crate::project::files::delete_blank_pages(&path, prefs.formats(), &prefs.journal_folder, &prefs.templates_folder, prefs.delete_empty, prefs.delete_title_only);
     }

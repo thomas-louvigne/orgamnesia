@@ -50,6 +50,38 @@ pub fn home_dir() -> Option<PathBuf> {
     std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).filter(|h| !h.is_empty()).map(PathBuf::from)
 }
 
+/// The project holding `dir`: it, or the nearest folder above, with a `pages/`
+/// or `content/` folder. Opened when the app starts without a folder given.
+pub fn project_at(dir: &Path) -> Option<String> {
+    dir.ancestors().find(|d| d.join("pages").is_dir() || d.join("content").is_dir()).map(slash)
+}
+
+/// What the app opens at start (see `start`).
+#[derive(Debug, PartialEq)]
+pub struct Start {
+    /// The project; `None` with a `file`: the file is edited alone.
+    pub project: Option<String>,
+    /// A page given on the command line, opened.
+    pub file: Option<String>,
+}
+
+/// What to open at start from `arg`, given on the command line (`~` and
+/// relative paths made absolute): a folder, the project; a page, it in its
+/// project (one holding it in `pages/` or `content/`), else it alone. Without
+/// `arg`, the project of the current folder (`project_at`), else `saved`, the
+/// last one opened.
+pub fn start(arg: Option<String>, saved: Option<String>) -> Start {
+    let given = arg.map(|f| std::path::absolute(expand_home(&f)).map(slash).unwrap_or(f));
+    if let Some(file) = given.clone().filter(|f| project::page_file(f)) {
+        let path = Path::new(&file);
+        let project = path.parent().and_then(project_at)
+            .filter(|p| ["pages", "content"].iter().any(|d| path.starts_with(Path::new(p).join(d))));
+        return Start { project, file: Some(file) };
+    }
+    let project = given.or_else(|| std::env::current_dir().ok().and_then(|d| project_at(&d))).or(saved);
+    Start { project, file: None }
+}
+
 /// `path` with a leading `~/` (or `~\`) made the home folder (`~/x` → `/home/me/x`);
 /// `~` alone is the home folder.
 pub fn expand_home(path: &str) -> String {
@@ -172,6 +204,24 @@ mod tests {
         // No temporary file left behind
         let names: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into()).collect();
         assert!(names.iter().all(|n| !n.ends_with(".tmp")), "{names:?}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn project_of_a_folder() {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-at-{}", std::process::id()));
+        let sub = dir.join("content").join("notes");
+        std::fs::create_dir_all(&sub).unwrap();
+        assert_eq!(project_at(&sub), Some(slash(&dir)));
+        assert_eq!(project_at(&dir), Some(slash(&dir)));
+        let given = Some(slash(&dir));
+        assert_eq!(start(given.clone(), None), Start { project: given.clone(), file: None });
+        // A page: in its project when in `content/`, else alone
+        for (name, project) in [("content/notes/a.org", given.clone()), ("b.md", None)] {
+            let file = slash(dir.join(name));
+            std::fs::write(&file, "x").unwrap();
+            assert_eq!(start(Some(file.clone()), None), Start { project, file: Some(file) });
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

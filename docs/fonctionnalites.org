@@ -1531,12 +1531,24 @@ signalez ce qui ne va pas.
 [[file:images/tui.png]]
 
 =orgamnesia -nw [dossier]= (comme Emacs ; =--tui= et =-t= marchent aussi) ouvre le
-projet (sinon le dernier ouvert) dans le terminal, sans fenêtre :
+projet dans le terminal, sans fenêtre. Sans dossier, comme =orgamnesia= pour la
+fenêtre, il ouvre le projet du dossier courant (le plus proche au-dessus qui a
+=pages/= ou =content/=), sinon le dernier ouvert :
 
 #+begin_src sh
-orgamnesia -nw              # le dernier projet ouvert
+orgamnesia -nw              # le projet d'ici, sinon le dernier ouvert
 orgamnesia --tui ~/notes    # ce dossier
 #+end_src
+
+La fenêtre prend un dossier de la même façon : =orgamnesia ~/notes=.
+
+Une page donnée (=orgamnesia note.org=, =orgamnesia -nw note.md=) s'ouvre dans
+son projet quand elle est dans son dossier =pages/= ou =content/=. Sinon elle
+est modifiée seule : la liste des pages ne contient qu'elle, et rien n'est créé
+autour. Un projet est proposé au démarrage, et le bouton /Créer un projet/ du
+panneau des pages (=>create_project= dans la liste des commandes du terminal)
+en fait un : son dossier choisi, puis toutes les pages =.org= et =.md= du
+dossier du fichier déplacées dans son =pages/=, ou seulement cette page copiée.
 
 Les réglages et les raccourcis sont ceux de la fenêtre (mêmes fichiers),
 et l'édition est faite par le même code : déplacements, zone, couper/coller, repli,

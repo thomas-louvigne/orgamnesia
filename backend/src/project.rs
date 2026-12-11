@@ -18,7 +18,10 @@ pub mod links;
 mod queries;
 mod rename;
 mod search;
+mod single;
 mod trash;
+
+pub use single::{make_project, page_file};
 
 pub struct Project {
     /// The folder chosen as the project.
@@ -43,16 +46,22 @@ pub struct Project {
     /// The pages by the names links give them, with whether names ignore case,
     /// kept until a page comes or goes (see `resolver`).
     resolver: std::cell::RefCell<Option<(bool, Resolver<'static>)>>,
+    /// Single-file editing: the only page, a file outside any project (see `open_file`).
+    only: Option<String>,
 }
 
 impl Project {
     /// Open the folder `path` (creating `pages/` and `assets/` if needed) and read its pages.
     pub fn open(path: &str, tags: TagSyntax, formats: Formats, journal: &str, templates: &str) -> Result<Self, AppError> {
         files::ensure_structure(path)?;
+        Self::load(path, std::fs::canonicalize(files::pages_dir(path))?, None, tags, formats, journal, templates)
+    }
+
+    fn load(path: &str, pages_dir: PathBuf, only: Option<String>, tags: TagSyntax, formats: Formats, journal: &str, templates: &str) -> Result<Self, AppError> {
         let path = &crate::slash(path);
         let mut project = Self {
             path: path.to_string(),
-            pages_dir: std::fs::canonicalize(files::pages_dir(path))?,
+            pages_dir,
             pages: HashMap::new(),
             links: BacklinkIndex::new(),
             aliases: HashMap::new(),
@@ -62,8 +71,9 @@ impl Project {
             snapshot: files::Snapshot::new(),
             last_replace: Vec::new(),
             resolver: Default::default(),
+            only,
         };
-        let files = files::list_pages(path, formats, journal, templates)?;
+        let files = project.list()?;
         for f in &files {
             let content = std::fs::read_to_string(&f.path).unwrap_or_default();
             project.store(&f.path, content, tags);
@@ -237,7 +247,7 @@ impl Project {
     /// Pick up the pages created, modified or deleted outside the app since the
     /// last look. `None` when nothing changed.
     pub fn refresh(&mut self, tags: TagSyntax) -> Result<Option<VaultChanges>, AppError> {
-        let files = files::list_pages(&self.path, self.formats, &self.journal, &self.templates)?;
+        let files = self.list()?;
         let now = files::snapshot(&files);
         let (changed, removed) = files::diff(&self.snapshot, &now);
         if changed.is_empty() && removed.is_empty() {

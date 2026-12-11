@@ -31,9 +31,10 @@ pub async fn open_project(ctx: AppCtx, path: String) {
     load_project(ctx, path).await;
 }
 
-async fn load_project(ctx: AppCtx, path: String) {
+pub(super) async fn load_project(ctx: AppCtx, path: String) {
     match invoke::open_vault(&path).await {
         Ok(files) => {
+            ctx.project.single_file.set(None);
             ctx.project.vault_path.set(Some(path.clone()));
             ctx.project.files.set(files);
             ctx.work.tabs.set(vec![]);

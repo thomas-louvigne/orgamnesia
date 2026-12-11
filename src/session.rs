@@ -9,12 +9,16 @@ use crate::{invoke, state::{AppCtx, Session, Tab}};
 /// Load the saved settings, project and keybindings, and the pages and panes
 /// open when the app was last quit. `owner` is the app's: the tabs' signals belong to it.
 pub async fn load_startup(ctx: AppCtx, owner: Owner) {
+    // A page given on the command line: alone, or in its project (set as the last one)
+    let start = invoke::startup_file().await.ok().flatten();
     if let Ok(settings) = invoke::get_settings().await {
         let prefs = crate::preferences::prefs_of(&settings);
         ctx.prefs.set(prefs.clone());
         if settings.first_run { ctx.ui.show_welcome.set(true); }
         ctx.project.projects.set(settings.projects);
-        if let Some(path) = settings.vault_path {
+        if let Some((file, true)) = &start {
+            crate::actions::open_file_alone(ctx, file.clone()).await;
+        } else if let Some(path) = settings.vault_path {
             match invoke::open_vault(&path).await {
                 Ok(files) => {
                     ctx.project.vault_path.set(Some(path.clone()));
@@ -22,6 +26,7 @@ pub async fn load_startup(ctx: AppCtx, owner: Owner) {
                     if let Some(session) = settings.session.filter(|s| prefs.restore_session && s.project == path) {
                         restore_session(ctx, &owner, session).await;
                     }
+                    if let Some((file, _)) = start { owner.with(|| crate::actions::open_path(ctx, &file)); }
                 }
                 Err(e) => ctx.error("open_project_error", &e),
             }
@@ -79,8 +84,8 @@ async fn restore_session(ctx: AppCtx, owner: &Owner, session: Session) {
 fn track_session(ctx: AppCtx, owner: &Owner) {
     owner.with(|| Effect::new(move |_| {
         // The "preference" project's files are no pages of the project: the session
-        // stays the one of the project put aside
-        if ctx.project.preference.get() { return; }
+        // stays the one of the project put aside; a file edited alone has none
+        if ctx.project.preference.get() || ctx.project.single_file.get().is_some() { return; }
         let work = ctx.work;
         let session = ctx.project.vault_path.get().map(|project| Session {
             project,

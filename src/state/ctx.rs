@@ -29,6 +29,7 @@ impl AppCtx {
                 bloom_busy: RwSignal::new(false),
                 bloom_built: RwSignal::new(None),
                 links_version: RwSignal::new(0),
+                single_file: RwSignal::new(None),
                 preference: RwSignal::new(false),
                 aside: StoredValue::new(None),
             },

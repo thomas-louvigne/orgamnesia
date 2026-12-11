@@ -23,6 +23,7 @@ mod pages;
 mod panes;
 mod prompt;
 mod shell;
+mod single;
 mod spell;
 
 use std::path::{Path, PathBuf};
@@ -60,9 +61,13 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
     let settings = config_dir().map(|d| settings::load(&d, &mut config)).unwrap_or_default();
     let kb = config.keybindings(settings.config.keybinding_profile.as_deref());
     let prefs = settings.prefs();
-    let path = folder.map(|f| crate::expand_home(&f)).or(settings.vault_path.clone())
-        .ok_or("no project: give its folder, `orgamnesia -nw ~/notes`")?;
-    let project = Project::open(&path, prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder).map_err(|e| e.to_string())?;
+    let start = crate::start(folder, settings.vault_path.clone());
+    let project = match (&start.project, &start.file) {
+        (Some(path), _) => Project::open(path, prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder),
+        // A page in no project: edited alone
+        (None, Some(file)) => Project::open_file(file, prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder),
+        (None, None) => return Err("no project: give its folder, `orgamnesia -nw ~/notes`".into()),
+    }.map_err(|e| e.to_string())?;
     prune_trash(&project, &prefs);
     let mut app = App::new(project, prefs, kb);
     app.watch_disk();
@@ -71,7 +76,8 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
     (app.split, app.right_split) = (settings.tui_left_width, settings.tui_right_width);
     app.config_dir = config_dir();
     // The pages and windows open when the app was last quit (restore_session)
-    if let Some(session) = settings.session.clone().filter(|_| app.prefs.restore_session) { app.restore_session(session); }
+    if let Some(session) = settings.session.clone().filter(|_| app.prefs.restore_session && start.project.is_some()) { app.restore_session(session); }
+    if let Some(file) = start.file { app.open_start_file(&file); }
     if let Some(dir) = app.config_dir.clone() && !settings.keep_json {
         let files = crate::config_files::json_leftovers(&dir, &config);
         if !files.is_empty() { app.offer_json_removal(files, settings.clone()); }
@@ -85,9 +91,11 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
     // On quit, as the window does: the sync (git_sync_on_quit), the blank pages deleted
     if result.is_ok() && app.prefs.git_sync_on_quit { app.sync(); }
     let p = &app.prefs;
-    crate::project::files::delete_blank_pages(&app.project.path, p.formats(), &p.journal_folder, &p.templates_folder, p.delete_empty, p.delete_title_only);
+    // A file edited alone: its folder is no project, nothing there is cleaned nor remembered
+    let alone = app.project.single_file().is_some();
+    if !alone { crate::project::files::delete_blank_pages(&app.project.path, p.formats(), &p.journal_folder, &p.templates_folder, p.delete_empty, p.delete_title_only); }
     // The state read again first: the window may have changed it meanwhile
-    if let Some(dir) = &app.config_dir {
+    if let Some(dir) = app.config_dir.as_ref().filter(|_| !alone) {
         let mut state = settings::load(dir, &mut ConfigState::default());
         // The project open remembered as the last one, first of the list, as the window does
         let path = app.project.path.clone();

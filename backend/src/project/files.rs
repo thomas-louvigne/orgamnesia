@@ -67,7 +67,7 @@ fn is_page_file(path: &Path) -> bool {
 
 /// The format of the page `path`; `None` for any other file, and for hidden
 /// ones (Emacs' locks `.#Note.org`, macOS' `._Note.md`, the app's temporary files).
-fn page_format(path: &Path) -> Option<Format> {
+pub(crate) fn page_format(path: &Path) -> Option<Format> {
     let hidden = path.file_name().is_none_or(|n| n.to_string_lossy().starts_with('.'));
     if hidden { return None; }
     path.extension().and_then(|s| s.to_str()).and_then(Format::from_ext)

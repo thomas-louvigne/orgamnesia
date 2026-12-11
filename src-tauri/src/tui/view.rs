@@ -274,6 +274,8 @@ impl App {
                 let total = names.len();
                 let title = match (&self.hits, self.filter.is_empty()) {
                     (Some((q, _)), _) => format!(" “{q}” "),
+                    // The way out of the file edited alone (the window's button)
+                    (None, true) if self.project.single_file().is_some() => " Page alone — >create_project makes a project ".to_string(),
                     (None, true) => " Pages ".to_string(),
                     (None, false) => format!(" /{} ", self.filter),
                 };

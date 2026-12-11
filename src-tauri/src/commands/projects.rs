@@ -41,6 +41,31 @@ fn open(state: &AppState, dir: &Path, path: &str) -> Cmd<Vec<FileEntry>> {
     Ok(files)
 }
 
+/// The page given on the command line, and whether it is edited alone: told once.
+#[tauri::command]
+pub fn startup_file(state: State<'_, AppState>) -> Option<(String, bool)> {
+    crate::lock(&state.startup_file).take()
+}
+
+/// Edit the page `file` alone, outside any project (not remembered as one); returns it as the only page.
+#[tauri::command]
+pub async fn open_file_alone(state: State<'_, AppState>, app: AppHandle, file: String) -> Cmd<Vec<FileEntry>> {
+    let prefs = state.prefs();
+    let project = Project::open_file(&file, prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder)?;
+    let _ = app.asset_protocol_scope().allow_directory(&project.path, false);
+    *crate::lock(&state.watcher) = watch::watch(app.clone(), &project.path).ok();
+    let files = project.files();
+    *crate::lock(&state.project) = Some(project);
+    Ok(files)
+}
+
+/// A project made in `folder` for the page `file` edited alone (see
+/// `project::make_project`); returns where the page now is. The project is then opened as any.
+#[tauri::command]
+pub fn make_project(file: String, folder: String, move_all: bool) -> Cmd<String> {
+    crate::project::make_project(&file, &folder, move_all)
+}
+
 /// The pages changed on disk by another program since the last look, if any:
 /// asked every second, in case the watcher misses a change (some sync tools,
 /// network folders). What it reports is not reported again by the watcher.

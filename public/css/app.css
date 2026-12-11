@@ -272,6 +272,7 @@ select.git-branch option { background: var(--bg2); color: var(--fg); font-weight
 .btn-icon:hover { color: var(--fg); }
 
 .sidebar-search { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.single-file-project { margin: 8px 10px; }
 .search-input {
     width: 100%; background: var(--bg3); border: 1px solid var(--border);
     border-radius: 4px; color: var(--fg); padding: 4px 8px; font-size: var(--fs-ui);

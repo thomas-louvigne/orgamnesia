@@ -288,3 +288,29 @@ use super::*;
         assert_eq!(app.frame_items(orgamnesia_core::Frame::Todos).1.len(), 1);
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    #[test]
+    fn a_page_alone_then_its_project() {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-tui-alone-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("loose")).unwrap();
+        for f in ["note.org", "autre.md"] { std::fs::write(dir.join("loose").join(f), "* x\n").unwrap(); }
+        let file = crate::slash(dir.join("loose/note.org"));
+        let prefs = settings::Settings::default().prefs();
+        let project = Project::open_file(&file, prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder).unwrap();
+        let mut app = App::new(project, prefs, Keybindings::with_profiles(None, vec![]));
+        app.open_start_file(&file);
+        answer(&mut app, "n");
+        assert_eq!(app.project.files().len(), 1, "the page alone");
+        assert!(app.editor.is_some());
+        // The project made, the other page moved there too
+        app.command("create_project");
+        assert!(matches!(app.mode, Mode::Prompt(_)));
+        app.mode = Mode::Normal;
+        app.ask_move_pages(crate::slash(dir.join("projet")));
+        answer(&mut app, "y");
+        assert!(app.project.single_file().is_none());
+        assert_eq!(app.project.files().len(), 2);
+        assert!(app.editor.as_ref().is_some_and(|e| e.path.ends_with("projet/pages/note.org")));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }

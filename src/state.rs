@@ -140,6 +140,9 @@ pub struct ProjectState {
     pub bloom_built: RwSignal<Option<u64>>,
     /// Bumped after every write to disk, so link-derived views can refresh.
     pub links_version: RwSignal<u32>,
+    /// Single-file editing: the page given on the command line, edited alone
+    /// outside any project (see `actions::single`).
+    pub single_file: RwSignal<Option<String>>,
     /// The "preference" project is shown in place of the open project (see `preferences`).
     pub preference: RwSignal<bool>,
     /// The open project, put aside meanwhile.

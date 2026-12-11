@@ -92,6 +92,11 @@ pub(super) enum Then {
     RemoveJson(Vec<crate::config_files::File>, Box<crate::settings::Settings>),
     /// One of the projects, by its number.
     Project(Vec<String>),
+    /// The file edited alone: a project made for it (`y`), in the folder typed,
+    /// with the other pages of its folder moved there (`y`) or not.
+    MakeProject,
+    ProjectFolder,
+    MovePages(String),
     /// The page at this path, changed on disk while edited: the text edited kept
     /// (`y`, saved) or the one on disk taken.
     DiskConflict(String),
@@ -267,6 +272,9 @@ impl App {
             },
             Then::CompareBranch if !input.is_empty() => self.compare_branch(&input),
             Then::MergeAbort => if yes(&input) { self.merge_abort() },
+            Then::MakeProject => if yes(&input) { self.ask_project_folder() },
+            Then::ProjectFolder if !input.is_empty() => self.ask_move_pages(input),
+            Then::MovePages(folder) => self.make_project(&folder, yes(&input)),
             Then::Project(paths) => match input.parse::<usize>().ok().and_then(|n| paths.get(n.wrapping_sub(1))) {
                 Some(path) => self.switch_project(&path.clone()),
                 None => self.status = "no such project".into(),
@@ -342,6 +350,7 @@ impl App {
             // The list of the pages: the editor left for it (saved)
             "panel_pages" => if self.back_to_list() { self.mode = Mode::Normal; },
             "rename_page" => self.ask_rename(),
+            "create_project" => self.ask_project_folder(),
             "switch_project" => {
                 let paths = self.projects.clone();
                 let list: Vec<String> = paths.iter().enumerate().map(|(i, p)| format!("{} {}", i + 1, crate::project::files::page_name(p))).collect();
@@ -450,7 +459,7 @@ fn base64(bytes: &[u8]) -> String {
 }
 
 /// A yes typed (y, yes, o, oui).
-fn yes(input: &str) -> bool {
+pub(super) fn yes(input: &str) -> bool {
     matches!(input.to_lowercase().as_str(), "y" | "o" | "yes" | "oui")
 }
 

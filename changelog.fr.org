@@ -4,6 +4,13 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.1.2
+- Lancée sans dossier, l'application ouvre le projet du dossier courant (lui, ou le plus proche au-dessus, qui a un dossier pages/ ou content/), sinon le dernier ouvert.
+- La fenêtre prend aussi un dossier de projet en ligne de commande : orgamnesia ~/notes.
+- Une page en ligne de commande (orgamnesia note.org, ou -nw pour le terminal) s'ouvre dans son projet. Hors de tout projet, elle est modifiée seule, et un projet peut être créé pour elle (« Créer un projet » dans le panneau des pages, >create_project dans le terminal) : toutes les pages .org et .md de son dossier y sont déplacées, ou seulement celle-ci copiée.
+- C-g sans marque ferme les fenêtres et les dialogues, comme Échap.
+- orgamnesia --help explique tout cela.
+
 * 2.1.1
 - Le logo de la page d'accueil est plus grand.
 - Développement : un test du terminal ne dépend plus du fichier de configuration du shell de l'utilisateur.

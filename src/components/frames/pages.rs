@@ -95,8 +95,8 @@ pub fn PagesFrame() -> impl IntoView {
         <nav class="frame frame-grow pages-frame" data-frame="pages" aria-label=move || t("pages", ctx.lang.get())>
             <div class="sidebar-header">
                 <span class="sidebar-title">{move || t("pages", ctx.lang.get())}</span>
-                // The configuration files can't be created, renamed nor deleted
-                {move || (!ctx.project.preference.get()).then(|| view! {
+                // The configuration files can't be created, renamed nor deleted; a file edited alone has no other page
+                {move || (!ctx.project.preference.get() && ctx.project.single_file.get().is_none()).then(|| view! {
                     <button
                         class="btn-icon"
                         data-shortcut="new_page"
@@ -116,6 +116,11 @@ pub fn PagesFrame() -> impl IntoView {
                     on:input=move |e| filter.set(event_target_value(&e))
                 />
             </div>
+            {move || ctx.project.single_file.get().is_some().then(|| view! {
+                <button class="btn-primary single-file-project" title=move || t("single_file_offer", ctx.lang.get())
+                    on:click=move |_| wasm_bindgen_futures::spawn_local(actions::create_project_for_file(ctx))
+                >{move || t("create_project", ctx.lang.get())}</button>
+            })}
             <div
                 class=move || if dragged.get().is_some() { "sidebar-list pages-dragging" } else { "sidebar-list" }
                 on:mouseup=move |_| drop_in("")
@@ -125,7 +130,7 @@ pub fn PagesFrame() -> impl IntoView {
                 }
                 on:contextmenu=move |e: web_sys::MouseEvent| {
                     e.prevent_default();
-                    if !ctx.project.preference.get_untracked() { ctx_menu.set(Some((e.client_x(), e.client_y(), Target::Empty))); }
+                    if !ctx.project.preference.get_untracked() && ctx.project.single_file.get_untracked().is_none() { ctx_menu.set(Some((e.client_x(), e.client_y(), Target::Empty))); }
                 }
             >
                 // The page held, under the mouse: where it goes shows
