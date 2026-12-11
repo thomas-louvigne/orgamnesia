@@ -4,6 +4,10 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.2.0
+- The interface is now in German and Spanish too (Settings › General › Language), with the suggested templates, the dates and the tips. These translations have not been proofread by a native speaker yet: corrections are welcome in src/i18n/de.tsv and src/i18n/es.tsv.
+- New "Did you know?" tips on the latest features: the project of the current folder, a page given on the command line, a project made for a page alone, the unlinked mentions, the link preview, the list of links by tags, the terminal, C-g.
+
 * 2.1.2
 - Started without a folder, the app opens the project of the current folder (it, or the nearest folder above, with a pages/ or content/ folder), else the last one opened.
 - The window takes a project folder on the command line too: orgamnesia ~/notes.

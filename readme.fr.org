@@ -98,7 +98,7 @@ Depuis les sources, =main= sur Arch, particularités de macOS et de Windows :
   modifiées ailleurs rechargées.
 - *Réglages en texte* : du YAML (avec des commentaires) ouvert dans l'éditeur, vérifié pendant la frappe,
   appliqué à chaud, avec historique.
-- *Interface* en français et en anglais, *mises à jour* signées depuis l'application.
+- *Interface* en 🇫🇷 français, 🇬🇧 anglais, 🇩🇪 allemand et 🇪🇸 espagnol, *mises à jour* signées depuis l'application.
 
 | [[file:docs/images/theme-day.png]] | [[file:docs/images/theme-paper.png]] |
 | Jour                               | Papier                               |

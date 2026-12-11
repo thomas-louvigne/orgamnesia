@@ -17,7 +17,7 @@ use super::panel;
 /// When a commit was made, in the words of `lang`.
 fn date(secs: i64, lang: Lang) -> String {
     let d = js_sys::Date::new(&wasm_bindgen::JsValue::from_f64(secs as f64 * 1000.0));
-    let locale = if matches!(lang, Lang::Fr) { "fr-FR" } else { "en-GB" };
+    let locale = lang.locale();
     String::from(d.to_locale_string(locale, &wasm_bindgen::JsValue::UNDEFINED))
 }
 

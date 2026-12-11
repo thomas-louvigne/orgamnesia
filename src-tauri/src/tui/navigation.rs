@@ -209,7 +209,7 @@ impl App {
 
     /// The first shortcut of the action `id`, as the terminal shows it.
     pub(super) fn shortcut(&self, id: &str) -> Option<String> {
-        self.kb.app.get(id).and_then(|b| b.iter().find(|b| !b.is_empty())).map(|b| keys::display(b))
+        self.kb.app.get(id).or_else(|| self.kb.editor.get(id)).and_then(|b| b.iter().find(|b| !b.is_empty())).map(|b| keys::display(b))
     }
 
     /// Edit a page picked at random, other than the one edited.

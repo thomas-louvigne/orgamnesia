@@ -4,6 +4,10 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.2.0
+- L'interface existe aussi en allemand et en espagnol (Réglages › Général › Langue), avec les modèles proposés, les dates et les astuces. Ces traductions n'ont pas encore été relues par quelqu'un dont c'est la langue : les corrections sont bienvenues dans src/i18n/de.tsv et src/i18n/es.tsv.
+- De nouvelles astuces « Le saviez-vous ? » sur les dernières fonctionnalités : le projet du dossier courant, une page donnée en ligne de commande, un projet créé pour une page seule, les mentions non liées, l'aperçu des liens, la liste des liens par tags, le terminal, C-g.
+
 * 2.1.2
 - Lancée sans dossier, l'application ouvre le projet du dossier courant (lui, ou le plus proche au-dessus, qui a un dossier pages/ ou content/), sinon le dernier ouvert.
 - La fenêtre prend aussi un dossier de projet en ligne de commande : orgamnesia ~/notes.

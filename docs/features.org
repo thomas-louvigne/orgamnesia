@@ -160,8 +160,8 @@ tags nor the search.
 - *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
   it to the project's trash, after confirmation), a
   field to create an empty one, and "Add the suggested templates": Meeting, Person,
-  Reading, Project, Tag, in org-mode or Markdown per the default format, in English or
-  French per the language.
+  Reading, Project, Tag, in org-mode or Markdown per the default format, in English,
+  French, German or Spanish per the language.
 
 ** Quick capture
 To note an idea without leaving the page: "Quick capture" (Ctrl+Alt+C in Classic,
@@ -1345,7 +1345,12 @@ The explanations under a setting are in italics.
 - Format of new pages (org-mode or Markdown), only read the pages of this format,
   ask the format of each new page.
 - Look for updates on start.
-- Language: French or English.
+- Language: French, English, German or Spanish (the terminal stays in English).
+  *Help wanted*: the German and Spanish texts have not been proofread by a native
+  speaker yet. Corrections are welcome (an issue or a pull request) in
+  [[file:../src/i18n/de.tsv][src/i18n/de.tsv]] and [[file:../src/i18n/es.tsv][src/i18n/es.tsv]]: one line per text, its key, a tab, then
+  the text (=\n= for a new line; ={}= and ={key}= are filled in by the app). The
+  English and French texts, to compare, are in [[file:../src/i18n/][src/i18n/]] (=*.rs=).
 
 ** Links
 - Syntaxes: =[[Page|text]]=, =[[Page#Title]]= and =[text](Page.md)=, each read or

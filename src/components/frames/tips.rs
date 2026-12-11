@@ -3,12 +3,12 @@
 
 use leptos::prelude::*;
 
-use crate::{i18n::{t, Lang}, state::AppCtx};
+use crate::{i18n::t, state::AppCtx};
 
 /// The tips that make sense now: the action has a shortcut, the feature is on.
 fn available(ctx: AppCtx) -> Vec<String> {
-    let french = ctx.lang.get() == Lang::Fr;
-    ctx.prefs.with(|prefs| orgamnesia_core::tips::available(prefs, false, french, |id| ctx.shortcut(id)))
+    let lang = ctx.lang.get().as_str();
+    ctx.prefs.with(|prefs| orgamnesia_core::tips::available(prefs, false, lang, |id| ctx.shortcut(id)))
 }
 
 #[component]

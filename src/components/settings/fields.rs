@@ -90,6 +90,7 @@ pub fn NumberField(
 fn readable_size(bytes: u64, lang: Lang) -> String {
     let fr = lang == Lang::Fr;
     let units = if fr { ["o", "ko", "Mo", "Go"] } else { ["B", "kB", "MB", "GB"] };
+    let comma = lang != Lang::En;
     let (value, unit) = match bytes {
         0 => return String::new(),
         b if b >= 1_000_000_000 => (b as f64 / 1e9, units[3]),
@@ -98,7 +99,7 @@ fn readable_size(bytes: u64, lang: Lang) -> String {
         b => return format!("{b} {}", units[0]),
     };
     let text = format!("{value:.1}").replace(".0", "");
-    let text = if fr { text.replace('.', ",") } else { text };
+    let text = if comma { text.replace('.', ",") } else { text };
     format!("≈ {text} {unit}")
 }
 
@@ -156,5 +157,6 @@ mod tests {
         assert_eq!(readable_size(1_500, Lang::Fr), "≈ 1,5 ko");
         assert_eq!(readable_size(10_000_000, Lang::Fr), "≈ 10 Mo");
         assert_eq!(readable_size(2_340_000_000, Lang::En), "≈ 2.3 GB");
+        assert_eq!(readable_size(1_500, Lang::De), "≈ 1,5 kB");
     }
 }

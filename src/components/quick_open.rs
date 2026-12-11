@@ -147,7 +147,7 @@ fn commands(ctx: AppCtx, q: &str, templates: &[FileEntry]) -> Vec<QuickItem> {
             let format = Format::of_page(&tab.path);
             templates.iter()
                 .filter(move |f| Format::of_page(&f.path) == format)
-                .map(move |f| QuickItem::Template { file: f.clone(), label: format!("{}{}", t("quick_template", lang), f.name) })
+                .map(move |f| QuickItem::Template { file: f.clone(), label: format!("{} {}", t("quick_template", lang), f.name) })
         }))
         .filter(|item| match item {
             QuickItem::Command { action, label, .. } => APP_ACTIONS.iter().find(|a| a.action == *action)

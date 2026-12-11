@@ -21,7 +21,7 @@ fn day_name(d: agenda::Day, lang: Lang) -> String {
     for (k, v) in [("weekday", "long"), ("day", "numeric"), ("month", "long")] {
         let _ = js_sys::Reflect::set(&options, &k.into(), &v.into());
     }
-    let locale = if matches!(lang, Lang::Fr) { "fr-FR" } else { "en-GB" };
+    let locale = lang.locale();
     String::from(date.to_locale_date_string(locale, &options))
 }
 
@@ -33,7 +33,7 @@ fn month_name(d: agenda::Day, lang: Lang) -> String {
     for (k, v) in [("month", "long"), ("year", "numeric")] {
         let _ = js_sys::Reflect::set(&options, &k.into(), &v.into());
     }
-    let locale = if matches!(lang, Lang::Fr) { "fr-FR" } else { "en-GB" };
+    let locale = lang.locale();
     String::from(date.to_locale_date_string(locale, &options))
 }
 
@@ -53,7 +53,12 @@ fn Calendar(month: RwSignal<agenda::Day>, from: RwSignal<agenda::Day>, today: ag
     let journal = Memo::new(move |_| ctx.project.files.with(|fs| {
         fs.iter().filter_map(|f| agenda::day_of_name(&f.name)).collect::<std::collections::HashSet<_>>()
     }));
-    let weekdays = move || if matches!(lang(), Lang::Fr) { ["lu", "ma", "me", "je", "ve", "sa", "di"] } else { ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] };
+    let weekdays = move || match lang() {
+        Lang::Fr => ["lu", "ma", "me", "je", "ve", "sa", "di"],
+        Lang::De => ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+        Lang::Es => ["lu", "ma", "mi", "ju", "vi", "sá", "do"],
+        Lang::En => ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+    };
     view! {
         <div class="agenda-calendar">
             <div class="calendar-head">

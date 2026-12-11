@@ -134,10 +134,10 @@ impl App {
         })
     }
 
-    /// A new page `Sans titre` (`Untitled` in English; `Sans titre 2`…) in the
+    /// A new page `Sans titre` (`Untitled` in English…; `Sans titre 2`…) in the
     /// default format, edited, its name asked straight away (as F2 does).
     pub(super) fn new_untitled(&mut self) {
-        let base = if self.prefs.lang == "en" { "Untitled" } else { "Sans titre" };
+        let base = match self.prefs.lang.as_str() { "en" => "Untitled", "de" => "Unbenannt", "es" => "Sin título", _ => "Sans titre" };
         let name = orgamnesia_core::pages::untitled(&self.project.files(), "", base);
         match self.project.create(&name, None, self.prefs.tags()) {
             Ok(page) => { self.folders_changed(); self.edit(&page.path); self.ask_rename(); }

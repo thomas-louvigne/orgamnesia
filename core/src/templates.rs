@@ -10,9 +10,9 @@ mod marks;
 pub use marks::*;
 
 /// The templates offered to a project that has none, for pages of `format`,
-/// in the language `lang` (`fr`, `en`): their name and text.
+/// in the language `lang` (`fr`, `en`, `de`, `es`): their name and text.
 pub fn defaults(lang: &str, format: Format) -> Vec<(&'static str, &'static str)> {
-    let list: &[(&str, Format, &str)] = if lang == "en" { EN } else { FR };
+    let list: &[(&str, Format, &str)] = match lang { "en" => EN, "de" => DE, "es" => ES, _ => FR };
     list.iter().filter(|(_, f, _)| *f == format).map(|(name, _, text)| (*name, *text)).collect()
 }
 
@@ -136,6 +136,32 @@ const EN: &[(&str, Format, &str)] = &[
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Linked pages\n{{links}}\n"),
 ];
 
+const DE: &[(&str, Format, &str)] = &[
+    ("Besprechung", Format::Org, "#+TITLE: {{title}}\n#+DATE: [{{date}}]\n#+FILETAGS: :besprechung:\n\n* Teilnehmer\n- \n* Tagesordnung\n- \n* Notizen\n\n* Entscheidungen\n- \n* Aufgaben\n** TODO \n"),
+    ("Person", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :person:\n\n* Kontakt\n- E-Mail: \n- Telefon: \n* Kontext\nGetroffen am [{{date}}], \n* Notizen\n\n* Nachverfolgen\n** TODO \n"),
+    ("Lektüre", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :lektuere:\n\n* Angaben\n- Autor: \n- Quelle: \n- Begonnen: [{{date}}]\n* Kernideen\n- \n* Zitate\n#+BEGIN_QUOTE\n\n#+END_QUOTE\n* Was ich mitnehme\n\n* Links\n- \n"),
+    ("Projekt", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :projekt:\n\n* Ziel\n\n* Kontext\n\n* Aufgaben\n** TODO \n* Ressourcen\n- \n* Journal\n** [{{date}}]\n"),
+    ("Besprechung", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [besprechung]\n---\n\n# Teilnehmer\n- \n\n# Tagesordnung\n- \n\n# Notizen\n\n# Entscheidungen\n- \n\n# Aufgaben\n- [ ] \n"),
+    ("Person", Format::Markdown, "---\ntitle: {{title}}\ntags: [person]\n---\n\n# Kontakt\n- E-Mail: \n- Telefon: \n\n# Kontext\nGetroffen am {{date}}, \n\n# Notizen\n\n# Nachverfolgen\n- [ ] \n"),
+    ("Lektüre", Format::Markdown, "---\ntitle: {{title}}\ntags: [lektuere]\n---\n\n# Angaben\n- Autor: \n- Quelle: \n- Begonnen: {{date}}\n\n# Kernideen\n- \n\n# Zitate\n> \n\n# Was ich mitnehme\n\n# Links\n- \n"),
+    ("Projekt", Format::Markdown, "---\ntitle: {{title}}\ntags: [projekt]\n---\n\n# Ziel\n\n# Kontext\n\n# Aufgaben\n- [ ] \n\n# Ressourcen\n- \n\n# Journal\n## {{date}}\n"),
+    ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Verlinkte Seiten\n{{links}}\n"),
+    ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Verlinkte Seiten\n{{links}}\n"),
+];
+
+const ES: &[(&str, Format, &str)] = &[
+    ("Reunión", Format::Org, "#+TITLE: {{title}}\n#+DATE: [{{date}}]\n#+FILETAGS: :reunion:\n\n* Participantes\n- \n* Orden del día\n- \n* Notas\n\n* Decisiones\n- \n* Acciones\n** TODO \n"),
+    ("Persona", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :persona:\n\n* Contacto\n- Email: \n- Teléfono: \n* Contexto\nConocido el [{{date}}], \n* Notas\n\n* Seguimiento\n** TODO \n"),
+    ("Lectura", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :lectura:\n\n* Ficha\n- Autor: \n- Fuente: \n- Empezado el: [{{date}}]\n* Ideas clave\n- \n* Citas\n#+BEGIN_QUOTE\n\n#+END_QUOTE\n* Lo que me llevo\n\n* Enlaces\n- \n"),
+    ("Proyecto", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :proyecto:\n\n* Objetivo\n\n* Contexto\n\n* Tareas\n** TODO \n* Recursos\n- \n* Diario\n** [{{date}}]\n"),
+    ("Reunión", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [reunion]\n---\n\n# Participantes\n- \n\n# Orden del día\n- \n\n# Notas\n\n# Decisiones\n- \n\n# Acciones\n- [ ] \n"),
+    ("Persona", Format::Markdown, "---\ntitle: {{title}}\ntags: [persona]\n---\n\n# Contacto\n- Email: \n- Teléfono: \n\n# Contexto\nConocido el {{date}}, \n\n# Notas\n\n# Seguimiento\n- [ ] \n"),
+    ("Lectura", Format::Markdown, "---\ntitle: {{title}}\ntags: [lectura]\n---\n\n# Ficha\n- Autor: \n- Fuente: \n- Empezado el: {{date}}\n\n# Ideas clave\n- \n\n# Citas\n> \n\n# Lo que me llevo\n\n# Enlaces\n- \n"),
+    ("Proyecto", Format::Markdown, "---\ntitle: {{title}}\ntags: [proyecto]\n---\n\n# Objetivo\n\n# Contexto\n\n# Tareas\n- [ ] \n\n# Recursos\n- \n\n# Diario\n## {{date}}\n"),
+    ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Páginas enlazadas\n{{links}}\n"),
+    ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Páginas enlazadas\n{{links}}\n"),
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,7 +198,7 @@ mod tests {
 
     #[test]
     fn defaults_for_each_format_and_language() {
-        for lang in ["fr", "en"] {
+        for lang in ["fr", "en", "de", "es"] {
             for format in Format::ALL {
                 assert_eq!(defaults(lang, format).len(), 5);
             }

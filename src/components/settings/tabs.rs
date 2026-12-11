@@ -70,6 +70,8 @@ pub fn GeneralTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 >
                     <option value="fr">{move || t("lang_fr", lang())}</option>
                     <option value="en">{move || t("lang_en", lang())}</option>
+                    <option value="de">{move || t("lang_de", lang())}</option>
+                    <option value="es">{move || t("lang_es", lang())}</option>
                 </select>
             </div>
         </div>

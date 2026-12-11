@@ -293,7 +293,7 @@ impl App {
             }
             // One tip, wrapped; a click shows the next one
             Frame::Tips => {
-                let tips = orgamnesia_core::tips::available(&self.prefs, true, false, |id| self.shortcut(id));
+                let tips = orgamnesia_core::tips::available(&self.prefs, true, "en", |id| self.shortcut(id));
                 let text = if tips.is_empty() { String::new() } else { tips[self.tip % tips.len()].clone() };
                 f.render_widget(Paragraph::new(text).wrap(Wrap { trim: true }).block(Block::bordered().title(frame_title(frame, " Did you know? ".into()))), area);
             }

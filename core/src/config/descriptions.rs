@@ -31,7 +31,7 @@ const UPDATES: &str = "updates go through the window";
 /// What each setting of `settings.yaml` does, written as a comment above it.
 /// Every setting has one (see the test `every_setting_is_described`).
 pub const DESCRIPTIONS: &[(&str, &str)] = &[
-    ("language", "Language of the interface: fr or en."),
+    ("language", "Language of the interface: fr, en, de or es."),
     ("default_format", "Format of the new pages: org (.org) or markdown (.md). When two pages share a name,\n[[Name]] leads to the one in this format."),
     ("single_format", "true: only the pages in the default format are read, the others are ignored."),
     ("ask_format", "true: the format (org or markdown) of each new page is asked."),

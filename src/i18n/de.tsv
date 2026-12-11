@@ -1,0 +1,932 @@
+pages	Seiten
+filter_hint	Liste filtern…
+new_page_title	Neue Seite
+new_page_ph	Name der Seite...
+untitled	Unbenannt
+create	Erstellen
+no_vault	Kein Notizordner gewählt — in den Einstellungen einen Ordner festlegen.
+default_format	Format neuer Seiten
+default_format_hint	Zwischen zwei gleichnamigen Seiten (Notiz.org und Notiz.md) führt [[Notiz]] zu der in diesem Format.
+format_org	Org-mode (.org)
+format_markdown	Markdown (.md)
+ask_format	Bei jeder neuen Seite nach dem Format fragen
+welcome_title	Willkommen bei Orgamnesia
+welcome_intro	Ein paar Entscheidungen zum Start.
+welcome_org_hint	Das Format von Emacs: Überschriften mit *, TODO-Zustände, Tabellen.
+welcome_markdown_hint	Das verbreitetste Format: Überschriften mit #, gelesen von Obsidian und den meisten Editoren.
+welcome_shortcuts	Tastenkürzel
+welcome_classic_hint	Strg+C, Strg+V, Strg+S… wie in den meisten Anwendungen.
+welcome_emacs_hint	C-x C-s, C-a, C-e… für Emacs-Nutzer.
+welcome_later	Alles lässt sich später in den Einstellungen ändern. Seiten beider Formate werden in jedem Fall gelesen.
+welcome_modules	Module
+welcome_git	Git
+welcome_git_hint	Der Zustand des Projekts, Commit, Pull und Push, der Verlauf einer Seite.
+welcome_todos	Aufgabenliste
+welcome_todos_hint	Ein Rahmen mit den TODO-Überschriften aller Seiten.
+welcome_graph	Graphansicht (Beta)
+welcome_graph_hint	Die Seiten und die Links zwischen ihnen, im Hauptbereich gezeichnet (Strg+Umschalt+M).
+graph_enabled	Graph (Beta): die Seiten und ihre Links, gezeichnet
+graph_hint	Wird mit seinem Kürzel ({key}) im Hauptbereich geöffnet. In 3D. Ein Klick öffnet eine Seite; Ziehen verschiebt den Graphen, Ziehen mit der rechten Taste dreht ihn (um die gedrückte Seite); das Mausrad oder die Leiste zoomt; ▶ dreht ihn von selbst. Seiten ohne Links haben eine andere Farbe. In Beta: kann bei einem großen Projekt langsam sein.
+graph_title	Graph der Seiten
+graph_reading	Links werden gelesen…
+graph_zoom	Zoom
+graph_zoom_in	Vergrößern
+graph_zoom_out	Verkleinern
+graph_reset	Zentrieren
+graph_beta	Beta
+graph_fps	FPS
+graph_play	Graph drehen
+graph_stop	Drehen anhalten
+graph_empty	Noch keine Seite.
+graph_error	Die Links konnten nicht gelesen werden
+graph_off	Die Graph-Erweiterung ist aus (Einstellungen, Erweiterungen).
+terminal_enabled	Terminal: deine Shell unter dem Editor
+terminal_hint	Sein Kürzel ({key}) schiebt es unter dem Editor herein, im Wurzelordner des Projekts (oder im unten gewählten Ordner), und blendet es wieder aus. Die Shell läuft verborgen weiter; nach exit startet beim nächsten Mal eine neue. Ausgeschaltet wird die Shell beendet.
+terminal_folder	Ordner der Shell
+terminal_folder_ph	der Wurzelordner des Projekts
+terminal_folder_hint	Wo die Shell startet, relativ zum Projekt (pages, ../site…) oder absolut. Leer: der Wurzelordner des offenen Projekts.
+terminal_shell	Shell
+terminal_shell_ph	deine ($SHELL)
+terminal_shell_hint	Das gestartete Programm, mit seinen Argumenten: bash, fish, zsh -l… Gilt ab der nächsten gestarteten Shell.
+terminal_off	Die Terminal-Erweiterung ist aus (Einstellungen, Erweiterungen).
+terminal_error	Die Shell konnte nicht gestartet werden
+journal_enabled	Journal: eine Seite für jeden Tag
+journal_hint	Sein Kürzel ({key}) öffnet die Seite des Tages, nach ihrem Datum benannt (2026-11-15), und erstellt sie beim ersten Mal.
+journal_folder	Ordner der Tage
+journal_folder_hint	Neben pages/. Gibt es ihn nicht, wird ein vorhandener Ordner posts/ oder daily/ genommen. Nach einem Datum benannte Seiten werden dort erstellt.
+show_excalidraw	Auch die Excalidraw-Zeichnungen
+show_excalidraw_hint	Eine mit ihrer Szene exportierte Zeichnung (.excalidraw.svg oder .excalidraw.png) wird wie ein Bild angezeigt; bearbeitet wird sie in Excalidraw. Sonst bleibt ihr Link Text.
+journal_off	Die Journal-Erweiterung ist aus (Einstellungen, Erweiterungen).
+welcome_start	Loslegen
+single_format	Nur die Seiten dieses Formats lesen
+single_format_hint	Die Seiten des anderen Formats bleiben außen vor, unverändert auf der Festplatte.
+org_links	In org-mode-Dateien folgende Linkarten erlauben:
+org_links_hint	Emacs liest diese Links in einer .org-Datei nicht.
+md_links	In Markdown-Dateien folgende Linkarten erlauben:
+link_pipe	[[Seite|Text]]
+link_hash	[[Seite#Titel]]
+link_markdown	[Text](Seite.md)
+twin_warning	Zwei Seiten haben jetzt denselben Namen in beiden Formaten, was besser vermieden wird: [[Name]] führt nur zu einer von ihnen —
+twin_shadowed	[[Name]] führt zur gleichnamigen Seite im anderen Format. Um hierher zu verlinken:
+update_links	Beim Umbenennen einer Seite die Links auf sie anpassen
+click_follows_links	Ein Klick auf einen Link folgt ihm
+click_follows_links_hint	Ohne Strg. Der Cursor wird dann mit der Tastatur in einen Link gesetzt, oder indem man ihn mit der Maus markiert.
+autosave	Bei jedem Tastendruck automatisch speichern
+delete_empty_pages	Beim Beenden leere Seiten löschen (nur Leerzeichen, Tabs oder *)
+delete_title_only_pages	Beim Beenden Seiten löschen, die nur ihren Titel enthalten (* Titel)
+restore_session	Beim Start die beim Beenden offenen Seiten und Bereiche wieder öffnen
+tab_links	Links
+links_syntaxes	Syntaxen
+links_pages	Seitennamen
+links_tags	Tags
+links_display	Anzeige
+tab_display	Anzeige
+display_appearance	Erscheinungsbild
+show_brand	Name und Logo der Anwendung
+show_page_title	Seitentitel groß über dem Editor
+show_page_title_hint	Sein #+TITLE: (in Markdown das title: des Front Matter), wenn er einen hat, sonst sein Name. Rechtsklick darauf, um die Datei umzubenennen oder den Titel zu setzen.
+show_page_nav	Pfeile zurück / vor um den Titel
+show_page_nav_hint	Wie in einem Browser: zurück zur zuvor geöffneten Datei, vor zur nächsten.
+show_quit_button	Beenden-Schaltfläche
+show_line_numbers	Zeilennummern am Rand des Editors
+show_extensions	Endung der Dateien (.org, .md) in der Seitenliste
+tab_frames	Rahmen
+layout_hint	Die anzuzeigenden Rahmen ankreuzen. Die Pfeile verschieben einen Rahmen über oder unter seinen Nachbarn oder in die andere Spalte. Die Einstellungen bleiben mit {key} erreichbar.
+layout_left	Linke Spalte
+layout_right	Rechte Spalte
+layout_editor	Editor
+layout_empty	Kein Rahmen
+layout_up	Nach oben
+layout_down	Nach unten
+layout_to_left	In die linke Spalte
+layout_to_right	In die rechte Spalte
+layout_reset	Standardanordnung
+layout_needs_git	Die Git-Erweiterung einschalten (Reiter Erweiterungen), um ihn anzuzeigen.
+layout_needs_todo	Die TODO-Schlüsselwörter einschalten (Reiter Bearbeiten), um ihn anzuzeigen.
+show_project	Offenes Projekt
+show_git	Git-Zustand
+show_org_bloom	org-bloom-Schaltfläche
+show_graph	Graph-Schaltfläche
+graph_button	Graph
+show_settings_button	Einstellungen-Schaltfläche
+show_pages	Seitenmenü
+show_backlinks	Rückverweise
+show_mentions	Unverlinkte Erwähnungen
+show_tags	Tags
+show_broken_links	Nicht erstellte Seiten
+show_todos	Zu erledigen (TODO-Überschriften)
+todo_panel	Zu erledigen
+todo_filter	Anzeigen
+todo_filter_open	In Arbeit
+todo_filter_done	Erledigt
+todo_filter_all	Alle
+todo_filter_dated	Offen, datiert
+todo_filter_undated	Offen, ohne Datum
+todo_tags	Tags: arbeit-haus
+shortcut_agenda	Wochenagenda
+calendar_previous	Voriger Monat
+calendar_next	Nächster Monat
+calendar_has_page	eine Seite im Journal
+calendar_hint	Klick: die Woche eines Tages. Doppelklick: seine Seite.
+shortcut_journal_previous	Voriger Tag des Journals
+shortcut_journal_next	Nächster Tag des Journals
+journal_no_previous	Kein früherer Tag im Journal.
+journal_no_next	Kein späterer Tag im Journal.
+shortcut_schedule	Überschrift planen (SCHEDULED)
+shortcut_deadline	Frist der Überschrift (DEADLINE)
+agenda_title	Agenda
+agenda_previous	Vorige Woche
+agenda_next	Nächste Woche
+agenda_this_week	Diese Woche
+agenda_state	Nächster Zustand
+agenda_plan	Planen…
+agenda_due	Frist…
+agenda_earlier	−1 Tag
+agenda_later	+1 Tag
+agenda_keys	↑↓ · Enter öffnet · t Zustand · s planen · d Frist · Umschalt+←/→ ±1 Tag · f/b Woche · . heute
+agenda_reading	Seiten werden gelesen…
+agenda_scheduled	Geplant
+agenda_deadline	Frist
+agenda_day_page	Seite des Tages
+agenda_days	T.
+agenda_todo_off	Die TODO-Schlüsselwörter sind aus (Einstellungen).
+plan_scheduled	Geplant (2026-12-01, +3d, fri, tomorrow 14:30; - entfernt es)
+plan_deadline	Frist (2026-12-01, +3d, fri, tomorrow 14:30; - entfernt sie)
+plan_no_headline	Der Cursor steht unter keiner Überschrift.
+not_a_date	Kein Datum:
+no_todos	Keine Überschrift in diesem Zustand. Eine mit * TODO Titel hinzufügen.
+hashtag_links	#Tags sind Links auf Seiten
+hashtag_dashes	Bindestriche in #Tags erlauben (#mein-tag)
+hashtag_dashes_hint	Nicht kompatibel mit Emacs / org-mode: org-Tags erlauben nur Buchstaben, Ziffern, _ @ # %. Nicht angekreuzt wird #mein-tag als #mein gelesen.
+org_tag_links	:Tags: sind Links auf Seiten
+org_tag_links_hint	In #+FILETAGS:, am Ende einer Überschrift und im Text (siehe :beispiel:).
+org_tag_dashes	Bindestriche in :Tags: erlauben (:mein-tag:)
+org_tag_dashes_hint	Emacs / org-mode ignoriert :mein-tag: am Ende einer Überschrift, sofern nicht anders eingestellt. In der Tag-Suche a -b schreiben, um b auszuschließen.
+org_tag_dashes_doc	Emacs für diese Tags einrichten →
+org_tag_dashes_doc_url	https://github.com/thomas-louvigne/orgamnesia/blob/main/docs/features.org#emacs-compatibility
+open_url_failed	Die Seite konnte nicht geöffnet werden
+ci_links	Links ignorieren Groß-/Kleinschreibung und Akzente ([[élody]] = [[Elody]])
+open_project	Notizordner öffnen oder erstellen…
+assets_offer	Dieser Ordner enthält bereits .org-Seiten, aber keinen Ordner assets/.\n\nDer Ordner assets/ nimmt die den Seiten hinzugefügten Bilder auf (darauf gezogen oder mit der Bild-Schaltfläche): Sie werden dorthin kopiert, und die Seiten verlinken sie relativ, wie Logseq. Der Notizordner bleibt so vollständig, zum Kopieren oder Synchronisieren, wie er ist.\n\nOhne ihn wird er beim ersten hinzugefügten Bild erstellt. assets/ jetzt erstellen?
+assets_parent_offer	Dieser Ordner heißt pages und hat keinen Ordner assets/, aber der umgebende Ordner hat einen: Es sieht aus wie der pages/-Ordner eines Projekts (wie Logseq sie anlegt).\n\nDer Ordner assets/ nimmt die den Seiten hinzugefügten Bilder auf. Den vorhandenen verwenden? Das Projekt ist dann der umgebende Ordner, mit denselben Seiten:
+assets_use_parent	../assets verwenden
+assets_keep_folder	Diesen Ordner behalten
+single_file_offer	Diese Seite gehört zu keinem Projekt: Sie wird allein bearbeitet, ohne Links zu anderen Seiten. Ein Projekt für sie erstellen?
+single_file_keep	Allein bearbeiten
+create_project	Projekt erstellen
+move_pages_offer	Alle .org- und .md-Seiten ihres Ordners in das neue Projekt (pages/) verschieben, oder nur diese dorthin kopieren?
+copy_this_page	Diese Seite kopieren
+move_all_pages	Alle verschieben
+json_leftovers	Die Einstellungen sind jetzt YAML-Dateien (settings.yaml, keybindings/*.yaml), mit Kommentaren. Die JSON-Dateien der älteren Versionen wurden umgewandelt, mit denselben Einstellungen: Sie werden nicht mehr gebraucht.\n\nSie löschen? (sie bleiben im Verlauf der Einstellungen)
+json_keep	Behalten
+json_remove	Löschen
+assets_create	assets/ erstellen
+assets_decline	Nicht erstellen
+open_project_title	Notizordner wählen oder einen erstellen
+no_project	Kein Projekt
+remove_project	Aus der Liste entfernen
+discard_confirm	Einige Reiter haben ungespeicherte Änderungen. Projekt wechseln und sie verwerfen?
+disk_conflict_title	Seite auf der Festplatte geändert
+disk_conflict	wurde von einem anderen Programm geändert, während du darin ungespeicherte Änderungen hast. Welche Version behältst du?
+disk_keep_mine	Meine Version behalten
+disk_take	Die Version auf der Festplatte nehmen
+deleted_on_disk	von einem anderen Programm gelöscht
+settings_btn	⚙ Einstellungen
+empty_no_project	Kein Notizordner offen
+empty_no_project_hint	Ein Projekt ist ein Ordner mit .org-Seiten, die miteinander verlinkt sind. Ein vorhandenes öffnen, oder einen leeren Ordner, um anzufangen.
+empty_recent	Zuvor geöffnet
+empty_no_page	Keine Seite offen
+empty_no_page_hint	Eine Seite aus der Liste wählen, oder direkt über ihren Namen zu einer gehen.
+empty_no_pages	Dieser Ordner hat noch keine Seiten
+empty_no_pages_hint	Schreib die erste: Ein [[Link]] auf eine noch nicht vorhandene Seite fügt sie den zu erstellenden Seiten hinzu.
+empty_go_to_page	Zu einer Seite gehen
+empty_keys	Wichtigste Tastenkürzel
+empty_key_fold	Auf einer Überschrift: ein- / ausklappen
+empty_key_link	Dem Link unter dem Cursor folgen
+empty_key_find	In der Seite suchen
+empty_key_region	Zwischen den Spalten und dem Editor wechseln
+unsaved	Ungespeicherte Änderungen
+backlinks	Rückverweise
+no_backlinks	Keine Rückverweise
+unlinked_mentions	Unverlinkte Erwähnungen
+no_unlinked_mentions	Keine unverlinkten Erwähnungen
+link_mention	Verlinken
+link_mention_title	Diese Erwähnung zu einem Link auf die Seite machen
+tags	Tags
+tag_add_to_page	Diesen Tag der bearbeiteten Seite hinzufügen
+tag_add_title	Der Seite einen Tag hinzufügen (#+filetags:)
+tag_add_ph	Tag für
+tag_add_no_page	Eine Seite öffnen, um ihr einen Tag hinzuzufügen
+tag_invalid	Ungültiger Tag: nur Buchstaben, Ziffern, _ @ # %
+tag_added	Tag hinzugefügt
+tag_exists	Die Seite hat diesen Tag schon
+tag_search_ph	tag, a+b-c, a|b
+tag_search_help	Tag-Suche von org-mode: +tag erforderlich, -tag ausgeschlossen, | für oder. Tags unterscheiden Groß- und Kleinschreibung.
+no_tags	Keine Tags. Welche mit #+FILETAGS: :tag: oder * Titel :tag: hinzufügen
+no_tag_hits	Nichts passt
+tag_same_page	Seite
+tag_page_template	Diese Seite heißt wie ein Tag. Die Vorlage „Tag“ anwenden? ({n} Seiten verweisen auf sie)
+settings	Einstellungen
+vault_folder	Standard-Projektordner
+vault_hint	/pfad/zum/ordner
+org_bloom_enabled	Die Erweiterung org-bloom aktivieren (Schaltfläche org-bloom)
+org_bloom_hint	Die Schaltfläche org-bloom baut die statische Website des Projekts. Wohin, legt output_dir in der Tabelle [site] von org-bloom.toml im Wurzelordner des Projekts fest (bei jedem Bau geleert). Die Schaltfläche unter Anzeige platzieren.
+org_bloom_windows	Unter Windows nicht verfügbar.
+org_bloom_path	Befehl org-bloom (leer: org-bloom, auch in ~/.local/bin gesucht)
+browse	Durchsuchen
+cancel	Abbrechen
+save	Speichern
+settings_saved	Einstellungen gespeichert
+language	Sprache
+lang_en	Englisch
+lang_fr	Französisch
+lang_de	Deutsch
+lang_es	Spanisch
+tab_general	Allgemein
+tab_editing	Bearbeiten
+tab_shortcuts	Tastenkürzel
+git_ext_enabled	Git: den Zustand des Projekts unter seinem Namen anzeigen
+spell_enabled	Rechtschreibung: Wörter, die das Wörterbuch nicht kennt, rot unterstreichen
+spell_hint	Verwendet die Hunspell-Wörterbücher des Systems (unter Linux: die Pakete hunspell-de, hunspell-en-us…). Code, Links, Tags und Wörter mit Ziffern oder Großbuchstaben werden nicht geprüft. Rechtsklick auf ein Wort für Vorschläge, oder um es deinem Wörterbuch hinzuzufügen.
+spell_language	Wörterbuch
+spell_lang_auto	Sprache der Oberfläche
+spell_lang_none	Kein Rechtschreibwörterbuch installiert: Kein Wort kann geprüft werden.
+spell_install_linux	Installiere das Wörterbuchpaket deiner Sprache mit dem Paketmanager deiner Distribution, zum Beispiel:
+spell_install_mac	Installiere LibreOffice: Seine Wörterbücher werden ohne weiteres Zutun gefunden. Oder lade ein Hunspell-Wörterbuch herunter (eine .aff- und eine .dic-Datei) und lege es in ~/Library/Spelling ab, oder wähle unten seinen Ordner.
+spell_install_windows	Installiere LibreOffice: Seine Wörterbücher werden ohne weiteres Zutun gefunden. Oder lade ein Hunspell-Wörterbuch herunter (eine .aff- und eine .dic-Datei) und wähle unten seinen Ordner.
+spell_install_download	Wörterbücher herunterladen (die von LibreOffice)
+spell_install_then	Dann diesen Reiter erneut öffnen: Das Wörterbuch erscheint in der Liste.
+spell_dict_dir	Weiterer Ordner mit Wörterbüchern (.aff + .dic), zuerst durchsucht
+spell_dict_dir_ph	Leer: nur die des Systems
+git_ext_hint	Benötigt installiertes git.
+git_no_repo	Kein Git-Repository
+git_up_to_date	Aktuell
+git_to_commit	zu committen
+git_to_push	zu pushen
+git_to_pull	zu pullen
+git_no_upstream	kein entfernter Branch
+git_detached	losgelöst
+shortcut_capture	Schnellnotiz (neben der Seite; erneut zum Schließen)
+shortcut_new_folder	Neuer Ordner
+shortcut_move_page	Seite in einen Ordner verschieben
+shortcut_rename_folder	Ordner umbenennen
+shortcut_delete_folder	Ordner löschen
+shortcut_delete_page	Die in der Seitenliste gewählte Seite löschen
+folder_new_ask	Name des neuen Ordners (Spiele/Quests: ein Ordner in einem Ordner):
+folder_created	Ordner erstellt:
+move_page_ask	„{}“ in den Ordner verschieben (leer: ganz oben):
+folder_which	Welcher Ordner?
+folder_none	Noch kein Ordner in diesem Projekt.
+folder_rename_ask	Neuer Name des Ordners „{}“ (Anderes/Spiele verschiebt ihn):
+folder_delete_confirm	Den Ordner „{}“ löschen? Seine {} Seiten kommen in den Papierkorb (Rückgängig holt sie zurück).
+folder_delete_button	Ordner löschen
+folder_top	(oben: kein Ordner)
+folder_new_page	Neue Seite hier
+folder_new_sub	Neuer Ordner hier
+folder_rename	Ordner umbenennen
+folder_delete	Ordner löschen
+move_page_menu	In einen Ordner verschieben…
+journal_folder_label	Journal
+no_page_open	Keine Seite offen.
+tab_templates	Vorlagen
+templates_hint	Seitengerüste, je eine Datei in einem Ordner des Projekts (mit deinen Notizen synchronisiert), wie in Obsidian. Eine über die Schnellsuche anwenden („template“ tippen): Auf einer leeren Seite ersetzt sie diese, sonst wird sie am Cursor eingefügt. Nur die im Format der Seite werden angeboten. {{title}}, {{date}} und {{time}} werden ersetzt, {{date:DD/MM/YYYY}} auch.
+templates_folder	Vorlagenordner
+templates_folder_hint	Im Projekt: standardmäßig templates; der Ordner Templates eines Obsidian-Vaults funktioniert so, wie er ist. Seine Dateien sind keine Seiten.
+templates_none	Noch keine Vorlage in diesem Projekt.
+template_delete	Vorlage löschen
+template_delete_confirm	Die Vorlage „{}“ löschen? Sie kommt in den Papierkorb des Projekts.
+template_deleted	Vorlage gelöscht:
+templates_no_project	Ein Projekt öffnen, um seine Vorlagen zu sehen.
+templates_defaults	Die vorgeschlagenen Vorlagen hinzufügen (Besprechung, Person, Lektüre, Projekt)
+template_name	Name einer neuen Vorlage
+template_add	Erstellen
+template_confirm	Diese Seite enthält bereits Text: Die Vorlage „{}“ wird am Cursor hinzugefügt, zusätzlich. Bist du sicher?
+template_replace_ask	Diese Seite enthält bereits die Vorlage „{}“. Die Seite durch die Vorlage „{}“ ersetzen (was darin steht, geht verloren; Strg+Z holt es zurück), oder die neue am Cursor hinzufügen?
+template_replace	Seite ersetzen
+template_add_at_cursor	Am Cursor hinzufügen
+quick_template	Vorlage:
+tab_spelling	Rechtschreibung
+tab_extensions	Erweiterungen
+tab_themes	Designs
+theme	Design
+theme_auto	Automatisch (wie das System)
+theme_dark	Nacht (dunkel)
+theme_light	Tag (hell)
+theme_fjord	Fjord (dunkles Blaugrau)
+theme_paper	Papier (warmes Hell)
+theme_dracula	Dracula (dunkel)
+theme_hint	Ein Design ist eine CSS-Datei im Ordner themes der Einstellungen. Um eines zu machen, ein Design duplizieren, seine Farben ändern, dann Neu laden.
+theme_duplicate	Duplizieren
+theme_duplicate_title	Das gewählte Design in eine neue Datei des Ordners themes kopieren, die an seiner Stelle gewählt wird
+theme_open_folder	Ordner öffnen
+theme_reload	Neu laden
+theme_reload_title	Den Ordner themes und das aktive Design neu lesen
+theme_edit_button	Bearbeiten
+theme_edit_button_title	Die Farben des gewählten Designs ändern (ein eingebautes wird zuerst dupliziert)
+theme_edit_title	Farben von
+theme_edit_hint	Änderungen erscheinen sofort; Speichern schreibt sie in die Designdatei. Schließen ohne Speichern stellt die Datei wie gespeichert wieder her.
+theme_edit_save	Speichern
+theme_edit_reset	Änderungen rückgängig machen
+theme_saved	Design gespeichert:
+theme_color_bg	Seitenhintergrund
+theme_color_bg2	Hintergrund der Rahmen
+theme_color_bg3	Tiefster Hintergrund (Felder, Reiterleiste)
+theme_color_border	Ränder
+theme_color_fg	Text
+theme_color_fg_dim	Nebentext
+theme_color_fg_strong	Fetter Text
+theme_color_accent	Akzent (Schaltflächen, Auswahl)
+theme_color_accent2	Heller Akzent (Fokus, gewähltes Element)
+theme_color_link	Links
+theme_color_green	Grün
+theme_color_yellow	Gelb
+theme_color_orange	Orange
+theme_color_red	Rot (Überschriften der Ebene 1, Fehler)
+theme_color_purple	Violett
+theme_color_cyan	Cyan
+theme_error	Design
+tab_about	Über
+about_version	Version
+about_commit	Letzter Commit
+about_website	Website
+about_docs	Dokumentation
+about_docs_url	https://github.com/thomas-louvigne/orgamnesia/blob/main/docs/features.org
+about_author	Erstellt von
+shortcut_new_page	Neue Seite
+shortcut_save	Speichern
+shortcut_settings	Einstellungen öffnen
+shortcut_show_shortcuts	Übersicht der Tastenkürzel
+shortcuts_help_title	Tastenkürzel
+shortcuts_help_edit	Zum Ändern: Einstellungen → Tastenkürzel.
+shortcut_close_tab	Reiter schließen
+shortcut_next_tab	Nächster Reiter
+shortcut_prev_tab	Voriger Reiter
+shortcut_page_back	Zurück zur vorigen Seite
+shortcut_page_forward	Vor zur nächsten Seite
+shortcut_quick_open	Schnellsuche
+recording	Eine Taste drücken…
+shortcut_section_app	Anwendung
+shortcut_section_editor	Editor
+shortcut_search	Eine Aktion oder ein Kürzel suchen
+shortcut_search_empty	Kein Kürzel passt zu dieser Suche.
+kb_profile	Kürzelprofil
+profile_custom	Eigenes
+profile_name	Profilname
+profile_duplicate	Duplizieren
+profile_delete	Löschen
+kb_col1	Kürzel 1
+kb_col2	Kürzel 2
+conflict_title	Kürzelkonflikt
+conflict_blocked	Die Konflikte beheben, um speichern zu können.
+emacs_mark	Die Auswahlmarke aktivieren (Emacs-Stil)
+webkit_emoji_shortcuts	Kürzel der Emoji-Auswahl von WebKit
+webkit_emoji_shortcuts_hint	Unter Linux öffnen Strg+., Strg+; und Strg+M sie. Ausgeschaltet tun diese Tasten nur die Aktionen, die du ihnen gibst.
+shortcut_open_link	Link folgen
+shortcut_preview_link	Vorschau des Links am Cursor
+no_link_at_cursor	Kein Link auf eine Seite am Cursor
+shortcut_set_mark	Auswahlmarke
+shortcut_find	In der Seite suchen / nächster Treffer
+shortcut_find_previous	Suchen: voriger Treffer
+shortcut_replace	Suchen und ersetzen
+shortcut_table_next_cell	Tabelle: nächste Zelle (eine neue Zeile nach der letzten); Überschrift, Listenpunkt, Block, Drawer: ein- / ausklappen
+shortcut_table_prev_cell	Tabelle: vorige Zelle; sonst: die ganze Seite ein- / ausklappen
+shortcut_global_cycle	Die ganze Seite ein- / ausklappen (Übersicht, Inhalt, alles)
+shortcut_insert_link	Link einfügen oder bearbeiten
+shortcut_insert_date	Datum einfügen oder bearbeiten
+shortcut_insert_footnote	Fußnote einfügen
+shortcut_insert_inactive_date	Inaktives Datum einfügen oder bearbeiten (nicht in der Agenda)
+shortcut_bold	Fett
+shortcut_italic	Kursiv
+shortcut_underline	Unterstrichen
+shortcut_strikethrough	Durchgestrichen
+shortcut_quote	Zitat
+shortcut_comment	Kommentar (in Exporten verborgen)
+shortcut_todo_next	Nächster TODO-Zustand der Überschrift
+shortcut_todo_prev	Voriger TODO-Zustand der Überschrift
+shortcut_move_line_up	Die Zeile (oder die markierten Zeilen) nach oben verschieben
+shortcut_move_line_down	Die Zeile (oder die markierten Zeilen) nach unten verschieben
+shortcut_spell_next	Zum nächsten falsch geschriebenen Wort
+shortcut_spell_check	Die Rechtschreibung der Seite korrigieren, ein Wort nach dem anderen
+shortcut_insert_tag_links	Eine Liste von Links auf die Seiten mit Tags einfügen
+shortcut_refresh_links	Die Liste der hierher verweisenden Seiten aktualisieren (Vorlage Tag)
+links_refreshed	Linkliste aktualisiert
+links_up_to_date	Die Linkliste ist aktuell
+links_no_block	Diese Seite hat keine Linkliste (#+BEGIN: links)
+shortcut_conflict_ours	Konflikt: meine behalten
+shortcut_conflict_theirs	Konflikt: ihre behalten
+shortcut_conflict_both	Konflikt: beide behalten
+shortcut_promote_subtree	Die Überschrift und ihre Unterüberschriften hochstufen (eine Ebene höher)
+shortcut_demote_subtree	Die Überschrift und ihre Unterüberschriften herabstufen (eine Ebene tiefer)
+find_placeholder	Suchen
+replace_placeholder	Ersetzen durch
+replace_one	Ersetzen
+replace_all	Alle
+shortcut_project_search	Im Projekt suchen
+shortcut_project_replace	Im Projekt ersetzen
+shortcut_add_tag	Der Seite einen Tag hinzufügen
+ps_placeholder	Alle Seiten durchsuchen
+ps_match_case	Groß-/Kleinschreibung und Akzente beachten
+ps_whole_word	Nur ganze Wörter
+ps_replace_all	Alle ersetzen
+ps_hit	Treffer
+ps_hits	Treffer
+ps_page	Seite
+ps_pages	Seiten
+ps_truncated	nur die ersten werden aufgelistet
+ps_replace_confirm	Im Projekt ersetzen
+ps_replace_saves	Die Seiten mit ungespeicherten Änderungen werden zuerst gespeichert.
+ps_replaced	Ersetzt
+ps_undo	Die letzte Ersetzung rückgängig machen
+ps_undone	Ersetzung rückgängig gemacht
+ps_undo_skipped	seitdem geändert, unverändert gelassen
+find_none	Kein Treffer
+find_prev_title	Voriger Treffer (Umschalt+Enter)
+find_next_title	Nächster Treffer (Enter)
+find_regex_title	Regulärer Ausdruck ($1 in der Ersetzung; Akzente zählen dann)
+find_bad_regex	Ungültiger Regex
+find_case_title	Groß-/Kleinschreibung beachten
+find_replace_toggle	Ersetzen ein- / ausblenden
+shortcut_keyboard_quit	Marke aufheben
+mark_section	Auswahlmarke
+todo_section	TODO-Zustände
+todo_enabled	TODO-Zustände auf Überschriften
+todo_enabled_hint	Wie im org-mode von Emacs: TODO, DONE… nach den Sternen einer Überschrift werden hervorgehoben, und ein Kürzel wechselt zum nächsten Zustand. Nur auf einer Überschrift: anderswo tut das Kürzel, was es sonst tut.
+todo_keywords	Zustände
+todo_keywords_hint	Durch Leerzeichen getrennt, in Reihenfolge; die erledigten Zustände nach dem |. Eine Zeile #+TODO: in einer Seite legt ihre eigenen Zustände fest.
+apply	Anwenden
+broken_links	Nicht erstellte Seiten
+no_broken_links	Keine fehlenden Seiten
+used_in	Verwendet in:
+ctrl_click_creates	Strg+Klick: die Seite erstellen
+close_this_tab	Diesen Reiter schließen
+close_all_tabs	Alle Reiter schließen
+delete_page	Löschen
+delete_confirm	Die Seite löschen
+delete_confirm_trash	Sie kommt in den Papierkorb des Projekts (Ordner .trash), von wo sie zurückgeholt werden kann.
+delete_page_button	Seite löschen
+trash_section	Papierkorb
+trash_count	Seiten im Papierkorb des Projekts:
+trash_empty	Papierkorb leeren
+trash_empty_confirm	Den Papierkorb leeren? Die
+trash_empty_confirm_end	Seiten darin werden endgültig gelöscht.
+trash_emptied	Papierkorb geleert, Seiten gelöscht:
+trash_empty_error	Der Papierkorb konnte nicht geleert werden
+trash_auto_empty	Papierkorb automatisch leeren
+trash_auto_empty_hint	Beim Öffnen eines Projekts werden die zu lange in seinem Papierkorb liegenden Seiten endgültig gelöscht, dann die ältesten, solange der Papierkorb zu groß ist.
+trash_keep_days	Gelöschte Seiten behalten (Tage)
+trash_keep_days_hint	0: keine Zeitgrenze.
+trash_max_bytes	Höchstgröße des Papierkorbs (Bytes)
+trash_max_bytes_hint	Darüber gehen die ältesten Seiten zuerst. 0: keine Größengrenze.
+shortcut_git_commit	Git: committen…
+shortcut_git_pull	Git: pull
+shortcut_git_push	Git: push
+shortcut_git_history	Git: Verlauf der Seite
+shortcut_git_merge	Git: einen Branch vergleichen und mergen… (Beta)
+shortcut_git_merge_abort	Git: den laufenden Merge abbrechen
+shortcut_terminal	Terminal: zeigen oder verbergen
+shortcut_graph	Graph der Seiten
+shortcut_journal	Seite des Tages (Journal)
+shortcut_zen_mode	Zen-Modus
+zen_hint	{key}: Zen-Modus verlassen
+shortcut_random_page	Zufällige Seite
+shortcut_link_mentions	Die unverlinkten Erwähnungen der Seite verlinken
+mentions_linked	Zu Links gemachte Erwähnungen:
+random_no_page	Noch keine Seite in diesem Projekt.
+shortcut_rename_page	Seite umbenennen
+shortcut_panel_todos	Zu erledigen (TODO-Überschriften)
+shortcut_panel_tags	Tags
+shortcut_panel_backlinks	Hierher verweisende Seiten (Rückverweise)
+shortcut_panel_broken	Noch nicht erstellte Seiten
+shortcut_panel_pages	Die Seitenliste
+frame_off	Dieser Rahmen ist ausgeblendet (Einstellungen > Rahmen)
+rename_no_title	Umbenannt wird über den Seitentitel, ausgeblendet (Einstellungen > Anzeige)
+shortcut_tip	Tipp:
+shortcut_tips	An das Kürzel einer ohne es ausgeführten Aktion erinnern
+shortcut_tips_hint	Eine angeklickte Schaltfläche oder ein Menüeintrag, oder die Befehlsliste: Die Statusleiste und eine Meldung zeigen es, höchstens dreimal pro Aktion und Sitzung.
+show_tips	Schon gewusst?
+tips_title	Schon gewusst?
+tips_next	Nächster Tipp
+shortcut_switch_project	Projekt wechseln
+project_frame_off	Der Rahmen des offenen Projekts ist ausgeblendet (Einstellungen, Anzeige).
+git_history_no_page	Eine Seite öffnen, um ihren Verlauf zu sehen
+shortcut_export_pdf	Seite als PDF exportieren
+shortcut_export_html	Seite als HTML exportieren
+export_pdf_menu	Als PDF exportieren…
+export_html_menu	Als HTML exportieren…
+export_no_page	Keine Seite zum Exportieren offen
+pdf_export_error	Der Druckdialog konnte nicht geöffnet werden
+html_export_error	Die Seite konnte nicht exportiert werden
+html_exported	Seite exportiert:
+git_section	Git
+git_pull	Pull
+git_commit	Commit
+git_push	Push
+git_ssh_key	SSH-Schlüssel für Pull / Push
+git_ssh_key_ph	Leer: die SSH-Einrichtung des Systems
+git_ssh_help_where	Deine SSH-Schlüssel liegen im Ordner .ssh deines Home-Verzeichnisses (~/.ssh): Wähle den privaten Schlüssel, etwa id_ed25519, nicht die .pub-Datei. Leer nutzt git ssh-agent und ~/.ssh/config.
+git_ssh_help_create	Noch kein Schlüssel? Erstelle einen in einem Terminal:
+git_ssh_help_add	Dann den öffentlichen Schlüssel (den Inhalt der .pub-Datei) deinem Konto hinzufügen: GitHub › Settings › SSH and GPG keys, oder GitLab › Preferences › SSH Keys.
+git_ssh_help_agent	Ein durch eine Passphrase geschützter Schlüssel: Die Anwendung fragt beim abgewiesenen Pull oder Push danach und behält sie bis zum Schließen im Speicher. Um nicht gefragt zu werden, den Schlüssel in ssh-agent laden:
+git_passphrase	Passphrase des SSH-Schlüssels
+git_passphrase_wrong	Erneut abgewiesen: falsche Passphrase, oder Schlüssel dem entfernten Repository unbekannt
+git_passphrase_hint	Bis zum Schließen der Anwendung im Speicher behalten, nie gespeichert.
+git_ssh_help_https	Mit einem https://-Remote braucht git einen Credential Helper; der Schlüssel wird nicht verwendet.
+git_msg_page	Aktualisierung der Seite
+git_msg_file	Aktualisierung der Datei
+git_msg_pages	Aktualisierung von
+git_msg_pages_end	Seiten
+git_msg_files_end	Dateien
+git_added	Hinzugefügt:
+git_modified	Geändert:
+git_deleted	Gelöscht:
+git_renamed	Umbenannt:
+git_hint_diverged	der Verlauf weicht vom Remote ab: den automatischen Rebase einschalten (Einstellungen › Erweiterungen), oder den entfernten Branch über „Vergleichen / mergen…“ in der Branch-Liste mergen.
+git_hint_markers	Seiten im Konflikt enthalten noch Konfliktmarken (<<<<<<<): sie mit der Konfliktleiste lösen, dann committen.
+git_hint_conflict	deine Commits und die des Remotes ändern dieselben Zeilen: Nichts wurde geändert; den entfernten Branch über „Vergleichen / mergen…“ in der Branch-Liste mergen.
+git_hint_autostash	deine nicht committeten Änderungen kollidieren mit den gepullten: Sie werden in git stash aufbewahrt (git stash pop).
+git_hint_https	ein https://-Remote braucht einen Credential Helper (oder eine ssh-Adresse mit einem Schlüssel verwenden).
+git_hint_ownership	der Ordner gehört einem anderen Benutzer: git config --global --add safe.directory <ordner>.
+git_hint_pull_first	das Remote hat Commits, die du nicht hast: zuerst pullen.
+git_hint_ssh	den SSH-Schlüssel unter Einstellungen › Erweiterungen prüfen, und seine Passphrase, falls er eine hat.
+git_hint_local_changes	lokale Änderungen würden überschrieben: sie zuerst committen.
+git_hint_identity	git braucht deinen Namen und deine E-Mail: git config --global user.name / user.email.
+git_hint_no_remote	das Repository hat kein Remote: git remote add origin <url>.
+git_pulling	Pull läuft…
+git_pull_up_to_date	Pull: bereits aktuell
+git_pulled	Pull fertig: Seiten aktualisiert
+git_pull_error	Pull fehlgeschlagen
+git_pushing	Push läuft…
+git_pushed	Push fertig
+git_push_error	Push fehlgeschlagen
+git_committed	Committet:
+git_commit_error	Commit fehlgeschlagen
+git_nothing_to_commit	Nichts zu committen: keine Änderung seit dem letzten Commit
+git_commit_title	Commit
+git_reading	Änderungen werden gelesen…
+git_files_changed	Geänderte Dateien
+git_message	Nachricht
+git_commit_keys	Strg+Enter tut, was die Hauptschaltfläche tut, Escape bricht ab.
+git_commit_keys_emacs	Strg+C Strg+C tut, was die Hauptschaltfläche tut, Strg+C Strg+K bricht ab (wie in magit).
+git_commit_all	Die angekreuzten Dateien werden committet; eine Datei anklicken, um ihre Änderungen zu sehen.
+git_commit_push	Committen und pushen
+git_show_diff	Änderungen zeigen
+git_sync_error	Synchronisierung fehlgeschlagen
+git_synced	Git: synchronisiert
+git_syncing	Synchronisierung…
+git_syncing_quit	Git: Synchronisierung vor dem Beenden…
+git_sync_quit_failed	Das Projekt konnte nicht synchronisiert werden (siehe Statusleiste). Trotzdem beenden?
+git_auto_sync	Automatisch synchronisieren alle (Minuten)
+git_auto_sync_hint	Committet die Änderungen mit der vorgeschlagenen Nachricht, pullt, dann pusht. Hält beim ersten Konflikt an. 0: nie.
+git_sync_on_quit	Auch beim Beenden synchronisieren
+git_sync_on_quit_hint	Mit der Beenden-Schaltfläche oder ihrem Kürzel, unabhängig vom obigen Intervall; das Beenden kann dann einige Sekunden dauern.
+git_fetch_minutes	Das Remote abrufen alle (Minuten)
+git_fetch_minutes_hint	Auch beim Öffnen des Projekts, um die zu pullenden Commits zu zählen (git fetch). 0: nie; sie werden dann ab dem letzten Pull gezählt.
+git_pull_rebase	Pull: einen abweichenden Verlauf rebasen
+git_pull_rebase_hint	Deine Commits werden auf die des Remotes neu angewendet (git pull --rebase). Ausgeschaltet geht der Pull nur vorwärts und wird abgelehnt, wenn die Verläufe abweichen.
+git_unpushed_marker	Nicht gepushte Seiten in der Seitenliste markieren
+git_unpushed_marker_hint	Ein kleines ↑ neben den seit dem letzten Push geänderten Seiten.
+git_commit_push_setting	Standardmäßig committen und pushen
+git_commit_push_hint	Die Hauptschaltfläche des Commit-Fensters (und Strg+Enter) pusht auch; die andere committet nur.
+git_commit_only	Nur committen
+git_commit_template	Vorgeschlagene Commit-Nachricht
+git_commit_template_ph	Leer: eine Zusammenfassung und die Liste der Dateien
+git_commit_template_hint	Verwendet vom Commit-Fenster und der automatischen Synchronisierung. {date}, {time}, {count} und {files} werden ersetzt, z. B. Notizen {date} ({count} Dateien).
+git_merging	Merge läuft: die Konflikte lösen, dann committen
+git_in_conflict	im Konflikt
+git_open_conflict	Die Datei im Konflikt öffnen (bei jedem Klick die nächste)
+git_conflict_help	Konflikt: Behalte deinen Text, ihren oder beide mit der Leiste der Seite (oder bearbeite zwischen <<<<<<< und >>>>>>>), dann speichern: Die Datei wird als gelöst markiert.
+git_conflict_not_page	Im Konflikt, keine Seite: in einem Terminal oder einem Git-Werkzeug lösen:
+git_conflict_outside	Die Dateien im Konflikt liegen außerhalb des Projekts: in einem Terminal oder einem Git-Werkzeug lösen.
+git_no_remote	kein entferntes Repository
+git_unreadable	Git kann den Ordner nicht lesen
+git_init	Repository erstellen
+git_init_title	git init, mit einer .gitignore für die Sicherungsdateien der Editoren
+git_inited	Git: Repository erstellt
+git_init_error	Das Repository konnte nicht erstellt werden
+git_remote_title	Ein entferntes Repository hinzufügen…
+git_remote_hint	Die Adresse eines auf GitHub, GitLab… erstellten leeren Repositorys. Es wird zu origin; der erste Push schickt den Branch dorthin.
+git_remote_add	Hinzufügen
+git_remote_added	Git: Remote hinzugefügt
+git_branch	Branch
+git_new_branch	Neuer Branch…
+git_new_branch_hint	Vom aktuellen Commit erstellt, dann gewechselt; die nicht committeten Änderungen kommen mit.
+git_branch_create	Erstellen
+git_switched	Git: auf dem Branch
+git_switch_error	Der Branch konnte nicht gewechselt werden
+git_compare_merge	Vergleichen / mergen… (Beta)
+git_branches_title	Einen Branch vergleichen und mergen (Beta)
+git_compare_with	Mit dem aktuellen verglichener Branch
+git_upstream_branch	Entfernter Branch (@{u})
+git_no_other_branch	Kein anderer Branch.
+git_same_branches	Die Seiten sind auf beiden Branches gleich.
+git_files_differ	Abweichende Dateien
+git_merge_hint	Mergen holt die Commits des anderen Branches hierher. Haben beide dieselben Zeilen geändert, hält der Merge an: Jede Seite im Konflikt öffnet sich mit einer Leiste, um deinen Text, ihren oder beide zu behalten; dann committen (oder den Merge abbrechen).
+git_merge	Mergen
+git_merged	Git: gemergt
+git_merge_error	Mergen fehlgeschlagen
+git_conflicts_left	Konflikte in dieser Seite
+git_abort	Merge abbrechen
+git_abort_title	Alles wie vor dem Merge: Die bisher gelösten Konflikte gehen verloren
+git_abort_confirm	Den laufenden Merge abbrechen? Die Seiten kehren in ihren Zustand davor zurück; die bisher gelösten Konflikte gehen verloren.
+git_aborted	Git: Merge abgebrochen
+git_abort_error	Der Merge konnte nicht abgebrochen werden
+git_no_merge	Kein Merge läuft
+git_diff_layout	Darstellung der Änderungen
+git_diff_unified	Vereinheitlicht
+git_diff_split	Nebeneinander (Beta)
+git_remote_error	Das Remote konnte nicht hinzugefügt werden
+git_identity_title	Wer die Commits signiert
+git_identity_hint	Git schreibt einen Namen und eine E-Mail in jeden Commit, sichtbar für alle, die das Repository teilen. Einmal gefragt, für alle deine Projekte.
+git_identity_name	Name
+git_identity_email	E-Mail
+git_identity_save	Speichern und committen
+git_identity_error	Name und E-Mail konnten nicht gespeichert werden
+git_clone_title	Ein Git-Repository klonen…
+git_clone_url	Adresse des Repositorys
+git_clone_parent	Im Ordner
+git_clone_hint	Das Repository wird in einen neuen, nach ihm benannten Ordner geklont und dann als Projekt geöffnet. Der SSH-Schlüssel aus Einstellungen › Erweiterungen wird verwendet.
+git_clone	Klonen
+git_cloning	Klonen…
+git_cloned	Geklont nach
+git_clone_error	Klonen fehlgeschlagen
+git_history_menu	Git-Verlauf…
+git_history_title	Verlauf
+git_history_empty	Diese Seite wurde nie committet.
+git_history_local	noch nicht gepusht
+git_history_error	Der Verlauf konnte nicht gelesen werden
+git_history_changes	Änderungen
+git_history_whole	Seite zu diesem Zeitpunkt
+git_restore	Diese Version wiederherstellen
+git_restore_confirm	Die Seite wird auf der Festplatte durch diese Version ersetzt. Ihre nicht committeten Änderungen gehen verloren.
+git_restored	Version wiederhergestellt:
+git_unpushed_file	Seit dem letzten Push geändert
+undo	Rückgängig
+restored	Seite wiederhergestellt:
+restore_error	Wiederherstellung fehlgeschlagen
+deleted	Seite gelöscht:
+confirm	Bestätigen
+shortcut_forward_char	Ein Zeichen vor
+shortcut_backward_char	Ein Zeichen zurück
+shortcut_next_line	Nächste Zeile
+shortcut_previous_line	Vorige Zeile
+shortcut_forward_word	Ein Wort vor
+shortcut_backward_word	Ein Wort zurück
+shortcut_bob	Anfang des Dokuments
+shortcut_eob	Ende des Dokuments
+shortcut_scroll_down	Bild ab
+shortcut_scroll_up	Bild auf
+shortcut_recenter	Ansicht zentrieren (Mitte, oben, unten)
+shortcut_backward_sentence	Satzanfang
+shortcut_forward_sentence	Satzende
+shortcut_backward_paragraph	Absatzanfang
+shortcut_forward_paragraph	Absatzende
+shortcut_back_to_indentation	Erstes nicht leeres Zeichen der Zeile
+shortcut_previous_heading	Vorige Überschrift
+shortcut_next_heading	Nächste Überschrift
+shortcut_backward_heading	Vorige Überschrift derselben Ebene
+shortcut_forward_heading	Nächste Überschrift derselben Ebene
+shortcut_backward_element	Voriges Element (Absatz, Listenpunkt, Tabelle, Geschwister-Überschrift)
+shortcut_forward_element	Nächstes Element (Absatz, Listenpunkt, Tabelle, Geschwister-Überschrift)
+shortcut_up_heading	Übergeordnete Überschrift
+indent_headings	Den Text unter einer Überschrift bis zur Spalte ihres Titels einrücken
+indent_headings_hint	Nur auf dem Bildschirm, wie org-indent-mode von Emacs: Die Datei behält keine Leerzeichen.
+hide_leading_stars	Die Sterne einer Überschrift bis auf den letzten verbergen
+hide_leading_stars_hint	Wie org-hide-leading-stars von Emacs: Die Ebene einer Überschrift liest sich als Einrückung.
+live_preview	Live-Vorschau: das Markup ausblenden
+live_preview_hint	Sterne, *, /, **, die Klammern und Ziele von Links verblassen, außer in der Zeile des Cursors. Das Markup behält seinen Platz.
+ligatures	Ligaturen der Schrift im Editor
+ligatures_hint	-> und => als Pfeile gezeichnet, != als ≠… Jede behält die Breite ihrer Zeichen.
+link_text_first	Den Text von Links hervorheben
+link_text_first_hint	In [[ziel][text]] der Text fett, das Ziel abgeschwächt und unterstrichen. Ein Design kann ihre Farben ändern.
+fold_empty	Nichts unter dieser Überschrift einzuklappen
+fold_overview	ÜBERSICHT
+fold_contents	INHALT
+fold_show_all	ALLES ZEIGEN
+link_title	Link
+link_target	Link auf (Seite, Adresse, Datei)
+link_description	Angezeigter Text (optional)
+date_title	Datum
+date_day	Tag
+date_time	Uhrzeit (optional)
+date_active	Aktives Datum <…>
+date_active_hint	Ein aktives Datum setzt den Eintrag in die Agenda von org-mode; ein inaktives […] hält nur fest, wann.
+promote_top_level	Eine Überschrift der ersten Ebene kann nicht höher
+tab_folds	Tab klappt ein / aus, wie org-cycle von org-mode
+tab_folds_hint	Auf einer Überschrift: eingeklappt, dann nur ihre Unterüberschriften, dann alles. Auf einem Listenpunkt, einem Block oder einem Drawer: eingeklappt, dann gezeigt. Umschalt+Tab außerhalb einer Tabelle: die ganze Seite, ihre obersten Überschriften, dann alle Überschriften, dann alles. Ausgeschaltet tun Tab und Umschalt+Tab außerhalb einer Tabelle, was sie anderswo tun.
+find_match_case	Die Suche in der Seite beachtet standardmäßig Groß-/Kleinschreibung und Akzente
+electric_mode	Elektrischer Modus: ( ) [ ] { } " ' über markiertem Text umschließt ihn
+electric_emphasis	Auch für fett, kursiv und unterstrichen
+electric_emphasis_hint	In org-mode-Dateien: * fett, / kursiv, _ unterstrichen. In Markdown-Dateien: * oder _ kursiv, zweimal * fett.
+create_page_action	Die Seite erstellen
+goto_link	Zum Link gehen in
+shortcut_split_vertical	Editor nebeneinander teilen
+shortcut_split_horizontal	Editor oben / unten teilen
+shortcut_close_split	Den aktuellen Bereich schließen
+shortcut_single_window	Nur den aktuellen Bereich behalten
+shortcut_other_window	Zum anderen Bereich wechseln
+shortcut_next_region	Nächster Bereich des Fensters: linke Spalte, Editor, rechte Spalte
+shortcut_prev_region	Voriger Bereich des Fensters
+close	Schließen
+editor_label	Text der Seite
+shortcut_quit	Orgamnesia beenden
+quit_button_title	Orgamnesia beenden
+quit_unsaved_confirm	Einige Seiten haben ungespeicherte Änderungen. Trotzdem beenden?
+shortcut_section_split	Fenster teilen
+preset_hint	Gilt für alle Kürzel (Anwendung und Editor). Jede Änderung eines Kürzels erstellt ein eigenes Profil.
+preset_classic	Klassisch
+preset_emacs	Emacs
+shortcut_copy	Kopieren
+shortcut_cut	Ausschneiden
+shortcut_paste	Einfügen
+shortcut_select_all	Alles auswählen
+insert_emoji	Ein Emoji einfügen
+shortcut_redo	Wiederholen
+shortcut_new_heading	Neue Überschrift (gleiche Ebene) oder Listenpunkt
+shortcut_kill_line	Bis zum Zeilenende ausschneiden
+shortcut_kill_word_fwd	Wort vorwärts ausschneiden
+shortcut_kill_word_bwd	Wort rückwärts ausschneiden
+shortcut_yank	Einfügen (Kill-Ring)
+shortcut_kill_region	Bereich ausschneiden
+shortcut_copy_region	Bereich kopieren
+shortcut_bol	Zeilenanfang
+shortcut_eol	Zeilenende
+shortcut_del_char_fwd	Zeichen vorwärts löschen
+shortcut_transpose_chars	Die Zeichen um den Cursor vertauschen
+shortcut_transpose_words	Die Wörter um den Cursor vertauschen
+shortcut_upcase_word	Wort in Großbuchstaben
+shortcut_downcase_word	Wort in Kleinbuchstaben
+shortcut_capitalize_word	Wort großschreiben
+shortcut_upcase_region	Auswahl in Großbuchstaben
+shortcut_downcase_region	Auswahl in Kleinbuchstaben
+shortcut_delete_horizontal_space	Die Leerzeichen um den Cursor löschen
+shortcut_just_one_space	Ein Leerzeichen um den Cursor lassen
+shortcut_delete_indentation	Die Zeile mit der darüber verbinden
+shortcut_zap_to_char	Bis zu einem Zeichen ausschneiden
+shortcut_fill_paragraph	Den Absatz neu umbrechen
+shortcut_yank_pop	Das gerade Eingefügte durch den vorigen Kill ersetzen
+zap_not_found	Weiter hinten nicht gefunden:
+yank_pop_none	Der letzte Befehl war kein Einfügen (yank)
+shortcut_undo_edit	Rückgängig
+quick_open_ph	Zu einer Seite oder einem Befehl…   (> nur für die Befehle)
+quick_open_no_command	Kein Befehl gefunden.
+quick_open_empty	Keine Seiten gefunden.
+quick_open_tag	Tag
+quick_open_new	neue Seite
+rename_file	Datei umbenennen
+add_title_tag	Ein #+TITLE:-Tag hinzufügen
+edit_title_tag	Das #+TITLE:-Tag bearbeiten
+rename	Umbenennen
+no_export	Kein Export
+no_export_title	Das Datei-Tag :noexport: hinzufügen (#+FILETAGS:)
+error	Fehler
+open_project_error	Das Projekt konnte nicht geöffnet werden
+saved	Gespeichert:
+image_add	Ein Bild hinzufügen (oder auf die Seite ziehen)
+image_insert	Ein Bild einfügen…
+spell_add_word	Zum Wörterbuch hinzufügen
+spell_no_suggestion	Kein Vorschlag
+spell_searching	Vorschläge…
+spell_no_error	Kein falsch geschriebenes Wort in der Seite
+spell_check_done	Rechtschreibung bis zum Ende der Seite geprüft
+spell_skip	Überspringen
+spell_check_stop	Die Korrektur beenden (Escape)
+spell_add_error	Das Wort konnte nicht zum Wörterbuch hinzugefügt werden:
+image_error	Das Bild konnte nicht hinzugefügt werden
+video_macro_warning	✕ Syntax {{video …}} von Logseq: Verwende sie nicht, schreib den Link [[https://www.youtube.com/watch?v=…]], den Emacs und andere Werkzeuge lesen. Ein Klick auf das rote Kreuz ersetzt sie.
+video_macro_fixed	{{video …}} durch einen Link ersetzt
+check_updates	Beim Start nach einer neuen Version suchen
+check_updates_hint	Eine neue Version wird mit ihren Änderungen angeboten, zum Installieren oder nicht.
+update_check_now	Jetzt nach einer neuen Version suchen
+update_checking	Suche nach einer neuen Version…
+update_none	Du hast die neueste Version:
+update_error	Aktualisierung fehlgeschlagen
+update_title	Neue Version
+update_running	Du hast die Version
+update_no_notes	Keine Hinweise zu dieser Version.
+update_manual	Diese Kopie wurde vom Paketmanager deines Systems installiert: Aktualisiere sie auf demselben Weg (zum Beispiel pacman), oder über die Download-Seite.
+update_aur	Diese Kopie stammt aus dem AUR: Aktualisiere sie mit deinem AUR-Helfer, zum Beispiel:
+update_aur_copy	Befehl kopieren
+update_aur_copied	Befehl kopiert
+update_flatpak	Diese Kopie stammt von Flathub: Deine Softwareverwaltung bringt die neuen Versionen.
+update_banner	Neue Version verfügbar:
+update_skip	Diese Version überspringen
+update_later	Später
+update_install	Installieren und neu starten
+update_download	Download-Seite öffnen
+update_installing	Die neue Version wird heruntergeladen und installiert…
+file_import	Eine Datei importieren…
+file_import_error	Die Datei konnte nicht importiert werden
+open_link_failed	Der Link konnte nicht geöffnet werden
+link_place_missing	Nicht in der Seite gefunden:
+mark_broken_links	Links markieren, die ins Leere führen
+mark_broken_links_hint	Ein ❌ am Rand ihrer Zeile, der Link in Rot: eine Seite, die es nicht gibt, eine fehlende Datei oder ein fehlendes Bild. Nur auf dem Bildschirm.
+link_preview	Vorschau der Seite, zu der ein Link führt
+link_preview_hint	Die Maus über einem Link zeigt seine Seite (oder die Überschrift, die er nennt) in einer Blase.
+link_preview_trigger	Gezeigt
+link_preview_ctrl	bei gedrückter Strg-Taste, die Maus über dem Link
+link_preview_hover	wenn die Maus auf dem Link ruht
+link_preview_open	Öffnen
+link_preview_empty	Leere Seite
+link_preview_new	Diese Seite gibt es noch nicht: Strg+Klick erstellt sie.
+show_images	Die Bilder in den Seiten zeigen
+show_images_hint	Sonst werden ihre Links als Text gezeigt.
+show_video_thumbnails	Die Vorschaubilder der Videos zeigen
+show_video_thumbnails_hint	Eine Zeile, die nur einen Link auf ein Video enthält, [[https://www.youtube.com/watch?v=…]], zeigt sein Vorschaubild (von der Website geladen): YouTube, Vimeo, Dailymotion, Twitch (vergangene Übertragungen und Clips), PeerTube.
+links_videos	Videos
+embed_videos	Die Videos in der Anwendung abspielen (eingebetteter Player)
+embed_videos_hint	Ein Klick auf das Vorschaubild eines Videos spielt es in einem Fenster der Anwendung ab, im Player der Website (YouTube, Vimeo, Dailymotion, Twitch, PeerTube), der dann seinen Inhalt von der Website lädt. Ausgeschaltet öffnet der Klick das Video im Browser.
+video_files	Die Videodateien zeigen und abspielen (.webm, .mp4, .ogv)
+video_files_hint	Eine Zeile, die nur einen Link auf eine Videodatei des Projekts enthält, zeigt ihr erstes Bild; ein Klick spielt sie in der Anwendung ab. Auf eine Seite gezogen, wird ein Video so hinzugefügt. Ausgeschaltet bleibt es ein Link. Braucht die GStreamer-Plugins des Formats.
+video_player	Video
+video_open_browser	Im Browser öffnen
+image_size_format	Größe eines skalierten Bildes, geschrieben als
+image_size_org	org-mode: #+ATTR_ORG: :width in der Zeile darüber
+image_size_logseq	Logseq: {:height …, :width …} nach dem Link
+image_size_obsidian	Obsidian: ![[image|300]] (Markdown-Seiten)
+save_error	Speichern fehlgeschlagen
+renamed	Umbenannt in
+rename_error	Umbenennen fehlgeschlagen
+delete_error	Löschen fehlgeschlagen
+org_bloom_zip	Die Website auch zippen
+org_bloom_zip_hint	Nach jedem Bau legt org-bloom die Website in ein Archiv neben ihrem Ordner: <ordner>.zip.
+org_bloom_no_external_deps	Externe Abhängigkeiten abschalten
+org_bloom_no_external_deps_hint	Baut ohne die external_static_dirs von org-bloom.toml und ohne die Unterordner von pages/ mit HTML; Links darauf führen zur 404-Seite (--no-external-deps).
+bloom_folder	Website-Ordner des Projekts
+bloom_open_folder	Im Dateimanager öffnen
+bloom_folder_from	output_dir der Tabelle [site] von
+bloom_folder_missing	Ordner nicht gefunden (Website noch nicht gebaut?)
+bloom_no_output_dir	Kein output_dir in der Tabelle [site] von
+bloom_no_config	Noch keine Konfigurationsdatei (der erste Bau erstellt sie):
+bloom_no_project	Kein Projekt offen.
+bloom_title	Die Website des Projekts mit org-bloom bauen
+bloom_running	org-bloom: Website wird gebaut…
+bloom_done	Website gebaut:
+bloom_error	org-bloom fehlgeschlagen
+bloom_mark_built	Website gebaut
+bloom_mark_stale	Website lange nicht gebaut
+bloom_mark_never	Website nie gebaut
+bloom_age_now	gerade eben
+bloom_age_ago	vor {}
+bloom_age_days	T
+keybindings_error	Die Kürzel konnten nicht gespeichert werden
+split_needs_page	Vor dem Teilen des Editors eine Seite öffnen
+history_empty	Keine andere Seite im Verlauf
+quit_error	Beenden fehlgeschlagen
+err_no_project	Kein Projekt offen
+err_vault_not_found	Projektordner nicht gefunden:
+err_not_a_folder	Kein Ordner:
+err_not_a_page	Keine Seite des offenen Projekts:
+err_page_exists	Diese Seite gibt es schon:
+err_changed_on_disk	Nicht gespeichert, die Seite wurde auf der Festplatte geändert:
+err_invalid_name	Ungültiger Seitenname:
+err_org_bloom_not_found	org-bloom nicht gefunden (installieren, oder seinen Pfad in den Einstellungen setzen):
+err_cannot_run	Kann nicht ausführen
+err_folder_not_found	Ordner nicht gefunden:
+err_settings	Fehler in den Einstellungen:
+err_dialog	Die Dateiauswahl konnte nicht angezeigt werden
+err_no_remote	Kein Remote: eines mit git remote add origin <url> hinzufügen
+err_not_an_image	Kein Bild:
+err_no_dictionary	Kein Rechtschreibwörterbuch (Paket hunspell-<sprache>, oder ein Ordner unter Einstellungen › Rechtschreibung) für:
+err_bad_dictionary	Unlesbares Rechtschreibwörterbuch:
+ok	OK
+git_merge_outside	Der Pull wurde nicht ausgeführt: Deine Commits und die des entfernten Repositorys ließen sich nicht zusammenführen (sie ändern dieselben Zeilen, oder der automatische Rebase ist unter Einstellungen › Erweiterungen aus), oder ein Merge mit Konflikten läuft. Nichts wurde geändert. Den entfernten Branch über „Vergleichen / mergen…“ in der Branch-Liste mergen: Die Konflikte werden dann in den Seiten gelöst.
+crash	Orgamnesia ist abgestürzt, bitte diese Meldung kopieren:
+reset_tab	Standard
+reset_tab_title	Die Standardeinstellungen dieses Reiters wiederherstellen (wirksam mit Anwenden oder Speichern)
+pref_edit_text	Die Einstellungen als Text bearbeiten
+pref_edit_text_title	settings.yaml und die Kürzelprofile (keybindings/*.yaml) im Editor öffnen (das Einstellungsprojekt)
+pref_text_discard	Die nicht angewendeten Änderungen dieses Fensters gehen verloren. Fortfahren?
+pref_project_title	Die Konfigurationsdateien der Anwendung, als Text
+pref_unavailable	Im Einstellungsprojekt nicht verfügbar
+pref_leave_unapplied	Einige Änderungen wurden nicht angewendet: verwerfen?
+pref_bar	Konfigurationsdatei
+pref_back_title	Zurück zum Projekt
+pref_valid	Gültige Datei
+pref_go_to_problem	Zur Stelle des Problems gehen
+pref_revert	Zurück zur letzten gültigen Version
+pref_revert_title	Die nicht angewendeten Änderungen verwerfen und den letzten gültigen Text der Datei wiederherstellen
+pref_history	Verlauf
+pref_history_empty	Keine frühere Version
+pref_restore_version_confirm	Die Version wieder in Kraft setzen vom
+pref_apply_title	Die Datei prüfen und in Kraft setzen
+pref_applied	Angewendet:
+pref_not_applied	Kann nicht angewendet werden
+pref_apply_error	Die Datei konnte nicht angewendet werden
+pref_restored	Gültige Version wieder in Kraft:
+pref_restore_error	Die Version konnte nicht wiederhergestellt werden
+pref_changed_outside	Außerhalb der Anwendung geändert und angewendet:
+pref_invalid_outside	Eine Konfigurationsdatei ist ungültig: Sie wurde nicht berücksichtigt.
+pref_fix	Korrigieren
+pref_restore_valid	Zurück zur letzten gültigen Version
+cfg_line	Zeile
+cfg_column	Spalte
+cfg_syntax	Ungültiges YAML:
+cfg_not_object	Die Datei muss Schlüssel und ihre Werte enthalten (schlüssel: wert)
+cfg_unknown_key	Unbekannter Schlüssel
+cfg_state_key	wird von der Anwendung verwaltet (state.json): hier entfernen
+cfg_conflict	Kürzel mehreren Aktionen zugewiesen:
+cfg_unknown_profile	Unbekanntes aktives Profil (weder classic, emacs noch eines aus profiles):
+cfg_unknown_action	Unbekannte Aktion, ihre Kürzel tun nichts:
+cfg_unknown_preset	Unbekannte Grundvorgabe (weder classic noch emacs):
+cfg_builtin_id	ist ein eingebautes Profil: Seine Kürzel sind in der Anwendung und können nicht geändert werden. Diese Datei anders benennen
+err_config_invalid	Ungültige Konfiguration:

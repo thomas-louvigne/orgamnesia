@@ -171,7 +171,7 @@ les liens, les tags ou la recherche.
   × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
   Personne, Lecture, Projet, Tag, en org-mode ou en Markdown selon le format par
-  défaut, en français ou en anglais selon la langue.
+  défaut, en français, anglais, allemand ou espagnol selon la langue.
 
 ** Capture rapide
 Pour noter une idée sans quitter la page : « Capture rapide » (Ctrl+Alt+C en Classique,
@@ -1429,7 +1429,13 @@ qui restent telles quelles. « Appliquer » enregistre les changements sans ferm
 - Format des nouvelles pages (org-mode ou Markdown), ne lire que les pages de ce
   format, demander le format de chaque nouvelle page.
 - Chercher les mises à jour au démarrage.
-- Langue : français ou anglais.
+- Langue : français, anglais, allemand ou espagnol (le terminal reste en anglais).
+  *Appel à l'aide* : les textes allemands et espagnols n'ont pas encore été relus
+  par une personne dont c'est la langue. Les corrections sont bienvenues (une issue
+  ou une pull request) dans [[file:../src/i18n/de.tsv][src/i18n/de.tsv]] et [[file:../src/i18n/es.tsv][src/i18n/es.tsv]] : une ligne par
+  texte, sa clé, une tabulation, puis le texte (=\n= pour un retour à la ligne ;
+  ={}= et ={key}= sont remplis par l'application). Les textes anglais et français,
+  pour comparer, sont dans [[file:../src/i18n/][src/i18n/]] (=*.rs=).
 
 ** Liens
 - Syntaxes : =[[Page|texte]]=, =[[Page#Titre]]= et =[texte](Page.md)=, chacune lue

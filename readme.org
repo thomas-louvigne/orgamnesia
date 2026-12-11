@@ -94,7 +94,7 @@ From the sources, =main= on Arch, macOS and Windows particulars:
 - *Safety net*: autosave, trash with undo, pages changed elsewhere reloaded.
 - *Settings as text*: YAML (with comments) opened in the editor, checked as you type, applied at once,
   with a history.
-- *Interface* in French and English, signed *updates* from inside the app.
+- *Interface* in 🇫🇷 French, 🇬🇧 English, 🇩🇪 German and 🇪🇸 Spanish, signed *updates* from inside the app.
 
 | [[file:docs/images/theme-day.png]] | [[file:docs/images/theme-paper.png]] |
 | Day                                | Paper                                |

@@ -11,7 +11,7 @@ fn every_backend_error_is_worded() {
         .collect();
     assert!(codes.len() > 10, "{codes:?}");
     for code in codes {
-        for lang in [Lang::Fr, Lang::En] {
+        for lang in [Lang::Fr, Lang::En, Lang::De, Lang::Es] {
             let err = BackendError { code: code.to_string(), detail: None, cause: None };
             assert_ne!(error_text(&err, lang), code, "no text for the backend error {code}");
         }
