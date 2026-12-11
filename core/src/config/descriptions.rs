@@ -145,6 +145,13 @@ pub const SECTIONS: &[(&str, &[&str])] = &[
         "terminal_folder", "terminal_shell"]),
 ];
 
+/// The extensions, in the section `Extensions`: each by its first setting, its
+/// name written as a comment above it to set them apart.
+pub const EXTENSIONS: &[(&str, &str)] = &[
+    ("org_bloom_enabled", "org-bloom"), ("git_status_enabled", "Git"), ("graph_enabled", "Graph"),
+    ("journal_enabled", "Journal"), ("terminal_enabled", "Terminal"),
+];
+
 /// What the app writes at the top of `settings.yaml`.
 pub(super) const SETTINGS_NOTE: &str = "\
 # Orgamnesia settings. Each setting is explained in the comment above it; a setting

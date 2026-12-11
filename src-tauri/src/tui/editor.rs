@@ -312,13 +312,17 @@ impl Editor {
     }
 
     /// The position `n` lines below (above when negative) on screen, the
-    /// hidden lines skipped, keeping the column.
+    /// hidden lines skipped, keeping the column; down from the last line, the
+    /// end of it.
     fn vertical(&mut self, n: isize) -> usize {
         let (line, col) = self.line_col();
         let goal = *self.goal.get_or_insert(col);
         let shown = self.lines_shown();
         let visible: Vec<usize> = (0..shown.len()).filter(|&l| !shown[l].0).collect();
         let row = visible.iter().position(|&l| l >= line).unwrap_or(visible.len().saturating_sub(1));
+        if n > 0 && row + 1 >= visible.len() {
+            return line_end(&self.text, edit::nth_line_start(&self.text, visible[row]));
+        }
         let row = (row as isize + n).clamp(0, visible.len() as isize - 1) as usize;
         let start = edit::nth_line_start(&self.text, visible[row]);
         (start + goal).min(line_end(&self.text, start))

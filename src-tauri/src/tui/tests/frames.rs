@@ -331,6 +331,12 @@ fn the_pages_opened_and_the_scrollbar_are_drawn() {
     let bar = app.tab_bar;
     app.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: bar.x + 2, row: bar.y, modifiers: KeyModifiers::NONE });
     assert!(app.editor.as_ref().unwrap().path.ends_with("Short.org"));
+    // The `+` after the last tab: a new page, a third tab
+    let s = screen(&mut app);
+    let at = s.find("Long │ +").unwrap();
+    let plus = s[..at + "Long │ +".len()].chars().count() as u16 - 1 - bar.y * 140;
+    app.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: plus, row: bar.y, modifiers: KeyModifiers::NONE });
+    assert_eq!(app.tabs.len(), 3);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

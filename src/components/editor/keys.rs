@@ -108,6 +108,15 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
         after_tick(move || pane.point.set(caret(&el)));
     }
 
+    // ↓ on the last line, which the browser leaves as it is: the end of the page
+    if e.key() == "ArrowDown" && unmodified(&e) && !e.shift_key() {
+        let (el, before) = (el.clone(), caret(&el));
+        after_tick(move || {
+            let chars: Vec<char> = el.value().chars().collect();
+            if caret(&el) == before && !chars[before.min(chars.len())..].contains(&'\n') { set_cursor(&el, chars.len()); }
+        });
+    }
+
     if view_keys(pane, &e, &el) || auto_pair(pane, &e, &el) { return; }
 
     // ── Configured editor action (classic or emacs preset) ────────────────────

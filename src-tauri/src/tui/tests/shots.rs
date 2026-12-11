@@ -54,6 +54,8 @@ fn shots() {
     }
     // A history for the page of the garden
     git(&dir, &["init", "-q", "-b", "main"], "2026-11-02T09:00:00");
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    git(&dir, &["config", "commit.gpgsign", "false"], "2026-11-02T09:00:00");
     let garden_path = dir.join("pages/Garden.org");
     let versions = [("2026-11-02T09:12:00", "A page for the garden"), ("2026-11-14T18:40:00", "The beds and what they hold"), ("2026-11-29T08:05:00", "Ideas for the spring")];
     for (i, (date, msg)) in versions.iter().enumerate() {

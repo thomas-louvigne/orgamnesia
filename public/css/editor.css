@@ -55,6 +55,14 @@
 .tab.active .tab-close { display: block; }
 .tab.editing .tab-close { display: none; }
 .tab-close:hover { color: var(--red); }
+/* After the last tab: a new page */
+.tab-new {
+    flex-shrink: 0; align-self: center; width: 26px; height: 26px; margin: 0 6px;
+    background: none; border: 1px solid transparent; border-radius: 6px;
+    color: var(--fg-dim); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.tab-new:hover { color: var(--fg); background: var(--bg3); border-color: var(--border); }
+.tab-new:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .tab-rename-input {
     flex: 1;

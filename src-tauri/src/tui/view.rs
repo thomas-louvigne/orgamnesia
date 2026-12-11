@@ -26,7 +26,8 @@ impl App {
         let right = if self.tabs.len() > 1 && !self.zen {
             let [bar, rest] = Layout::vertical([Constraint::Length(1), Constraint::Fill(1)]).areas(right);
             let here = self.tab_here().and_then(|h| self.tabs.iter().position(|t| *t == h));
-            let names = self.tabs.iter().map(|t| super::screens::tab_name(t));
+            // After the last tab, `+` makes a new page (see `click_tab`)
+            let names = self.tabs.iter().map(|t| super::screens::tab_name(t)).chain(["+".to_string()]);
             f.render_widget(Tabs::new(names).select(here).highlight_style(Style::new().add_modifier(Modifier::REVERSED)), bar);
             self.tab_bar = bar;
             rest

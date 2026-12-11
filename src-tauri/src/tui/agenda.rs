@@ -5,7 +5,9 @@ use orgamnesia_core::{agenda::{self, When}, edit::Stamp, AgendaHit, Format};
 
 use ratatui::{style::{Color, Modifier, Style}, widgets::calendar::CalendarEventStore};
 
-use super::{commands::Then, frames::{Popup, Target}, App};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+use super::{commands::Then, frames::{Popup, Target}, App, Mode};
 
 /// A day as the calendar widget takes it.
 fn date(day: i64) -> time::Date {
@@ -64,7 +66,7 @@ impl App {
             }
         }
         let mut p = Popup {
-            keys: Some("Enter open · t state · s/d plan · S-←/→ ±1 day · f/b week · . today · Esc"),
+            keys: Some("↑/↓ lines · Enter go to the page · t state · s/d plan · S-←/→ ±1 day · ←/→ f/b week · . today · Esc"),
             ..Popup::pick(format!("Agenda, week of {}", Stamp { year: 1970, month: 1, day: 1, time: None, active: true, rest: String::new() }.on(from).date_field()), items)
         };
         if p.targets.get(selected).is_some_and(|t| *t != Target::None) { p.selected = selected; }
@@ -72,6 +74,35 @@ impl App {
         p.calendar = Some(calendar(from, today, &journal));
         p.table = true;
         self.show_screen(super::screens::Screen::Agenda(from), p);
+    }
+
+    /// The keys of the agenda: ↑/↓ (or the keys of the lines, `next`/`previous`)
+    /// every line, the days too, Enter the page of an entry (the agenda closed), ←/→ the weeks, S-←/→ a day earlier/later, and
+    /// those of `agenda_key`. False when the key is none of those.
+    pub(super) fn agenda_keys(&mut self, key: KeyEvent, next: bool, previous: bool) -> bool {
+        let shift = key.modifiers.contains(KeyModifiers::SHIFT);
+        let walk = |app: &mut App, by: isize| if let Mode::Popup(p) = &mut app.mode {
+            p.selected = p.selected.saturating_add_signed(by).min(p.targets.len().saturating_sub(1));
+        };
+        match key.code {
+            KeyCode::Right if shift => self.agenda_key('+'),
+            KeyCode::Left if shift => self.agenda_key('-'),
+            KeyCode::Right => self.agenda_key('f'),
+            KeyCode::Left => self.agenda_key('b'),
+            // An entry: its page, at its line, in the place of the agenda (closed)
+            KeyCode::Enter => {
+                let Some(target @ Target::Page(..)) = self.popup().and_then(|p| p.targets.get(p.selected).cloned()) else { return true };
+                self.close_screen(orgamnesia_core::special::Special::Agenda);
+                self.open(target);
+                true
+            }
+            KeyCode::Down => { walk(self, 1); true }
+            KeyCode::Up => { walk(self, -1); true }
+            _ if next => { walk(self, 1); true }
+            _ if previous => { walk(self, -1); true }
+            KeyCode::Char(c) => self.agenda_key(c),
+            _ => false,
+        }
     }
 
     /// A key on the agenda: `t` the next TODO state, `s`/`d` its dates, `f`/`b`

@@ -552,7 +552,9 @@ C-c → en Emacs) ouvrent la page du journal avant ou après le jour affiché
 (aujourd'hui, depuis une autre page). Dans le terminal, le calendrier est à gauche
 de l'agenda : aujourd'hui en inverse, la semaine affichée en jaune, les jours du
 journal en vert soulignés ; l'agenda et les listes de git (historique, commit,
-branches) sont des tableaux en colonnes alignées.
+branches) sont des tableaux en colonnes alignées. Dans l'agenda, ↑/↓ parcourent
+toutes les lignes (les jours aussi), Entrée va à la page d'une entrée (l'agenda fermé), ←/→ changent de semaine, Maj+←/→ déplacent une
+entrée d'un jour.
 
 [[file:images/tui-agenda.png]]
 

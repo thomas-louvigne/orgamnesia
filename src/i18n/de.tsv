@@ -52,6 +52,15 @@ terminal_off	Die Terminal-Erweiterung ist aus (Einstellungen, Erweiterungen).
 terminal_error	Die Shell konnte nicht gestartet werden
 journal_enabled	Journal: eine Seite für jeden Tag
 journal_hint	Sein Kürzel ({key}) öffnet die Seite des Tages, nach ihrem Datum benannt (2026-11-15), und erstellt sie beim ersten Mal.
+ext_git_desc	Commit, Pull, Push und Abgleich des Projekts
+ext_org_bloom_desc	Die statische Website des Projekts bauen
+ext_graph	Graph
+ext_graph_desc	Die Seiten und ihre Links, in 3D (Beta)
+ext_terminal_desc	Ihre Shell unter dem Editor
+ext_journal	Tagebuch
+ext_journal_desc	Eine Seite pro Tag
+ext_configure	Einstellungen der Erweiterung
+ext_nothing_to_set	Nichts einzustellen: nur ein- oder ausschalten.
 journal_folder	Ordner der Tage
 journal_folder_hint	Neben pages/. Gibt es ihn nicht, wird ein vorhandener Ordner posts/ oder daily/ genommen. Nach einem Datum benannte Seiten werden dort erstellt.
 show_excalidraw	Auch die Excalidraw-Zeichnungen
@@ -245,7 +254,6 @@ lang_es	Spanisch
 tab_general	Allgemein
 tab_editing	Bearbeiten
 tab_shortcuts	Tastenkürzel
-git_ext_enabled	Git: den Zustand des Projekts unter seinem Namen anzeigen
 spell_enabled	Rechtschreibung: Wörter, die das Wörterbuch nicht kennt, rot unterstreichen
 spell_hint	Verwendet die Hunspell-Wörterbücher des Systems (unter Linux: die Pakete hunspell-de, hunspell-en-us…). Code, Links, Tags und Wörter mit Ziffern oder Großbuchstaben werden nicht geprüft. Rechtsklick auf ein Wort für Vorschläge, oder um es deinem Wörterbuch hinzuzufügen.
 spell_language	Wörterbuch

@@ -115,8 +115,6 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("tab_editing",   Lang::Fr) => "Édition",
         ("tab_shortcuts", Lang::En) => "Shortcuts",
         ("tab_shortcuts", Lang::Fr) => "Raccourcis",
-        ("git_ext_enabled", Lang::En) => "Git: show the state of the project under its name",
-        ("git_ext_enabled", Lang::Fr) => "Git : afficher l'état du projet sous son nom",
         ("spell_enabled",   Lang::En) => "Spelling: underline in red the words the dictionary doesn't know",
         ("spell_enabled",   Lang::Fr) => "Orthographe : souligner en rouge les mots inconnus du dictionnaire",
         ("spell_hint",      Lang::En) => "Uses the Hunspell dictionaries of the system (on Linux: the hunspell-fr, hunspell-en-us… packages). Code, links, tags and words with digits or capitals are not checked. Right-click a word for suggestions, or to add it to your dictionary.",

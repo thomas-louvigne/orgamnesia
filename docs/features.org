@@ -520,7 +520,8 @@ change the month. "Previous day of the journal" / "Next day of the journal"
 journal before or after the day shown (today, from another page). In the terminal,
 the calendar is left of the agenda: today reversed, the week shown in yellow, the
 days of the journal green and underlined; the agenda, and the lists of git (history,
-commit, branches), are tables in aligned columns.
+commit, branches), are tables in aligned columns. In the agenda, ↑/↓ walk every
+line (the days too), Enter goes to the page of an entry (the agenda closed), ←/→ change the week, Shift+←/→ move an entry a day.
 
 [[file:images/tui-agenda.png]]
 

@@ -4,6 +4,14 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.4.0
+- Settings › Extensions is a grid of cards, one per extension (git, org-bloom, graph, terminal, journal), each with its emoji, what it does and its switch. A click on a card opens its settings below it.
+- A "+" after the last tab makes a new page, in the window and in the terminal.
+- In the settings file (settings.yaml), each extension's settings are set apart by a comment with its name.
+- In the terminal's agenda, ↑/↓ go through every line, the days too, even in a week with nothing planned; ←/→ change the week; Enter on an entry goes to its page and closes the agenda.
+- ↓ on the last line of a page puts the cursor after its last character.
+- Development: the tests no longer ask for the passphrase of a key that signs git commits.
+
 * 2.3.0
 - The settings and the other screens (agenda, graph, commit, branches, history of a page, cloning, git identity, new version, shortcuts cheat sheet, video, project search) open in a tab beside the pages: the tab shortcuts go from one to the other, and a screen can be shown in either pane of a split, zen mode included. What is typed in the settings, the commit or the search is kept while another tab is shown.
 - In a commit or a branch compared, a click on a file shows its changes in a tab beside the list, the editor split if needed.

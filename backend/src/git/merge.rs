@@ -112,6 +112,8 @@ mod tests {
         let p = dir.to_str().unwrap();
         sh(&dir, &["init", "-q", "-b", "main"]);
         sh(&dir, &["config", "user.name", "t"]);
+        // no signing: the user's global config may sign with a key that asks its passphrase
+        sh(&dir, &["config", "commit.gpgsign", "false"]);
         sh(&dir, &["config", "user.email", "t@t"]);
         std::fs::write(dir.join("a.org"), "* a\nbase\n").unwrap();
         sh(&dir, &["add", "-A"]);

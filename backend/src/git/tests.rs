@@ -98,6 +98,8 @@ fn work_tree(base: &Path, name: &str) -> std::path::PathBuf {
     let work = base.join(name);
     sh(base, &["clone", "-q", base.join("server.git").to_str().unwrap(), name]);
     sh(&work, &["config", "user.name", "t"]);
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    sh(&work, &["config", "commit.gpgsign", "false"]);
     sh(&work, &["config", "user.email", "t@example.com"]);
     sh(&work, &["config", "pull.rebase", "false"]);
     work
@@ -119,6 +121,8 @@ fn commit_pull_and_push_through_git() {
     assert!(work.join(".gitignore").exists());
     sh(&work, &["checkout", "-q", "-b", "main"]);
     sh(&work, &["config", "user.name", "t"]);
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    sh(&work, &["config", "commit.gpgsign", "false"]);
     sh(&work, &["config", "user.email", "t@example.com"]);
     assert!(!status(w).unwrap().remote);
     add_remote(w, base.join("server.git").to_str().unwrap()).unwrap();
@@ -182,6 +186,8 @@ fn a_project_inside_a_repository_commits_only_its_folder() {
     let base = temp("sub");
     sh(&base, &["init", "-q", "-b", "main"]);
     sh(&base, &["config", "user.name", "t"]);
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    sh(&base, &["config", "commit.gpgsign", "false"]);
     sh(&base, &["config", "user.email", "t@example.com"]);
     let notes = base.join("notes");
     std::fs::create_dir_all(&notes).unwrap();

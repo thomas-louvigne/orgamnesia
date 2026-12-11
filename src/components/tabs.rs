@@ -26,6 +26,17 @@ pub fn TabBar(#[prop(optional)] pane: Option<bool>) -> impl IntoView {
             >
                 <TabItem tab_path=tab.path name=tab.name dirty=tab.dirty pane=pane />
             </For>
+            // After the last tab: a new page (in this bar's pane)
+            <button
+                class="tab-new"
+                data-shortcut="new_page"
+                aria-label=move || t("new_page_title", ctx.lang.get())
+                title=move || ctx.with_shortcut("new_page_title", "new_page")
+                on:click=move |_| {
+                    if let Some(second) = pane { ctx.work.focus_pane(second); }
+                    crate::app::run_app_action(ctx, orgamnesia_core::keybindings::AppAction::NewPage);
+                }
+            >"+"</button>
             {move || menu.get().map(|(x, y)| view! {
                 <div>
                     <div class="ctx-overlay" on:click=move |_| menu.set(None)

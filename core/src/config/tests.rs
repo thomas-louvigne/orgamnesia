@@ -146,6 +146,9 @@ fn the_settings_are_written_by_tab() {
     assert_eq!(sorted.len(), listed.len(), "a setting in two tabs");
     assert!(listed.iter().all(|k| all.iter().any(|a| a == k)), "a tab names no setting");
     let text = to_text(&Content::Settings(Config::default()));
+    // The extensions set apart, each by its name
+    let (bloom, git) = (text.find("# ┄┄ org-bloom ┄┄\n# org-bloom").unwrap(), text.find("# ┄┄ Git ┄┄\n").unwrap());
+    assert!(bloom < git && text.contains("# ┄┄ Terminal ┄┄"), "{text}");
     let (general, links) = (text.find("# ── General ──").unwrap(), text.find("Links ──").unwrap());
     let language = text.find("\nlanguage:").unwrap();
     assert!(general < language && language < links);

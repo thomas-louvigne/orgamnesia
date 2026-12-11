@@ -86,3 +86,36 @@ fn open_file_opens_a_page_or_a_file_alone() {
     assert_eq!(app.tabs.len(), 1);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// The arrows walk the agenda: its lines (the days too, even a week with nothing
+/// planned); ←/→ (without Shift) the weeks.
+#[test]
+fn the_arrows_walk_the_agenda() {
+    let today = super::editor::now();
+    let plan = format!("* TODO Lire\nSCHEDULED: {}\n", orgamnesia_core::edit::Stamp { time: None, active: true, ..today.on(today.day_number()) }.text());
+    let (dir, mut app) = app_on("agenda-arrows", &[("Plan", &plan)]);
+    app.height = 30;
+    app.run_action("agenda");
+    let selected = |app: &App| app.popup().unwrap().selected;
+    let week = |app: &App| app.popup().unwrap().agenda.as_ref().unwrap().0;
+    let first = selected(&app);
+    press(&mut app, KeyCode::Down, KeyModifiers::NONE);
+    assert_eq!(selected(&app), first + 1);
+    press(&mut app, KeyCode::Up, KeyModifiers::NONE);
+    press(&mut app, KeyCode::Up, KeyModifiers::NONE);
+    assert_eq!(selected(&app), first - 1);
+    let from = week(&app);
+    press(&mut app, KeyCode::Right, KeyModifiers::NONE);
+    assert_eq!(week(&app), from + 7);
+    // A week with nothing planned: still walked
+    press(&mut app, KeyCode::Down, KeyModifiers::NONE);
+    assert_eq!(selected(&app), 1);
+    press(&mut app, KeyCode::Left, KeyModifiers::NONE);
+    assert_eq!(week(&app), from);
+    // Enter on an entry: its page, at its line, the agenda closed
+    while app.popup().unwrap().targets[selected(&app)] == crate::tui::frames::Target::None { press(&mut app, KeyCode::Down, KeyModifiers::NONE); }
+    press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+    assert!(app.popup().is_none() && app.editor.as_ref().unwrap().path.ends_with("Plan.org"));
+    assert!(!app.screens.contains_key(&Special::Agenda) && !app.tabs.iter().any(|t| t == &Special::Agenda.path()), "{:?}", app.tabs);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

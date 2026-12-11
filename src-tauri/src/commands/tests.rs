@@ -112,6 +112,8 @@ fn git_of_the_project() {
     sh(&["init", "-q"]);
     sh(&["config", "user.email", "t@example.com"]);
     sh(&["config", "user.name", "T"]);
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    sh(&["config", "commit.gpgsign", "false"]);
     assert!(block_on(git::git_status(path.clone())).unwrap().is_some());
     assert_eq!(block_on(git::git_changes(s())).unwrap().len(), 1);
     block_on(git::git_commit(s(), "Première".into(), None)).unwrap();

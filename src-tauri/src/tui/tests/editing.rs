@@ -424,3 +424,14 @@ use super::*;
         assert_eq!(app.editor.as_ref().unwrap().text(), "une faute, une otre fote");
         let _ = std::fs::remove_dir_all(dir);
     }
+
+    /// ↓ on the last line: the end of the page.
+    #[test]
+    fn down_on_the_last_line_goes_to_its_end() {
+        let (dir, mut app) = app_on("down-end", &[("Alpha", "* Alpha\nune ligne")]);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        app.editor.as_mut().unwrap().cursor = 9;
+        press(&mut app, KeyCode::Down, KeyModifiers::NONE);
+        assert_eq!(app.editor.as_ref().unwrap().cursor, "* Alpha\nune ligne".chars().count());
+        let _ = std::fs::remove_dir_all(dir);
+    }

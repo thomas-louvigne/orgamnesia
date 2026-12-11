@@ -9,6 +9,8 @@ use orgamnesia_core::SiteConfig;
 mod about;
 pub use about::*;
 mod extensions;
+mod ext_cards;
+pub use ext_cards::*;
 pub use extensions::*;
 use extensions::TrashSettings;
 

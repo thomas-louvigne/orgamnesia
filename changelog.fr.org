@@ -4,6 +4,14 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.4.0
+- Réglages › Extensions est une grille de cartes, une par extension (git, org-bloom, graphe, terminal, journal), chacune avec son emoji, ce qu'elle fait et son interrupteur. Un clic sur une carte ouvre ses réglages en dessous.
+- Un « + » après le dernier onglet crée une nouvelle page, dans la fenêtre et dans le terminal.
+- Dans le fichier des préférences (settings.yaml), les réglages de chaque extension sont séparés par un commentaire à son nom.
+- Dans l'agenda du terminal, ↑/↓ parcourent toutes les lignes, les jours aussi, même une semaine sans rien de prévu ; ←/→ changent de semaine ; Entrée sur une entrée va à sa page et ferme l'agenda.
+- ↓ sur la dernière ligne d'une page met le curseur après son dernier caractère.
+- Développement : les tests ne demandent plus la phrase de passe d'une clé qui signe les commits git.
+
 * 2.3.0
 - Les préférences et les autres écrans (agenda, graphe, commit, branches, historique d'une page, clonage, identité git, nouvelle version, aide-mémoire des raccourcis, vidéo, recherche dans le projet) s'ouvrent dans un onglet à côté des pages : les raccourcis des onglets passent de l'un à l'autre, et un écran peut aller dans l'un ou l'autre volet d'une division, mode zen compris. Ce qu'on tape dans les préférences, le commit ou la recherche est gardé pendant qu'un autre onglet est affiché.
 - Dans un commit ou une branche comparée, un clic sur un fichier montre ses modifications dans un onglet à côté de la liste, l'éditeur divisé s'il le faut.

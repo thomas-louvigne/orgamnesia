@@ -1,135 +1,145 @@
-//! The tabs of the extensions (org-bloom, git, graph, terminal, journal), of the spelling (its
-//! dictionaries) and of the trash.
+//! The settings of each extension (org-bloom, git, terminal, journal), shown in
+//! its card (see `ext_cards`), and the tabs of the spelling (its dictionaries)
+//! and of the trash.
 
 use super::*;
 
-/// The org-bloom, git and graph extensions.
+/// The settings of org-bloom: where the program is, how it builds, where the site goes.
 #[component]
-pub fn ExtensionsTab(draft: RwSignal<Prefs>) -> impl IntoView {
+pub(super) fn BloomConfig(draft: RwSignal<Prefs>) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
     view! {
-        <div class="tab-content">
-            <Check draft get=|p| p.org_bloom set=|p, v| p.org_bloom = v
-                label="org_bloom_enabled"
-                hint=if crate::preferences::on_windows() { "org_bloom_windows" } else { "org_bloom_hint" }
-                disabled=|_| crate::preferences::on_windows() />
-            <div class="setting-row setting-sub">
-                <label>{move || t("org_bloom_path", lang())}</label>
-                <PathField
-                    value=Signal::derive(move || draft.with(|p| p.org_bloom_path.clone()))
-                    on_change=Callback::new(move |v| draft.update(|p| p.org_bloom_path = v))
-                    placeholder=Signal::derive(|| "org-bloom".to_string())
-                    disabled=Signal::derive(move || !draft.with(|p| p.org_bloom))
-                    file_in="~/.local/bin"
-                />
+        <div class="setting-row setting-sub">
+            <label>{move || t("org_bloom_path", lang())}</label>
+            <PathField
+                value=Signal::derive(move || draft.with(|p| p.org_bloom_path.clone()))
+                on_change=Callback::new(move |v| draft.update(|p| p.org_bloom_path = v))
+                placeholder=Signal::derive(|| "org-bloom".to_string())
+                disabled=Signal::derive(move || !draft.with(|p| p.org_bloom))
+                file_in="~/.local/bin"
+            />
+        </div>
+        <Check draft get=|p| p.org_bloom_zip set=|p, v| p.org_bloom_zip = v
+            label="org_bloom_zip" hint="org_bloom_zip_hint" sub=true
+            disabled=|p| !p.org_bloom />
+        <Check draft get=|p| p.org_bloom_no_external_deps set=|p, v| p.org_bloom_no_external_deps = v
+            label="org_bloom_no_external_deps" hint="org_bloom_no_external_deps_hint" sub=true
+            disabled=|p| !p.org_bloom />
+        <SiteFolder draft />
+    }
+}
+
+/// The settings of git: the SSH key, fetching, pulling, committing, syncing.
+#[component]
+pub(super) fn GitConfig(draft: RwSignal<Prefs>) -> impl IntoView {
+    let ctx = expect_context::<AppCtx>();
+    let lang = move || ctx.lang.get();
+    view! {
+        <div class="setting-row setting-sub">
+            <label>{move || t("git_ssh_key", lang())}</label>
+            <PathField
+                value=Signal::derive(move || draft.with(|p| p.git_ssh_key.clone()))
+                on_change=Callback::new(move |v| draft.update(|p| p.git_ssh_key = v))
+                placeholder=Signal::derive(move || t("git_ssh_key_ph", lang()).to_string())
+                disabled=Signal::derive(move || !draft.with(|p| p.git_ext))
+                file_in="~/.ssh"
+            />
+            <div class="setting-hint ssh-help">
+                <p>{move || t("git_ssh_help_where", lang())}</p>
+                <p>{move || t("git_ssh_help_create", lang())}</p>
+                <code>"ssh-keygen -t ed25519 -C \"you@example.com\""</code>
+                <p>{move || t("git_ssh_help_add", lang())}</p>
+                <p>{move || t("git_ssh_help_agent", lang())}</p>
+                <code>"ssh-add ~/.ssh/id_ed25519"</code>
+                <p>{move || t("git_ssh_help_https", lang())}</p>
             </div>
-            <Check draft get=|p| p.org_bloom_zip set=|p, v| p.org_bloom_zip = v
-                label="org_bloom_zip" hint="org_bloom_zip_hint" sub=true
-                disabled=|p| !p.org_bloom />
-            <Check draft get=|p| p.org_bloom_no_external_deps set=|p, v| p.org_bloom_no_external_deps = v
-                label="org_bloom_no_external_deps" hint="org_bloom_no_external_deps_hint" sub=true
-                disabled=|p| !p.org_bloom />
-            <SiteFolder draft />
-            <hr class="setting-separator" />
-            <Check draft get=|p| p.git_ext set=|p, v| p.git_ext = v
-                label="git_ext_enabled" hint="git_ext_hint" />
-            <div class="setting-row setting-sub">
-                <label>{move || t("git_ssh_key", lang())}</label>
-                <PathField
-                    value=Signal::derive(move || draft.with(|p| p.git_ssh_key.clone()))
-                    on_change=Callback::new(move |v| draft.update(|p| p.git_ssh_key = v))
-                    placeholder=Signal::derive(move || t("git_ssh_key_ph", lang()).to_string())
-                    disabled=Signal::derive(move || !draft.with(|p| p.git_ext))
-                    file_in="~/.ssh"
-                />
-                <div class="setting-hint ssh-help">
-                    <p>{move || t("git_ssh_help_where", lang())}</p>
-                    <p>{move || t("git_ssh_help_create", lang())}</p>
-                    <code>"ssh-keygen -t ed25519 -C \"you@example.com\""</code>
-                    <p>{move || t("git_ssh_help_add", lang())}</p>
-                    <p>{move || t("git_ssh_help_agent", lang())}</p>
-                    <code>"ssh-add ~/.ssh/id_ed25519"</code>
-                    <p>{move || t("git_ssh_help_https", lang())}</p>
-                </div>
-            </div>
-            <NumberField draft get=|p| p.git_fetch set=|p, v| p.git_fetch = v
-                label="git_fetch_minutes" hint="git_fetch_minutes_hint" disabled=|p| !p.git_ext />
-            <Check draft get=|p| p.git_pull_rebase set=|p, v| p.git_pull_rebase = v
-                label="git_pull_rebase" hint="git_pull_rebase_hint" sub=true disabled=|p| !p.git_ext />
-            <Check draft get=|p| p.git_unpushed_marker set=|p, v| p.git_unpushed_marker = v
-                label="git_unpushed_marker" hint="git_unpushed_marker_hint" sub=true disabled=|p| !p.git_ext />
-            <Check draft get=|p| p.git_commit_push set=|p, v| p.git_commit_push = v
-                label="git_commit_push_setting" hint="git_commit_push_hint" sub=true disabled=|p| !p.git_ext />
-            <div class="setting-row setting-sub">
-                <label for="git-commit-template">{move || t("git_commit_template", lang())}</label>
-                <input
-                    id="git-commit-template"
-                    type="text"
-                    class="setting-input"
-                    spellcheck="false"
-                    prop:disabled=move || !draft.with(|p| p.git_ext)
-                    placeholder=move || t("git_commit_template_ph", lang())
-                    prop:value=move || draft.with(|p| p.git_commit_template.clone())
-                    on:input=move |e| draft.update(|p| p.git_commit_template = event_target_value(&e))
-                />
-                <span class="setting-hint">{move || t("git_commit_template_hint", lang())}</span>
-            </div>
-            <NumberField draft get=|p| p.git_auto_sync set=|p, v| p.git_auto_sync = v
-                label="git_auto_sync" hint="git_auto_sync_hint" disabled=|p| !p.git_ext />
-            <Check draft get=|p| p.git_sync_on_quit set=|p, v| p.git_sync_on_quit = v
-                label="git_sync_on_quit" hint="git_sync_on_quit_hint" sub=true disabled=|p| !p.git_ext />
-            <hr class="setting-separator" />
-            <Check draft get=|p| p.graph set=|p, v| p.graph = v
-                label="graph_enabled" hint="graph_hint" shortcut="graph" />
-            <hr class="setting-separator" />
-            <Check draft get=|p| p.terminal set=|p, v| p.terminal = v
-                label="terminal_enabled" hint="terminal_hint" shortcut="terminal" />
-            <div class="setting-row setting-sub">
-                <label for="terminal-folder">{move || t("terminal_folder", lang())}</label>
-                <input
-                    id="terminal-folder"
-                    type="text"
-                    class="setting-input"
-                    spellcheck="false"
-                    prop:disabled=move || !draft.with(|p| p.terminal)
-                    placeholder=move || t("terminal_folder_ph", lang())
-                    prop:value=move || draft.with(|p| p.terminal_folder.clone())
-                    on:input=move |e| draft.update(|p| p.terminal_folder = event_target_value(&e))
-                />
-                <span class="setting-hint">{move || t("terminal_folder_hint", lang())}</span>
-            </div>
-            <div class="setting-row setting-sub">
-                <label for="terminal-shell">{move || t("terminal_shell", lang())}</label>
-                <input
-                    id="terminal-shell"
-                    type="text"
-                    class="setting-input"
-                    spellcheck="false"
-                    prop:disabled=move || !draft.with(|p| p.terminal)
-                    placeholder=move || t("terminal_shell_ph", lang())
-                    prop:value=move || draft.with(|p| p.terminal_shell.clone())
-                    on:input=move |e| draft.update(|p| p.terminal_shell = event_target_value(&e))
-                />
-                <span class="setting-hint">{move || t("terminal_shell_hint", lang())}</span>
-            </div>
-            <hr class="setting-separator" />
-            <Check draft get=|p| p.journal set=|p, v| p.journal = v
-                label="journal_enabled" hint="journal_hint" shortcut="journal" />
-            <div class="setting-row setting-sub">
-                <label for="journal-folder">{move || t("journal_folder", lang())}</label>
-                <input
-                    id="journal-folder"
-                    type="text"
-                    class="setting-input"
-                    spellcheck="false"
-                    prop:disabled=move || !draft.with(|p| p.journal)
-                    placeholder="journals"
-                    prop:value=move || draft.with(|p| p.journal_folder.clone())
-                    on:input=move |e| draft.update(|p| p.journal_folder = event_target_value(&e))
-                />
-                <span class="setting-hint">{move || t("journal_folder_hint", lang())}</span>
-            </div>
+        </div>
+        <NumberField draft get=|p| p.git_fetch set=|p, v| p.git_fetch = v
+            label="git_fetch_minutes" hint="git_fetch_minutes_hint" disabled=|p| !p.git_ext />
+        <Check draft get=|p| p.git_pull_rebase set=|p, v| p.git_pull_rebase = v
+            label="git_pull_rebase" hint="git_pull_rebase_hint" sub=true disabled=|p| !p.git_ext />
+        <Check draft get=|p| p.git_unpushed_marker set=|p, v| p.git_unpushed_marker = v
+            label="git_unpushed_marker" hint="git_unpushed_marker_hint" sub=true disabled=|p| !p.git_ext />
+        <Check draft get=|p| p.git_commit_push set=|p, v| p.git_commit_push = v
+            label="git_commit_push_setting" hint="git_commit_push_hint" sub=true disabled=|p| !p.git_ext />
+        <div class="setting-row setting-sub">
+            <label for="git-commit-template">{move || t("git_commit_template", lang())}</label>
+            <input
+                id="git-commit-template"
+                type="text"
+                class="setting-input"
+                spellcheck="false"
+                prop:disabled=move || !draft.with(|p| p.git_ext)
+                placeholder=move || t("git_commit_template_ph", lang())
+                prop:value=move || draft.with(|p| p.git_commit_template.clone())
+                on:input=move |e| draft.update(|p| p.git_commit_template = event_target_value(&e))
+            />
+            <span class="setting-hint">{move || t("git_commit_template_hint", lang())}</span>
+        </div>
+        <NumberField draft get=|p| p.git_auto_sync set=|p, v| p.git_auto_sync = v
+            label="git_auto_sync" hint="git_auto_sync_hint" disabled=|p| !p.git_ext />
+        <Check draft get=|p| p.git_sync_on_quit set=|p, v| p.git_sync_on_quit = v
+            label="git_sync_on_quit" hint="git_sync_on_quit_hint" sub=true disabled=|p| !p.git_ext />
+    }
+}
+
+/// The settings of the terminal: its folder and its shell.
+#[component]
+pub(super) fn TerminalConfig(draft: RwSignal<Prefs>) -> impl IntoView {
+    let ctx = expect_context::<AppCtx>();
+    let lang = move || ctx.lang.get();
+    view! {
+        <div class="setting-row setting-sub">
+            <label for="terminal-folder">{move || t("terminal_folder", lang())}</label>
+            <input
+                id="terminal-folder"
+                type="text"
+                class="setting-input"
+                spellcheck="false"
+                prop:disabled=move || !draft.with(|p| p.terminal)
+                placeholder=move || t("terminal_folder_ph", lang())
+                prop:value=move || draft.with(|p| p.terminal_folder.clone())
+                on:input=move |e| draft.update(|p| p.terminal_folder = event_target_value(&e))
+            />
+            <span class="setting-hint">{move || t("terminal_folder_hint", lang())}</span>
+        </div>
+        <div class="setting-row setting-sub">
+            <label for="terminal-shell">{move || t("terminal_shell", lang())}</label>
+            <input
+                id="terminal-shell"
+                type="text"
+                class="setting-input"
+                spellcheck="false"
+                prop:disabled=move || !draft.with(|p| p.terminal)
+                placeholder=move || t("terminal_shell_ph", lang())
+                prop:value=move || draft.with(|p| p.terminal_shell.clone())
+                on:input=move |e| draft.update(|p| p.terminal_shell = event_target_value(&e))
+            />
+            <span class="setting-hint">{move || t("terminal_shell_hint", lang())}</span>
+        </div>
+    }
+}
+
+/// The settings of the journal: the folder of the days.
+#[component]
+pub(super) fn JournalConfig(draft: RwSignal<Prefs>) -> impl IntoView {
+    let ctx = expect_context::<AppCtx>();
+    let lang = move || ctx.lang.get();
+    view! {
+        <div class="setting-row setting-sub">
+            <label for="journal-folder">{move || t("journal_folder", lang())}</label>
+            <input
+                id="journal-folder"
+                type="text"
+                class="setting-input"
+                spellcheck="false"
+                prop:disabled=move || !draft.with(|p| p.journal)
+                placeholder="journals"
+                prop:value=move || draft.with(|p| p.journal_folder.clone())
+                on:input=move |e| draft.update(|p| p.journal_folder = event_target_value(&e))
+            />
+            <span class="setting-hint">{move || t("journal_folder_hint", lang())}</span>
         </div>
     }
 }

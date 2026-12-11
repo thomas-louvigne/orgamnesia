@@ -399,3 +399,29 @@
 .theme-color label { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .theme-color code { font-size: var(--fs-meta); color: var(--fg-dim); }
 .theme-color-value { font-family: var(--font-mono); font-size: var(--fs-meta); flex: none; min-width: 0; }
+
+/* ── Extensions: a grid of cards; the one open spans it, on its settings ── */
+.ext-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ext-card {
+    display: flex; flex-direction: column; min-width: 0;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+    transition: border-color .15s, box-shadow .15s;
+}
+.ext-card.on { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ext-card.open { grid-column: 1 / -1; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.ext-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 0; }
+.ext-open {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+    padding: 0 0 0 12px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer;
+}
+.ext-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ext-emoji { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.ext-card:not(.on) .ext-emoji { filter: grayscale(1); opacity: .6; }
+.ext-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ext-name { font-weight: 600; color: var(--fg); }
+.ext-desc { font-size: var(--fs-meta); color: var(--fg-dim); }
+.ext-key { font-size: var(--fs-meta); flex-shrink: 0; }
+.ext-chevron { color: var(--fg-dim); font-size: 18px; transition: transform .15s; flex-shrink: 0; }
+.ext-card.open .ext-chevron { transform: rotate(90deg); }
+.ext-body { padding: 4px 16px 12px; border-top: 1px solid var(--border); }
+.ext-body .setting-sub { padding-left: 0; }

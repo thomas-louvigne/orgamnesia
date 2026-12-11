@@ -8,6 +8,8 @@ fn compare_merge_and_resolve_a_conflict() {
     let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
     git(&["init", "-q", "-b", "main"]);
     git(&["config", "user.name", "t"]);
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    git(&["config", "commit.gpgsign", "false"]);
     git(&["config", "user.email", "t@example.com"]);
     git(&["add", "-A"]);
     git(&["commit", "-qm", "first"]);

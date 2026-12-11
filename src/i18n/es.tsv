@@ -52,6 +52,15 @@ terminal_off	La extensión de terminal está desactivada (Ajustes, Extensiones).
 terminal_error	No se pudo iniciar el shell
 journal_enabled	Diario: una página para cada día
 journal_hint	Su atajo ({key}) abre la página del día, nombrada por su fecha (2026-11-15), y la crea la primera vez.
+ext_git_desc	Commit, pull, push y sincronización del proyecto
+ext_org_bloom_desc	Construir el sitio estático del proyecto
+ext_graph	Grafo
+ext_graph_desc	Las páginas y sus enlaces, en 3D (beta)
+ext_terminal_desc	Su shell bajo el editor
+ext_journal	Diario
+ext_journal_desc	Una página por día
+ext_configure	Ajustes de la extensión
+ext_nothing_to_set	Nada que ajustar: solo activarla o no.
 journal_folder	Carpeta de los días
 journal_folder_hint	Junto a pages/. Si no existe, se toma una carpeta posts/ o daily/ existente. Las páginas nombradas por una fecha se crean allí.
 show_excalidraw	También los dibujos de Excalidraw
@@ -245,7 +254,6 @@ lang_es	Español
 tab_general	General
 tab_editing	Edición
 tab_shortcuts	Atajos
-git_ext_enabled	Git: mostrar el estado del proyecto bajo su nombre
 spell_enabled	Ortografía: subrayar en rojo las palabras que el diccionario no conoce
 spell_hint	Usa los diccionarios Hunspell del sistema (en Linux: los paquetes hunspell-es, hunspell-en-us…). El código, los enlaces, las etiquetas y las palabras con cifras o mayúsculas no se revisan. Clic derecho en una palabra para ver sugerencias, o para añadirla a tu diccionario.
 spell_language	Diccionario

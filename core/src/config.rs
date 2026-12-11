@@ -150,6 +150,9 @@ pub fn to_text(content: &Content) -> String {
             for (title, keys) in SECTIONS {
                 out.push_str(&format!("\n# ── {title} ──\n"));
                 for key in *keys {
+                    if let Some((_, name)) = EXTENSIONS.iter().find(|(first, _)| first == key) {
+                        out.push_str(&format!("\n# ┄┄ {name} ┄┄\n"));
+                    }
                     if let Some((k, v)) = map.remove_entry(*key) { write(&mut out, k, v); }
                 }
             }

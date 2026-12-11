@@ -221,13 +221,14 @@ impl App {
         self.go_tab(&path);
     }
 
-    /// A click on the bar of the pages opened at column `x`: that page edited.
+    /// A click on the bar of the pages opened at column `x`: that page edited; on the `+` after them, a new page.
     pub(super) fn click_tab(&mut self, x: u16) {
         // As `Tabs` draws them: a space, the name, a space, the divider
         let mut end = self.tab_bar.x;
-        let names: Vec<String> = self.tabs.iter().map(|t| super::screens::tab_name(t)).collect();
+        let names: Vec<String> = self.tabs.iter().map(|t| super::screens::tab_name(t)).chain(["+".to_string()]).collect();
         let Some(i) = names.iter().position(|n| { end += ratatui::text::Line::from(n.as_str()).width() as u16 + 3; x < end }) else { return };
-        let path = self.tabs[i].clone();
+        // The `+` after the last tab: a new page
+        let Some(path) = self.tabs.get(i).cloned() else { self.run_action("new_page"); return };
         self.go_tab(&path);
     }
 
