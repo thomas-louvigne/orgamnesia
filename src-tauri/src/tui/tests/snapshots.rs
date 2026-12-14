@@ -23,7 +23,8 @@ fn check(app: &mut App, name: &str) {
     let got = screen(app);
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("src/tui/tests/snapshots/{name}.txt"));
     match std::fs::read_to_string(&path) {
-        Ok(want) if std::env::var_os("UPDATE_SNAPSHOTS").is_none() => assert!(got == want,
+        // git on Windows checks the files out with \r\n
+        Ok(want) if std::env::var_os("UPDATE_SNAPSHOTS").is_none() => assert!(got == want.replace('\r', ""),
             "the screen `{name}` changed (UPDATE_SNAPSHOTS=1 if on purpose):\n--- want\n{want}--- got\n{got}"),
         _ => std::fs::write(&path, got).unwrap(),
     }
