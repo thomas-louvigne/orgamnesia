@@ -243,6 +243,18 @@ pub struct Config {
     /// Git extension: the commit message proposed, with `{date}`, `{time}`,
     /// `{count}` and `{files}` replaced; empty: a summary and the list of the files.
     pub git_commit_template: Option<String>,
+    /// S3 extension: the project's files kept in a bucket, synced both ways.
+    pub s3_enabled: Option<bool>,
+    /// S3 extension: the service's address; empty: Amazon S3, for the region.
+    pub s3_endpoint: Option<String>,
+    pub s3_region: Option<String>,
+    pub s3_bucket: Option<String>,
+    /// S3 extension: where the project goes in the bucket; empty: its folder's name.
+    pub s3_prefix: Option<String>,
+    pub s3_access_key: Option<String>,
+    pub s3_secret_key: Option<String>,
+    /// S3 extension: also synced every so many minutes (0: only on the changes).
+    pub s3_sync_minutes: Option<u64>,
     /// The folder of the page templates, in the project (Obsidian's "Template folder
     /// location"): `templates` when not set.
     pub templates_folder: Option<String>,

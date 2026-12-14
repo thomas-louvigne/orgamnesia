@@ -24,6 +24,7 @@ fn the_interface_calls_the_registered_commands() {
     let invoke = [
         include_str!("../../../src/invoke.rs"), include_str!("../../../src/invoke/git.rs"),
         include_str!("../../../src/invoke/config.rs"), include_str!("../../../src/invoke/terminal.rs"),
+        include_str!("../../../src/invoke/s3.rs"),
     ].concat();
     let called: HashSet<&str> = ["call(\"", "tauri_invoke_raw(\""].iter()
         .flat_map(|call| invoke.split(call).skip(1))

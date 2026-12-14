@@ -10,6 +10,7 @@ mod about;
 pub use about::*;
 mod extensions;
 mod ext_cards;
+mod ext_s3;
 pub use ext_cards::*;
 pub use extensions::*;
 use extensions::TrashSettings;

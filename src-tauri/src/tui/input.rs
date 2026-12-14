@@ -233,6 +233,7 @@ impl App {
             }
             "quick_open" => self.mode = Mode::Quick(quick::Quick::default()),
             "terminal" => self.toggle_shell(),
+            "s3_sync" => self.s3_now(),
             "new_page" => self.new_untitled(),
             "journal" => self.journal(),
             "journal_previous" => self.journal_step(false),

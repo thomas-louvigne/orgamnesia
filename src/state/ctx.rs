@@ -84,6 +84,7 @@ impl AppCtx {
                 key_toast: RwSignal::new(None),
                 drag: RwSignal::new(None),
                 dropped: RwSignal::new(None),
+                s3_asked: RwSignal::new(false),
             },
         }
     }

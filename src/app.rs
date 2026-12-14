@@ -120,6 +120,12 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::BrokenPanel => crate::a11y::focus_frame(ctx, orgamnesia_core::Frame::Broken),
         AppAction::PagesPanel => crate::a11y::focus_frame(ctx, orgamnesia_core::Frame::Pages),
         AppAction::Terminal => crate::components::terminal::toggle(ctx),
+        AppAction::S3Sync => if ctx.pref_untracked(|p| p.s3.ready()) {
+            ctx.ui.s3_asked.set(true);
+            spawn_local(async { let _ = invoke::s3_sync().await; });
+        } else {
+            ctx.notify_t("s3_off", "");
+        },
         AppAction::Journal => if !ctx.pref_untracked(|p| p.journal) {
             ctx.notify_t("journal_off", "");
         } else {

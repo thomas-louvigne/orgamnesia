@@ -1246,6 +1246,34 @@ extension is in beta: it may be slow on a big project.
 
 [[file:images/graph.png]]
 
+** S3 (beta)
+The project's files kept in a bucket of Amazon S3, or of a service speaking its API
+(MinIO, Cloudflare R2, Scaleway, Backblaze B2, Garage…), synced both ways: another
+computer with the same settings gets the same pages. Off by default; turned on and
+set up in Settings > Extensions (=s3_*= in =settings.yaml=). In the terminal
+interface too. *This extension is in beta*: keep your notes under git or backed up
+as well for now.
+
+- *Settings*: the address of the service (empty: Amazon S3), the region, the bucket,
+  the folder of the project in the bucket (empty: the name of the project's folder,
+  so that a bucket holds several projects), the access key and the secret key. The
+  keys are written as they are in =settings.yaml=.
+- *When*: when the project opens, on each save or change of a file of the project
+  (a page, an image…), every 5 minutes for the changes made on other computers
+  (=s3_sync_minutes=, 0: never), and with the action "S3: sync now" (no shortcut by
+  default; in the command list).
+- *What*: every file of the project, but the hidden ones (=.git/=, =.trash/=…).
+  A page deleted or renamed on a computer is too in the bucket, then on the
+  others, where it goes to the trash (=.trash/=).
+- *A page changed on both sides* keeps your text; the other version is written next
+  to it as =Page (S3 2026-12-14 10-32).org=, and said in the status bar. No text is
+  lost: a page changed here and deleted elsewhere comes back, and a write never
+  replaces an object changed meanwhile (conditional writes of S3).
+- *A bucket found empty* after a sync deletes nothing here: the sync stops and says
+  so. The state of the last sync is in =.s3/= in the project (kept out of git).
+- *Errors* (offline, wrong key) are said once in the status bar; the next sync tries
+  again.
+
 * Themes
 Settings > Themes chooses the colours of the app: *Automatic* (Day or Night, as
 the system is set to light or dark, and following it when it changes), *Night*
@@ -1406,6 +1434,7 @@ The explanations under a setting are in italics.
   sync and the sync on quitting.
 - The graph of the pages (beta, see [[#graph-beta][Graph]]).
 - The journal, a page for each day (see [[#journal][Journal]]).
+- S3 (beta): the bucket, its address and keys, how often it is synced (see [[#s3-beta][S3]]).
 
 ** Spelling
 - Underline the misspelled words.

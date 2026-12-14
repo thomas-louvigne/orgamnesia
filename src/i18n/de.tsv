@@ -941,3 +941,18 @@ cfg_unknown_action	Unbekannte Aktion, ihre Kürzel tun nichts:
 cfg_unknown_preset	Unbekannte Grundvorgabe (weder classic noch emacs):
 cfg_builtin_id	ist ein eingebautes Profil: Seine Kürzel sind in der Anwendung und können nicht geändert werden. Diese Datei anders benennen
 err_config_invalid	Ungültige Konfiguration:
+ext_s3_desc	Das Projekt in einem Bucket: Amazon S3, MinIO, R2… (Beta)
+s3_hint	In der Beta: behalten Sie vorerst eine andere Kopie (git, ein Backup). Die Dateien des Projekts werden in beide Richtungen mit dem Bucket abgeglichen: beim Öffnen des Projekts, bei jedem Speichern oder jeder Änderung einer Datei und alle paar Minuten für die anderswo gemachten Änderungen; sein Tastenkürzel ({key}) gleicht sofort ab. Eine auf beiden Seiten geänderte Seite behält Ihren Text, die andere wird daneben als „Seite (S3 Datum)“ geschrieben. Die Schlüssel stehen in settings.yaml.
+s3_endpoint	Adresse des Dienstes (leer: Amazon S3)
+s3_region	Region
+s3_bucket	Bucket
+s3_prefix	Ordner im Bucket (leer: der Ordnername des Projekts)
+s3_access_key	Zugriffsschlüssel
+s3_secret_key	Geheimer Schlüssel
+s3_sync_minutes	Auch abgleichen alle (Minuten)
+s3_sync_minutes_hint	Für die Änderungen auf anderen Computern. 0: nur beim Öffnen des Projekts und bei den Änderungen hier.
+s3_failed	S3-Abgleich fehlgeschlagen:
+s3_conflicts	S3: auf beiden Seiten geändert, die andere Version gespeichert als
+s3_synced	S3: abgeglichen
+s3_off	Die S3-Erweiterung ist aus oder nicht eingerichtet (Einstellungen > Erweiterungen)
+shortcut_s3_sync	S3: jetzt abgleichen

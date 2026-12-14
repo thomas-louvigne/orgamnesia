@@ -8,7 +8,7 @@ use std::sync::Mutex;
 
 pub use orgamnesia_backend::{
     command, error, expand_home, git, git_program, home_dir, keybindings, start, Start, lock, open_with_system,
-    org_bloom, project, resource_dir, set_resource_dir, settings, slash, spell, tags, terminal, write_atomic,
+    org_bloom, project, resource_dir, s3, set_resource_dir, settings, slash, spell, tags, terminal, write_atomic,
 };
 
 use error::AppError;
@@ -32,6 +32,8 @@ pub struct AppState {
     pub update: Mutex<Option<tauri_plugin_updater::Update>>,
     /// The shell of the terminal under the editor, once opened.
     pub terminal: Mutex<Option<terminal::Terminal>>,
+    /// The sync of the S3 extension, while it runs.
+    pub s3: Mutex<Option<s3::Service>>,
     /// The page given on the command line, and whether it is edited alone (see `start`).
     pub startup_file: Mutex<Option<(String, bool)>>,
 }
@@ -47,6 +49,7 @@ impl AppState {
             spell: Mutex::new(spell::Speller::default()),
             update: Mutex::new(None),
             terminal: Mutex::new(None),
+            s3: Mutex::new(None),
             startup_file: Mutex::new(None),
         }
     }

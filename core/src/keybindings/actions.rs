@@ -45,6 +45,8 @@ pub enum AppAction {
     JournalPrevious, JournalNext,
     /// The terminal under the editor (terminal extension), shown or hidden.
     Terminal,
+    /// The S3 extension's sync, now.
+    S3Sync,
     /// Every unlinked mention of the page shown made a link (no shortcut by default).
     LinkMentions,
 }
@@ -179,6 +181,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::JournalNext, id: "journal_next", label_key: "shortcut_journal_next" },
     ActionDef { action: AppAction::PagesPanel, id: "panel_pages", label_key: "shortcut_panel_pages" },
     ActionDef { action: AppAction::Terminal, id: "terminal", label_key: "shortcut_terminal" },
+    ActionDef { action: AppAction::S3Sync, id: "s3_sync", label_key: "shortcut_s3_sync" },
     ActionDef { action: AppAction::LinkMentions, id: "link_mentions", label_key: "shortcut_link_mentions" },
 ];
 

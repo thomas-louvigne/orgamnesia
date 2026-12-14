@@ -15,6 +15,7 @@ mod screens;
 #[cfg(unix)] // its shell is sh, and the screenshots are drawn on Linux
 mod shots;
 mod snapshots;
+mod s3;
 
 fn press(app: &mut App, code: KeyCode, m: KeyModifiers) -> bool { app.key(KeyEvent::new(code, m)) }
 

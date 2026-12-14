@@ -120,6 +120,14 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
     ("terminal_enabled", "Terminal extension: the user's shell under the editor, shown or hidden by its shortcut (F12)."),
     ("terminal_folder", "Terminal extension: the folder the shell starts in, relative to the project (empty: the project's root)."),
     ("terminal_shell", "Terminal extension: the shell started, as bash or /usr/bin/fish (empty: the user's, $SHELL)."),
+    ("s3_enabled", "S3 extension (beta): the project's files kept in a bucket (Amazon S3, MinIO, R2, Scaleway…), synced\nwhen the project opens, on each change and every s3_sync_minutes."),
+    ("s3_endpoint", "Address of the S3 service, as https://s3.fr-par.scw.cloud. Empty: Amazon S3."),
+    ("s3_region", "Region of the bucket (us-east-1, eu-west-3, fr-par…)."),
+    ("s3_bucket", "Name of the bucket."),
+    ("s3_prefix", "Folder of the project in the bucket. Empty: the name of the project's folder."),
+    ("s3_access_key", "Access key of the S3 account."),
+    ("s3_secret_key", "Secret key of the S3 account (written as is in this file)."),
+    ("s3_sync_minutes", "Also synced every so many minutes, for the changes made elsewhere. 0: only on the changes here."),
     ("journal_folder", "Folder of the journal's pages, next to pages/ (an existing posts/ or daily/ is taken instead)."),
 ];
 
@@ -142,7 +150,8 @@ pub const SECTIONS: &[(&str, &[&str])] = &[
     ("Extensions", &["org_bloom_enabled", "org_bloom_path", "org_bloom_zip", "org_bloom_no_external_deps", "git_status_enabled",
         "git_ssh_key", "git_fetch_minutes", "git_pull_rebase", "git_unpushed_marker", "git_commit_push", "git_commit_template",
         "git_auto_sync_minutes", "git_sync_on_quit", "graph_enabled", "journal_enabled", "journal_folder", "terminal_enabled",
-        "terminal_folder", "terminal_shell"]),
+        "terminal_folder", "terminal_shell", "s3_enabled", "s3_endpoint", "s3_region", "s3_bucket", "s3_prefix",
+        "s3_access_key", "s3_secret_key", "s3_sync_minutes"]),
 ];
 
 /// The extensions, in the section `Extensions`: each by its first setting, its
@@ -150,6 +159,7 @@ pub const SECTIONS: &[(&str, &[&str])] = &[
 pub const EXTENSIONS: &[(&str, &str)] = &[
     ("org_bloom_enabled", "org-bloom"), ("git_status_enabled", "Git"), ("graph_enabled", "Graph"),
     ("journal_enabled", "Journal"), ("terminal_enabled", "Terminal"),
+    ("s3_enabled", "S3"),
 ];
 
 /// What the app writes at the top of `settings.yaml`.

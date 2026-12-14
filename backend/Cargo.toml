@@ -14,3 +14,7 @@ notify-debouncer-mini = "0.5"
 orgamnesia-core    = { path = "../core" }
 spellbook          = "0.4"
 portable-pty       = "0.9"
+jiff               = "0.2"
+object_store       = { version = "0.12", default-features = false, features = ["aws"] }
+tokio              = { version = "1", features = ["rt"] }
+futures-util       = { version = "0.3", default-features = false }

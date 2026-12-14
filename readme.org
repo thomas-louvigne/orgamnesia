@@ -80,6 +80,7 @@ From the sources, =main= on Arch, macOS and Windows particulars:
 - *Navigation*: quick open, every command with =>= in it, project-wide search and
   replace (Ctrl+Shift+F), page history, switching project from the keyboard.
 - *Graph* (beta): the pages and their links in 3D.
+- *S3* (beta): the project synced both ways with a bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal*: a page for each day, named by its date (=2026-11-15=). A shortcut opens today's page, and creates it if it doesn't exist yet.
 - *Folders*: pages go in folders and subfolders, shown as a foldable tree (the journal apart). Right click or commands to create, move, rename, delete; links follow (=[[Games/Dragon]]=).
 - *Page templates*, as in Obsidian: a =templates/= folder, ={{title}}=, ={{date}}=, applied from quick open. Four suggested ones (meeting, person, reading, project).

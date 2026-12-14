@@ -254,6 +254,8 @@ pub struct Ui {
     /// Last files dropped on the window, numbered so that the same drop twice is seen:
     /// the editor they fall on adds the images among them.
     pub dropped: RwSignal<Option<(u32, crate::invoke::Dropped)>>,
+    /// An S3 sync was asked for (its action): its outcome is told, even when nothing changed.
+    pub s3_asked: RwSignal<bool>,
 }
 
 /// Global app context — Copy because signals are Copy.

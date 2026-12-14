@@ -12,6 +12,7 @@ pub fn start(ctx: AppCtx) {
     watch_disk(ctx);
     watch_git(ctx);
     git_timers(ctx);
+    watch_s3(ctx);
     watch_tags(ctx);
     reset_search(ctx);
 }
@@ -108,6 +109,31 @@ fn git_timers(ctx: AppCtx) {
     Effect::new(move |prev: Option<Option<IntervalHandle>>| {
         if let Some(Some(tick)) = prev { tick.clear(); }
         every(ctx.pref(|p| p.git_auto_sync), crate::git::auto_sync)
+    });
+}
+
+/// The S3 extension: its sync (re)started for each project and each change of its
+/// settings; told only when it failed (once for the same error), made conflict copies,
+/// or was asked for.
+fn watch_s3(ctx: AppCtx) {
+    let cfg = Memo::new(move |_| (ctx.project.vault_path.get(), ctx.pref(|p| p.s3.clone())));
+    Effect::new(move |_| {
+        let (_, s3) = cfg.get();
+        spawn_local(async move { let _ = invoke::s3_start(&s3).await; });
+    });
+    let last_error = StoredValue::new(String::new());
+    invoke::listen(invoke::S3_SYNCED, move |r: Result<orgamnesia_core::s3::Report, String>| {
+        let asked = ctx.ui.s3_asked.get_untracked();
+        ctx.ui.s3_asked.set(false);
+        match r {
+            Err(e) if asked || last_error.get_value() != e => { ctx.notify_t("s3_failed", &e); last_error.set_value(e); }
+            Err(_) => {}
+            Ok(r) => {
+                last_error.set_value(String::new());
+                if !r.conflicts.is_empty() { ctx.notify_t("s3_conflicts", &r.conflicts.join(", ")); }
+                else if asked { ctx.notify_t("s3_synced", ""); }
+            }
+        }
     });
 }
 

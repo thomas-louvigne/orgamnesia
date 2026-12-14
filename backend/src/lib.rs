@@ -8,6 +8,7 @@ pub mod git;
 pub mod keybindings;
 pub mod org_bloom;
 pub mod project;
+pub mod s3;
 pub mod settings;
 pub mod spell;
 pub mod tags;

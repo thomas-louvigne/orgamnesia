@@ -4,9 +4,10 @@
 
 use super::*;
 use super::extensions::{BloomConfig, GitConfig, JournalConfig, TerminalConfig};
+use super::ext_s3::S3Config;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Ext { Git, OrgBloom, Graph, Terminal, Journal }
+enum Ext { Git, OrgBloom, Graph, Terminal, Journal, S3 }
 
 /// What a card shows of its extension.
 struct Card {
@@ -23,12 +24,13 @@ struct Card {
     shortcut: Option<&'static str>,
 }
 
-const CARDS: [Card; 5] = [
+const CARDS: [Card; 6] = [
     Card { ext: Ext::Git, emoji: "🌿", name: Err("Git"), desc: "ext_git_desc", get: |p| p.git_ext, set: |p, v| p.git_ext = v, hint: "git_ext_hint", shortcut: Some("git_commit") },
     Card { ext: Ext::OrgBloom, emoji: "🌸", name: Err("org-bloom"), desc: "ext_org_bloom_desc", get: |p| p.org_bloom, set: |p, v| p.org_bloom = v, hint: "org_bloom_hint", shortcut: None },
     Card { ext: Ext::Graph, emoji: "🕸️", name: Ok("ext_graph"), desc: "ext_graph_desc", get: |p| p.graph, set: |p, v| p.graph = v, hint: "graph_hint", shortcut: Some("graph") },
     Card { ext: Ext::Terminal, emoji: "💻", name: Err("Terminal"), desc: "ext_terminal_desc", get: |p| p.terminal, set: |p, v| p.terminal = v, hint: "terminal_hint", shortcut: Some("terminal") },
     Card { ext: Ext::Journal, emoji: "📅", name: Ok("ext_journal"), desc: "ext_journal_desc", get: |p| p.journal, set: |p, v| p.journal = v, hint: "journal_hint", shortcut: Some("journal") },
+    Card { ext: Ext::S3, emoji: "🪣", name: Err("S3"), desc: "ext_s3_desc", get: |p| p.s3.enabled, set: |p, v| p.s3.enabled = v, hint: "s3_hint", shortcut: Some("s3_sync") },
 ];
 
 /// The extensions, as cards.
@@ -91,6 +93,7 @@ fn ExtCard(draft: RwSignal<Prefs>, open: RwSignal<Option<Ext>>, card: &'static C
                         Ext::OrgBloom => view! { <BloomConfig draft /> }.into_any(),
                         Ext::Terminal => view! { <TerminalConfig draft /> }.into_any(),
                         Ext::Journal => view! { <JournalConfig draft /> }.into_any(),
+                        Ext::S3 => view! { <S3Config draft /> }.into_any(),
                         Ext::Graph => view! { <p class="setting-hint">{move || t("ext_nothing_to_set", lang())}</p> }.into_any(),
                     }}
                 </div>

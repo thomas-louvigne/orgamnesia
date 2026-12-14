@@ -27,6 +27,7 @@ pub mod motion;
 pub mod names;
 pub mod pages;
 pub mod org;
+pub mod s3;
 pub mod search;
 pub mod settings;
 pub mod special;

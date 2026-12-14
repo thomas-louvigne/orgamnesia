@@ -83,6 +83,7 @@ Depuis les sources, =main= sur Arch, particularités de macOS et de Windows :
   remplacement dans tout le projet (Ctrl+Maj+F), historique des pages, changement de
   projet au clavier.
 - *Graphe* (bêta) : les pages et leurs liens en 3D.
+- *S3* (bêta) : le projet synchronisé dans les deux sens avec un bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal* : une page par jour, nommée par sa date (=2026-11-15=). Un raccourci ouvre celle d'aujourd'hui, et la crée si elle n'existe pas encore.
 - *Dossiers* : les pages se rangent dans des dossiers et sous-dossiers, montrés en arbre repliable (le journal à part). Clic droit ou commandes pour créer, déplacer, renommer, supprimer ; les liens suivent (=[[Jeux/Dragon]]=).
 - *Modèles de page*, comme dans Obsidian : un dossier =templates/=, ={{title}}=, ={{date}}=, appliqués depuis l'ouverture rapide. Quatre modèles proposés (réunion, personne, lecture, projet).

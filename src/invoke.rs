@@ -12,6 +12,8 @@ mod config;
 pub use config::*;
 mod terminal;
 pub use terminal::*;
+mod s3;
+pub use s3::*;
 
 #[wasm_bindgen]
 extern "C" {

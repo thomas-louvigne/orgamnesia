@@ -1327,6 +1327,37 @@ Extensions. Cette extension est en bêta : elle peut être lente sur un gros pro
 
 [[file:images/graph.png]]
 
+** S3 (bêta)
+Les fichiers du projet gardés dans un bucket d'Amazon S3, ou d'un service qui parle
+son API (MinIO, Cloudflare R2, Scaleway, Backblaze B2, Garage…), synchronisés dans
+les deux sens : un autre ordinateur avec les mêmes réglages retrouve les mêmes pages.
+Désactivée par défaut ; activée et réglée dans Réglages > Extensions (=s3_*= dans
+=settings.yaml=). Dans l'interface terminal aussi. *Cette extension est en bêta* :
+gardez aussi vos notes sous git ou sauvegardées pour l'instant.
+
+- *Réglages* : l'adresse du service (vide : Amazon S3), la région, le bucket, le
+  dossier du projet dans le bucket (vide : le nom du dossier du projet, pour qu'un
+  bucket contienne plusieurs projets), la clé d'accès et la clé secrète. Les clés
+  sont écrites telles quelles dans =settings.yaml=.
+- *Quand* : à l'ouverture du projet, à chaque enregistrement ou changement d'un
+  fichier du projet (une page, une image…), toutes les 5 minutes pour les
+  changements faits sur d'autres ordinateurs (=s3_sync_minutes=, 0 : jamais), et
+  avec l'action « S3 : synchroniser maintenant » (sans raccourci par défaut ; dans
+  la liste des commandes).
+- *Quoi* : tous les fichiers du projet, sauf les cachés (=.git/=, =.trash/=…). Une
+  page supprimée ou renommée sur un ordinateur l'est aussi dans le bucket, puis sur
+  les autres, où elle va à la corbeille (=.trash/=).
+- *Une page modifiée des deux côtés* garde votre texte ; l'autre version est écrite
+  à côté sous le nom =Page (S3 2026-12-14 10-32).org=, et c'est dit dans la barre
+  d'état. Aucun texte n'est perdu : une page modifiée ici et supprimée ailleurs
+  revient, et une écriture ne remplace jamais un objet changé entre-temps (écritures
+  conditionnelles de S3).
+- *Un bucket trouvé vide* après une synchro ne supprime rien ici : la synchro
+  s'arrête et le dit. L'état de la dernière synchro est dans =.s3/= dans le projet
+  (gardé hors de git).
+- *Les erreurs* (hors ligne, mauvaise clé) sont dites une fois dans la barre d'état ;
+  la synchro suivante réessaie.
+
 * Thèmes
 Préférences > Thèmes choisit les couleurs de l'application : *Automatique* (Jour ou
 Nuit selon que le système est en clair ou en sombre, en le suivant quand il
@@ -1494,6 +1525,7 @@ l'onglet, « Annuler » ou Échap le ferme sans enregistrer.
   proposé, la synchronisation automatique et celle en quittant.
 - Le graphe des pages (bêta, voir Graphe plus haut).
 - Le journal, une page par jour (voir Journal plus haut).
+- S3 (bêta) : le bucket, son adresse et ses clés, la fréquence de synchro (voir S3 plus haut).
 
 ** Orthographe
 - Souligner les fautes d'orthographe.

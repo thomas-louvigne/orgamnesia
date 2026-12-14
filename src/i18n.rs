@@ -55,13 +55,14 @@ mod editing;
 mod git;
 mod dialogs;
 mod status;
+mod s3;
 
 /// The text of `key` in `lang`; the key itself when it has none. German and
 /// Spanish are in `de.tsv` and `es.tsv` (`key<TAB>text`), English when missing.
 pub fn t(key: &'static str, lang: Lang) -> &'static str {
     if let Some(text) = table(lang).and_then(|table| table.get(key)) { return text; }
     let lang = if matches!(lang, Lang::De | Lang::Es) { Lang::En } else { lang };
-    [panels::t, settings::t, editing::t, git::t, dialogs::t, status::t]
+    [panels::t, settings::t, editing::t, git::t, dialogs::t, status::t, s3::t]
         .iter().find_map(|t| t(key, lang)).unwrap_or(key)
 }
 

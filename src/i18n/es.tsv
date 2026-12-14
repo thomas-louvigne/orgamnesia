@@ -941,3 +941,18 @@ cfg_unknown_action	Acción desconocida, sus atajos no hacen nada:
 cfg_unknown_preset	Preajuste base desconocido (ni classic ni emacs):
 cfg_builtin_id	es un perfil integrado: sus atajos están en la aplicación y no se pueden cambiar. Nombra este archivo de otra forma
 err_config_invalid	Configuración no válida:
+ext_s3_desc	El proyecto guardado en un bucket: Amazon S3, MinIO, R2… (beta)
+s3_hint	En beta: guarde otra copia (git, una copia de seguridad) por ahora. Los archivos del proyecto se sincronizan en ambos sentidos con el bucket: al abrir el proyecto, al guardar o cambiar un archivo, y cada tantos minutos para los cambios hechos en otro lugar; su atajo ({key}) sincroniza al momento. Una página cambiada en ambos lados conserva su texto, la otra se escribe al lado como «Página (S3 fecha)». Las claves se escriben en settings.yaml.
+s3_endpoint	Dirección del servicio (vacío: Amazon S3)
+s3_region	Región
+s3_bucket	Bucket
+s3_prefix	Carpeta en el bucket (vacío: el nombre de la carpeta del proyecto)
+s3_access_key	Clave de acceso
+s3_secret_key	Clave secreta
+s3_sync_minutes	Sincronizar también cada (minutos)
+s3_sync_minutes_hint	Para los cambios hechos en otros ordenadores. 0: solo al abrir el proyecto y con los cambios de aquí.
+s3_failed	Falló la sincronización S3:
+s3_conflicts	S3: cambiado en ambos lados, la otra versión guardada como
+s3_synced	S3: sincronizado
+s3_off	La extensión S3 está desactivada o sin configurar (Ajustes > Extensiones)
+shortcut_s3_sync	S3: sincronizar ahora

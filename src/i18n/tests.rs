@@ -54,7 +54,7 @@ fn every_key_is_used() {
     sources(&root.join("core/src"), &mut code);
     let dictionary = [
         include_str!("panels.rs"), include_str!("settings.rs"), include_str!("editing.rs"),
-        include_str!("git.rs"), include_str!("dialogs.rs"), include_str!("status.rs"),
+        include_str!("git.rs"), include_str!("dialogs.rs"), include_str!("status.rs"), include_str!("s3.rs"),
     ].concat();
     let mut keys: Vec<&str> = dictionary.lines()
         .filter_map(|l| l.trim_start().strip_prefix("(\""))
@@ -72,7 +72,7 @@ fn every_key_is_used() {
 fn every_language_has_the_same_keys() {
     let dictionary = [
         include_str!("panels.rs"), include_str!("settings.rs"), include_str!("editing.rs"),
-        include_str!("git.rs"), include_str!("dialogs.rs"), include_str!("status.rs"),
+        include_str!("git.rs"), include_str!("dialogs.rs"), include_str!("status.rs"), include_str!("s3.rs"),
     ].concat();
     let keys: std::collections::HashSet<&str> = dictionary.lines()
         .filter_map(|l| l.trim_start().strip_prefix("(\""))

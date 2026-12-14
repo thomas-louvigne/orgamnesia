@@ -65,6 +65,8 @@ made for it.", env!("CARGO_PKG_VERSION"));
         })
         .invoke_handler(tauri::generate_handler![
             commands::terminal::terminal_open,
+            commands::s3::s3_start,
+            commands::s3::s3_sync,
             commands::terminal::terminal_write,
             commands::terminal::terminal_resize,
             commands::terminal::terminal_close,

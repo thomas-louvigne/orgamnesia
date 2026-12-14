@@ -10,6 +10,7 @@ pub mod links;
 pub mod org_bloom;
 pub mod pages;
 pub mod projects;
+pub mod s3;
 pub mod search;
 pub mod spell;
 pub mod terminal;
