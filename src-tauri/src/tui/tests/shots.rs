@@ -77,7 +77,25 @@ fn shots() {
     app.width = size.0;
     app.look_at_git();
     app.edit(&crate::slash(&garden_path));
+    // The shell under the page (F12), the project's history in it
+    app.prefs.terminal = true;
+    app.prefs.terminal_shell = "sh".into();
+    app.toggle_shell();
+    let prompts = |app: &App, n: usize| {
+        let start = std::time::Instant::now();
+        while !app.shell.as_ref().is_some_and(|s| s.contents().matches('$').count() >= n) {
+            assert!(start.elapsed().as_secs() < 10, "the shell does not answer");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    };
+    // Drawn once, for the shell to have the size of its panel; typed after its prompt
+    ratatui::Terminal::new(ratatui::backend::TestBackend::new(size.0, size.1)).unwrap().draw(|f| app.draw(f)).unwrap();
+    prompts(&app, 1);
+    for c in "git --no-pager log --oneline".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
+    press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+    prompts(&app, 2);
     shot(&mut app, "tui", size);
+    app.toggle_shell();
     app.run_action("agenda");
     shot(&mut app, "tui-agenda", size);
     app.mode = Mode::Normal;

@@ -1,0 +1,24 @@
+┌ Project ─────────────┐┌ Page or command (> commands only) ───────────────┐┌ Linking to Garden ───┐
+│ demo                 ││se                                                ││Seeds                 │
+└──────────────────────┘└──────────────────────────────────────────────────┘└──────────────────────┘
+┌ Git ─────────────────┐┌ ↑↓ Enter · Esc ──────────────────────────────────┐┌ Unlinked mentions (0)┐
+│ not under git        ││  Seeds                                           █│(none)                │
+└──────────────────────┘│› select all                   Ctrl+A             █│                      │
+┌ Pages ───────────────┐│› close tab                    Ctrl+W, Ctrl+Shift+│└──────────────────────┘
+│  Garden              ││› close split                  Ctrl+Alt+W         │┌ Tags ────────────────┐
+│  Seeds               ││› insert date                  Ctrl+;             ││(none)                │
+│                      ││› insert link                  Ctrl+L             │└──────────────────────┘
+│                      │└──────────────────────────────────────────────────┘┌ To do ───────────────┐
+│                      │┌ Garden ──────────────────────────────────────────┐│· TODO Sow the tomatoe│
+│                      ││#+TITLE: Garden                                   █│✓ DONE Prune the apple│
+│                      ││                                                  █└──────────────────────┘
+│                      ││* TODO Sow the tomatoes                           █┌ Pages not created ───┐
+│                      ││  See [[Seeds]] for the varieties.                █│(none)                │
+│                      ││* DONE Prune the apple tree                       █└──────────────────────┘
+│                      ││* Notes                                           █┌ Did you know? ───────┐
+│                      ││  The soil is *heavy clay*.                       █│Type > in Ctrl+K:     │
+│                      ││                                                  █│every command, with   │
+│                      ││| Bed | Plant  |                                  ││its shortcut.         │
+│                      ││|-----+--------|                                  ││                      │
+└──────────────────────┘└──────────────────────────────────────────────────┘└──────────────────────┘
+

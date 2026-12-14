@@ -1,0 +1,24 @@
+┌ Project ─────────────┐┌ Garden ──────────────────────────────────────────┐┌ Linking to Garden ───┐
+│ demo                 ││#+TITLE: Garden                                   ││Seeds                 │
+└──────────────────────┘│                                                  │└──────────────────────┘
+┌ Git ─────────────────┐│* TODO Sow the tomatoes                           │┌ Unlinked mentions (0)┐
+│ not under git        ││  See [[Seeds]] for the varieties.                ││(none)                │
+└──────────────────────┘│* DONE Prune the apple tree                       ││                      │
+┌ Pages ───────────────┐│* Notes                                           │└──────────────────────┘
+│  Garden              ││  The soil is *heavy clay*.                       │┌ Tags ────────────────┐
+│  Seeds               ││                                                  ││(none)                │
+│                      ││| Bed | Plant  |                                  │└──────────────────────┘
+│                      ││|-----+--------|                                  │┌ To do ───────────────┐
+│                      ││| A   | Tomato |                                  ││· TODO Sow the tomatoe│
+│                      ││                                                  ││✓ DONE Prune the apple│
+│                      ││                                                  │└──────────────────────┘
+│                      ││                                                  │┌ Pages not created ───┐
+│                      ││                                                  ││(none)                │
+│                      ││                                                  │└──────────────────────┘
+│                      ││                                                  │┌ Did you know? ───────┐
+│                      ││                                                  ││Type > in Ctrl+K:     │
+│                      ││                                                  ││every command, with   │
+│                      ││                                                  ││its shortcut.         │
+│                      ││                                                  ││                      │
+└──────────────────────┘└──────────────────────────────────────────────────┘└──────────────────────┘
+Orgamnesia TUI (beta)  Esc pages  F1 shortcuts  Ctrl+S save  Ctrl+F search  Ctrl+Enter follow  Ctrl+

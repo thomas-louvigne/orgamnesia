@@ -58,7 +58,8 @@ Parity: everything works in the window **and** the TUI. The usual path:
 - `scripts/check.sh`: the CI (clippy `-D warnings` + tests for core, interface,
   backend). Run it before saying something is done.
 - `python3 scripts/tui-shots.py`: the terminal's screenshots of the docs
-  (`docs/images/tui*.png`), drawn from `tui/tests/shots.rs` (a demo project). One crate while working:
+  (`docs/images/tui*.png`), drawn from `tui/tests/shots.rs` (a demo project). The terminal's screens are
+  compared with `tui/tests/snapshots/*.txt`: `UPDATE_SNAPSHOTS=1` writes them again after a change on purpose. One crate while working:
   `(cd core && cargo test -q nom_du_test)`.
 
 ## Release
