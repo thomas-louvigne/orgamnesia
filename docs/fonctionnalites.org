@@ -256,7 +256,7 @@ Au démarrage, les onglets et les volets ouverts à la fermeture sont rouverts
 ** Coloration org-mode
 - Titres =*=, =**=… colorés par niveau, étoiles atténuées.
 - =*gras*=, =/italique/=, =_souligné_=, =+barré+= (pas au milieu d'un mot : =1+2+3=
-  reste tel quel).
+  reste tel quel, une date =12/05/2026= aussi), même fermé sur la ligne suivante.
 - Liens =[[page]]= et =[[page][texte]]=, =#mots-clés=, =:tags:=.
 - =#+TITLE:= et =#+FILETAGS:= : le mot-clé atténué, la valeur mise en valeur.
 - Tableaux, avec leurs lignes d'en-tête en gras.
@@ -708,7 +708,8 @@ deux formats se mélangent dans un même projet.
   pages, celle que =[[Note]]= n'ouvre pas est barrée.
 - *Éditeur* : titres =#=, pliage, niveaux des titres, déplacement des sections,
   coloration (=**gras**=, =*italique*=, =~~barré~~=, =`code`=, blocs de code,
-  citations), tableaux avec leur ligne =|---|:--:|=, images =![texte](../assets/a.png)=.
+  citations ; un gras, un italique… peut courir sur plusieurs lignes du paragraphe),
+  tableaux avec leur ligne =|---|:--:|=, images =![texte](../assets/a.png)=.
 - *À faire* : =## TODO Titre= comme en org-mode, et les cases =- [ ] tâche= /
   =- [x] fait=, cochées avec Maj+flèches, listées dans le cadre « À faire ».
 - *En-tête* : le =title:= de l'en-tête YAML (entre deux lignes =---=) est le titre
@@ -1169,7 +1170,9 @@ le nombre de commits à pousser ; une branche sans branche distante est poussée
 - Un pull ou un push refusé par SSH demande la phrase de passe de la clé, dans le
   cadre git, puis se relance. Elle reste en mémoire jusqu'à la fermeture de
   l'application et n'est jamais enregistrée ; une clé chargée dans =ssh-agent= n'a
-  besoin de rien. La clé à utiliser se choisit dans Préférences > Extensions (vide :
+  besoin de rien. Dans le terminal, elle est demandée en bas de l'écran, masquée, aussi
+  pour un commit signé par cette clé ; une synchro automatique ne demande rien, elle
+  dit ce qui a échoué. La clé à utiliser se choisit dans Préférences > Extensions (vide :
   la configuration SSH du système). Un dépôt distant en =https://= a besoin d'un
   gestionnaire d'identifiants.
 

@@ -435,3 +435,24 @@ use super::*;
         assert_eq!(app.editor.as_ref().unwrap().cursor, "* Alpha\nune ligne".chars().count());
         let _ = std::fs::remove_dir_all(dir);
     }
+
+    #[test]
+    fn the_searched_text_is_in_colour_at_the_bottom() {
+        let (dir, mut app) = app_on("search-colour", &[("Alpha", "un mot")]);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        press(&mut app, KeyCode::Char('f'), KeyModifiers::CONTROL);
+        let mut bottom = |typed: &str| {
+            for c in typed.chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
+            let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(140, 40)).unwrap();
+            term.draw(|f| app.draw(f)).unwrap();
+            let buf = term.backend().buffer();
+            // After `Search: `, then the space after the text
+            assert_eq!(buf[(8, 39)].symbol(), "m");
+            (buf[(7, 39)].bg, buf[(8, 39)].bg, buf[(8, 39)].fg, buf[(11, 39)].bg)
+        };
+        use ratatui::style::Color;
+        assert_eq!(bottom("mot"), (Color::Reset, Color::Yellow, Color::Black, Color::Reset));
+        // Not found: in red
+        assert_eq!(bottom("x"), (Color::Reset, Color::Reset, Color::Red, Color::Reset));
+        std::fs::remove_dir_all(dir).unwrap();
+    }

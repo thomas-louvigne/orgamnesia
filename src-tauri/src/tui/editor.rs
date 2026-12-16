@@ -7,10 +7,12 @@ use orgamnesia_core::keybindings::EditorAction;
 use orgamnesia_core::motion::{self, FormatGuard};
 use orgamnesia_core::org::{line_end, line_start};
 use orgamnesia_core::{agenda, folding, search::find_all, table, Format, Prefs, SearchOptions, TodoKeywords};
-use unicode_width::UnicodeWidthChar;
 
 mod actions;
+mod clusters;
 mod search;
+
+pub use clusters::columns;
 
 /// What the last change was: a run of typing is undone at once, kills one after
 /// the other go to the same entry of the kill ring, a yank can be replaced.
@@ -141,7 +143,7 @@ impl Editor {
     /// Columns the cursor is from the start of its line on screen (wide chars count two).
     pub fn screen_col(&self) -> usize {
         let start = line_start(&self.text, self.cursor);
-        self.text[start..self.cursor].iter().map(|c| c.width().unwrap_or(0)).sum()
+        columns(&self.text[start..self.cursor].iter().collect::<String>())
     }
 
     /// For each line: whether a fold hides it, and whether a fold starts at its end.
@@ -262,12 +264,14 @@ impl Editor {
         if let Some((a, b)) = self.region().filter(|(a, b)| a < b) { return self.replace(a, b, "", a, Change::Typing); }
         if self.cursor == 0 { return; }
         let c = self.cursor;
-        self.replace(c - 1, c, "", c - 1, Change::Typing);
+        let from = self.cluster_around(c - 1).map_or(c - 1, |(a, _)| a);
+        self.replace(from, c, "", from, Change::Typing);
     }
 
     pub fn delete(&mut self) {
         let (s, e) = self.region().unwrap_or((self.cursor, self.cursor));
         let (a, b) = edit::delete_forward_range(&self.text, s, e);
+        let b = self.cluster_around(b).map_or(b, |(_, end)| end);
         if a < b { self.replace(a, b, "", a, Change::Typing); }
     }
 
@@ -303,7 +307,9 @@ impl Editor {
         let _format = FormatGuard::set(self.format());
         self.message = None;
         let was_yank = matches!(action, EditorAction::YankPop);
+        let before = self.cursor;
         let done = self.run(action, page, todo);
+        self.leave_cluster(before);
         if !was_yank && !matches!(action, EditorAction::Yank) { self.yanked = None; }
         if done && !matches!(action, EditorAction::NextLine | EditorAction::PreviousLine | EditorAction::ScrollDown | EditorAction::ScrollUp) {
             self.goal = None;
@@ -334,15 +340,7 @@ impl Editor {
         let shown = self.lines_shown();
         let Some(line) = (0..shown.len()).filter(|&l| !shown[l].0).nth(row).or_else(|| (0..shown.len()).rfind(|&l| !shown[l].0)) else { return };
         let start = edit::nth_line_start(&self.text, line);
-        let end = line_end(&self.text, start);
-        let mut x = 0;
-        self.cursor = (start..end).find(|&i| {
-            let w = self.text[i].width().unwrap_or(0);
-            // On the left half of a wide char: before it
-            let hit = col < x + w.max(1);
-            x += w;
-            hit
-        }).unwrap_or(end);
+        self.cursor = self.at_column(start, col);
         self.goal = None;
         self.last = None;
         self.yanked = None;

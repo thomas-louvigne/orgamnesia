@@ -2,6 +2,7 @@
 //! list items, images, emphasis.
 
 use super::*;
+use orgamnesia_core::highlight::{emphasis_closes, emphasis_opens};
 
 /// A line that ends a paragraph in a page of `format`: a headline, block,
 /// keyword, table, list item, rule…
@@ -87,15 +88,12 @@ pub(super) fn image_line(t: &str) -> Option<(String, Option<String>)> {
 
 /// Where the emphasis opened by the marker at `start` closes, as org-mode reads it:
 /// the marker after a space or punctuation, the text not starting nor ending with
-/// a space, the closing marker followed by a space or punctuation.
+/// a space, the closing marker followed by a space or punctuation, on the same line or the next.
 pub(super) fn emphasis_end(chars: &[char], start: usize) -> Option<usize> {
     let m = chars[start];
-    let before_ok = start == 0 || chars[start - 1].is_whitespace() || "-({'\"".contains(chars[start - 1]);
-    if !before_ok || chars.get(start + 1).is_none_or(|c| c.is_whitespace() || *c == m) { return None; }
-    (start + 2..chars.len()).find(|&j| {
-        chars[j] == m && !chars[j - 1].is_whitespace()
-            && chars.get(j + 1).is_none_or(|c| c.is_whitespace() || "-.,:!?;'\")}[".contains(*c))
-    })
+    if !emphasis_opens(chars, start) || chars.get(start + 1).is_none_or(|c| c.is_whitespace() || *c == m) { return None; }
+    let second_break = (start..chars.len()).filter(|&j| chars[j] == '\n').nth(1).unwrap_or(chars.len());
+    (start + 2..second_break).find(|&j| chars[j] == m && !chars[j - 1].is_whitespace() && emphasis_closes(chars, j))
 }
 
 pub(super) fn starts_with(chars: &[char], s: &str) -> bool {

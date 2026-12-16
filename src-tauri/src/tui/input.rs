@@ -16,8 +16,9 @@ impl App {
         let taken = match self.mode {
             Mode::Normal => false,
             // A screen in its tab: the keys of the tabs go on to their shortcuts
-            Mode::Popup(_) if self.screen_shown().is_some() && ["next_tab", "prev_tab", "close_tab"].iter().any(|id| keys::bound(&self.kb, &key, id)) => false,
+            Mode::Popup(_) | Mode::Commit(_) if self.screen_shown().is_some() && ["next_tab", "prev_tab", "close_tab"].iter().any(|id| keys::bound(&self.kb, &key, id)) => false,
             Mode::Popup(_) => { self.popup_key(key); true }
+            Mode::Commit(_) => { self.commit_key(key); true }
             Mode::Prompt(_) => { self.prompt_key(key); true }
             Mode::Quick(_) => return self.quick_key(key),
             Mode::Replace(..) => { self.replace_key(key); true }
@@ -107,9 +108,7 @@ impl App {
             KeyCode::Up => p.scroll = p.scroll.saturating_sub(1),
             KeyCode::PageDown => p.scroll = p.scroll.saturating_add(half),
             KeyCode::PageUp => p.scroll = p.scroll.saturating_sub(half),
-            // The commit's files: ticked, committed; a commit of the history: put back
-            KeyCode::Char(' ') if p.targets.iter().any(|t| matches!(t, frames::Target::Change { .. })) => self.tick_change(),
-            KeyCode::Char('c') if p.targets.iter().any(|t| matches!(t, frames::Target::Change { .. })) => self.commit_ticked(),
+            // A commit of the history: put back
             KeyCode::Char('r') if matches!(p.targets.get(p.selected), Some(frames::Target::Commit { .. })) => self.restore_version(),
             KeyCode::Char('s') if p.diff => p.side = !p.side,
             KeyCode::Char('m') if matches!(p.targets.first(), Some(frames::Target::BranchChange { .. })) => self.merge_picked(),
@@ -329,6 +328,7 @@ impl App {
         match m.kind {
             MouseEventKind::Down(MouseButton::Left) if self.border_at(m.column).is_some() => self.dragging = self.border_at(m.column),
             MouseEventKind::Down(MouseButton::Left) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.click_tab(m.column),
+            MouseEventKind::Down(_) if matches!(self.mode, Mode::Commit(_)) => self.commit_click(m),
             MouseEventKind::Down(MouseButton::Left) if self.popup().is_some_and(|p| !p.targets.is_empty()) => self.click_popup(m.row),
             MouseEventKind::Down(MouseButton::Left) if self.shell.as_ref().is_some_and(|s| s.shown && s.area.contains(ratatui::layout::Position::new(m.column, m.row))) => self.mode = Mode::Shell,
             MouseEventKind::Down(MouseButton::Left) if self.click_frame(m.column, m.row, None) => {}
@@ -438,6 +438,8 @@ impl App {
         let height = self.height as usize;
         if let Mode::Popup(p) = &mut self.mode {
             p.scroll = (p.scroll as isize + n).max(0) as u16;
+        } else if let Mode::Commit(_) = self.mode {
+            self.commit_wheel(n);
         } else if inside(self.page_area) {
             match &mut self.editor {
                 Some(e) => e.scroll(n, height),
@@ -478,6 +480,7 @@ impl App {
             Mode::Quick(q) => q.query.push_str(text.lines().next().unwrap_or_default()),
             Mode::Prompt(p) => p.field.paste(text.lines().next().unwrap_or_default()),
             Mode::Shell => self.shell_paste(text),
+            Mode::Commit(_) => self.commit_paste(text),
             _ => if let Some(e) = &mut self.editor { e.paste(text); },
         }
     }

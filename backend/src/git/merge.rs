@@ -4,7 +4,7 @@
 
 use orgamnesia_core::{GitChange, GitChangeKind};
 
-use super::{git, in_progress, run, split_z, toplevel};
+use super::{askpass, git, in_progress, run, split_z, toplevel};
 use crate::error::AppError;
 
 /// The commit `name` names: the local branch, else a remote one of that name
@@ -31,7 +31,9 @@ fn rev(path: &str, name: &str) -> Result<String, AppError> {
 /// with `merge_abort`).
 pub fn merge(path: &str, name: &str) -> Result<bool, AppError> {
     let from = rev(path, name)?;
-    match run(git(path).args(["merge", "--no-edit"]).arg(&from)) {
+    let mut c = git(path);
+    askpass(&mut c);
+    match run(c.args(["merge", "--no-edit"]).arg(&from)) {
         Ok(_) => Ok(true),
         Err(_) if in_progress(path) => Ok(false),
         Err(e) => Err(e),

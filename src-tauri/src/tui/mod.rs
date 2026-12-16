@@ -5,6 +5,7 @@
 
 mod agenda;
 mod commands;
+mod commit;
 mod complete;
 mod quick;
 mod editor;
@@ -27,13 +28,12 @@ mod s3;
 mod shell;
 mod single;
 mod spell;
+mod terminal;
 
 use std::path::{Path, PathBuf};
 
 use orgamnesia_core::{keybindings::Keybindings, links, pages::Resolver, FileEntry, Prefs};
 use ratatui::crossterm::event::{self, Event, KeyEventKind};
-use ratatui::crossterm::event::{DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture};
-use ratatui::crossterm::event::{KeyboardEnhancementFlags, PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags};
 use ratatui::layout::{Direction, Rect};
 use ratatui::widgets::ListState;
 use ratatui::DefaultTerminal;
@@ -42,6 +42,7 @@ use crate::{config_files::ConfigState, project::Project, settings};
 use editor::Editor;
 use highlight::Draw;
 use keys::Resolution;
+use terminal::{init, restore};
 
 /// The folder Tauri gives the app's configuration (`app_config_dir`), found
 /// without Tauri: the GUI's settings are those of the terminal.
@@ -84,6 +85,8 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
         let files = crate::config_files::json_leftovers(&dir, &config);
         if !files.is_empty() { app.offer_json_removal(files, settings.clone()); }
     }
+    // ssh never asks the passphrase of a key over the screen: the app does (see `git_commit`)
+    *crate::lock(&crate::git::PASSPHRASE) = Some(String::new());
     let mut terminal = init();
     app.pointer = Some(false);
     // Asked once the screen is taken, before the keys are read; else half blocks
@@ -91,7 +94,7 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
     let result = app.run(&mut terminal);
     app.set_pointer(false);
     // On quit, as the window does: the sync (git_sync_on_quit), the blank pages deleted
-    if result.is_ok() && app.prefs.git_sync_on_quit { app.sync(); }
+    let unsynced = result.is_ok() && app.prefs.git_sync_on_quit && !app.sync();
     let p = &app.prefs;
     // A file edited alone: its folder is no project, nothing there is cleaned nor remembered
     let alone = app.project.single_file().is_some();
@@ -109,6 +112,8 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
         let _ = settings::save_state(dir, &state);
     }
     restore();
+    // The screen is gone: what failed is told in the terminal
+    if unsynced { eprintln!("git sync: {}", app.status); }
     result.map_err(|e| e.to_string())
 }
 
@@ -119,30 +124,6 @@ fn prune_trash(project: &Project, prefs: &Prefs) {
         let keep = (prefs.trash_keep_days > 0).then_some(prefs.trash_keep_days);
         let _ = project.prune_trash(keep, prefs.trash_max_bytes);
     }
-}
-
-/// Whether the keys are told apart as below, to undo it.
-static ENHANCED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// The terminal taken over; keys told apart as the window tells them
-/// (Ctrl+Shift+J, Ctrl+Enter) where the terminal can (kitty's protocol).
-fn init() -> DefaultTerminal {
-    let terminal = ratatui::init();
-    let enhanced = ratatui::crossterm::terminal::supports_keyboard_enhancement().unwrap_or(false)
-        && ratatui::crossterm::execute!(std::io::stdout(), PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES)).is_ok();
-    ENHANCED.store(enhanced, std::sync::atomic::Ordering::Relaxed);
-    // The mouse to click and drag the border of the pages; a paste as one text
-    let _ = ratatui::crossterm::execute!(std::io::stdout(), EnableMouseCapture, EnableBracketedPaste);
-    terminal
-}
-
-fn restore() {
-    // Sent to a terminal without the protocol, it would be printed
-    if ENHANCED.swap(false, std::sync::atomic::Ordering::Relaxed) {
-        let _ = ratatui::crossterm::execute!(std::io::stdout(), PopKeyboardEnhancementFlags);
-    }
-    let _ = ratatui::crossterm::execute!(std::io::stdout(), DisableMouseCapture, DisableBracketedPaste);
-    ratatui::restore();
 }
 
 /// The line of help, the window's shortcuts for what the terminal does: among
@@ -171,6 +152,8 @@ pub(super) enum Mode {
     Frame(orgamnesia_core::Frame),
     /// Text or a list over the page (the shortcuts, a panel, the history…).
     Popup(frames::Popup),
+    /// The screen of the commit, in its tab.
+    Commit(Box<commit::Form>),
     /// A value typed at the bottom (a link, a date, a tag, a search…).
     Prompt(commands::Prompt),
     /// The quick open.
@@ -223,6 +206,10 @@ struct App {
     tips_shown: std::collections::HashMap<String, u8>,
     /// Zen mode: no column, only the page and the way out.
     zen: bool,
+    /// The commit being written, left for another tab.
+    draft: Option<Box<commit::Form>>,
+    /// The screen is to be drawn whole: another program wrote on it.
+    repaint: bool,
     /// The tip of the "Did you know?" frame (one more at each click on it).
     tip: usize,
     /// What the TODO frame shows (`open`, `done`, `undated`…, then a tag search).
@@ -286,7 +273,7 @@ impl App {
         let mut app = Self {
             project, prefs, help: [help(&kb, false), help(&kb, true)], kb, chord: keys::Chord::default(),
             filter: String::new(), list: ListState::default(), editor: None, link: None,
-            scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, tip: clock_nanos() as usize, todo_filter: String::new(),
+            scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, repaint: false, draft: None, tip: clock_nanos() as usize, todo_filter: String::new(),
             page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
             projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None, shell: None, s3: None, screens: Default::default(),
             mode: Mode::Normal, frame_state: Default::default(), frame_areas: vec![], right_column: true,
@@ -387,7 +374,9 @@ impl App {
         let (mut synced, mut fetched, mut looked) = (std::time::Instant::now(), None::<std::time::Instant>, None::<std::time::Instant>);
         let mut idle = std::time::Instant::now();
         loop {
-            terminal.draw(|f| self.draw(f))?;
+            if std::mem::take(&mut self.repaint) { terminal::retake(terminal)?; }
+            terminal.draw(|f| { self.draw(f); terminal::fit_emoji(f.buffer_mut()); })?;
+            if self.commit_work() { continue; }
             // The shell's output drawn as it comes, the pauses' work still once a second
             let wait = if self.shell.is_some() { std::time::Duration::from_millis(30) } else { std::time::Duration::from_secs(1) };
             if event::poll(wait)? {

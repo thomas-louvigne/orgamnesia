@@ -228,3 +228,28 @@ fn delete_and_backspace_take_the_whole_region() {
     e.backspace();
     assert_eq!(e.text(), "un ");
 }
+
+#[test]
+fn emoji_are_one_character() {
+    // Each is drawn over two columns, then crossed and deleted whole
+    for emoji in ["🗳️", "❤️", "👩‍💻", "🧘‍♀️", "👍🏽", "🇫🇷", "1️⃣", "😀"] {
+        let n = emoji.chars().count();
+        let mut e = Editor::new("p.md".into(), &format!("a{emoji}b"), true);
+        e.cursor = 1;
+        e.action("forward_char", 10, None);
+        assert_eq!((e.cursor, e.screen_col()), (1 + n, 3), "{emoji}");
+        e.action("backward_char", 10, None);
+        assert_eq!(e.cursor, 1, "{emoji}");
+        e.click(0, 2);
+        assert_eq!(e.cursor, 1, "{emoji}");
+        e.click(0, 3);
+        assert_eq!(e.cursor, 1 + n, "{emoji}");
+        e.backspace();
+        assert_eq!(e.text(), "ab", "{emoji}");
+        e.cursor = 1;
+        e.insert(emoji);
+        e.cursor = 1;
+        e.delete();
+        assert_eq!(e.text(), "ab", "{emoji}");
+    }
+}

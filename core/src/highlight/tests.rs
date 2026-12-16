@@ -49,6 +49,45 @@ fn timestamps_in_pieces() {
 }
 
 #[test]
+fn dates_with_slashes_are_not_italic() {
+    let d = Draw::new(Format::Org, crate::Hashtags::Off.into());
+    for date in ["le 12/05/26", "12/05/2026", "(2026/05/12)", "du 12/05/2026 au 13/06/2026"] {
+        assert_eq!(html(&line(date, &d)), date);
+    }
+    assert_eq!(html(&line("*/vu/* le 12/05/26", &d)), "<em-b><mk>*</><em-i><mk>/</>vu<mk>/</></><mk>*</></> le 12/05/26");
+}
+
+#[test]
+fn emphasis_over_several_lines() {
+    let page = |text: &str, format| {
+        let d = Draw::new(format, crate::Hashtags::Off.into());
+        let cut = lines(&text.split('\n').collect::<Vec<_>>(), &d, |_| false);
+        cut.iter().map(|l| html(l)).collect::<Vec<_>>().join("\n")
+    };
+    let md = |t: &str| page(t, Format::Markdown);
+    assert_eq!(md("- un **gras\n  et\nfin** x"), "- un <em-b><mk>**</>gras</>\n<em-b>  et</>\n<em-b>fin<mk>**</></> x");
+    for (m, class) in [("*", "em-i"), ("_", "em-i"), ("__", "em-b"), ("~~", "em-s")] {
+        assert_eq!(md(&format!("{m}a\nb{m}")), format!("<{class}><mk>{m}</>a</>\n<{class}>b<mk>{m}</></>"));
+    }
+    assert_eq!(md("`a\nb`"), "<md-code>`a</>\n<md-code>b`</>");
+    assert_eq!(md("> **a\n> b**"), "<md-quote>> <em-b><mk>**</>a</></>\n<md-quote><em-b>> b<mk>**</></></>");
+    let org = |t: &str| page(t, Format::Org);
+    for (m, class) in [("*", "em-b"), ("/", "em-i"), ("_", "em-u"), ("+", "em-s")] {
+        assert_eq!(org(&format!("x {m}a\nb{m}.")), format!("x <{class}><mk>{m}</>a</>\n<{class}>b<mk>{m}</></>."));
+    }
+    // Not over a blank line, a headline, another item, a table…
+    for t in ["**a\n\nb**", "**a\n# b**", "- **a\n- b**", "* **a\n* b**", "**a\n| b**", "**a\n> b**", "**a\n---\nb**"] {
+        assert!(!md(t).contains("em-"), "{t}");
+    }
+    // … nor two line breaks in org-mode, in code, or within words
+    for t in ["/a\nb\nc/", "- /a\n- b/", "/a\n#+x\nb/", "/a\n: b/", "#+begin_src c\n/a\nb/\n#+end_src", "a_b\nc_d", "/home\n/etc x", "le 12/05\n13/06"] {
+        assert!(!org(t).contains("em-"), "{t}: {}", org(t));
+    }
+    // A link is read on its line only
+    assert!(!org("[[a][b\nc]]").contains("link"));
+}
+
+#[test]
 fn markdown_lines() {
     let md = Draw::new(Format::Markdown, crate::Hashtags::Off.into());
     assert_eq!(html(&line("---", &md)), "<kw>---</>");

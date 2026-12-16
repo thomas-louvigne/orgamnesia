@@ -240,7 +240,7 @@ package manager. The Arch package offers a new version only once the AUR package
 ** Org-mode highlighting
 - Headlines =*=, =**=… coloured by level, stars dimmed.
 - =*bold*=, =/italic/=, =_underline_=, =+strikethrough+= (not inside a word: =1+2+3=
-  stays as is).
+  stays as is, so does a date =12/05/2026=), even closed on the next line.
 - Links =[[page]]= and =[[page][text]]=, =#keywords=, =:tags:=.
 - =#+TITLE:= and =#+FILETAGS:=: the keyword dimmed, the value highlighted.
 - Tables, their header rows in bold.
@@ -666,7 +666,8 @@ formats mix in a project.
   =[[Note.md]]= or =[[Note.org]]= to either; in the pages list, the one =[[Note]]=
   doesn't open is struck through.
 - *Editor*: =#= headlines, folding, headline levels, moving sections, highlighting
-  (=**bold**=, =*italic*=, =~~struck~~=, =`code`=, code blocks, quotes), tables with
+  (=**bold**=, =*italic*=, =~~struck~~=, =`code`=, code blocks, quotes; bold, italic… may run over
+  several lines of the paragraph), tables with
   their =|---|:--:|= line, images =![text](../assets/a.png)=.
 - *To do*: =## TODO Title= as in org-mode, and checkboxes =- [ ] task= /
   =- [x] done=, ticked with Shift+arrows, listed in the "To do" frame.
@@ -1100,7 +1101,8 @@ track it.
   of git, push refused because the remote has new commits…
 - A pull or push refused by SSH asks for the key's passphrase, in the git frame, then
   runs again. It stays in memory until the app closes and is never saved; a key loaded
-  in =ssh-agent= needs nothing. The key to use can be set in Settings > Extensions
+  in =ssh-agent= needs nothing. In the terminal, it is asked at the bottom, hidden, also
+  for a commit signed with that key; an automatic sync asks nothing, it says what failed. The key to use can be set in Settings > Extensions
   (empty: the system's SSH setup). An =https://= remote needs a credential helper.
 
 *** Compare and merge branches (beta)

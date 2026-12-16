@@ -57,6 +57,13 @@ pub fn show(path: &str, hash: &str, file: &str) -> Result<String, AppError> {
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+/// The last commit: its short hash and its subject.
+pub fn last_commit(path: &str) -> Result<(String, String), AppError> {
+    let out = run(git(path).args(["log", "-1", "--format=%h%n%s"]))?;
+    let (hash, subject) = out.split_once('\n').unwrap_or((&out, ""));
+    Ok((hash.to_string(), subject.to_string()))
+}
+
 /// Ok when `hash` is a commit hash (hexadecimal): never read by git as an option
 /// (`--output=<file>` would have `git show` write a file anywhere).
 pub(super) fn check_hash(hash: &str) -> Result<(), AppError> {

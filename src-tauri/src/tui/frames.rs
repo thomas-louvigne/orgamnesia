@@ -48,9 +48,6 @@ pub enum Target {
     Action(&'static str),
     /// A page in the trash, by its path there: restored.
     Trashed(String),
-    /// A file changed since the last commit (relative to the root of the
-    /// repository; its path before a rename): its diff shown.
-    Change { file: String, old: Option<String> },
     /// A commit of the page `page` (`file` in it): its diff shown, or that version put back.
     Commit { hash: String, file: String, page: String },
     /// A file differing between this branch and `branch`: its diff shown, the branch merged (`m`).
@@ -207,10 +204,6 @@ impl App {
             Target::Unlinked(m) => (m.path, m.line),
             Target::Tag(tag) => return self.tag_panel(&tag),
             Target::Trashed(trashed) => return self.restore_trashed(&trashed),
-            Target::Change { file, old } => {
-                let diff = crate::git::diff(&self.project.path, &file, old.as_deref());
-                return self.diff_popup(file, diff);
-            }
             Target::Commit { hash, file, .. } => {
                 let diff = crate::git::commit_diff(&self.project.path, &hash, &file);
                 return self.diff_popup(format!("{} {file}", short(&hash)), diff);

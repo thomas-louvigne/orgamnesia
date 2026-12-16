@@ -1,5 +1,4 @@
-//! The git extension in the terminal: commit (all, or the files ticked), pull and
-//! push, the history of a page and its versions restored.
+//! The git extension in the terminal (the commit: see `commit`): pull and push, the sync, the history of a page and its versions restored.
 
 use ratatui::style::{Color, Style};
 
@@ -10,11 +9,24 @@ pub(super) fn short(hash: &str) -> &str {
     &hash[..hash.len().min(7)]
 }
 
+/// A git command that may need the passphrase of an SSH key.
+pub enum Op { Pull, Push }
+
+/// The passphrase held forgotten: refused, it is wrong. Whether there was one.
+pub(super) fn forget_passphrase() -> bool {
+    crate::lock(&crate::git::PASSPHRASE).replace(String::new()).is_some_and(|p| !p.is_empty())
+}
+
 impl App {
     /// Run a git command on the project, the page saved first; the pages read again after.
-    pub(super) fn git(&mut self, run: impl FnOnce(&str, &orgamnesia_core::Prefs) -> Result<String, crate::error::AppError>) {
-        if !self.save() { return; }
-        self.status = match run(&self.project.path, &self.prefs) {
+    /// Whether it was done (else why not, in the status).
+    pub(super) fn git(&mut self, run: impl FnOnce(&str, &orgamnesia_core::Prefs) -> Result<String, crate::error::AppError>) -> bool {
+        if !self.save() { return false; }
+        let out = run(&self.project.path, &self.prefs);
+        let done = out.is_ok();
+        // GPG may have asked its passphrase over the screen
+        self.repaint = true;
+        self.status = match out {
             Ok(out) => out.lines().last().unwrap_or("done").to_string(),
             Err(e) => e.to_string(),
         };
@@ -22,15 +34,25 @@ impl App {
         self.folders_changed();
         self.reload();
         self.look_at_git();
+        done
     }
 
-    pub(super) fn git_commit(&mut self, message: &str, files: Option<Vec<String>>) {
-        let message = message.to_string();
-        // And pushed, when the settings say so (git_commit_push)
-        self.git(move |p, prefs| {
-            let out = crate::git::commit(p, &message, files.as_deref())?;
-            if prefs.git_commit_push { crate::git::push(p, &prefs.git_ssh_key) } else { Ok(out) }
-        });
+    /// Do `op`; when the remote refuses the SSH key for want of its passphrase, ask it then do it again.
+    pub(super) fn git_op(&mut self, op: Op) {
+        let mut locked = false;
+        self.git(|p, prefs| match op {
+            Op::Pull => crate::git::pull(p, &prefs.git_ssh_key, prefs.git_pull_rebase),
+            Op::Push => crate::git::push(p, &prefs.git_ssh_key),
+        }.inspect_err(|e| locked = crate::git::needs_passphrase(e)));
+        if !locked { return; }
+        let what = match op { Op::Pull => "pull", Op::Push => "push" };
+        self.ask(&format!("{}Passphrase of the SSH key (Esc: no {what}): ", if forget_passphrase() { "Refused. " } else { "" }), "", Then::Passphrase(op));
+    }
+
+    /// The passphrase typed: kept in memory, and what needed it done again.
+    pub(super) fn passphrase_typed(&mut self, passphrase: String, op: Op) {
+        *crate::lock(&crate::git::PASSPHRASE) = Some(passphrase);
+        self.git_op(op);
     }
 
     /// The commit message proposed: the settings' template filled
@@ -45,18 +67,20 @@ impl App {
 
     /// Commit what changed, pull, push: the sync of `git_auto_sync_minutes` and
     /// `git_sync_on_quit`, on a project under git, the extension on, and no merge
-    /// in progress (its conflicts are resolved by hand first, as in the window).
-    pub(super) fn sync(&mut self) {
-        if !self.prefs.git_ext { return; }
+    /// in progress (its conflicts are resolved by hand first, as in the window). False when some of it failed (why, in the status).
+    pub(super) fn sync(&mut self) -> bool {
+        // Nor under a commit being written
+        if !self.prefs.git_ext || matches!(self.mode, Mode::Commit(_)) { return true; }
         let ready = crate::git::status(&self.project.path).is_some_and(|g| g.repo && !g.merging && g.conflicts == 0);
-        if !ready { return; }
+        if !ready { return true; }
         let message = self.commit_message();
         self.git(move |p, prefs| {
-            // Nothing to commit is no failure
-            let _ = crate::git::commit(p, &message, None);
+            // Nothing to commit is no failure; a commit refused is told, the rest done all the same
+            let committed = if crate::git::changes(p)?.is_empty() { Ok(String::new()) } else { crate::git::commit(p, &message, None) };
             crate::git::pull(p, &prefs.git_ssh_key, prefs.git_pull_rebase)?;
-            crate::git::push(p, &prefs.git_ssh_key)
-        });
+            let pushed = crate::git::push(p, &prefs.git_ssh_key)?;
+            committed.map(|_| pushed)
+        })
     }
 
     /// The commits of the page in view.
@@ -100,45 +124,6 @@ impl App {
             }
             Err(e) => self.status = e.to_string(),
         }
-    }
-
-    /// The files changed since the last commit, all ticked: Space ticks one or
-    /// not, Enter shows what changed in it, `c` commits the ticked ones.
-    pub(super) fn commit_popup(&mut self) {
-        if !self.save() || !self.save_other() { return; }
-        let changes = match crate::git::changes(&self.project.path) {
-            Ok(changes) => changes,
-            Err(e) => { self.status = e.to_string(); return; }
-        };
-        if changes.is_empty() { self.status = "nothing to commit".into(); return; }
-        use orgamnesia_core::GitChangeKind as K;
-        let items = changes.into_iter().map(|c| {
-            let kind = match c.kind { K::Added => "added", K::Modified => "modified", K::Deleted => "deleted", K::Renamed => "renamed" };
-            (format!("[x]\t{kind}\t{}", c.path), Target::Change { file: c.path, old: c.old_path })
-        }).collect();
-        self.show_screen(super::screens::Screen::Commit, Popup { keys: Some("↑↓ · Space: tick · Enter: changes · c: commit · Esc"), table: true, ..Popup::pick("Commit".into(), items) });
-    }
-
-    /// The line of the commit's files chosen ticked, or no longer.
-    pub(super) fn tick_change(&mut self) {
-        let Mode::Popup(p) = &mut self.mode else { return };
-        if !matches!(p.targets.get(p.selected), Some(Target::Change { .. })) { return; }
-        let line = &mut p.lines[p.selected];
-        let ticked = line.starts_with("[x]");
-        line.replace_range(..3, if ticked { "[ ]" } else { "[x]" });
-    }
-
-    /// The ticked files of the commit's list committed: their message asked.
-    pub(super) fn commit_ticked(&mut self) {
-        let Some(p) = self.popup() else { return };
-        let (mut files, mut all) = (vec![], true);
-        for (line, target) in p.lines.iter().zip(&p.targets) {
-            let Target::Change { file, old } = target else { continue };
-            if line.starts_with("[x]") { files.push(file.clone()); files.extend(old.clone()); } else { all = false; }
-        }
-        if files.is_empty() { self.status = "no file ticked".into(); return; }
-        let message = self.commit_message();
-        self.ask("Commit message: ", &message, Then::Commit((!all).then_some(files)));
     }
 
     /// A diff over the popup it comes from (back to it when closed).

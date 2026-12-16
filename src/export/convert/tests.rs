@@ -74,3 +74,9 @@ fn emphasis_as_org_reads_it() {
     assert_eq!(d.inline("a /b/ c_d_e 2*3*4 +x+"), "a <i>b</i> c_d_e 2*3*4 <s>x</s>");
     assert_eq!(d.inline("=a*b*= ~<t>~"), "<code>a*b*</code> <code>&lt;t&gt;</code>");
 }
+
+#[test]
+fn emphasis_over_several_lines() {
+    assert_eq!(md("# Page\nun **gras\net\nfin** x"), "<h1>Page</h1><p>un <b>gras\net\nfin</b> x</p>");
+    assert_eq!(html("* Page\nun /a\nb/ x \\\\\n=c\nd= +e\nf\ng+"), "<h1>Page</h1><p>un <i>a\nb</i> x<br>\n<code>c\nd</code> +e\nf\ng+</p>");
+}

@@ -13,7 +13,7 @@ pub struct Prompt {
     pub label: String,
     /// The value typed, in an editor of one line (see `prompt`).
     pub field: Box<super::editor::Editor>,
-    then: Then,
+    pub(super) then: Then,
     /// The names Tab went through (completing what was typed), the one shown.
     pub choices: Vec<String>,
     pub choice: usize,
@@ -62,9 +62,6 @@ pub(super) enum Then {
     ProjectReplaceFrom,
     ProjectReplaceTo(String),
     ProjectReplaceSure(String, String),
-    /// The commit message: then the commit of these files (relative to the
-    /// root of the repository), `None`: of all the changes.
-    Commit(Option<Vec<String>>),
     /// The page at this path to the trash (`y`).
     DeletePage(String),
     /// Every page of the trash deleted for good (`y`).
@@ -102,6 +99,8 @@ pub(super) enum Then {
     /// The page at this path, changed on disk while edited: the text edited kept
     /// (`y`, saved) or the one on disk taken.
     DiskConflict(String),
+    /// The passphrase of the SSH key this git command needs, done again with it.
+    Passphrase(super::git::Op),
     /// The branch compared with this one (its files listed, `m` merges it).
     CompareBranch,
     /// The merge in progress given up (`y`).
@@ -207,7 +206,7 @@ impl App {
                 };
                 self.status = match done { Ok(()) => String::new(), Err(e) => e.to_string() };
             }
-            Then::Commit(files) => self.git_commit(if input.is_empty() { "Orgamnesia" } else { &input }, files),
+            Then::Passphrase(op) => self.passphrase_typed(p.field.text(), op),
             Then::DeletePage(path) if yes(&input) => self.delete_page(&path),
             Then::EmptyTrash if yes(&input) => self.status = match self.project.empty_trash() {
                 Ok(n) => format!("{n} pages deleted for good"),
@@ -325,7 +324,7 @@ impl App {
             "add_tag" => self.ask("Tag: ", "", Then::AddTag),
             "project_search" => self.ask("Search the project: ", "", Then::ProjectSearch),
             "project_replace" => self.ask("Replace in the project: ", "", Then::ProjectReplaceFrom),
-            "git_commit" => self.commit_popup(),
+            "git_commit" => self.commit_form(),
             "delete_page" => if let Some(path) = self.current_path() {
                 let name = self.project.name_of(&path);
                 self.ask(&format!("Delete “{name}” (it goes to the trash)? (y/n) "), "", Then::DeletePage(path));
@@ -337,8 +336,8 @@ impl App {
                 Err(e) => self.status = e.to_string(),
             },
             "undo_replace" => self.undo_replace(),
-            "git_pull" => self.git(|p, prefs| crate::git::pull(p, &prefs.git_ssh_key, prefs.git_pull_rebase)),
-            "git_push" => self.git(|p, prefs| crate::git::push(p, &prefs.git_ssh_key)),
+            "git_pull" => self.git_op(super::git::Op::Pull),
+            "git_push" => self.git_op(super::git::Op::Push),
             "git_history" => self.history(),
             "git_merge" => self.ask("Branch to compare and merge (Tab completes; @{u}: the remote one): ", "", Then::CompareBranch),
             "git_merge_abort" => self.ask("Give up the merge in progress (the conflicts resolved are lost)? (y/n) ", "", Then::MergeAbort),

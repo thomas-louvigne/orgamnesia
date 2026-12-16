@@ -82,6 +82,7 @@ impl App {
 
     /// The screen in view (a diff opened from it still counts as it).
     pub(super) fn screen_shown(&self) -> Option<Special> {
+        if let Mode::Commit(_) = self.mode { return Some(Special::Commit); }
         let mut p = self.popup()?;
         loop {
             if p.screen.is_some() { return p.screen; }
@@ -100,15 +101,15 @@ impl App {
     /// closed when there is nothing to show any more: nothing to commit…).
     pub(super) fn go_tab(&mut self, path: &str) {
         let Some(special) = Special::of(path) else {
-            if self.screen_shown().is_some() { self.mode = Mode::Normal; }
+            self.leave_screen();
             return self.edit(path);
         };
         let Some(screen) = self.screens.get(&special).cloned() else { return self.close_screen(special) };
-        if self.screen_shown().is_some() { self.mode = Mode::Normal; }
+        self.leave_screen();
         match screen {
             Screen::Agenda(from) => self.agenda(from, 0),
             Screen::History(page) => self.history_of(page),
-            Screen::Commit => self.commit_popup(),
+            Screen::Commit => self.commit_form(),
             Screen::Branches(name) => self.compare_branch(&name),
             Screen::Shortcuts => self.show_shortcuts(),
             Screen::Settings => return self.open_settings(),
@@ -124,6 +125,7 @@ impl App {
     pub(super) fn close_screen(&mut self, special: Special) {
         if self.screen_shown() == Some(special) { self.mode = Mode::Normal; }
         self.screens.remove(&special);
+        if special == Special::Commit { self.draft = None; }
         let path = special.path();
         self.tabs.retain(|t| *t != path);
     }

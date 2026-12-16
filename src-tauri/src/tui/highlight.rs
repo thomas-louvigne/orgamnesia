@@ -36,6 +36,9 @@ pub struct Draw<'a> {
 /// The colour of the markup faded away (live preview).
 const FADED: Color = Color::Indexed(238);
 
+/// A match of a search (the one the cursor is on, in red).
+pub const MATCH: Style = Style::new().bg(Color::Yellow).fg(Color::Black);
+
 const DIM: Style = Style::new().fg(Color::DarkGray);
 
 /// The lines of a Markdown page drawn as they are (code blocks, front matter), with their class.
@@ -72,6 +75,7 @@ pub fn render(text: &str, d: &Draw, selected: Option<&Link>, found: &Found) -> V
     let heads = hl::table_heads(&lines);
     let blocks = if d.format == Format::Markdown { Default::default() } else { hl::block_lines(&lines) };
     let cut = hl::Draw { format: d.format, tags: d.tags, todo: d.todo.cloned(), broken: Some(Box::new(|t: &str| (d.broken)(t))) };
+    let nodes = hl::lines(&lines, &cut, |n| code.contains_key(&n) || heads.contains(&n));
     let mut start = 0;
     lines.iter().enumerate().map(|(n, line)| {
         let chars: Vec<char> = line.chars().collect();
@@ -84,8 +88,8 @@ pub fn render(text: &str, d: &Draw, selected: Option<&Link>, found: &Found) -> V
                 paint.nodes(&[Node::Span { class: "kw".into(), data: None, children: vec![Node::Text(line.to_string())] }], &mut vec![], false),
             // In a quote or a comment block: its colour under the line's own
             None => match blocks.get(&n) {
-                Some(class) => paint.nodes(&[Node::Span { class: class.to_string(), data: None, children: hl::line(line, &cut) }], &mut vec![], false),
-                None => paint.nodes(&hl::line(line, &cut), &mut vec![], false),
+                Some(class) => paint.nodes(&[Node::Span { class: class.to_string(), data: None, children: nodes[n].clone() }], &mut vec![], false),
+                None => paint.nodes(&nodes[n], &mut vec![], false),
             },
         }
         let Paint { mut st, markup, .. } = paint;
@@ -191,8 +195,8 @@ fn mark_found(st: &mut [Style], start: usize, found: &Found) {
         for s in &mut st[a.max(start) - start..b.min(end) - start] { *s = s.bg(Color::Indexed(238)); }
     }
     for &(a, b) in found.all.iter().filter(|(a, b)| *a < end && *b > start) {
-        let bg = if found.current == Some((a, b)) { Color::LightRed } else { Color::Yellow };
-        for s in &mut st[a.max(start) - start..b.min(end) - start] { *s = s.bg(bg).fg(Color::Black); }
+        let style = if found.current == Some((a, b)) { MATCH.bg(Color::LightRed) } else { MATCH };
+        for s in &mut st[a.max(start) - start..b.min(end) - start] { *s = s.patch(style); }
     }
 }
 
@@ -272,13 +276,15 @@ mod tests {
     fn markdown_code_is_left_alone() {
         let (tags, _) = draw();
         let d = Draw { format: Format::Markdown, tags, todo: None, broken: &|_| false, hide_stars: false, live: None, text_first: false };
-        let text = "## Titre\n```\n**pas gras** [[X]]\n```\n`code` **gras**";
+        let text = "## Titre\n```\n**pas gras** [[X]]\n```\n`code` **gras\nsuite** fin";
         let lines = render(text, &d, None, &Found::default());
         assert_eq!(styled(&lines[0], " Titre").fg, Some(Color::Blue));
         assert_eq!(styled(&lines[2], "**pas gras** [[X]]").fg, Some(Color::Green));
         assert!(links(text, &d).is_empty());
         assert_eq!(styled(&lines[4], "`code`").fg, Some(Color::Green));
         assert!(styled(&lines[4], "gras").add_modifier.contains(Modifier::BOLD));
+        assert!(styled(&lines[5], "suite").add_modifier.contains(Modifier::BOLD));
+        assert!(!styled(&lines[5], "fin").add_modifier.contains(Modifier::BOLD));
     }
 
     #[test]

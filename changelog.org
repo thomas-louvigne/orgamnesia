@@ -4,6 +4,16 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.5.0
+- S3 (beta): the project synced both ways with a bucket of Amazon S3 or of a compatible service (MinIO, Cloudflare R2, Scaleway…), in the window and in the terminal. Off by default, set up in Settings › Extensions. A page changed on both sides keeps your text, the other version is written next to it. It is a beta: keep your notes under git or backed up as well.
+- Terminal: the commit is on one screen: its message, the files to take, what changed in the one chosen, then what came of it.
+- Terminal: the passphrase of a protected SSH key is asked at the bottom, hidden, for a pull, a push or a commit signed with that key. An automatic sync asks nothing: it says what failed.
+- Terminal: an emoji or an accented letter made of several characters is drawn, crossed and deleted as one.
+- Terminal: the text searched is in colour at the bottom, in red when it is not found.
+- Bold, italic… may close on the next line in org-mode, and run over several lines of the paragraph in Markdown, in the editor; the export of an org page reads them so too.
+- A date such as 12/05/2026 is no longer shown in italic.
+- The readme shows the window with its terminal open.
+
 * 2.4.0
 - Settings › Extensions is a grid of cards, one per extension (git, org-bloom, graph, terminal, journal), each with its emoji, what it does and its switch. A click on a card opens its settings below it.
 - A "+" after the last tab makes a new page, in the window and in the terminal.

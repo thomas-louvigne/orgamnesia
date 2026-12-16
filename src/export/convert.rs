@@ -212,11 +212,8 @@ impl Doc<'_> {
     /// The lines of text gathered so far, as a paragraph.
     fn paragraph(&self, out: &mut String, para: &mut Vec<&str>) {
         if para.is_empty() { return; }
-        let html: Vec<String> = para.iter().map(|l| match l.strip_suffix("\\\\") {
-            Some(l) => format!("{}<br>", self.inline(l.trim_end())),
-            None => self.inline(l),
-        }).collect();
-        out.push_str(&format!("<p>{}</p>", html.join("\n")));
+        // Read whole: an emphasis may close on another line than its own
+        out.push_str(&format!("<p>{}</p>", self.inline(&para.join("\n"))));
         para.clear();
     }
 
@@ -363,8 +360,15 @@ impl Doc<'_> {
                 i = end;
                 continue;
             }
+            // `\\` at the end of a line: a line break
+            if c == '\\' && chars.get(i + 1) == Some(&'\\') && chars.get(i + 2).is_none_or(|c| *c == '\n') {
+                out.truncate(out.trim_end().len());
+                out.push_str("<br>");
+                i += 2;
+                continue;
+            }
             // `<<cible>>` is not shown, `<<<radio>>>` shows its text
-            if c == '<' && chars.get(i + 1) == Some(&'<') && let Some(end) = (i + 2..chars.len()).find(|&j| chars[j] == '>' && chars.get(j + 1) == Some(&'>')) {
+            if c == '<' && chars.get(i + 1) == Some(&'<') && let Some(end) = (i + 2..chars.len()).take_while(|&j| chars[j] != '\n').find(|&j| chars[j] == '>' && chars.get(j + 1) == Some(&'>')) {
                 let inner: String = chars[i + 2..end].iter().collect();
                 if let Some(radio) = inner.strip_prefix('<') { out.push_str(&escape(radio)); }
                 i = end + 2;

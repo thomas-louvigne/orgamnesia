@@ -7,6 +7,9 @@
 use crate::links::{Found, Kind, LinkSyntax};
 use crate::{Format, TagSyntax, TodoKeywords};
 
+mod paragraph;
+pub use paragraph::lines;
+
 /// Whether a link target leads nowhere.
 pub type Broken<'a> = Box<dyn Fn(&str) -> bool + 'a>;
 
@@ -58,7 +61,7 @@ fn span_text(class: &str, s: impl Into<String>) -> Node {
 }
 
 /// The line `line` of a page (no table drawn whole, no code block: see
-/// `code_lines`, `table_heads`) cut into its pieces.
+/// `code_lines`, `table_heads`) cut into its pieces; `lines` reads a whole page.
 pub fn line(line: &str, d: &Draw) -> Vec<Node> {
     // What git leaves around a conflict, to resolve
     if crate::conflict::is_marker(line) { return vec![span_text("conflict", line)]; }
@@ -164,7 +167,7 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
             continue;
         }
         // A link `[[…]]` (and the extended ones: `[[a|b]]`, `[texte](Page.md)`)
-        if chars[i] == '[' && let Some(f) = crate::links::link_starting(&chars, i, d.links()) {
+        if chars[i] == '[' && let Some(f) = link_on_line(&chars, i, d) {
             out.push(link(&chars, &f, d));
             i = f.end;
             continue;
@@ -194,8 +197,8 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
         }
         let emphasis = match chars[i] {
             '*' => Some("em-b"),
-            '/' => Some("em-i"),
-            // Not inside a word: `1+2+3`
+            // Not inside a word: `12/05/2026`, `1+2+3`
+            '/' if i == 0 || !chars[i - 1].is_alphanumeric() => Some("em-i"),
             '+' if i == 0 || !chars[i - 1].is_alphanumeric() => Some("em-s"),
             '_' => Some("em-u"),
             _ => None,
@@ -246,9 +249,24 @@ fn merge(nodes: Vec<Node>) -> Vec<Node> {
     out
 }
 
-/// The length of the link starting at `start`, if one does (to skip it).
+/// The link starting at `start`, if one does: closed on its line, as following a link reads it.
+fn link_on_line(chars: &[char], start: usize, d: &Draw) -> Option<Found> {
+    crate::links::link_starting(chars, start, d.links()).filter(|f| !chars[start..f.end].contains(&'\n'))
+}
+
+/// The length of that link (to skip it).
 fn link_len(chars: &[char], start: usize, d: &Draw) -> Option<usize> {
-    crate::links::link_starting(chars, start, d.links()).map(|f| f.end - start)
+    link_on_line(chars, start, d).map(|f| f.end - start)
+}
+
+/// Whether org-mode lets an emphasis open at `start`: after a space or punctuation.
+pub fn emphasis_opens(chars: &[char], start: usize) -> bool {
+    start == 0 || chars[start - 1].is_whitespace() || "-({'\"".contains(chars[start - 1])
+}
+
+/// Whether org-mode lets an emphasis close at `end`: before a space or punctuation.
+pub fn emphasis_closes(chars: &[char], end: usize) -> bool {
+    chars.get(end + 1).is_none_or(|c| c.is_whitespace() || "-.,:!?;'\")}[".contains(*c))
 }
 
 /// The link found: its target (`link-t`) and text (`link-d`), the markup around
@@ -287,19 +305,25 @@ fn link(chars: &[char], f: &Found, d: &Draw) -> Node {
 }
 
 /// Org-mode emphasis opening with `delim` at `start` (`*gras*`): its node and
-/// the chars it takes.
+/// the chars it takes. It may close on the next line, no further (as in org-mode),
+/// and then only where org-mode reads it: `a_b` and `c_d` are no emphasis.
 fn em(chars: &[char], start: usize, delim: char, class: &str, d: &Draw) -> Option<(Node, usize)> {
     if start + 2 >= chars.len() { return None; }
     let next = chars[start + 1];
     if next.is_whitespace() || next == delim { return None; }
     let mut i = start + 1;
+    let mut next_line = false;
     while i < chars.len() {
+        if chars[i] == '\n' {
+            if next_line || !emphasis_opens(chars, start) { return None; }
+            next_line = true;
+        }
         // A link inside is drawn as a link: its target may hold the delimiter (`/[[a/b]]/`)
         if chars[i] == '[' && let Some(len) = link_len(chars, i, d) {
             i += len;
             continue;
         }
-        if chars[i] == delim && !chars[i - 1].is_whitespace() && i > start + 1 {
+        if chars[i] == delim && !chars[i - 1].is_whitespace() && i > start + 1 && (!next_line || emphasis_closes(chars, i)) {
             let inner: String = chars[start + 1..i].iter().collect();
             let mut children = vec![span_text("mk", delim.to_string())];
             children.extend(inline(&inner, d));

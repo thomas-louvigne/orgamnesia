@@ -15,7 +15,8 @@ pub use orgamnesia_core::{GitChange, GitChangeKind, GitCommit, GitStatus};
 pub static WRITING: Mutex<()> = Mutex::new(());
 
 /// The passphrase of the SSH key, as written in the app: in memory until it is
-/// closed, never on disk.
+/// closed, never on disk. The terminal interface holds an empty one from its
+/// start: ssh is then refused at once, instead of asking over the screen drawn.
 pub static PASSPHRASE: Mutex<Option<String>> = Mutex::new(None);
 
 /// How the passphrase reaches this program when ssh runs it as its `SSH_ASKPASS`.
@@ -38,6 +39,25 @@ pub fn answer_askpass() -> bool {
         None => std::process::exit(1),
     }
     true
+}
+
+/// Have ssh get the passphrase written in the app, if any, from this program:
+/// for the remote, and for the commits signed with an SSH key.
+fn askpass(c: &mut Command) -> bool {
+    let Some((passphrase, program)) = crate::lock(&PASSPHRASE).clone().zip(std::env::current_exe().ok()) else { return false };
+    c.env("SSH_ASKPASS", program).env("SSH_ASKPASS_REQUIRE", "force").env(ASKPASS_VAR, passphrase);
+    // GPG asks in a window of its own, else in this terminal, which it must be told
+    if std::env::var_os("GPG_TTY").is_none() && let Ok(tty) = std::fs::canonicalize("/dev/stdin") && tty.starts_with("/dev/pts") {
+        c.env("GPG_TTY", tty);
+    }
+    true
+}
+
+/// Whether git failed for want of the passphrase of an SSH key (none given, or a
+/// wrong one): the key signing a commit, or the one the remote refused.
+pub fn needs_passphrase(e: &AppError) -> bool {
+    // With ssh's list of methods (`(publickey)`): a file not writable is denied too
+    matches!(e, AppError::Git(e) if e.contains("incorrect passphrase") || e.contains("Permission denied ("))
 }
 
 /// What `git init` writes in `.gitignore`: the backups of the editors.
@@ -211,6 +231,7 @@ pub fn commit(path: &str, message: &str, files: Option<&[String]>) -> Result<Str
             c.args(["commit", "--file", "-", "--"]).args(files);
         }
     }
+    askpass(&mut c);
     let mut child = c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
     if let Some(mut stdin) = child.stdin.take() {
         use std::io::Write;
@@ -368,12 +389,8 @@ fn remote(mut c: Command, path: &str, ssh_key: &str) -> Command {
     let base = run(git(path).args(["config", "--get", "core.sshCommand"])).ok()
         .map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
         .unwrap_or_else(|| if cfg!(windows) && windows_ssh.is_file() { crate::slash(windows_ssh) } else { "ssh".into() });
-    let passphrase = crate::lock(&PASSPHRASE).clone();
-    let askpass = passphrase.zip(std::env::current_exe().ok());
-    c.env("GIT_SSH_COMMAND", ssh_command(&base, ssh_key, askpass.is_some()));
-    if let Some((passphrase, program)) = askpass {
-        c.env("SSH_ASKPASS", program).env("SSH_ASKPASS_REQUIRE", "force").env(ASKPASS_VAR, passphrase);
-    }
+    let asks = askpass(&mut c);
+    c.env("GIT_SSH_COMMAND", ssh_command(&base, ssh_key, asks));
     if cfg!(windows) {
         // No terminal to wait on (no console window): an https identifier is
         // asked by Git Credential Manager in a window of its own, signing in

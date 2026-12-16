@@ -7,7 +7,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, List, ListItem, ListState, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, Tabs, Wrap, Row, Table, TableState, calendar::Monthly};
 
-use super::*;
+use super::{editor::columns, *};
 
 impl App {
     pub(super) fn draw(&mut self, f: &mut ratatui::Frame) {
@@ -33,7 +33,7 @@ impl App {
             rest
         } else { right };
         // A popup or the quick open: on top of the page, the page pushed under it
-        let lines = match &self.mode { Mode::Popup(p) => Some(p.lines.len().max(if p.calendar.is_some() { 8 } else { 1 }) as u16 + 2), Mode::Quick(_) => Some(u16::MAX), _ => None };
+        let lines = match &self.mode { Mode::Popup(p) => Some(p.lines.len().max(if p.calendar.is_some() { 8 } else { 1 }) as u16 + 2), Mode::Quick(_) | Mode::Commit(_) => Some(u16::MAX), _ => None };
         self.popup_area = Rect::default();
         // A special screen: the whole place of the page, as a page in its tab
         let screen = self.screen_shown().is_some();
@@ -95,7 +95,7 @@ impl App {
         match (&mut self.editor, path) {
             (Some(e), Some(_)) => {
                 let d = draw_of(&e.path, e.line_col().0);
-                draw_editor(f, e, active, &d, true);
+                draw_editor(f, e, active, &d, !screen);
             }
             (None, Some(path)) => {
                 let d = draw_of(&path, usize::MAX);
@@ -123,7 +123,7 @@ impl App {
         if let (Some(s), Some(e)) = (self.suggest(), &self.editor) {
             let a = self.page_area;
             let (x, y) = ((e.screen_col() + e.gutter()).saturating_sub(e.left) as u16, e.row().saturating_sub(e.top) as u16);
-            let width = s.items.iter().map(|i| i.chars().count()).max().unwrap_or(0) as u16 + 4;
+            let width = s.items.iter().map(|i| columns(i)).max().unwrap_or(0) as u16 + 4;
             let height = s.items.len() as u16 + 2;
             // Under the cursor, else above it; within the screen
             let below = a.y + 2 + y;
@@ -135,6 +135,9 @@ impl App {
             f.render_stateful_widget(List::new(s.items.clone()).block(Block::bordered().border_style(Style::new().fg(ratatui::style::Color::Cyan)))
                 .highlight_style(Style::new().add_modifier(Modifier::REVERSED)), area, &mut state);
         }
+        // Nothing of the page under a special screen
+        if screen { f.render_widget(Clear, self.popup_area); }
+        if let Mode::Commit(form) = &mut self.mode { return form.draw(f, self.popup_area); }
         if let Mode::Popup(p) = &mut self.mode {
             let right = self.popup_area;
             let list = !p.targets.is_empty();
@@ -183,7 +186,7 @@ impl App {
             let area = self.popup_area;
             let [input, rest] = Layout::vertical([Constraint::Length(3), Constraint::Fill(1)]).areas(area);
             f.render_widget(Paragraph::new(q.query.as_str()).block(Block::bordered().title(" Page or command (> commands only) ")), input);
-            f.set_cursor_position(Position::new(input.x + 1 + q.query.chars().count() as u16, input.y + 1));
+            f.set_cursor_position(Position::new(input.x + 1 + columns(&q.query) as u16, input.y + 1));
             // The commands in the accent colour, apart from the pages
             let lines: Vec<ListItem> = items.iter().map(|i| match i {
                 quick::QuickItem::Page { name, open: true, .. } => ListItem::new(format!("● {name}")),
@@ -203,7 +206,8 @@ impl App {
             return;
         }
         if let Mode::Prompt(p) = &self.mode {
-            let input = p.input();
+            let mut input = p.input();
+            if matches!(p.then, commands::Then::Passphrase(_)) { input = "•".repeat(input.chars().count()); }
             let line = format!("{}{input}", p.label);
             let hint = match (p.choices.is_empty(), p.completes()) {
                 (false, _) => format!("   [{}]", p.choices.join(" | ")),
@@ -211,9 +215,8 @@ impl App {
                 _ => String::new(),
             };
             f.render_widget(Line::from(hint).style(Style::new().fg(ratatui::style::Color::DarkGray)),
-                Rect { x: help.x + line.chars().count() as u16, width: help.width.saturating_sub(line.chars().count() as u16), ..help });
-            let label = p.label.chars().count();
-            f.set_cursor_position(Position::new(help.x + (label + p.field.cursor) as u16, help.y));
+                Rect { x: help.x + columns(&line) as u16, width: help.width.saturating_sub(columns(&line) as u16), ..help });
+            f.set_cursor_position(Position::new(help.x + (columns(&p.label) + if matches!(p.then, commands::Then::Passphrase(_)) { p.field.cursor } else { p.field.screen_col() }) as u16, help.y));
             // The region of the value reversed
             let (a, b) = p.field.region().unwrap_or((0, 0));
             let part = |from: usize, to: usize| input.chars().skip(from).take(to - from).collect::<String>();
@@ -239,8 +242,13 @@ impl App {
             let failing = !s.query.is_empty() && s.current.is_none();
             let quit = self.kb.editor.get("keyboard_quit").and_then(|b| b.iter().find(|b| !b.is_empty()))
                 .map(|b| format!(", {}: cancel", keys::display(b))).unwrap_or_default();
-            let line = format!("{}Search: {}{}   (Enter/Esc: stop{quit})",
-                if s.wrapped { "Wrapped " } else { "" }, s.query, if failing { "  [not found]" } else { "" });
+            // What is searched in the colour of its matches in the page, red without any
+            let query = if failing { Style::new().fg(Color::Red) } else { highlight::MATCH };
+            let line = vec![
+                Span::raw(if s.wrapped { "Wrapped Search: " } else { "Search: " }),
+                Span::styled(s.query.as_str(), query),
+                Span::raw(format!("{}   (Enter/Esc: stop{quit})", if failing { "  [not found]" } else { "" })),
+            ];
             f.render_widget(Line::from(line).style(Style::new().add_modifier(Modifier::BOLD)), help);
             return;
         }
@@ -442,7 +450,7 @@ fn table(f: &mut ratatui::Frame, p: &frames::Popup, area: Rect, list: bool) {
     let rows: Vec<Vec<&str>> = p.lines.iter().map(|l| l.split('\t').collect()).collect();
     let n = rows.iter().map(Vec::len).max().unwrap_or(1);
     let widths: Vec<Constraint> = (0..n).map(|c| if c + 1 == n { Constraint::Fill(1) } else {
-        Constraint::Length(rows.iter().filter_map(|r| r.get(c)).map(|s| unicode_width::UnicodeWidthStr::width(*s)).max().unwrap_or(0) as u16)
+        Constraint::Length(rows.iter().filter_map(|r| r.get(c)).map(|s| columns(s)).max().unwrap_or(0) as u16)
     }).collect();
     let mut state = TableState::default().with_offset(p.scroll as usize).with_selected(list.then_some(p.selected));
     let rows = rows.into_iter().enumerate().map(|(i, r)| Row::new(r).style(p.styles.get(i).copied().unwrap_or_default()));
@@ -462,8 +470,10 @@ fn scrollbar(f: &mut ratatui::Frame, area: Rect, total: usize, top: usize) {
 fn side_lines(lines: &[String], width: usize) -> Vec<Line<'static>> {
     use orgamnesia_core::diff::{side_by_side, RowKind};
     let cut = |s: Option<String>| {
-        let s: String = s.unwrap_or_default().chars().take(width).collect();
-        format!("{s:<width$}")
+        let mut s = s.unwrap_or_default();
+        while columns(&s) > width { s.pop(); }
+        let blank = " ".repeat(width - columns(&s));
+        s + &blank
     };
     side_by_side(&lines.join("\n")).into_iter().map(|r| {
         let (left, right) = match r.kind {

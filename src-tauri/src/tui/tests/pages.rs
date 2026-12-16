@@ -188,21 +188,25 @@ use super::*;
         std::fs::write(dir.join("pages/A.org"), "* A\nplus\n").unwrap();
         std::fs::write(dir.join("pages/B.org"), "* B\nplus\n").unwrap();
 
-        // Both listed, ticked; B unticked, then its diff shown and closed back to the list
+        let written = |app: &App| { let Mode::Commit(f) = &app.mode else { panic!("no commit screen: {}", app.status) }; f.written() };
+        // Both ticked; B (below A, below the message) unticked, its changes shown
         app.command("git_commit");
-        assert_eq!(app.popup().unwrap().lines.len(), 2);
+        assert_eq!(written(&app).1, 2);
+        press(&mut app, KeyCode::Down, KeyModifiers::NONE);
         press(&mut app, KeyCode::Down, KeyModifiers::NONE);
         press(&mut app, KeyCode::Char(' '), KeyModifiers::NONE);
-        assert!(app.popup().unwrap().lines[1].starts_with("[ ]"));
-        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
-        let diff = app.popup().unwrap();
-        assert!(diff.diff && diff.lines.iter().any(|l| l == "+plus"), "{:?}", diff.lines);
-        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
-        assert_eq!(app.popup().unwrap().title, "Commit");
-        // A committed alone
-        press(&mut app, KeyCode::Char('c'), KeyModifiers::NONE);
+        assert_eq!(written(&app).1, 1);
+        let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(140, 40)).unwrap();
+        term.draw(|f| app.draw(f)).unwrap();
+        let screen: String = term.backend().buffer().content().iter().map(|c| c.symbol()).collect();
+        assert!(screen.contains("Files: 1 of 2") && screen.contains("B.org") && screen.contains("+plus"), "{screen}");
+        // A committed alone, under the message typed
+        press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
         for _ in 0..80 { press(&mut app, KeyCode::Backspace, KeyModifiers::NONE); }
         answer(&mut app, "only A");
+        assert_eq!(written(&app).0, "only A");
+        assert!(app.commit_work());
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
         let changes = crate::git::changes(&crate::slash(&dir)).unwrap();
         assert_eq!(changes.len(), 1, "{changes:?}");
         assert!(changes[0].path.ends_with("B.org"));

@@ -3884,7 +3884,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "arboard",
  "chrono",
@@ -3904,13 +3904,14 @@ dependencies = [
  "time",
  "tokio",
  "toml 1.1.6+spec-1.1.0",
+ "unicode-segmentation",
  "unicode-width",
  "vt100",
 ]
 
 [[package]]
 name = "orgamnesia-backend"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "futures-util",
  "jiff",
@@ -3928,7 +3929,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-core"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "regex",
  "serde",
@@ -3938,7 +3939,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-ui"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",

@@ -71,6 +71,9 @@ fn render_lines(view: &crate::tables::View, numbers: bool, current: Option<usize
     let lines: Vec<&str> = view.text.split('\n').collect();
     let heads = hl::table_heads(&lines);
     let code = if d.format == Format::Markdown { hl::code_lines(&lines, &view.text) } else { Default::default() };
+    // The lines holding a table, an image or a fold are drawn below, on their own
+    let placed = |c: char| crate::tables::is_fill(c) || crate::tables::tag_index(c).is_some() || crate::tables::fold_index(c).is_some();
+    let nodes = hl::lines(&lines, d, |n| heads.contains(&n) || code.contains_key(&n) || lines[n].contains(placed));
     // Number of the next line of the page
     let mut page_line = 1;
     // Where the HTML of the line just drawn starts, to mark it if a link of it is broken
@@ -161,7 +164,8 @@ fn render_lines(view: &crate::tables::View, numbers: bool, current: Option<usize
                 out.push_str("</span>");
             }
             _ if fill => {}
-            _ => out.push_str(&highlight_line(line, d)),
+            _ if fold.is_some() => out.push_str(&highlight_line(line, d)),
+            _ => out.push_str(&to_html(&nodes[n])),
         }
         // The fold character, invisible, followed by `…`
         if fold.is_some() {
@@ -255,6 +259,8 @@ mod tests {
         assert_eq!(lines[4], "<span class='md-code'># pas un titre</span>");
         assert_eq!(lines[6], "<span class='kw'>---</span>");
         assert!(md("- [x] fait").contains("<span class='done'>[x]</span>"));
+        // An emphasis over two lines: drawn on each
+        assert_eq!(md("**a\nb**"), "<span class='em-b'><span class='mk'>**</span>a</span>\n<span class='em-b'>b<span class='mk'>**</span></span>\n");
         // Org-mode markup is not Markdown's
         assert!(!md("/pas/ +pas+ snake_case_name").contains("em-"));
         // A front matter

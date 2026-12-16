@@ -4,6 +4,16 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.5.0
+- S3 (bêta) : le projet synchronisé dans les deux sens avec un bucket d'Amazon S3 ou d'un service compatible (MinIO, Cloudflare R2, Scaleway…), dans la fenêtre et dans le terminal. Désactivé par défaut, à régler dans Réglages › Extensions. Une page modifiée des deux côtés garde votre texte, l'autre version est écrite à côté. C'est une bêta : gardez aussi vos notes sous git ou sauvegardées.
+- Terminal : le commit tient sur un seul écran : son message, les fichiers à prendre, ce qui a changé dans celui choisi, puis le résultat.
+- Terminal : la phrase de passe d'une clé SSH protégée est demandée en bas, masquée, pour un pull, un push ou un commit signé avec cette clé. Une synchronisation automatique ne demande rien : elle dit ce qui a échoué.
+- Terminal : un emoji ou une lettre accentuée faits de plusieurs caractères sont dessinés, traversés et effacés comme un seul.
+- Terminal : le texte cherché est en couleur en bas, en rouge quand il est introuvable.
+- Le gras, l'italique… peuvent se fermer sur la ligne suivante en org-mode, et courir sur plusieurs lignes du paragraphe en Markdown, dans l'éditeur ; l'export d'une page org les lit ainsi aussi.
+- Une date comme 12/05/2026 n'est plus affichée en italique.
+- Le readme montre la fenêtre avec son terminal ouvert.
+
 * 2.4.0
 - Réglages › Extensions est une grille de cartes, une par extension (git, org-bloom, graphe, terminal, journal), chacune avec son emoji, ce qu'elle fait et son interrupteur. Un clic sur une carte ouvre ses réglages en dessous.
 - Un « + » après le dernier onglet crée une nouvelle page, dans la fenêtre et dans le terminal.

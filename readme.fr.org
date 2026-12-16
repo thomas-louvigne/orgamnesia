@@ -106,6 +106,10 @@ Depuis les sources, =main= sur Arch, particularités de macOS et de Windows :
 | [[file:docs/images/theme-fjord.png]] | [[file:docs/images/theme-dracula.png]] |
 | Fjord                              | Dracula                              |
 
+*Votre shell sous la page* : =F12= l'affiche et le cache, dans le dossier du projet.
+
+[[file:docs/images/terminal.png]]
+
 Le détail, avec tous les raccourcis : [[file:docs/fonctionnalites.org][docs/fonctionnalites.org]].
 
 *Terminal (bêta)* : =orgamnesia -nw [dossier]= (ou =--tui=, =-t=) ouvre le projet (sinon le dernier) dans le terminal, sans fenêtre. *C'est encore une bêta* : moins utilisée que la fenêtre, avec des aspérités et des changements à venir ; gardez vos notes sous git ou sauvegardées.
