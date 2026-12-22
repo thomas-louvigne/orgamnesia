@@ -8,7 +8,7 @@
 
 [[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Télécharger]] · [[file:docs/fonctionnalites.org][Toutes les fonctionnalités]] · [[file:readme.org][English]]
 
-#+HTML: <p align="center"><a href="https://youtu.be/MY84U8FTezM"><img src="https://img.youtube.com/vi/MY84U8FTezM/maxresdefault.jpg" alt="Voir la démo" width="720"></a></p>
+#+HTML: <p align="center"><a href="https://youtu.be/MY84U8FTezM"><img src="docs/images/demo-thumbnail.png" alt="Voir la démo" width="720"></a></p>
 
 ▶ [[https://youtu.be/MY84U8FTezM][Voir la démo]]
 
