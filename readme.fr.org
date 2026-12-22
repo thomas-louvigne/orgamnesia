@@ -30,6 +30,8 @@ contribution.
   lit : vos notes restent utilisables dans Emacs, [[https://www.orgzlyrevived.com][Orgzly]] et [[https://github.com/rrajath/bloom][Bloom]] sur votre téléphone.
   Une commande convertit les liens déjà écrits, dans les deux sens ; les modèles sont
   cachés à Orgzly (=.orgzlyignore=). Voir [[file:docs/fonctionnalites.org::*Compatible org-mode (Emacs, Orgzly, Bloom) (bêta)][le détail]].
+  Avec *Nextcloud*, vos notes arrivent dans Orgzly par WebDAV, sans rien activer dans
+  l'app : [[file:docs/fonctionnalites.org::*Avec Nextcloud][comment faire]].
 - *Un vrai wiki.* Liens, liens entrants, tags, complétion. Renommez une page : tous
   les liens qui y mènent suivent.
 - *Le clavier d'abord.* Un profil Emacs très complet (=C-x C-s=, kill ring, =C-t=,

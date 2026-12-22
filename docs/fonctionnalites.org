@@ -783,6 +783,42 @@ développée). Pour l'utiliser sur les notes d'un projet :
   d'un titre), et met ce qu'il ne connaît pas sous un titre dans le texte de la note :
   avec git, de petits diffs.
 
+*** Avec Nextcloud
+Rien à activer dans Orgamnesia : le client Nextcloud synchronise le dossier du projet sur
+l'ordinateur, et Orgzly lit le même dossier sur le serveur, en WebDAV. Les étapes viennent
+de la documentation de Nextcloud et du code d'Orgzly ; l'ensemble n'a pas encore été
+essayé (*bêta*) : commencez avec une copie de vos notes.
+
+Sur l'ordinateur :
+1. Placez le dossier du projet (celui qui contient =pages/=) dans le dossier que
+   synchronise le [[https://nextcloud.com/install/#install-clients][client Nextcloud]], par exemple =~/Nextcloud/Notes=, puis ouvrez-le dans
+   Orgamnesia. Une page modifiée ailleurs est relue toute seule.
+2. Vérifiez sur le site de votre Nextcloud que =Notes/.orgzlyignore= y est bien arrivé
+   (afficher les fichiers cachés dans les réglages de Fichiers) : sans lui, Orgzly montre
+   aussi les modèles.
+3. Si le projet est aussi sous git, ajoutez =.git/= aux fichiers ignorés du client
+   (Avancé > modifier les fichiers ignorés), pour que Nextcloud ne synchronise pas le
+   dépôt en cours d'écriture. Laissez l'extension S3 désactivée : une seule synchro à la
+   fois sur un dossier.
+
+Dans Orgzly :
+1. Sur le site de Nextcloud, créez un *mot de passe d'application* (Paramètres >
+   Sécurité) : c'est lui qu'il faut donner à Orgzly, pas celui de votre compte.
+2. Ajoutez un dépôt *WebDAV* : l'adresse
+   =webdavs://cloud.example.com/remote.php/dav/files/UTILISATEUR/Notes/= (l'adresse de vos
+   fichiers est affichée dans les réglages de Fichiers sur le site ; =webdavs= remplace
+   =https=), votre nom d'utilisateur et le mot de passe d'application, dans leurs champs
+   et non dans l'adresse.
+3. Dans les réglages de synchronisation, activez *« Support repository subfolders »*,
+   désactivé par défaut : sans lui, Orgzly ne voit ni =pages/= ni =journals/=.
+4. Synchronisez. Les pages apparaissent sous le nom de leur chemin, =pages/Dragon=.
+
+Une page modifiée des deux côtés avant une synchronisation : le client Nextcloud garde la
+version du serveur sous le nom de la page, et met *la vôtre* à côté, dans
+=Dragon (conflicted copy 2026-12-22 101500).org=. Elle apparaît comme une page de plus,
+sur cet ordinateur seulement (elle n'est pas envoyée au serveur) : reprenez-y ce qui
+manque, puis supprimez-la.
+
 ** Recherche de tags
 Dans le cadre des tags, avec la syntaxe d'org-mode :
 - =a+b= : a et b ; =a|b= : a ou b ;

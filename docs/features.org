@@ -739,6 +739,38 @@ What to know:
   headline), and puts what it doesn't know under a headline in the note's text: with
   git, small diffs.
 
+*** With Nextcloud
+Nothing to turn on in Orgamnesia: the Nextcloud client syncs the project's folder on the
+computer, and Orgzly reads the same folder on the server, over WebDAV. The steps come from
+Nextcloud's documentation and Orgzly's code; the whole has not been tried yet (*beta*):
+start with a copy of your notes.
+
+On the computer:
+1. Put the project's folder (the one holding =pages/=) in the folder the
+   [[https://nextcloud.com/install/#install-clients][Nextcloud client]] syncs, =~/Nextcloud/Notes= for instance, then open it in Orgamnesia.
+   A page changed elsewhere is reloaded by itself.
+2. Check on your Nextcloud's site that =Notes/.orgzlyignore= got there (show the hidden
+   files, in the settings of Files): without it, Orgzly also shows the templates.
+3. If the project is under git too, add =.git/= to the client's ignored files (Advanced >
+   Edit Ignored Files), so that Nextcloud doesn't sync the repository while it is being
+   written. Leave the S3 extension off: one sync at a time on a folder.
+
+In Orgzly:
+1. On Nextcloud's site, create an *app password* (Settings > Security): give Orgzly that
+   one, not your account's.
+2. Add a *WebDAV* repository: the address
+   =webdavs://cloud.example.com/remote.php/dav/files/USERNAME/Notes/= (the address of your
+   files is shown in the settings of Files on the site; =webdavs= replaces =https=), your
+   username and the app password, in their fields and not in the address.
+3. In the sync settings, turn on *"Support repository subfolders"*, off by default:
+   without it, Orgzly sees neither =pages/= nor =journals/=.
+4. Sync. The pages show under the name of their path, =pages/Dragon=.
+
+A page changed on both sides before a sync: the Nextcloud client keeps the server's
+version under the page's name, and puts *yours* next to it, in
+=Dragon (conflicted copy 2026-12-22 101500).org=. It shows as one more page, on this
+computer only (it isn't sent to the server): take back what is missing, then delete it.
+
 ** Tag search
 In the tags frame, with the org-mode syntax:
 - =a+b=: a and b; =a|b=: a or b;

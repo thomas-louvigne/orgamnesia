@@ -30,6 +30,8 @@ contribution.
   your notes stay usable in Emacs, [[https://www.orgzlyrevived.com][Orgzly]] and [[https://github.com/rrajath/bloom][Bloom]] on your phone. A command converts
   the links already written, both ways; the templates are kept out of Orgzly
   (=.orgzlyignore=). See [[file:docs/features.org::*Compatible with org-mode (Emacs, Orgzly, Bloom) (beta)][the details]].
+  With *Nextcloud*, your notes reach Orgzly over WebDAV, with nothing to turn on in the
+  app: [[file:docs/features.org::*With Nextcloud][how to]].
 - *A real wiki.* Links, backlinks, tags, completion. Rename a page: every link to it
   follows.
 - *Keyboard first.* A very complete Emacs profile (=C-x C-s=, kill ring, =C-t=,
