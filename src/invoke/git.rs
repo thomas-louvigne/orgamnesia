@@ -93,6 +93,21 @@ pub async fn git_merge_abort() -> Result<String, String> {
     call("git_merge_abort", serde_json::json!({})).await
 }
 
+/// Keep one side of the file in conflict `file` (relative to the root of the repository), or delete it.
+pub async fn git_resolve_whole(file: &str, choice: orgamnesia_core::ConflictChoice) -> Result<String, String> {
+    call("git_resolve_whole", serde_json::json!({ "file": file, "choice": choice })).await
+}
+
+/// Put back the changes left in the stash: `false` when they are in conflict with the pages.
+pub async fn git_stash_pop() -> Result<bool, String> {
+    call("git_stash_pop", serde_json::json!({})).await
+}
+
+/// Throw away the changes left in the stash.
+pub async fn git_stash_drop() -> Result<String, String> {
+    call("git_stash_drop", serde_json::json!({})).await
+}
+
 /// The files that differ between this branch and `name`.
 pub async fn git_branch_changes(name: &str) -> Result<Vec<GitChange>, String> {
     call("git_branch_changes", serde_json::json!({ "name": name })).await

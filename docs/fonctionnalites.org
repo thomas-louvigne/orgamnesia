@@ -26,7 +26,7 @@ raccourcis Emacs et l'interface en anglais.
 - [[#thèmes][Thèmes]]
 - [[#préférences][Préférences]]
 - [[#préférences-en-texte][Préférences en texte]]
-- [[#terminal-bêta][Terminal (bêta)]]
+- [[#terminal][Terminal]]
 - [[#fichiers][Fichiers]]
 
 * Projets et pages
@@ -1277,16 +1277,37 @@ distante, celles modifiées depuis le dernier commit. Elle se désactive dans
 Paramètres > Extensions.
 
 Un clic sur « ⚠ N en conflit » ouvre une page en conflit (la suivante à chaque clic),
-le curseur sur son premier marqueur =<<<<<<<=. Les marqueurs ressortent, et une barre
-en bas de la page compte les conflits restants et résout celui du curseur (sinon le
+le curseur sur son premier marqueur =<<<<<<<=. Les marqueurs ressortent, chaque côté
+dans sa couleur : votre texte (au-dessus de =======) en vert, le leur en bleu, comme
+les boutons qui les gardent. Une barre en bas de la page compte les conflits restants et résout celui du curseur (sinon le
 suivant) : *Garder le mien*, *Garder le leur*, *Garder les deux* (Emacs : ceux de
 smerge, =C-c ^ u=, =C-c ^ l=, =C-c ^ a= ; aussi dans l'ouverture rapide). Vous
 pouvez aussi modifier à la main et retirer les marqueurs. Enregistrée sans marqueurs,
 la page est marquée résolue (=git add=) et le compteur
-baisse ; de même quand elle est corrigée dans un autre éditeur. Un merge se
-termine ensuite avec Commit ; un rebase, dans un terminal (=git rebase --continue=).
-Un commit est refusé tant qu'une page en conflit contient encore des marqueurs, et la
-synchronisation automatique attend que le merge soit terminé (dans le terminal aussi).
+baisse ; de même quand elle est corrigée dans un autre éditeur. Un raccourci ouvre le
+fichier en conflit suivant, =git_conflict_next= (Emacs =C-c ^ n=).
+
+Un fichier qui ne se résout pas dans une page (supprimé d'un côté, une image, un
+fichier qui n'est pas une page, ou hors du projet) demande plutôt : *Garder la
+mienne*, *Garder la leur* ou *Le supprimer* ; *Plus tard* le laisse en conflit.
+
+Un merge se termine ensuite avec Commit. Un rebase arrêté sur des conflits (lancé dans
+un terminal) se continue aussi avec Commit, chaque commit avec son propre message :
+quand le suivant rencontre un conflit, il s'arrête de nouveau dessus. « Annuler le
+merge » (ou le rebase) remet tout comme avant. Un commit est refusé tant qu'une page
+en conflit contient encore des marqueurs, et la synchronisation automatique attend que
+le merge soit terminé (dans le terminal aussi).
+
+*Modifications mises de côté* : quand les modifications non commitées qu'un pull a
+mises de côté ne peuvent pas être remises (=git stash=), le cadre git affiche « ⧉ N
+mises de côté », avec *Remettre* (là où elles se heurtent aux pages, des conflits à y
+résoudre, comme plus haut) et *Jeter* (après confirmation). Raccourcis :
+=git_stash_pop=, =git_stash_drop= (Emacs =C-x g z p=, =C-x g z k=).
+
+Aucun terminal nécessaire : dans l'interface terminal, la même chose avec
+=git_conflict_next= (une page s'ouvre sur son conflit ; un fichier résolu en entier
+demande =m=, =t= ou =d=), =git_stash_pop= et =git_stash_drop= ; la ligne du bas montre
+=✗N conflicts=, =(rebasing)= et =⧉N set aside=.
 
 Quand git ne peut pas lire le dossier (par exemple un dossier appartenant à un autre
 utilisateur, « dubious ownership »), le cadre le dit, avec ce qu'il faut faire.
@@ -1310,11 +1331,10 @@ le nombre de commits à pusher ; une branche sans branche distante est pushée v
   =Notes {date} ({count} fichiers)=. Vide : un résumé et la liste des fichiers.
 - *Pull* met de côté les modifications non commitées le temps du pull, puis les
   remet (=--autostash=). Quand l'historique a divergé du dépôt distant, vos commits
-  sont rejoués sur les siens (=--rebase=) ; avec « Pull : rebaser un historique
-  divergent » désactivé, le pull ne fait qu'avancer et il est alors refusé. Quand
-  les deux modifient les mêmes
-  lignes, rien n'est changé : mergez la branche distante depuis « Comparer /
-  merger… » (ci-dessous), puis résolvez les conflits dans les pages.
+  sont rejoués sur les siens (=--rebase=). Quand les deux modifient les mêmes lignes
+  (ou avec « Pull : rebaser un historique divergent » désactivé), la branche distante
+  est mergée à la place : le pull s'arrête sur les conflits et ouvre le premier, à
+  résoudre dans la page (voir plus haut) ; tous résolus, Commit le termine.
 - Les erreurs courantes sont accompagnées de ce qu'il faut faire : clé SSH,
   identifiants https, nom et e-mail de git, push refusé parce que le dépôt distant
   a de nouveaux commits…
@@ -1727,13 +1747,7 @@ volets tels qu'ils étaient.
   dernière version valide. La même fenêtre s'affiche au démarrage pour un fichier
   trouvé invalide.
 
-* Terminal (bêta)
-#+begin_quote
-*Bêta.* L'interface terminal est jeune et bien moins utilisée que la fenêtre :
-attendez-vous à des aspérités, à des manques (l'export, voir plus bas) et à des
-changements d'une version à l'autre. Gardez vos notes sous git ou sauvegardées, et
-signalez ce qui ne va pas.
-#+end_quote
+* Terminal
 
 [[file:images/tui.png]]
 

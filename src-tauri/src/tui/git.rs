@@ -40,10 +40,13 @@ impl App {
     /// Do `op`; when the remote refuses the SSH key for want of its passphrase, ask it then do it again.
     pub(super) fn git_op(&mut self, op: Op) {
         let mut locked = false;
-        self.git(|p, prefs| match op {
+        let pull = matches!(op, Op::Pull);
+        let done = self.git(|p, prefs| match op {
             Op::Pull => crate::git::pull(p, &prefs.git_ssh_key, prefs.git_pull_rebase),
             Op::Push => crate::git::push(p, &prefs.git_ssh_key),
         }.inspect_err(|e| locked = crate::git::needs_passphrase(e)));
+        // Stopped on conflicts: the first one opened, to resolve in the page
+        if pull && !done && !locked { self.stopped_on_conflicts("pull stopped"); }
         if !locked { return; }
         let what = match op { Op::Pull => "pull", Op::Push => "push" };
         self.ask(&format!("{}Passphrase of the SSH key (Esc: no {what}): ", if forget_passphrase() { "Refused. " } else { "" }), "", Then::Passphrase(op));

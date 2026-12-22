@@ -226,7 +226,7 @@ pub fn GitLine() -> impl IntoView {
         // are counted on the Push button.
         let mut items: Vec<(&'static str, String, String)> = vec![];
         if busy() == Some(crate::state::GitOp::Sync) { items.push(("git-syncing", "⟳".into(), t("git_syncing", lang()).to_string())); }
-        if st.merging { items.push(("git-conflict", "⚠".into(), t("git_merging", lang()).to_string())); }
+        if st.merging { items.push(("git-conflict", "⚠".into(), t(if st.rebasing { "git_rebasing" } else { "git_merging" }, lang()).to_string())); }
         if st.changes > 0 { items.push(("git-dirty", format!("● {}", st.changes), format!("{} {}", st.changes, t("git_to_commit", lang())))); }
         if st.behind > 0 { items.push(("git-behind", format!("↓ {}", st.behind), format!("{} {}", st.behind, t("git_to_pull", lang())))); }
         if !st.remote { items.push(("git-local", "○".into(), t("git_no_remote", lang()).to_string())); }
@@ -238,7 +238,6 @@ pub fn GitLine() -> impl IntoView {
     // Built again only when conflicts appear or go: the button stays the same
     // element, and the file it opens next is remembered
     let in_conflict = Memo::new(move |_| ctx.project.git.with(|g| g.as_ref().is_some_and(|g| g.conflicts > 0)));
-    let next = StoredValue::new(0usize);
     move || match repo.get()? {
         Repo::No => Some(view! {
             <div class="frame git-status git-off">
@@ -282,11 +281,7 @@ pub fn GitLine() -> impl IntoView {
                             view! {
                                 <button class="git-item git-conflict git-conflict-btn"
                                     title=move || format!("{} {} — {}", git().conflicts, t("git_in_conflict", lang()), t("git_open_conflict", lang()))
-                                    on:click=move |_| {
-                                        let n = next.get_value();
-                                        next.set_value(n + 1);
-                                        crate::git::open_conflict(ctx, n);
-                                    }>
+                                    on:click=move |_| crate::git::open_next_conflict(ctx)>
                                     {move || format!("⚠ {}", git().conflicts)}
                                 </button>
                             }
@@ -303,8 +298,26 @@ pub fn GitLine() -> impl IntoView {
                     <button class="git-setup-btn" prop:disabled=move || busy().is_some()
                         title=move || ctx.with_shortcut("git_abort_title", "git_merge_abort")
                         on:click=move |_| crate::git::merge_abort(ctx)>
-                        {move || t("git_abort", lang())}
+                        {move || t(if git().rebasing { "git_abort_rebase" } else { "git_abort" }, lang())}
                     </button>
+                })}
+                // Changes left in the stash (by a pull): put back, or thrown away
+                {move || (git().stashes > 0).then(|| view! {
+                    <div class="git-stash">
+                        <span class="git-stash-count" title=move || t("git_stash_title", lang())>
+                            {move || format!("⧉ {} {}", git().stashes, t("git_stash_left", lang()))}
+                        </span>
+                        <button class="git-setup-btn" prop:disabled=move || { busy().is_some() || git().conflicts > 0 }
+                            title=move || ctx.with_shortcut("git_stash_pop_title", "git_stash_pop")
+                            on:click=move |_| crate::git::stash_pop(ctx)>
+                            {move || t("git_stash_pop", lang())}
+                        </button>
+                        <button class="git-setup-btn" prop:disabled=move || busy().is_some()
+                            title=move || ctx.with_shortcut("git_stash_drop_title", "git_stash_drop")
+                            on:click=move |_| crate::git::stash_drop(ctx)>
+                            {move || t("git_stash_drop", lang())}
+                        </button>
+                    </div>
                 })}
                 {move || ctx.ui.git_passphrase.get().map(|(op, wrong)| view! { <PassphraseField op wrong /> })}
                 {move || ctx.ui.show_git_branch.get().then(|| view! { <crate::components::git_setup::BranchForm /> })}

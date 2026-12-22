@@ -38,8 +38,8 @@ contribution.
   follows.
 - *Keyboard first.* A very complete Emacs profile (=C-x C-s=, kill ring, =C-t=,
   =M-q=…) or a Classic one, both fully rebindable.
-- *Git built in.* Commit, pull, push, page history, automatic sync, without leaving
-  your notes.
+- *Git built in.* Commit, pull, push, page history, automatic sync, and conflicts
+  resolved in the pages, without leaving your notes.
 - *Fast.* Written in Rust, up in an instant.
 - *Free software.* Licensed under the [[https://www.gnu.org/licenses/gpl-3.0.html][GPL v3]]: the code is open, to read, change and share.
 
@@ -84,7 +84,7 @@ contribution.
 
 Every detail, with all the shortcuts: [[file:docs/features.org][docs/features.org]].
 
-*Terminal (beta)*: =orgamnesia -nw [folder]= (or =--tui=, =-t=) opens the project (else the last one) in the terminal, without a window. *It is still a beta*: less used than the window, with rough edges and changes to come; keep your notes under git or backed up.
+*Terminal*: =orgamnesia -nw [folder]= (or =--tui=, =-t=) opens the project (else the last one) in the terminal, without a window.
 
 [[file:docs/images/tui.png]]
 
@@ -160,7 +160,6 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [ ] Bring notes back: orphan pages (no link at all), what was written a year ago
 - [ ] Multiple cursors
 - [ ] Sync the files with Amazon S3 (or a compatible storage)
-- [ ] Rework the git conflict path, so it never needs a terminal: a pull that stops on the conflicts to resolve them in the pages, continue a rebase, files deleted on one side or binary (keep mine, theirs, delete), local changes left in the stash
 - [ ] Chinese version of the app
 
 * License

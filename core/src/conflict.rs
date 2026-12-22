@@ -24,8 +24,10 @@ pub struct Block {
     pub theirs: (usize, usize),
 }
 
-/// A line git writes around a conflict (the highlighting shows it).
+/// A line git writes around a conflict (the highlighting shows it), the
+/// indentation drawn under a headline (`motion::INDENT`) left aside.
 pub fn is_marker(line: &str) -> bool {
+    let line = line.trim_start_matches(crate::motion::INDENT);
     ["<<<<<<<", ">>>>>>>", "|||||||"].iter().any(|m| line.starts_with(m)) || line.trim_end() == "======="
 }
 

@@ -63,8 +63,12 @@ fn span_text(class: &str, s: impl Into<String>) -> Node {
 /// The line `line` of a page (no table drawn whole, no code block: see
 /// `code_lines`, `table_heads`) cut into its pieces; `lines` reads a whole page.
 pub fn line(line: &str, d: &Draw) -> Vec<Node> {
-    // What git leaves around a conflict, to resolve
-    if crate::conflict::is_marker(line) { return vec![span_text("conflict", line)]; }
+    // What git leaves around a conflict, to resolve: the marker of each side in its colour
+    if crate::conflict::is_marker(line) {
+        let bare = line.trim_start_matches(crate::motion::INDENT);
+        let side = if bare.starts_with("<<<<<<<") { " conflict-ours" } else if bare.starts_with(">>>>>>>") { " conflict-theirs" } else { "" };
+        return vec![span_text(&format!("conflict{side}"), line)];
+    }
     let chars: Vec<char> = line.chars().collect();
     let part = |a: usize, b: usize| chars[a..b].iter().collect::<String>();
 

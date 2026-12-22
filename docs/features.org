@@ -26,7 +26,7 @@ keybindings.
 - [[#themes][Themes]]
 - [[#settings][Settings]]
 - [[#settings-as-text][Settings as text]]
-- [[#terminal-beta][Terminal (beta)]]
+- [[#terminal][Terminal]]
 - [[#files][Files]]
 
 * Projects and pages
@@ -1205,15 +1205,36 @@ changed, or committed and not pushed yet. Without a remote branch, those changed
 since the last commit. It can be turned off in Settings > Extensions.
 
 A click on "⚠ N in conflict" opens a page in conflict (the next one at each click),
-the cursor on its first =<<<<<<<= marker. The markers stand out, and a bar at the
+the cursor on its first =<<<<<<<= marker. The markers stand out, each side in its
+colour: your text (above =======) green, theirs blue, as the buttons that keep them. A bar at the
 bottom of the page counts the conflicts left and resolves the one of the cursor (else
 the next one): *Keep mine*, *Keep theirs*, *Keep both* (Emacs: smerge's =C-c ^ u=,
 =C-c ^ l=, =C-c ^ a=; also in the quick open). You can also edit by hand and remove
 the markers. Saved without markers, the page is marked resolved (=git add=) and the count goes down; also when it
-is fixed in another editor. A merge is then concluded with Commit; a rebase, in a
-terminal (=git rebase --continue=). A commit is refused while a page in conflict still
+is fixed in another editor. Classic and Emacs (=C-c ^ n=) have a shortcut for the
+next file in conflict, =git_conflict_next=.
+
+A file that can't be resolved in a page (deleted on one side, an image, a file that
+is not a page, or outside the project) asks instead: *Keep mine*, *Keep theirs* or
+*Delete it*; *Later* leaves it in conflict.
+
+A merge is then concluded with Commit. A rebase stopped on conflicts (started in a
+terminal) is continued by Commit too, each commit with its own message: when the next
+one meets a conflict, it stops again on it. "Give up the merge" (or the rebase) puts
+everything back as before it. A commit is refused while a page in conflict still
 holds markers, and the automatic sync waits for the merge to be concluded (in the
 terminal too).
+
+*Changes set aside*: when the changes not committed that a pull put aside can't be
+put back (=git stash=), the git frame shows "⧉ N set aside", with *Put back* (where
+they clash with the pages, conflicts to resolve in them, as above) and *Throw away*
+(after a confirmation). Shortcuts: =git_stash_pop=, =git_stash_drop= (Emacs
+=C-x g z p=, =C-x g z k=).
+
+No terminal needed: in the terminal interface, the same with =git_conflict_next= (a
+page opens on its conflict; a file resolved as a whole asks =m=, =t= or =d=),
+=git_stash_pop= and =git_stash_drop=; the bottom line shows =✗N conflicts=,
+=(rebasing)= and =⧉N set aside=.
 
 When git can't read the folder (for example a folder belonging to another user,
 "dubious ownership"), the frame says so, with what to do.
@@ -1236,10 +1257,10 @@ track it.
   =Notes {date} ({count} files)=. Empty: a summary and the list of the files.
 - *Pull* puts the changes not committed aside meanwhile, then back
   (=--autostash=). When the history diverged from the remote, your commits are
-  replayed on the remote's (=--rebase=); with "Pull: rebase a diverged history" off,
-  the pull only moves forward and is refused then. When both change the same lines, nothing is
-  changed: merge the remote branch from "Compare / merge…" (below), then resolve the
-  conflicts in the pages.
+  replayed on the remote's (=--rebase=). When both change the same lines (or with
+  "Pull: rebase a diverged history" off), the remote branch is merged in instead: the
+  pull stops on the conflicts and opens the first one, to resolve in the page (see
+  above); once all are resolved, Commit concludes it.
 - The common errors come with what to do: SSH key, https identifiers, name and email
   of git, push refused because the remote has new commits…
 - A pull or push refused by SSH asks for the key's passphrase, in the git frame, then
@@ -1622,12 +1643,7 @@ file, goes back to the project left, its tabs and panes as they were.
   correct it or to go back to the last valid version. The same dialog shows on
   start for a file found invalid.
 
-* Terminal (beta)
-#+begin_quote
-*Beta.* The terminal interface is young and much less used than the window: expect
-rough edges, missing pieces (export, see below) and changes from one version to the
-next. Keep your notes under git or backed up, and report what goes wrong.
-#+end_quote
+* Terminal
 
 [[file:images/tui.png]]
 

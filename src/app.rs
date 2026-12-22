@@ -49,7 +49,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
     // What acts on the pages of a project has nothing to act on in the "preference" one
     let project_only = matches!(action, AppAction::NewPage | AppAction::ProjectSearch | AppAction::ProjectReplace
         | AppAction::AddTag | AppAction::GitCommit | AppAction::GitPull | AppAction::GitPush | AppAction::GitHistory
-        | AppAction::GitMerge | AppAction::GitMergeAbort
+        | AppAction::GitMerge | AppAction::GitMergeAbort | AppAction::GitConflictNext | AppAction::GitStashPop | AppAction::GitStashDrop
         | AppAction::ExportPdf | AppAction::ExportHtml | AppAction::Graph | AppAction::RenamePage
         | AppAction::TodosPanel | AppAction::TagsPanel | AppAction::BacklinksPanel | AppAction::BrokenPanel);
     if project_only && ctx.project.preference.get_untracked() {
@@ -99,6 +99,9 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::GitHistory      => crate::git::open_active_history(ctx),
         AppAction::GitMerge        => crate::git::open_branches(ctx),
         AppAction::GitMergeAbort   => crate::git::merge_abort(ctx),
+        AppAction::GitConflictNext => crate::git::open_next_conflict(ctx),
+        AppAction::GitStashPop     => crate::git::stash_pop(ctx),
+        AppAction::GitStashDrop    => crate::git::stash_drop(ctx),
         AppAction::Graph => if !ctx.pref_untracked(|p| p.graph) {
             ctx.notify_t("graph_off", "");
         } else {
@@ -418,6 +421,7 @@ pub fn App() -> impl IntoView {
             {move || ctx.ui.confirm.get().is_some().then(|| view! { <dialogs::ConfirmDialog /> })}
             {move || ctx.ui.prompt.get().is_some().then(|| view! { <dialogs::PromptDialog /> })}
             {move || ctx.ui.disk_conflicts.with(|q| !q.is_empty()).then(|| view! { <dialogs::DiskConflictDialog /> })}
+            {move || ctx.ui.git_whole.get().is_some().then(|| view! { <dialogs::WholeConflictDialog /> })}
             {move || ctx.ui.show_new_page.get().then(|| view! { <NewPageModal /> })}
             {move || ctx.ui.key_toast.get().map(|(_, label, keys)| view! {
                 <div class="key-toast" role="status">

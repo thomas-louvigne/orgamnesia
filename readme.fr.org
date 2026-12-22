@@ -38,8 +38,8 @@ contribution.
   les liens qui y mènent suivent.
 - *Le clavier d'abord.* Un profil Emacs très complet (=C-x C-s=, kill ring, =C-t=,
   =M-q=…) ou un profil Classique, modifiables en entier.
-- *Git intégré.* Commit, pull, push, historique d'une page, synchro automatique, sans
-  quitter vos notes.
+- *Git intégré.* Commit, pull, push, historique d'une page, synchro automatique, et
+  conflits résolus dans les pages, sans quitter vos notes.
 - *Rapide.* Écrit en Rust, lancé en un instant.
 - *Libre.* Sous licence [[https://www.gnu.org/licenses/gpl-3.0.html][GPL v3]] : le code est ouvert, à lire, modifier et partager.
 
@@ -86,7 +86,7 @@ contribution.
 
 Le détail, avec tous les raccourcis : [[file:docs/fonctionnalites.org][docs/fonctionnalites.org]].
 
-*Terminal (bêta)* : =orgamnesia -nw [dossier]= (ou =--tui=, =-t=) ouvre le projet (sinon le dernier) dans le terminal, sans fenêtre. *C'est encore une bêta* : moins utilisée que la fenêtre, avec des aspérités et des changements à venir ; gardez vos notes sous git ou sauvegardées.
+*Terminal* : =orgamnesia -nw [dossier]= (ou =--tui=, =-t=) ouvre le projet (sinon le dernier) dans le terminal, sans fenêtre.
 
 [[file:docs/images/tui.png]]
 
@@ -164,7 +164,6 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [ ] Faire remonter les notes : les pages orphelines (sans aucun lien), ce qui était écrit il y a un an
 - [ ] Curseurs multiples
 - [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
-- [ ] Revoir le parcours des conflits git, pour ne jamais passer par un terminal : un pull qui s'arrête sur les conflits pour les résoudre dans les pages, continuer un rebase, fichiers supprimés d'un côté ou binaires (garder le mien, le leur, supprimer), modifications restées dans le stash
 - [ ] Version chinoise de l'application
 
 * Licence

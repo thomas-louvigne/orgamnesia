@@ -68,6 +68,8 @@ impl AppCtx {
                 diff: RwSignal::new(None),
                 tag_add: RwSignal::new(false),
                 disk_conflicts: RwSignal::new(vec![]),
+                git_whole: RwSignal::new(None),
+                git_conflict_next: StoredValue::new(0),
                 search: ProjectSearch {
                     open: RwSignal::new(None),
                     query: RwSignal::new(String::new()),

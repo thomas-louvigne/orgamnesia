@@ -236,6 +236,11 @@ pub struct Ui {
     /// Open pages changed on disk while they have unsaved changes: which version
     /// to keep is asked for each, one after the other.
     pub disk_conflicts: RwSignal<Vec<String>>,
+    /// A file in conflict as a whole (deleted on one side, not text): which side
+    /// to keep is asked.
+    pub git_whole: RwSignal<Option<String>>,
+    /// The file in conflict the next one asked for opens (cycling through them).
+    pub git_conflict_next: StoredValue<usize>,
     /// The field to add a tag to the page, over the focused pane.
     pub tag_add: RwSignal<bool>,
     /// Pending confirmation (the webview's own `window.confirm` shows nothing here).

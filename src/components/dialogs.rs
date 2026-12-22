@@ -121,6 +121,42 @@ pub fn PromptDialog() -> impl IntoView {
     }.into_any()
 }
 
+/// A file in conflict as a whole (deleted on one side, or not text): keep mine,
+/// theirs, or delete it. Escape leaves it for later.
+#[component]
+pub fn WholeConflictDialog() -> impl IntoView {
+    use orgamnesia_core::ConflictChoice;
+    let ctx = expect_context::<AppCtx>();
+    let lang = move || ctx.lang.get();
+    let later = move || ctx.ui.git_whole.set(None);
+    let keys = window_event_listener(ev::keydown, move |e: web_sys::KeyboardEvent| {
+        if e.key() == "Escape" {
+            e.stop_propagation();
+            later();
+        }
+    });
+    on_cleanup(move || keys.remove());
+    let mine_ref = NodeRef::<leptos::html::Button>::new();
+    Effect::new(move |_| if let Some(b) = mine_ref.get() { let _ = b.focus(); });
+    let name = move || ctx.ui.git_whole.get().unwrap_or_default();
+    let choose = move |c: ConflictChoice| crate::git::resolve_whole(ctx, c);
+    view! {
+        <div class="alert-overlay">
+            <div class="alert-box confirm" role="alertdialog">
+                <h3 class="disk-conflict-title">{move || t("git_whole_title", lang())}</h3>
+                <p class="git-whole-file">{name}</p>
+                <p>{move || t("git_whole_text", lang())}</p>
+                <div class="alert-buttons">
+                    <button class="btn-secondary" on:click=move |_| later()>{move || t("git_whole_later", lang())}</button>
+                    <button class="btn-danger" on:click=move |_| choose(ConflictChoice::Delete)>{move || t("git_whole_delete", lang())}</button>
+                    <button class="btn-secondary" on:click=move |_| choose(ConflictChoice::Theirs)>{move || t("git_whole_theirs", lang())}</button>
+                    <button class="btn-primary" node_ref=mine_ref on:click=move |_| choose(ConflictChoice::Mine)>{move || t("git_whole_mine", lang())}</button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
 /// A page changed on disk while it has unsaved changes: keep the text being
 /// edited, or take the one on disk. Escape keeps the text being edited.
 #[component]

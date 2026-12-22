@@ -57,9 +57,23 @@ pub struct GitStatus {
     /// Full paths of the files in conflict that are in the project.
     #[serde(default)]
     pub conflict_files: Vec<String>,
-    /// A merge or a rebase is in progress, to finish elsewhere.
+    /// A merge or a rebase is in progress: its conflicts resolved, the commit
+    /// ends it.
     #[serde(default)]
     pub merging: bool,
+    /// What is in progress is a rebase (made in a terminal): the commit continues
+    /// it, with the messages of its commits.
+    #[serde(default)]
+    pub rebasing: bool,
+    /// Full paths of the files in conflict that are not resolved in a page: deleted
+    /// on one side, not text (an image), not a page or outside the project. One
+    /// side is kept, or the file deleted (`ConflictChoice`).
+    #[serde(default)]
+    pub conflict_whole: Vec<String>,
+    /// Changes put aside in git's stash (a pull's own, which could not be put
+    /// back): to put back, or throw away.
+    #[serde(default)]
+    pub stashes: u32,
     /// The repository has a remote.
     #[serde(default)]
     pub remote: bool,
@@ -157,6 +171,11 @@ pub struct SiteConfig {
 /// What happened to a file of the project since the last commit.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub enum GitChangeKind { Added, Modified, Deleted, Renamed }
+
+/// What becomes of a file in conflict as a whole (see `GitStatus::conflict_whole`):
+/// the version of this side (the local one), the other's, or none.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+pub enum ConflictChoice { Mine, Theirs, Delete }
 
 /// A file of the project changed since the last commit (`git status`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

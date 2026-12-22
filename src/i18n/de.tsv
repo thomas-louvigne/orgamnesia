@@ -501,6 +501,9 @@ shortcut_git_push	Git: push
 shortcut_git_history	Git: Verlauf der Seite
 shortcut_git_merge	Git: einen Branch vergleichen und mergen… (Beta)
 shortcut_git_merge_abort	Git: den laufenden Merge abbrechen
+shortcut_git_conflict_next	Git: die nächste Datei im Konflikt öffnen
+shortcut_git_stash_pop	Git: beiseitegelegte Änderungen zurückholen
+shortcut_git_stash_drop	Git: beiseitegelegte Änderungen verwerfen
 shortcut_terminal	Terminal: zeigen oder verbergen
 shortcut_graph	Graph der Seiten
 shortcut_journal	Seite des Tages (Journal)
@@ -567,8 +570,8 @@ git_deleted	Gelöscht:
 git_renamed	Umbenannt:
 git_hint_diverged	der Verlauf weicht vom Remote ab: den automatischen Rebase einschalten (Einstellungen › Erweiterungen), oder den entfernten Branch über „Vergleichen / mergen…“ in der Branch-Liste mergen.
 git_hint_markers	Seiten im Konflikt enthalten noch Konfliktmarken (<<<<<<<): sie mit der Konfliktleiste lösen, dann committen.
-git_hint_conflict	deine Commits und die des Remotes ändern dieselben Zeilen: Nichts wurde geändert; den entfernten Branch über „Vergleichen / mergen…“ in der Branch-Liste mergen.
-git_hint_autostash	deine nicht committeten Änderungen kollidieren mit den gepullten: Sie werden in git stash aufbewahrt (git stash pop).
+git_hint_conflict	deine Commits und die des Remotes ändern dieselben Zeilen: die Konflikte in den Seiten lösen (Knopf ⚠ des Git-Rahmens), dann committen.
+git_hint_autostash	deine nicht committeten Änderungen kollidieren mit den gepullten: Sie sind beiseitegelegt, im Git-Rahmen zurückzuholen.
 git_hint_https	ein https://-Remote braucht einen Credential Helper (oder eine ssh-Adresse mit einem Schlüssel verwenden).
 git_hint_ownership	der Ordner gehört einem anderen Benutzer: git config --global --add safe.directory <ordner>.
 git_hint_pull_first	das Remote hat Commits, die du nicht hast: zuerst pullen.
@@ -607,7 +610,7 @@ git_sync_on_quit_hint	Mit der Beenden-Schaltfläche oder ihrem Kürzel, unabhän
 git_fetch_minutes	Das Remote abrufen alle (Minuten)
 git_fetch_minutes_hint	Auch beim Öffnen des Projekts, um die zu pullenden Commits zu zählen (git fetch). 0: nie; sie werden dann ab dem letzten Pull gezählt.
 git_pull_rebase	Pull: einen abweichenden Verlauf rebasen
-git_pull_rebase_hint	Deine Commits werden auf die des Remotes neu angewendet (git pull --rebase). Ausgeschaltet geht der Pull nur vorwärts und wird abgelehnt, wenn die Verläufe abweichen.
+git_pull_rebase_hint	Deine Commits werden auf die des Remotes neu angewendet (git pull --rebase). Ausgeschaltet, oder wenn der Rebase auf einen Konflikt stößt, wird der entfernte Branch gemergt: Seine Konflikte werden in den Seiten gelöst.
 git_unpushed_marker	Nicht gepushte Seiten in der Seitenliste markieren
 git_unpushed_marker_hint	Ein kleines ↑ neben den seit dem letzten Push geänderten Seiten.
 git_commit_push_setting	Standardmäßig committen und pushen
@@ -617,11 +620,35 @@ git_commit_template	Vorgeschlagene Commit-Nachricht
 git_commit_template_ph	Leer: eine Zusammenfassung und die Liste der Dateien
 git_commit_template_hint	Verwendet vom Commit-Fenster und der automatischen Synchronisierung. {date}, {time}, {count} und {files} werden ersetzt, z. B. Notizen {date} ({count} Dateien).
 git_merging	Merge läuft: die Konflikte lösen, dann committen
+git_rebasing	Rebase läuft: die Konflikte lösen, dann committen, um fortzufahren
+git_abort_rebase	Rebase abbrechen
+git_no_conflict	Keine Datei im Konflikt
+git_pull_conflicts	Pull angehalten: Deine Commits und die des Remotes ändern dieselben Zeilen. Behalte deinen Text, ihren oder beide mit der Leiste der Seite, dann speichern; alles gelöst, committen.
+git_rebase_conflicts	Der Rebase hält erneut an, beim nächsten Commit: dessen Konflikte lösen, dann committen, um fortzufahren.
+git_stash_conflicts	Die zurückgeholten Änderungen betreffen dieselben Zeilen wie die Seiten: die Konflikte darin lösen.
+git_whole_title	Datei im Konflikt
+git_whole_text	Sie lässt sich nicht in einer Seite lösen (auf einer Seite gelöscht, kein Text oder keine Seite des Projekts): deine Version behalten, ihre, oder sie löschen.
+git_whole_mine	Meine behalten
+git_whole_theirs	Ihre behalten
+git_whole_delete	Löschen
+git_whole_later	Später
+git_whole_resolved	Konflikt gelöst:
+git_whole_error	Git: Der Konflikt konnte nicht gelöst werden
+git_stash_left	beiseitegelegt
+git_stash_title	Nicht committete Änderungen, die ein Pull beiseitegelegt hat (git stash) und nicht zurückholen konnte
+git_stash_pop	Zurückholen
+git_stash_pop_title	Die Änderungen in die Seiten zurückholen; wo sie kollidieren, Konflikte zum Lösen
+git_stash_drop	Verwerfen
+git_stash_drop_title	Die beiseitegelegten Änderungen endgültig verwerfen
+git_stash_drop_confirm	Die beiseitegelegten Änderungen verwerfen? Sie gehen endgültig verloren.
+git_stash_popped	Git: Änderungen zurückgeholt
+git_stash_dropped	Git: beiseitegelegte Änderungen verworfen
+git_stash_error	Git: Stash fehlgeschlagen
+git_no_stash	Keine beiseitegelegten Änderungen
 git_in_conflict	im Konflikt
 git_open_conflict	Die Datei im Konflikt öffnen (bei jedem Klick die nächste)
 git_conflict_help	Konflikt: Behalte deinen Text, ihren oder beide mit der Leiste der Seite (oder bearbeite zwischen <<<<<<< und >>>>>>>), dann speichern: Die Datei wird als gelöst markiert.
-git_conflict_not_page	Im Konflikt, keine Seite: in einem Terminal oder einem Git-Werkzeug lösen:
-git_conflict_outside	Die Dateien im Konflikt liegen außerhalb des Projekts: in einem Terminal oder einem Git-Werkzeug lösen.
+git_conflict_outside	Keine Datei im Konflikt aufgeführt: den Git-Zustand neu lesen (er kann sich geändert haben).
 git_no_remote	kein entferntes Repository
 git_unreadable	Git kann den Ordner nicht lesen
 git_init	Repository erstellen
@@ -916,7 +943,7 @@ err_not_an_image	Kein Bild:
 err_no_dictionary	Kein Rechtschreibwörterbuch (Paket hunspell-<sprache>, oder ein Ordner unter Einstellungen › Rechtschreibung) für:
 err_bad_dictionary	Unlesbares Rechtschreibwörterbuch:
 ok	OK
-git_merge_outside	Der Pull wurde nicht ausgeführt: Deine Commits und die des entfernten Repositorys ließen sich nicht zusammenführen (sie ändern dieselben Zeilen, oder der automatische Rebase ist unter Einstellungen › Erweiterungen aus), oder ein Merge mit Konflikten läuft. Nichts wurde geändert. Den entfernten Branch über „Vergleichen / mergen…“ in der Branch-Liste mergen: Die Konflikte werden dann in den Seiten gelöst.
+git_merge_outside	Der Pull wurde nicht ausgeführt: Ein Merge oder Rebase läuft. Seine Konflikte lösen (Knopf ⚠ des Git-Rahmens) und committen oder ihn abbrechen, dann erneut pullen.
 crash	Orgamnesia ist abgestürzt, bitte diese Meldung kopieren:
 reset_tab	Standard
 reset_tab_title	Die Standardeinstellungen dieses Reiters wiederherstellen (wirksam mit Anwenden oder Speichern)

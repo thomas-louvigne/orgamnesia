@@ -18,6 +18,9 @@ pub enum AppAction {
     /// Git: a branch compared with this one and merged in (the window's page of
     /// the branches), a merge stopped on conflicts given up.
     GitMerge, GitMergeAbort,
+    /// Git: the next file in conflict opened (a page with its bar, else the
+    /// choice of a side); the changes left in the stash put back, thrown away.
+    GitConflictNext, GitStashPop, GitStashDrop,
     ExportPdf, ExportHtml, Graph, SwitchProject,
     /// A file picked and opened: a page of the project in its tab, another one edited alone.
     OpenFile,
@@ -161,6 +164,9 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::GitHistory, id: "git_history", label_key: "shortcut_git_history" },
     ActionDef { action: AppAction::GitMerge, id: "git_merge", label_key: "shortcut_git_merge" },
     ActionDef { action: AppAction::GitMergeAbort, id: "git_merge_abort", label_key: "shortcut_git_merge_abort" },
+    ActionDef { action: AppAction::GitConflictNext, id: "git_conflict_next", label_key: "shortcut_git_conflict_next" },
+    ActionDef { action: AppAction::GitStashPop, id: "git_stash_pop", label_key: "shortcut_git_stash_pop" },
+    ActionDef { action: AppAction::GitStashDrop, id: "git_stash_drop", label_key: "shortcut_git_stash_drop" },
     ActionDef { action: AppAction::ExportPdf, id: "export_pdf",  label_key: "shortcut_export_pdf" },
     ActionDef { action: AppAction::ExportHtml, id: "export_html", label_key: "shortcut_export_html" },
     ActionDef { action: AppAction::Graph, id: "graph", label_key: "shortcut_graph" },

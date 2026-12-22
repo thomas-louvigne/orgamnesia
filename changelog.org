@@ -4,6 +4,17 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.7.0
+- Git conflicts are resolved without a terminal. A pull whose changes clash with yours no longer gives up: it merges the remote branch, stops on the conflicts and opens the first page in conflict, to resolve with its bar; once all are resolved, Commit concludes it.
+- In a page in conflict, each side has its colour: your text (and its <<<<<<< marker) green, theirs (and >>>>>>>) blue, as the buttons “Keep mine” and “Keep theirs”.
+- A file that can't be resolved in a page (deleted on one side, an image, a file that is not a page, or outside the project) asks instead: keep mine, keep theirs, or delete it.
+- A rebase stopped on conflicts (started in a terminal) is continued by Commit, each commit with its own message; “Give up the rebase” puts everything back.
+- Uncommitted changes a pull set aside and could not put back show in the git frame (“⧉ N set aside”), with Put back and Throw away.
+- New shortcuts: the next file in conflict (Emacs C-c ^ n), put back (C-x g z p) or throw away (C-x g z k) the changes set aside.
+- With “Pull: rebase a diverged history” off, a pull merges the remote branch instead of being refused.
+- The terminal interface is out of beta. All of the above works in it too: git_conflict_next, git_stash_pop, git_stash_drop; its bottom line shows the conflicts, a rebase in progress and the changes set aside.
+- The readme's demo thumbnail shows the app with its terminal open, and a play button.
+
 * 2.6.0
 - Compatible with org-mode (Emacs), Orgzly and Bloom (beta): a setting, off by default, at the top of Settings › Links. Links to pages are written as org-mode does, only org-mode pages are read (the Markdown ones stay on the disk), and nothing is read that org-mode doesn't. The settings it covers are greyed out, hovering one says why. It has not been tried at length with these apps yet: keep your notes under git or backed up.
 - Links by identifier (beta), with that setting: [[id:…][Page]] leads to a page or a headline, wherever it is, and holds when the page is renamed. What a link leads to gets an :ID: property. Untick “Links by identifier” to link by file and add nothing to your pages.

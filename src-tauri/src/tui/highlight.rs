@@ -162,6 +162,12 @@ impl Paint<'_, '_> {
             "fn-def" => s.add_modifier(Modifier::BOLD),
             "tbl" => s.fg(Color::Cyan),
             "conflict" => s.fg(Color::Indexed(208)).add_modifier(Modifier::BOLD | Modifier::REVERSED),
+            // Each side of a conflict in its colour: mine (above =======) green, theirs blue
+            "conflict-ours" => s.fg(Color::Green),
+            "conflict-theirs" => s.fg(Color::Blue),
+            "side-ours" => s.bg(Color::Indexed(22)),
+            "side-theirs" => s.bg(Color::Indexed(17)),
+            "side-base" => s.add_modifier(Modifier::DIM),
             "tbl-head" => s.add_modifier(Modifier::BOLD),
             "em-b" => s.add_modifier(Modifier::BOLD),
             "em-i" => s.fg(Color::Green).add_modifier(Modifier::ITALIC),

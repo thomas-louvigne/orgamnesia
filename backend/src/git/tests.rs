@@ -88,13 +88,13 @@ fn a_hash_is_never_an_option() {
     assert!(check_hash("").is_err() && check_hash("HEAD~1").is_err());
 }
 
-fn sh(dir: &Path, args: &[&str]) {
+pub(super) fn sh(dir: &Path, args: &[&str]) {
     let out = Command::new("git").arg("-C").arg(dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap();
     assert!(out.status.success(), "{args:?}: {}", String::from_utf8_lossy(&out.stderr));
 }
 
 /// A bare repository `server.git` and a clone of it, `name`, in `base`.
-fn work_tree(base: &Path, name: &str) -> std::path::PathBuf {
+pub(super) fn work_tree(base: &Path, name: &str) -> std::path::PathBuf {
     let work = base.join(name);
     sh(base, &["clone", "-q", base.join("server.git").to_str().unwrap(), name]);
     sh(&work, &["config", "user.name", "t"]);
@@ -105,7 +105,7 @@ fn work_tree(base: &Path, name: &str) -> std::path::PathBuf {
     work
 }
 
-fn temp(test: &str) -> std::path::PathBuf {
+pub(super) fn temp(test: &str) -> std::path::PathBuf {
     crate::testing::folder(&format!("git-{test}"))
 }
 
@@ -228,8 +228,7 @@ fn pull_over_local_changes_and_diverged_history() {
     assert_eq!(std::fs::read_to_string(two.join("a.org")).unwrap(), "* a\nun\n2\n3\n");
     assert_eq!(std::fs::read_to_string(two.join("b.org")).unwrap(), "* b\nlocal\n");
 
-    // Both committed apart, on other lines: refused without the rebase, else
-    // replayed on the remote's
+    // Both committed apart, on other lines: replayed on the remote's
     std::fs::write(one.join("a.org"), "* a\nun\n2\ntrois\n").unwrap();
     commit(o, "trois", None).unwrap();
     push(o, "").unwrap();
@@ -238,31 +237,24 @@ fn pull_over_local_changes_and_diverged_history() {
     let l = log(t, &format!("{t}/b.org")).unwrap();
     assert!(l[0].subject == "local" && l[0].local, "{l:?}");
     assert!(log(t, &format!("{t}/a.org")).unwrap().iter().all(|c| !c.local));
-    assert!(diverged(&pull(t, "", false).unwrap_err().to_string()));
     pull(t, "", true).unwrap();
     let st = status(t).unwrap();
     assert_eq!((st.ahead, st.behind, st.merging), (1, 0, false));
     push(t, "").unwrap();
 
-    // On the same line: refused, and everything as before
+    // On the same line: the rebase given up, the remote branch merged in,
+    // stopped on the conflict: shown, then resolved once the markers are gone
     pull(o, "", true).unwrap();
     std::fs::write(one.join("a.org"), "* a\nUN\n2\ntrois\n").unwrap();
     commit(o, "UN", None).unwrap();
     push(o, "").unwrap();
     std::fs::write(two.join("a.org"), "* a\nOne\n2\ntrois\n").unwrap();
     commit(t, "One", None).unwrap();
-    let err = pull(t, "", true).unwrap_err().to_string();
-    assert!(err.to_lowercase().contains("conflict"), "{err}");
+    assert!(matches!(pull(t, "", true), Err(AppError::Git(e)) if e == PULL_CONFLICTS));
     let st = status(t).unwrap();
-    assert_eq!((st.merging, st.conflicts, st.ahead), (false, 0, 1));
-    assert_eq!(std::fs::read_to_string(two.join("a.org")).unwrap(), "* a\nOne\n2\ntrois\n");
-
-    // A merge made in a terminal stops on the conflict: shown, then resolved
-    // once the markers are gone
-    let _ = Command::new("git").arg("-C").arg(&two).args(["merge", "-q", "origin/main"]).output();
-    let st = status(t).unwrap();
-    assert_eq!((st.conflicts, st.merging), (1, true));
+    assert_eq!((st.conflicts, st.merging, st.rebasing), (1, true, false));
     assert_eq!(st.conflict_files, vec![format!("{t}/a.org")]);
+    assert!(st.conflict_whole.is_empty());
     assert_eq!(mark_resolved(t), 0);
     // Not committed while its markers are there, all or the file alone
     for files in [None, Some(&["a.org".to_string()][..])] {

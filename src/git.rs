@@ -189,6 +189,8 @@ pub fn pull(ctx: AppCtx) {
                 ctx.notify_t("git_pulled", "");
             }
             Err(e) => {
+                // Stopped on conflicts: the first one opened, to resolve in the page
+                if stopped_on_conflicts(ctx, "git_pull_conflicts").await { return; }
                 report(ctx, "git_pull_error", &e);
                 ask_passphrase(ctx, GitOp::Pull, &e);
                 if needs_merge(&e) { ctx.alert(t("git_merge_outside", ctx.lang.get_untracked()).to_string()); }
@@ -253,6 +255,8 @@ pub fn commit(ctx: AppCtx, message: String, files: Option<Vec<String>>, and_push
                     push_now(ctx).await;
                 }
             }
+            // A rebase continued, stopped again on the conflicts of its next commit
+            Err(e) if hint(&e) != Some("git_hint_markers") && stopped_on_conflicts(ctx, "git_rebase_conflicts").await => {}
             Err(e) => {
                 report(ctx, "git_commit_error", &e);
                 if hint(&e) == Some("git_hint_identity") { crate::actions::open_special(ctx, crate::state::Special::Identity); }
@@ -305,8 +309,10 @@ fn can_sync(ctx: AppCtx) -> bool {
 pub fn auto_sync(ctx: AppCtx) {
     if ctx.project.git_sync_paused.get_untracked() || !can_sync(ctx) { return; }
     run(ctx, GitOp::Sync, move || async move {
-        if let Ok(done) = sync_now(ctx).await && (done.committed || done.pulled || done.pushed) {
-            ctx.notify_t("git_synced", "");
+        match sync_now(ctx).await {
+            Ok(done) if done.committed || done.pulled || done.pushed => ctx.notify_t("git_synced", ""),
+            Ok(_) => {}
+            Err(()) => { stopped_on_conflicts(ctx, "git_pull_conflicts").await; }
         }
     });
 }
@@ -373,35 +379,6 @@ pub fn switch_branch(ctx: AppCtx, name: String, create: bool) {
     });
 }
 
-// ─── Conflicts ───────────────────────────────────────────────────────────────
-
-/// Open the `n`-th file in conflict (cycling through them), the cursor on its
-/// first conflict marker. Saved without its markers, it is marked resolved (by
-/// the backend, as the page changes on disk) and the count goes down.
-pub fn open_conflict(ctx: AppCtx, n: usize) {
-    let files = ctx.project.git.with_untracked(|g| g.as_ref().map(|g| g.conflict_files.clone()).unwrap_or_default());
-    if files.is_empty() {
-        ctx.notify_t("git_conflict_outside", "");
-        return;
-    }
-    let path = files[n % files.len()].clone();
-    let Some(file) = ctx.project.files.with_untracked(|fs| fs.iter().find(|f| f.path == path).cloned()) else {
-        // Not a page (an image…): to resolve elsewhere
-        ctx.notify_t("git_conflict_not_page", &path);
-        return;
-    };
-    spawn_local(async move {
-        // The open tab's text, else the page on disk
-        let text = match ctx.work.tabs.with_untracked(|tabs| tabs.iter().find(|t| t.path == file.path).map(|t| t.content.get_untracked())) {
-            Some(text) => text,
-            None => invoke::read_file(&file.path).await.unwrap_or_default(),
-        };
-        let line = text.lines().position(|l| l.starts_with("<<<<<<<")).unwrap_or(0);
-        ctx.notify_t("git_conflict_help", "");
-        actions::open_file(ctx, file, Some(crate::state::Goto::Line(line)));
-    });
-}
-
 // ─── History of a page ───────────────────────────────────────────────────────
 
 /// Open the history of `file`.
@@ -458,6 +435,8 @@ pub fn restore(ctx: AppCtx, file: FileEntry, content: String) {
 
 mod merge;
 pub use merge::*;
+mod conflicts;
+pub use conflicts::*;
 
 #[cfg(test)]
 mod tests;

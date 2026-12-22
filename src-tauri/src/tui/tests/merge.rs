@@ -1,4 +1,5 @@
-//! Git branches: one compared, merged in with a conflict, resolved in the page.
+//! Git branches: one compared, merged in with a conflict, resolved in the page;
+//! a pull stopped on conflicts, resolved without leaving the terminal.
 
 use super::*;
 
@@ -40,6 +41,60 @@ fn compare_merge_and_resolve_a_conflict() {
     app.command("git_merge_abort");
     answer(&mut app, "y");
     assert_eq!(std::fs::read_to_string(dir.join("pages/A.org")).unwrap(), "* A\nmine\n");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_pull_stopped_on_conflicts_is_resolved_here() {
+    let (dir, mut app) = app_on("pull-conflicts", &[("A", "* A\nbase\n"), ("B", "* B\n")]);
+    let git_in = |d: &std::path::Path, args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(d).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
+    let git = |args: &[&str]| git_in(&dir, args);
+    let server = dir.join("server.git");
+    git(&["init", "-q", "-b", "main"]);
+    git(&["init", "-q", "--bare", "-b", "main", server.to_str().unwrap()]);
+    std::fs::write(dir.join(".git/info/exclude"), "server.git\nother\n").unwrap();
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    for (k, v) in [("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false"), ("remote.origin.url", server.to_str().unwrap()), ("remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")] {
+        git(&["config", k, v]);
+    }
+    git(&["add", "pages"]);
+    git(&["commit", "-qm", "first"]);
+    git(&["push", "-q", "-u", "origin", "main"]);
+    // Elsewhere: A changed, B deleted, pushed
+    git(&["clone", "-q", server.to_str().unwrap(), "other"]);
+    let other = dir.join("other");
+    for (k, v) in [("user.name", "o"), ("user.email", "o@example.com"), ("commit.gpgsign", "false")] { git_in(&other, &["config", k, v]); }
+    std::fs::write(other.join("pages/A.org"), "* A\ntheirs\n").unwrap();
+    std::fs::remove_file(other.join("pages/B.org")).unwrap();
+    git_in(&other, &["commit", "-qam", "theirs"]);
+    git_in(&other, &["push", "-q"]);
+    // Here: both changed
+    std::fs::write(dir.join("pages/A.org"), "* A\nmine\n").unwrap();
+    std::fs::write(dir.join("pages/B.org"), "* B\nmine\n").unwrap();
+    git(&["commit", "-qam", "mine"]);
+
+    // The pull stops: A opened on its conflict, mine kept
+    app.command("git_pull");
+    assert!(app.status.contains("pull stopped"), "{}", app.status);
+    assert!(app.editor.as_ref().unwrap().text().contains("<<<<<<<"));
+    app.run_action("conflict_ours");
+    // Next: B, deleted on their side, asks which side to keep; mine kept
+    app.command("git_conflict_next");
+    assert!(app.prompt().unwrap().label.contains("keep mine (m)"), "{}", app.status);
+    answer(&mut app, "m");
+    let g = crate::git::status(&crate::slash(&dir)).unwrap();
+    assert_eq!((g.conflicts, g.merging), (0, true));
+    assert_eq!(std::fs::read_to_string(dir.join("pages/A.org")).unwrap(), "* A\nmine\n");
+    assert_eq!(std::fs::read_to_string(dir.join("pages/B.org")).unwrap(), "* B\nmine\n");
+    assert!(crate::git::commit(&crate::slash(&dir), "merged", None).is_ok());
+
+    // Changes left in the stash: put back
+    std::fs::write(dir.join("pages/A.org"), "* A\naside\n").unwrap();
+    git(&["stash", "-q"]);
+    app.look_at_git();
+    app.command("git_stash_pop");
+    assert_eq!(std::fs::read_to_string(dir.join("pages/A.org")).unwrap(), "* A\naside\n");
+    assert_eq!(app.git.as_ref().unwrap().stashes, 0);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

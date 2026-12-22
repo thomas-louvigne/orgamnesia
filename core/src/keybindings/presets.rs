@@ -177,6 +177,10 @@ pub fn preset_app(preset: &str) -> Bindings {
             // Magit's `m m` (merge), `m a` (abort)
             ("git_merge",        &["ctrl+x g m m"]),
             ("git_merge_abort",  &["ctrl+x g m a"]),
+            // smerge-mode's `C-c ^ n` (next conflict); Magit's `z p` (stash pop), `z k` (drop)
+            ("git_conflict_next", &["ctrl+c ^ n", "ctrl+c shift+^ n", "ctrl+c [ n"]),
+            ("git_stash_pop",    &["ctrl+x g z p"]),
+            ("git_stash_drop",   &["ctrl+x g z k"]),
             // org-export-dispatch: `C-c C-e l p` (PDF), `C-c C-e h h` (HTML file)
             ("export_pdf",       &["ctrl+c ctrl+e l p"]),
             ("export_html",      &["ctrl+c ctrl+e h h"]),

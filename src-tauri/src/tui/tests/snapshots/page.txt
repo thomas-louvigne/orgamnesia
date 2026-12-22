@@ -21,4 +21,4 @@
 │                      ││                                                  ││its shortcut.         │
 │                      ││                                                  ││                      │
 └──────────────────────┘└──────────────────────────────────────────────────┘└──────────────────────┘
-Orgamnesia TUI (beta)  Esc pages  F1 shortcuts  Ctrl+S save  Ctrl+F search  Ctrl+Enter follow  Ctrl+
+Orgamnesia TUI  Esc pages  F1 shortcuts  Ctrl+S save  Ctrl+F search  Ctrl+Enter follow  Ctrl+Z undo

@@ -1,4 +1,4 @@
-//! The terminal interface (beta), started by `orgamnesia -nw [folder]` (or `--tui`, `-t`): the
+//! The terminal interface, started by `orgamnesia -nw [folder]` (or `--tui`, `-t`): the
 //! pages of the project, filtered as one types, drawn in colour beside the
 //! list and edited there; their links followed; the shortcuts those of the
 //! window (the keybinding profile in effect).
@@ -12,6 +12,7 @@ mod editor;
 mod frames;
 mod git;
 mod merge;
+mod conflicts;
 mod input;
 mod view;
 #[cfg(test)]

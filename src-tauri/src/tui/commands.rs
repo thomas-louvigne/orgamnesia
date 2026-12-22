@@ -106,6 +106,10 @@ pub(super) enum Then {
     CompareBranch,
     /// The merge in progress given up (`y`).
     MergeAbort,
+    /// The side kept of this file in conflict as a whole (`m`, `t`), or it deleted (`d`).
+    WholeConflict(String),
+    /// The changes left in the stash thrown away (`y`).
+    StashDrop,
 }
 
 /// The actions of the shortcuts the terminal does not do.
@@ -276,6 +280,8 @@ impl App {
             },
             Then::CompareBranch if !input.is_empty() => self.compare_branch(&input),
             Then::MergeAbort => if yes(&input) { self.merge_abort() },
+            Then::WholeConflict(path) => self.whole_typed(path, &input),
+            Then::StashDrop => if yes(&input) { self.stash_drop() },
             Then::MakeProject => if yes(&input) { self.ask_project_folder() },
             Then::ProjectFolder if !input.is_empty() => self.ask_move_pages(input),
             Then::OpenFile if !input.is_empty() => self.open_file(&input),
@@ -344,6 +350,9 @@ impl App {
             "git_history" => self.history(),
             "git_merge" => self.ask("Branch to compare and merge (Tab completes; @{u}: the remote one): ", "", Then::CompareBranch),
             "git_merge_abort" => self.ask("Give up the merge in progress (the conflicts resolved are lost)? (y/n) ", "", Then::MergeAbort),
+            "git_conflict_next" => self.open_next_conflict(),
+            "git_stash_pop" => self.stash_pop(),
+            "git_stash_drop" => self.ask_stash_drop(),
             "graph" => self.links_popup(),
             "random_page" => self.random_page(),
             "link_mentions" => self.link_all_mentions(),
@@ -446,25 +455,6 @@ impl App {
     }
 }
 
-/// `text` on the system's clipboard, by the terminal (OSC 52: kitty, foot, WezTerm…).
-pub fn to_clipboard(text: &str) {
-    use std::io::Write;
-    let _ = write!(std::io::stdout(), "\x1b]52;c;{}\x07", base64(text.as_bytes()));
-    let _ = std::io::stdout().flush();
-}
-
-fn base64(bytes: &[u8]) -> String {
-    const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::new();
-    for chunk in bytes.chunks(3) {
-        let n = chunk.iter().enumerate().fold(0u32, |n, (i, &b)| n | (b as u32) << (16 - 8 * i));
-        for i in 0..4 {
-            out.push(if i <= chunk.len() { ABC[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' });
-        }
-    }
-    out
-}
-
 /// A yes typed (y, yes, o, oui).
 pub(super) fn yes(input: &str) -> bool {
     matches!(input.to_lowercase().as_str(), "y" | "o" | "yes" | "oui")
@@ -491,6 +481,9 @@ impl App {
         if let Err(e) = self.project.write(path, agenda::apply(&text, &edits), self.prefs.tags()) { self.status = e.to_string(); }
     }
 }
+
+mod clipboard;
+pub use clipboard::*;
 
 #[cfg(test)]
 mod tests;

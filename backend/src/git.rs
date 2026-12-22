@@ -77,44 +77,19 @@ pub fn status(path: &str) -> Option<GitStatus> {
     }
     let mut s = parse(&String::from_utf8_lossy(&out.stdout));
     s.merging = in_progress(path);
+    s.rebasing = s.merging && rebasing(path);
+    s.stashes = stash_count(path);
     s.remote = run(git(path).arg("remote")).is_ok_and(|r| !r.trim().is_empty());
     s.unpushed = unpushed(path, s.upstream);
-    if s.conflicts > 0 {
+    if s.conflicts > 0 || s.merging {
         s.conflict_files = run(git(path).args(["diff", "--name-only", "--relative", "--diff-filter=U", "-z"]))
             .map(|o| split_z(&o)).unwrap_or_default()
             .into_iter().map(|r| format!("{}/{r}", path.trim_end_matches('/'))).collect();
+        s.conflict_whole = whole(path);
+        // Those outside the project too: the merge waits for them
+        s.conflicts += s.conflict_whole.iter().filter(|f| !s.conflict_files.contains(f)).count() as u32;
     }
     Some(s)
-}
-
-/// The files in conflict on both sides (`UU`, `AA`) whose conflict markers are
-/// all gone, fixed by hand, are marked resolved (`git add`). Returns how many.
-pub fn mark_resolved(path: &str) -> usize {
-    let fixed: Vec<String> = unmerged(path).into_iter()
-        .filter(|(xy, _)| matches!(xy.as_str(), "UU" | "AA")).map(|(_, f)| f).collect();
-    if fixed.is_empty() { return 0; }
-    let Ok(root) = toplevel(path) else { return 0 };
-    let fixed: Vec<String> = fixed.into_iter()
-        .filter(|f| std::fs::read_to_string(Path::new(&root).join(f)).is_ok_and(|t| !has_markers(&t)))
-        .collect();
-    if fixed.is_empty() || run(git(&root).args(["add", "--"]).args(&fixed)).is_err() { return 0; }
-    fixed.len()
-}
-
-/// The files in conflict, with their state (`UU`, `AA`, `UD`…), from the root of
-/// the repository.
-fn unmerged(path: &str) -> Vec<(String, String)> {
-    let Ok(out) = run(git(path).args(["status", "--porcelain=v2", "-z"]).env("GIT_OPTIONAL_LOCKS", "0")) else { return vec![] };
-    out.split('\0').filter_map(|e| {
-        // u <XY> <sub> <m1> <m2> <m3> <mW> <h1> <h2> <h3> <path>
-        let f: Vec<&str> = e.splitn(11, ' ').collect();
-        (f.len() == 11 && f[0] == "u").then(|| (f[1].to_string(), f[10].to_string()))
-    }).collect()
-}
-
-/// `text` still holds conflict markers.
-fn has_markers(text: &str) -> bool {
-    text.lines().any(|l| l.starts_with("<<<<<<<") || l.starts_with(">>>>>>>"))
 }
 
 /// Read the output of `git status --porcelain=v2 --branch`.
@@ -206,7 +181,9 @@ fn toplevel(path: &str) -> Result<String, AppError> {
 /// Commit the changes of the project's folder with `message` (never the rest of
 /// a repository it is only part of); with `files` (relative to the root of the
 /// repository), only those. Refused while a file in conflict to commit still
-/// holds conflict markers. Returns what git says.
+/// holds conflict markers. Ends a merge in progress (with every change: git
+/// commits no part of one); continues a rebase, with the messages of its
+/// commits. Returns what git says.
 pub fn commit(path: &str, message: &str, files: Option<&[String]>) -> Result<String, AppError> {
     // Never a page still holding conflict markers: `git add` would take it as resolved
     let conflicted = unmerged(path);
@@ -220,8 +197,17 @@ pub fn commit(path: &str, message: &str, files: Option<&[String]>) -> Result<Str
             return Err(AppError::Git(format!("conflict markers left in: {}", left.join(", "))));
         }
     }
+    if rebasing(path) {
+        return continue_rebase(path);
+    }
     let mut c = git(path);
     match files {
+        Some(files) if in_progress(path) => {
+            let root = toplevel(path)?;
+            run(git(&root).args(["add", "-A", "--"]).args(files))?;
+            c = git(&root);
+            c.args(["commit", "--file", "-"]);
+        }
         None => { run(git(path).args(["add", "-A", "--", "."]))?; c.args(["commit", "--file", "-"]); }
         Some(files) => {
             // Paths from the root, wherever the project is in the repository
@@ -249,16 +235,31 @@ pub fn fetch(path: &str, ssh_key: &str) -> Result<String, AppError> {
     run(remote(git(path), path, ssh_key).args(["fetch", "--quiet"]))
 }
 
+/// What `pull` says when it stopped on conflicts, to resolve in the pages.
+pub const PULL_CONFLICTS: &str = "pull stopped on conflicts: resolve them in the pages, then commit";
+
 /// Pull, local changes put aside meanwhile (`--autostash`). Moves forward when
-/// it can; when the histories diverged and `rebase`, the local commits are
-/// replayed on the remote ones (`--rebase`), and on a conflict everything is put
-/// back as it was. Returns what git says.
+/// it can; when the histories diverged, the local commits are replayed on the
+/// remote ones with `rebase` (`--rebase`), else, or when that meets a conflict
+/// (then given up), the remote branch is merged in: stopped on conflicts, it is
+/// `Err(PULL_CONFLICTS)`, the merge left in progress. Returns what git says.
 pub fn pull(path: &str, ssh_key: &str, rebase: bool) -> Result<String, AppError> {
     match run(remote(git(path), path, ssh_key).args(["pull", "--ff-only", "--autostash"])) {
-        Err(AppError::Git(e)) if rebase && diverged(&e) => {
-            run(remote(git(path), path, ssh_key).args(["pull", "--rebase", "--autostash"])).inspect_err(|_| {
-                if in_progress(path) { let _ = run(git(path).args(["rebase", "--abort"])); }
-            })
+        Err(AppError::Git(e)) if diverged(&e) => {
+            if rebase {
+                match run(remote(git(path), path, ssh_key).args(["pull", "--rebase", "--autostash"])) {
+                    Ok(out) => return Ok(out),
+                    Err(e) if !in_progress(path) => return Err(e),
+                    Err(_) => { run(git(path).args(["rebase", "--abort"]))?; }
+                }
+            }
+            // The remote branch as fetched just now
+            let mut c = git(path);
+            askpass(&mut c);
+            match run(c.args(["merge", "--no-edit", "--autostash", "@{u}"])) {
+                Err(_) if in_progress(path) => Err(AppError::Git(PULL_CONFLICTS.into())),
+                r => r,
+            }
         }
         r => r,
     }
@@ -462,6 +463,8 @@ mod history;
 pub use history::*;
 mod merge;
 pub use merge::*;
+mod conflicts;
+pub use conflicts::*;
 
 #[cfg(test)]
 mod tests;

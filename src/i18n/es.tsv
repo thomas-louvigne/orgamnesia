@@ -501,6 +501,9 @@ shortcut_git_push	Git: push
 shortcut_git_history	Git: historial de la página
 shortcut_git_merge	Git: comparar y fusionar una rama… (beta)
 shortcut_git_merge_abort	Git: abandonar la fusión en curso
+shortcut_git_conflict_next	Git: abrir el siguiente archivo en conflicto
+shortcut_git_stash_pop	Git: devolver los cambios apartados
+shortcut_git_stash_drop	Git: descartar los cambios apartados
 shortcut_terminal	Terminal: mostrar u ocultar
 shortcut_graph	Grafo de las páginas
 shortcut_journal	Página del día (diario)
@@ -567,8 +570,8 @@ git_deleted	Borrado:
 git_renamed	Renombrado:
 git_hint_diverged	el historial se separó del remoto: activa el rebase automático (Ajustes › Extensiones), o fusiona la rama remota desde «Comparar / fusionar…» en la lista de ramas.
 git_hint_markers	páginas en conflicto aún contienen marcas de conflicto (<<<<<<<): resuélvelas con la barra de conflicto, luego haz commit.
-git_hint_conflict	tus commits y los del remoto cambian las mismas líneas: no se cambió nada; fusiona la rama remota desde «Comparar / fusionar…» en la lista de ramas.
-git_hint_autostash	tus cambios sin commit chocan con los traídos: se guardan en git stash (git stash pop).
+git_hint_conflict	tus commits y los del remoto cambian las mismas líneas: resuelve los conflictos en las páginas (botón ⚠ del marco git), luego haz commit.
+git_hint_autostash	tus cambios sin commit chocan con los traídos: quedan apartados, para devolverlos desde el marco git.
 git_hint_https	un remoto https:// necesita un credential helper (o usa una dirección ssh con una clave).
 git_hint_ownership	la carpeta pertenece a otro usuario: git config --global --add safe.directory <carpeta>.
 git_hint_pull_first	el remoto tiene commits que tú no tienes: haz pull primero.
@@ -607,7 +610,7 @@ git_sync_on_quit_hint	Con el botón Salir o su atajo, sea cual sea el intervalo 
 git_fetch_minutes	Consultar el remoto cada (minutos)
 git_fetch_minutes_hint	También al abrir el proyecto, para contar los commits por traer (git fetch). 0: nunca; se cuentan entonces desde el último pull.
 git_pull_rebase	Pull: hacer rebase de un historial separado
-git_pull_rebase_hint	Tus commits se reaplican sobre los del remoto (git pull --rebase). Desactivado, el pull solo avanza, y se rechaza cuando los historiales se separaron.
+git_pull_rebase_hint	Tus commits se reaplican sobre los del remoto (git pull --rebase). Desactivado, o cuando el rebase encuentra un conflicto, se fusiona la rama remota: sus conflictos se resuelven en las páginas.
 git_unpushed_marker	Marcar las páginas sin push en la lista de páginas
 git_unpushed_marker_hint	Una pequeña ↑ junto a las páginas cambiadas desde el último push.
 git_commit_push_setting	Commit y push por defecto
@@ -617,11 +620,35 @@ git_commit_template	Mensaje de commit propuesto
 git_commit_template_ph	Vacío: un resumen y la lista de archivos
 git_commit_template_hint	Usado por la ventana de commit y la sincronización automática. {date}, {time}, {count} y {files} se reemplazan, p. ej. Notas {date} ({count} archivos).
 git_merging	fusión en curso: resuelve los conflictos, luego haz commit
+git_rebasing	rebase en curso: resuelve los conflictos, luego haz commit para continuar
+git_abort_rebase	Abandonar el rebase
+git_no_conflict	Ningún archivo en conflicto
+git_pull_conflicts	Pull detenido: tus commits y los del remoto cambian las mismas líneas. Conserva tu texto, el suyo o ambos con la barra de la página, luego guarda; todo resuelto, haz commit.
+git_rebase_conflicts	El rebase se detiene de nuevo, en el commit siguiente: resuelve sus conflictos, luego haz commit para continuar.
+git_stash_conflicts	Los cambios devueltos tocan las mismas líneas que las páginas: resuelve los conflictos en ellas.
+git_whole_title	Archivo en conflicto
+git_whole_text	No se resuelve en una página (borrado de un lado, no es texto, o no es una página del proyecto): conserva tu versión, la suya, o bórralo.
+git_whole_mine	Conservar la mía
+git_whole_theirs	Conservar la suya
+git_whole_delete	Borrarlo
+git_whole_later	Más tarde
+git_whole_resolved	Conflicto resuelto:
+git_whole_error	Git: no se pudo resolver el conflicto
+git_stash_left	apartadas
+git_stash_title	Cambios sin commit que un pull apartó (git stash) y no pudo devolver
+git_stash_pop	Devolver
+git_stash_pop_title	Devolver los cambios a las páginas; donde chocan, conflictos que resolver en ellas
+git_stash_drop	Descartar
+git_stash_drop_title	Descartar para siempre los cambios apartados
+git_stash_drop_confirm	¿Descartar los cambios apartados? Se pierden para siempre.
+git_stash_popped	Git: cambios devueltos
+git_stash_dropped	Git: cambios apartados descartados
+git_stash_error	Git: falló el stash
+git_no_stash	Ningún cambio apartado
 git_in_conflict	en conflicto
 git_open_conflict	Abrir el archivo en conflicto (el siguiente en cada clic)
 git_conflict_help	Conflicto: conserva tu texto, el suyo o ambos con la barra de la página (o edita entre <<<<<<< y >>>>>>>), luego guarda: el archivo se marca como resuelto.
-git_conflict_not_page	En conflicto, no es una página: resuélvelo en una terminal o una herramienta git:
-git_conflict_outside	Los archivos en conflicto están fuera del proyecto: resuélvelos en una terminal o una herramienta git.
+git_conflict_outside	No hay ningún archivo en conflicto en la lista: vuelve a leer el estado de git (puede haber cambiado).
 git_no_remote	sin repositorio remoto
 git_unreadable	Git no puede leer la carpeta
 git_init	Crear un repositorio
@@ -916,7 +943,7 @@ err_not_an_image	No es una imagen:
 err_no_dictionary	Ningún diccionario ortográfico (paquete hunspell-<idioma>, o una carpeta en Ajustes › Ortografía) para:
 err_bad_dictionary	Diccionario ortográfico ilegible:
 ok	OK
-git_merge_outside	El pull no se hizo: tus commits y los del repositorio remoto no se pudieron combinar (cambian las mismas líneas, o el rebase automático está desactivado en Ajustes › Extensiones), o hay una fusión con conflictos en curso. No se cambió nada. Fusiona la rama remota desde «Comparar / fusionar…» en la lista de ramas: los conflictos se resuelven entonces en las páginas.
+git_merge_outside	El pull no se hizo: hay una fusión o un rebase en curso. Resuelve sus conflictos (botón ⚠ del marco git) y haz commit, o abandónalo, luego vuelve a hacer pull.
 crash	Orgamnesia se ha cerrado inesperadamente, copia este mensaje:
 reset_tab	Por defecto
 reset_tab_title	Restablecer los ajustes por defecto de esta pestaña (aplicados con Aplicar o Guardar)

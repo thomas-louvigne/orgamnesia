@@ -12,7 +12,7 @@ fn main() {
 
 Usage:
   orgamnesia [folder|page]     open the project, or the page, in the window
-  orgamnesia -nw [folder|page] the same in the terminal (beta)
+  orgamnesia -nw [folder|page] the same in the terminal
                                (also --tui, -t)
   orgamnesia -h, --help        show this help
   orgamnesia -V, --version     show the version
@@ -28,7 +28,7 @@ made for it.", env!("CARGO_PKG_VERSION"));
             println!("orgamnesia {}", env!("CARGO_PKG_VERSION"));
             return;
         }
-        // `-nw` (as Emacs), `--tui` or `-t` `[folder]`: the terminal interface (beta), without a window;
+        // `-nw` (as Emacs), `--tui` or `-t` `[folder]`: the terminal interface, without a window;
         // `--nox`, its name in 1.8, still works
         Some("-nw" | "--tui" | "-t" | "--nox") => {
             if let Err(e) = orgamnesia_lib::tui::run(args.next()) {
@@ -133,6 +133,9 @@ made for it.", env!("CARGO_PKG_VERSION"));
             commands::git::git_switch,
             commands::git::git_merge,
             commands::git::git_merge_abort,
+            commands::git::git_resolve_whole,
+            commands::git::git_stash_pop,
+            commands::git::git_stash_drop,
             commands::git::git_branch_changes,
             commands::git::git_branch_diff,
             commands::git::git_diff,

@@ -10,8 +10,9 @@ use crate::{i18n::t, keybindings::EditorAction};
 pub fn bar(pane: Pane) -> impl IntoView {
     let ctx = pane.ctx;
     let left = Memo::new(move |_| pane.content.with(|c| orgamnesia_core::conflict::count(c)));
+    // Each in the colour of the side it keeps (`side-ours`, `side-theirs`)
     let button = move |action: EditorAction, id: &'static str, key: &'static str| view! {
-        <button class="find-btn find-text-btn" title=move || ctx.with_shortcut(key, id)
+        <button class=format!("find-btn find-text-btn {id}") title=move || ctx.with_shortcut(key, id)
             on:click=move |_| if let Some(el) = pane.area.get_untracked() { page_edit(pane, &el, action) }>
             {move || t(key, ctx.lang.get())}
         </button>

@@ -4,6 +4,17 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.7.0
+- Les conflits git se résolvent sans terminal. Un pull dont les modifications heurtent les vôtres n'abandonne plus : il merge la branche distante, s'arrête sur les conflits et ouvre la première page en conflit, à résoudre avec sa barre ; tous résolus, Commit le termine.
+- Dans une page en conflit, chaque côté a sa couleur : votre texte (et son marqueur <<<<<<<) en vert, le leur (et >>>>>>>) en bleu, comme les boutons « Garder la mienne » et « Garder la leur ».
+- Un fichier qui ne se résout pas dans une page (supprimé d'un côté, une image, un fichier qui n'est pas une page, ou hors du projet) demande plutôt : garder la mienne, garder la leur, ou le supprimer.
+- Un rebase arrêté sur des conflits (lancé dans un terminal) se continue avec Commit, chaque commit avec son propre message ; « Annuler le rebase » remet tout comme avant.
+- Les modifications non commitées qu'un pull a mises de côté sans pouvoir les remettre apparaissent dans le cadre git (« ⧉ N mises de côté »), avec Remettre et Jeter.
+- Nouveaux raccourcis : le fichier en conflit suivant (Emacs C-c ^ n), remettre (C-x g z p) ou jeter (C-x g z k) les modifications mises de côté.
+- Avec « Pull : rebaser un historique divergent » désactivé, un pull merge la branche distante au lieu d'être refusé.
+- L'interface terminal sort de la bêta. Tout ce qui précède y marche aussi : git_conflict_next, git_stash_pop, git_stash_drop ; sa ligne du bas montre les conflits, un rebase en cours et les modifications mises de côté.
+- La vignette de la démo du readme montre l'application avec son terminal ouvert, et un bouton de lecture.
+
 * 2.6.0
 - Compatibilité org-mode (Emacs), Orgzly et Bloom (bêta) : un réglage, désactivé par défaut, en haut de Réglages › Liens. Les liens vers les pages s'écrivent comme le fait org-mode, seules les pages org-mode sont lues (les pages Markdown restent sur le disque), et rien n'est lu que org-mode ne lise pas. Les réglages concernés sont grisés, le survol de l'un dit pourquoi. Ce n'est pas encore éprouvé avec ces applications : gardez vos notes sous git ou sauvegardées.
 - Liens par identifiant (bêta), avec ce réglage : [[id:…][Page]] mène à une page ou à un titre, où qu'il soit, et tient quand la page est renommée. Ce que vise un lien reçoit une propriété :ID:. Décochez « Liens par identifiant » pour passer par le fichier et ne rien ajouter à vos pages.

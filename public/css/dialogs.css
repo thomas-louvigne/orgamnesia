@@ -298,6 +298,7 @@
 }
 .alert-box h3 { color: var(--red); font-size: var(--fs-heading); }
 .alert-box h3.disk-conflict-title { color: var(--orange); }
+.alert-box p.git-whole-file { font-family: var(--font-mono, monospace); overflow-wrap: anywhere; color: var(--fg-dim); }
 .alert-box p { font-size: var(--fs-ui); color: var(--fg); white-space: pre-line; }
 .alert-list { font-family: inherit; font-size: var(--fs-ui); color: var(--red); white-space: pre-wrap; }
 .alert-box.confirm { border-color: var(--border); z-index: 500; }

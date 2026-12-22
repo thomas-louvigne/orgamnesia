@@ -1,7 +1,7 @@
 //! Git extension: state, commit, pull and push of the project, the history of a
 //! page, and setting up a repository.
 
-use orgamnesia_core::{GitChange, GitCommit, GitStatus};
+use orgamnesia_core::{ConflictChoice, GitChange, GitCommit, GitStatus};
 use tauri::State;
 
 use super::Cmd;
@@ -146,6 +146,24 @@ pub async fn git_merge(state: State<'_, AppState>, name: String) -> Cmd<bool> {
 #[tauri::command]
 pub async fn git_merge_abort(state: State<'_, AppState>) -> Cmd<String> {
     with_git(&state, true, |path, _| crate::git::merge_abort(path)).await
+}
+
+/// Keep one side of the file in conflict `file` (relative to the root of the repository), or delete it.
+#[tauri::command]
+pub async fn git_resolve_whole(state: State<'_, AppState>, file: String, choice: ConflictChoice) -> Cmd<String> {
+    with_git(&state, true, move |path, _| crate::git::resolve_whole(path, &file, choice)).await
+}
+
+/// Put back the changes left in the stash: `false` when they are in conflict with the pages.
+#[tauri::command]
+pub async fn git_stash_pop(state: State<'_, AppState>) -> Cmd<bool> {
+    with_git(&state, true, |path, _| crate::git::stash_pop(path)).await
+}
+
+/// Throw away the changes left in the stash.
+#[tauri::command]
+pub async fn git_stash_drop(state: State<'_, AppState>) -> Cmd<String> {
+    with_git(&state, true, |path, _| crate::git::stash_drop(path)).await
 }
 
 /// The files that differ between this branch and `name`.

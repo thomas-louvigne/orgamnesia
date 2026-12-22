@@ -110,3 +110,32 @@ fn quote_and_comment_blocks() {
     assert_eq!((b.get(&4), b[&5], b.get(&6)), (None, "blk-comment", None));
     assert!(!b.contains_key(&7) && !b.contains_key(&8));
 }
+
+#[test]
+fn each_side_of_a_conflict_in_its_colour() {
+    let d = Draw::new(Format::Org, crate::Hashtags::Off.into());
+    let page = ["* A", "<<<<<<< HEAD", "mine *bold*", "", "=======", "theirs", ">>>>>>> origin/main", "after"];
+    let out: Vec<String> = lines(&page, &d, |_| false).iter().map(|l| html(l)).collect();
+    assert_eq!(out[1..], [
+        "<conflict conflict-ours><<<<<<< HEAD</>",
+        "<side-ours>mine <em-b><mk>*</>bold<mk>*</></></>",
+        "",
+        "<conflict>=======</>",
+        "<side-theirs>theirs</>",
+        "<conflict conflict-theirs>>>>>>>> origin/main</>",
+        "after",
+    ]);
+    // diff3's common base between the two
+    let page = ["<<<<<<< HEAD", "a", "||||||| base", "o", "=======", "b", ">>>>>>> x"];
+    let sides: Vec<String> = lines(&page, &d, |_| false).iter().map(|l| html(l)).collect();
+    assert_eq!((sides[1].as_str(), sides[3].as_str(), sides[5].as_str()), ("<side-ours>a</>", "<side-base>o</>", "<side-theirs>b</>"));
+}
+
+#[test]
+fn a_conflict_indented_under_its_headline_is_seen() {
+    let d = Draw::new(Format::Org, crate::Hashtags::Off.into());
+    let page = ["* A", "\u{a0}\u{a0}<<<<<<< HEAD", "\u{a0}\u{a0}mine", "\u{a0}\u{a0}=======", "\u{a0}\u{a0}theirs", "\u{a0}\u{a0}>>>>>>> x"];
+    let out: Vec<String> = lines(&page, &d, |_| false).iter().map(|l| html(l)).collect();
+    assert!(out[1].starts_with("<conflict conflict-ours>") && out[2].starts_with("<side-ours>"), "{out:?}");
+    assert!(out[3].starts_with("<conflict>") && out[4].starts_with("<side-theirs>") && out[5].starts_with("<conflict conflict-theirs>"), "{out:?}");
+}

@@ -112,7 +112,7 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
     ("git_status_enabled", "Git extension: the git state of the project shown under its name."),
     ("git_ssh_key", "Private SSH key used to pull and push. Empty: your usual SSH setup."),
     ("git_fetch_minutes", "Fetch the remote every so many minutes and when the project opens, so that the commits\nto pull are counted. 0: never."),
-    ("git_pull_rebase", "When your history and the remote's diverged, a pull replays your commits on the remote's\n(--rebase). false: such a pull is refused."),
+    ("git_pull_rebase", "When your history and the remote's diverged, a pull replays your commits on the remote's\n(--rebase); when that meets a conflict, or with false, the remote branch is merged in,\nstopping on the conflicts, resolved in the pages."),
     ("git_unpushed_marker", "The pages that differ from the remote marked in the list of the pages."),
     ("git_commit_push", "The commit window's main button also pushes."),
     ("git_commit_template", "The commit message proposed; {date}, {time}, {count} and {files} are replaced.\nEmpty: a summary and the list of the files."),

@@ -1,5 +1,6 @@
 //! The lines of a page cut into pieces, those of a paragraph read together: an
-//! emphasis opened on a line may close on another (`**gras` / `suite**`).
+//! emphasis opened on a line may close on another (`**gras` / `suite**`); the
+//! sides of a git conflict each in its colour.
 
 use super::{line, Draw, Node};
 use crate::{motion, Format};
@@ -18,7 +19,30 @@ pub fn lines(lines: &[&str], d: &Draw, alone: impl Fn(usize) -> bool) -> Vec<Vec
         while end < lines.len() && next == Some(kind(end)) { end += 1; }
         if end == n + 1 { out.push(line(lines[n], d)); } else { out.extend(split(line(&lines[n..end].join("\n"), d))); }
     }
+    // The text of each side of a git conflict in its colour: this branch's, the other's
+    for (nodes, side) in out.iter_mut().zip(conflict_sides(lines)) {
+        if let Some(class) = side.filter(|_| !nodes.is_empty()) {
+            *nodes = vec![super::span(class, std::mem::take(nodes))];
+        }
+    }
     out
+}
+
+/// The side of a git conflict each line is the text of: `side-ours` (this branch,
+/// above `=======`), `side-base` (diff3's common base) or `side-theirs`; the
+/// markers themselves, and the lines outside a conflict, none. The indentation
+/// drawn under a headline (`motion::INDENT`) is left aside.
+fn conflict_sides(lines: &[&str]) -> Vec<Option<&'static str>> {
+    let mut side = None;
+    lines.iter().map(|l| {
+        let l = l.trim_start_matches(crate::motion::INDENT);
+        if l.starts_with("<<<<<<<") { side = Some("side-ours"); return None; }
+        side?;
+        if l.starts_with(">>>>>>>") { side = None; return None; }
+        if l.starts_with("|||||||") && side == Some("side-ours") { side = Some("side-base"); return None; }
+        if l.trim_end() == "=======" && side != Some("side-theirs") { side = Some("side-theirs"); return None; }
+        side
+    }).collect()
 }
 
 #[derive(PartialEq, Clone, Copy)]

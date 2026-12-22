@@ -265,7 +265,7 @@ impl App {
         // The git state at the right end: branch, files to commit, commits to push and to pull
         let git = self.git.as_ref().map(git_line).unwrap_or_default();
         let [help, right] = Layout::horizontal([Constraint::Fill(1), Constraint::Length(git.chars().count() as u16)]).areas(help);
-        f.render_widget(Line::from(format!("Orgamnesia TUI (beta)  {line}")).style(Style::new().add_modifier(Modifier::DIM)), help);
+        f.render_widget(Line::from(format!("Orgamnesia TUI  {line}")).style(Style::new().add_modifier(Modifier::DIM)), help);
         let warn = self.git.as_ref().is_some_and(|g| g.conflicts > 0 || g.merging);
         f.render_widget(Line::from(git).style(if warn { Style::new().fg(ratatui::style::Color::Red) } else { Style::new().fg(ratatui::style::Color::Cyan) }), right);
     }
@@ -357,7 +357,8 @@ pub(super) fn git_line(g: &orgamnesia_core::GitStatus) -> String {
     if g.ahead > 0 { out.push_str(&format!(" ↑{}", g.ahead)); }
     if g.behind > 0 { out.push_str(&format!(" ↓{}", g.behind)); }
     if g.conflicts > 0 { out.push_str(&format!(" ✗{} conflicts", g.conflicts)); }
-    if g.merging { out.push_str(" (merging)"); }
+    if g.merging { out.push_str(if g.rebasing { " (rebasing)" } else { " (merging)" }); }
+    if g.stashes > 0 { out.push_str(&format!(" ⧉{} set aside", g.stashes)); }
     out.push(' ');
     out
 }

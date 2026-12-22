@@ -1,7 +1,6 @@
 //! Branches in the terminal: one compared with this one (the files that differ,
 //! Enter shows what in each), merged in with `m`, stopping on conflicts (the
-//! first page in conflict then opened, resolved with the `conflict_*` actions),
-//! and a merge given up.
+//! first file in conflict then opened, see `conflicts`), and a merge given up.
 
 use super::{frames::{Popup, Target}, App, Mode};
 
@@ -33,17 +32,7 @@ impl App {
         self.mode = Mode::Normal;
         let mut clean = true;
         self.git(|p, _| crate::git::merge(p, &branch).map(|ok| { clean = ok; format!("{branch} merged") }));
-        if clean { return; }
-        let files = crate::git::status(&self.project.path).map(|g| g.conflict_files).unwrap_or_default();
-        self.status = format!("merge stopped: {} files in conflict; keep mine / theirs / both (conflict_* actions), then commit", files.len());
-        // The first page in conflict, on its first block
-        if let Some(path) = files.into_iter().find(|f| orgamnesia_core::Format::of_path(f).is_some()) {
-            self.edit(&path);
-            if let Some(e) = &mut self.editor && e.path == path {
-                let line = e.text().lines().position(|l| l.starts_with("<<<<<<<")).unwrap_or(0);
-                e.goto_line(line);
-            }
-        }
+        if !clean { self.stopped_on_conflicts("merge stopped"); }
     }
 
     /// The merge in progress given up: the pages as before it.

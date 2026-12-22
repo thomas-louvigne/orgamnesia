@@ -230,8 +230,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("err_bad_dictionary",   Lang::Fr) => "Dictionnaire d'orthographe illisible :",
         ("ok",                   Lang::En) => "OK",
         ("ok",                   Lang::Fr) => "OK",
-        ("git_merge_outside",    Lang::En) => "The pull was not done: your commits and those of the remote repository could not be combined (they change the same lines, or the automatic rebase is off in Settings › Extensions), or a merge with conflicts is in progress. Nothing was changed. Merge the remote branch from “Compare / merge…” in the branch list: the conflicts are then resolved in the pages.",
-        ("git_merge_outside",    Lang::Fr) => "Le pull n'a pas été fait : vos commits et ceux du dépôt distant n'ont pas pu être combinés (ils modifient les mêmes lignes, ou le rebase automatique est désactivé dans Paramètres › Extensions), ou un merge avec des conflits est en cours. Rien n'a été modifié. Mergez la branche distante depuis « Comparer / merger… » dans la liste des branches : les conflits se résolvent ensuite dans les pages.",
+        ("git_merge_outside",    Lang::En) => "The pull was not done: a merge or a rebase is in progress. Resolve its conflicts (⚠ button of the git frame) and commit, or give it up, then pull again.",
+        ("git_merge_outside",    Lang::Fr) => "Le pull n'a pas été fait : un merge ou un rebase est en cours. Résolvez ses conflits (bouton ⚠ du cadre git) et commitez, ou annulez-le, puis refaites le pull.",
         ("crash",                Lang::En) => "Orgamnesia crashed, please copy this message:",
         ("crash",                Lang::Fr) => "Orgamnesia a planté, merci de copier ce message :",
         // The preference project (configuration files as text)
