@@ -178,7 +178,7 @@ pub fn TemplatesTab(draft: RwSignal<Prefs>) -> impl IntoView {
     });
     if ctx.project.vault_path.get_untracked().is_some() { reload(); }
     let name = RwSignal::new(String::new());
-    let format = RwSignal::new(draft.with_untracked(|p| p.default_format));
+    let format = RwSignal::new(draft.with_untracked(|p| p.page_format()));
 
     let create = move || {
         let n = name.get_untracked().trim().to_string();
@@ -210,7 +210,7 @@ pub fn TemplatesTab(draft: RwSignal<Prefs>) -> impl IntoView {
     };
     // In the format of the new pages; those already there (same name) are left as they are
     let add_defaults = move |_| {
-        let f = draft.with_untracked(|p| p.default_format);
+        let f = draft.with_untracked(|p| p.page_format());
         spawn_local(async move {
             for (n, text) in templates::defaults(ctx.lang.get_untracked().as_str(), f) {
                 if let Err(e) = invoke::create_template(n, f, text).await
@@ -236,6 +236,8 @@ pub fn TemplatesTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 />
                 <span class="setting-hint">{move || t("templates_folder_hint", lang())}</span>
             </div>
+            <Check draft get=|p| p.orgzly_ignore set=|p, v| p.orgzly_ignore = v
+                label="orgzly_ignore" hint="orgzly_ignore_hint" />
             <hr class="setting-separator" />
             {move || if !project() {
                 view! { <div class="setting-row"><span class="setting-hint">{t("templates_no_project", lang())}</span></div> }.into_any()

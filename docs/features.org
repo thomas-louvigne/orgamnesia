@@ -165,6 +165,20 @@ tags nor the search.
   field to create an empty one, and "Add the suggested templates": Meeting, Person,
   Reading, Project, Tag, in org-mode or Markdown per the default format, in English,
   French, German or Spanish per the language.
+- *Kept out of Orgzly*: [[https://www.orgzlyrevived.com][Orgzly]] (Android) reads every =.org= file of the folder it
+  syncs, templates included, which would show as notebooks. On opening the project,
+  Orgamnesia writes in =.orgzlyignore= (project's folder, the syntax of a
+  =.gitignore=) the folder of the templates and the trash:
+  #+begin_example
+  # Not notes, left aside by Orgzly (written by Orgamnesia)
+  templates/
+  .trash/
+  #+end_example
+  Only the missing lines are added, yours are kept; a templates folder renamed is
+  added when the settings are saved. Settings > Templates > "Keep the templates out of
+  Orgzly (.orgzlyignore)" (=orgzly_ignore= in =settings.yaml=), on by default; off,
+  the file is no longer touched. Point Orgzly to the project's folder (not =pages/=)
+  for the file to be read.
 
 ** Quick capture
 To note an idea without leaving the page: "Quick capture" (Ctrl+Alt+C in Classic,
@@ -628,6 +642,76 @@ Differences: org-mode reads a dash as "without" (=a-b=), so a tag with a dash in
 is given to it as ={^open-source$}=; the dashes in headline tags need the setting
 above. Emacs does not ignore accents in tags (=idee= does not find =:idée:=), and only
 reads the org-mode pages (not the Markdown ones).
+
+** Compatible with org-mode (Emacs, Orgzly, Bloom)
+By default Orgamnesia links its pages wiki-style, =[[Dragon]]=: short to write, but
+for org-mode a link to a target /of the same file/, which Emacs, [[https://www.orgzlyrevived.com][Orgzly]] (Android)
+and [[https://github.com/rrajath/bloom][Bloom]] don't follow to the page =Dragon.org=. *Settings > Links >
+"Compatible with org-mode, Orgzly and Bloom"* (=org_compatible: true= in
+=settings.yaml=, off by default) keeps the pages readable by them:
+- *Links written as org-mode does*, to the file, the path relative to the page:
+  =[[file:Games/Dragon.org][Dragon]]=, =[[file:../Notes.org::*Heading][Heading]]=.
+  Completion after =[[=, =[= on a selection, the unlinked mentions made links and the
+  blocks of links write them so. A page not made yet goes in =pages/=
+  (=[[file:New idea.org][New idea]]=); following the link makes it there.
+- *Org-mode pages only*: Orgzly and Bloom don't read Markdown. The app reads and
+  writes only the =.org= pages: the Markdown pages stay on the disk, untouched, but
+  out of the app (list, links, search) until the option is off. "Format of new
+  pages", "Ask the format", "Only one format" (Settings > General) and the links of
+  the Markdown pages (Settings > Links) are greyed out.
+- *Only what org-mode reads is read*: no =#keywords=, no dashes in =:tags:=, no
+  =[[Page|text]]=, =[[Page#Heading]]= or =[text](Page.md)= in org pages, image sizes
+  written as =#+ATTR_ORG:= (Settings > Display). These settings are greyed out, shown
+  as in effect (hovering one says why), and left as they are for when the option is
+  off.
+- *The links already written*: the command *Convert the links of the project* (in the
+  command list, =>= in quick open; in the terminal too) rewrites, after a
+  confirmation, the links to pages of every org page in the style of the settings:
+  =[[Dragon::*Wings][wings]]= becomes =[[file:Games/Dragon.org::*Wings][wings]]=, and
+  back when the option is off. A link to a page that doesn't exist is left as it is.
+  The pages open are changed in their tab; with git, a commit undoes it all.
+
+Whatever the setting, a =[[file:…/Page.org]]= link (=.org= or =.md=, a relative path)
+is a link to the page: it opens in the app (not with the system's program), shows in
+the backlinks, the graph and the broken links, and follows the page when it is renamed
+or moved to another folder (as do the =file:= links of a page moved).
+
+To keep the templates out of Orgzly, see =.orgzlyignore= in [[#page-templates][Page templates]].
+
+The option is in a card set apart, at the top of Settings > Links. Checked, the card
+warns of what stands in its way in the project: pages sharing a file name in
+different folders (see below). The same warnings show on opening the project, in the
+terminal too (its status line).
+
+*** Orgzly on Android
+[[https://www.orgzlyrevived.com][Orgzly Revived]] is the maintained version of Orgzly (the original app is no longer
+developed). To use it on the notes of a project:
+1. *Turn the compatibility on* (above), then run /Convert the links of the project/.
+2. *Sync the project's folder* to the phone (Syncthing, git, WebDAV, Dropbox…) and
+   give it to Orgzly as a repository: Settings > Sync > Repositories, the project's
+   folder rather than =pages/=, so that =.orgzlyignore= is read and the templates
+   and the trash left aside. Each =.org= file is a notebook.
+3. *The same TODO keywords*: Orgzly takes them from its own settings, not from the
+   files. Write there those of Orgamnesia (=TODO DOING HANGUP | DONE= by default,
+   =todo_keywords= in =settings.yaml=), each as "to-do" or "done".
+4. *Sync before writing*, on each side. A page changed on both sides between two
+   syncs is "in conflict" for Orgzly, which can only keep one of the two versions
+   (Force Load, Force Save).
+
+What to know:
+- Orgzly finds the page of a =file:= link by its *file name alone*
+  (=[[file:Games/Dragon.org][Dragon]]= opens the notebook =Dragon.org=). Two pages of
+  the same file name in different folders can't be told apart: the warning lists
+  them, rename one of each.
+- A link to a headline (=[[file:Dragon.org::*Wings]]=) opens the notebook in Orgzly,
+  not the headline.
+- Markdown pages are not read by Orgzly.
+- Orgzly may write the spaces of a page differently (one space before the tags of a
+  headline), and puts what it doesn't know under a headline in the note's text: with
+  git, small diffs.
+- Pages in folders (=pages/Games/=) and the journal (=journals/=): whether Orgzly
+  reads the subfolders of a repository is not said in its documentation; try it on
+  your phone.
 
 ** Tag search
 In the tags frame, with the org-mode syntax:

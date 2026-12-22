@@ -230,6 +230,21 @@ fn rename_rewrites_links() {
 }
 
 #[test]
+fn rename_follows_the_file_links() {
+    let (dir, mut p) = project("rename-file", &[("Dragon", "* Dragon\n[[file:Notes.org][Notes]]\n"),
+        ("Notes", "[[file:Dragon.org::*Ailes][ailes]] [[file:./Dragon.org]]\n")]);
+    assert_eq!(p.backlinks(&path_of(&p, "Dragon"), false), vec!["Notes"]);
+    assert!(p.broken_links(false).is_empty());
+    // Moved to a folder: the links to it, and its own, written from where they are
+    p.rename(&path_of(&p, "Dragon"), "Jeux/Wyrm", &Prefs::default()).unwrap();
+    assert_eq!(p.read(&path_of(&p, "Notes")).unwrap(), "[[file:Jeux/Wyrm.org::*Ailes][ailes]] [[file:Jeux/Wyrm.org]]\n");
+    assert_eq!(p.read(&path_of(&p, "Jeux/Wyrm")).unwrap(), "* Dragon\n[[file:../Notes.org][Notes]]\n");
+    assert_eq!(p.backlinks(&path_of(&p, "Jeux/Wyrm"), false), vec!["Notes"]);
+    assert!(p.broken_links(false).is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn aliases_are_names_of_the_page() {
     let (dir, mut p) = project("aliases", &[("Dragon", "#+ALIAS: Drake\n* Dragon\n"), ("other", "[[Drake]] [[Wyrm]]\n")]);
     let dragon = path_of(&p, "Dragon");

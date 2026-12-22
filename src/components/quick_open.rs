@@ -69,7 +69,7 @@ fn do_open(ctx: AppCtx, item: QuickItem) {
                         let text = orgamnesia_core::templates::fill(&text, &tab.name, now);
                         // Its blocks of links (`#+BEGIN: links :tags …`) filled
                         let format = Format::of_page(&tab.path);
-                        let text = crate::actions::links_filled(&tab.path, &text, format).await.ok().flatten().unwrap_or(text);
+                        let text = crate::actions::links_filled(ctx, &tab.path, &text, format).await.ok().flatten().unwrap_or(text);
                         let page = tab.content.get_untracked();
                         let path = tab.path.clone();
                         // Over the whole page, the page remembers the template (`#+TEMPLATE:`)

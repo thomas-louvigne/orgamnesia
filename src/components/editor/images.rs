@@ -211,7 +211,7 @@ impl Images {
             let mut links = Vec::new();
             for path in paths {
                 match invoke::import_image(&page, &path).await {
-                    Ok(link) => links.push(ctx.pref_untracked(|p| images::SizeStyle::of(self.pane.fmt(), &p.image_size_format)).image_link(self.pane.fmt(), &link)),
+                    Ok(link) => links.push(ctx.pref_untracked(|p| images::SizeStyle::of(self.pane.fmt(), p.image_size())).image_link(self.pane.fmt(), &link)),
                     Err(e) => ctx.error("image_error", &e),
                 }
             }
@@ -316,7 +316,7 @@ impl Images {
     fn resize(self, at: usize, w: f64, h: f64) {
         let pane = self.pane;
         let Some(el) = pane.area.get_untracked() else { return };
-        let style = pane.ctx.pref_untracked(|p| images::SizeStyle::of(pane.fmt(), &p.image_size_format));
+        let style = pane.ctx.pref_untracked(|p| images::SizeStyle::of(pane.fmt(), p.image_size()));
         let Some((from, to, text)) = pane.content.with_untracked(|c| images::resize(c, at, w, h, style)) else { return };
         let before = pane.focus_pos.get_untracked();
         let (a, b) = (pane.view_pos(from), pane.view_pos(to));

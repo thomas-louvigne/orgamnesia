@@ -154,6 +154,20 @@ pub fn accepted(chars: &[char], start: usize, caret: usize, kind: Kind, name: &s
     Accepted { from: start, to: caret, insert, cursor: after_name + n }
 }
 
+/// Accepting the page `name` (see `accepted`), the link written by `writer`: in
+/// org-mode's style `[[file:Jeux/Dragon.org][Dragon]]`, the text shown kept when
+/// the link has one already (`[[dra][texte]]`).
+pub fn accepted_page(chars: &[char], start: usize, caret: usize, kind: Kind, name: &str, writer: &crate::links::Writer) -> Accepted {
+    if kind != Kind::Link || !writer.org() { return accepted(chars, start, caret, kind, name); }
+    let target = writer.target(name, None);
+    let target_end = caret + chars[caret..].iter().take_while(|&&ch| !matches!(ch, ']' | '[' | '\n')).count();
+    let shown = chars.get(target_end) == Some(&']') && chars.get(target_end + 1) == Some(&'[');
+    if shown { return accepted(chars, start, caret, kind, &target); }
+    let leaf = name.rsplit('/').next().unwrap_or(name);
+    let leaf = crate::format::split_ext(leaf).map_or(leaf, |(stem, _)| stem);
+    accepted(chars, start, caret, kind, &format!("{target}][{}", leaf.trim()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

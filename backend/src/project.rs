@@ -16,6 +16,7 @@ pub mod files;
 pub mod graph;
 pub mod links;
 mod queries;
+mod orgzly;
 mod rename;
 mod search;
 mod single;

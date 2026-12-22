@@ -57,6 +57,8 @@ pub struct Rename<'a> {
     /// format): the tags naming it are renamed too.
     pub by_name: bool,
     pub new: &'a str,
+    /// Its path now: where a `file:` link to it leads (`[[file:Jeux/Dragon.org]]`).
+    pub new_path: &'a str,
 }
 
 /// Rewrite every link leading to the renamed page so it targets its new name:
@@ -66,8 +68,11 @@ pub struct Rename<'a> {
 /// `PageMagique`, and `[[elody]]` `Élody` (as `leads_here` says).
 /// Hashtags and org-mode tags naming `old` are renamed too (in the text only when
 /// they are links), when `new` can be a tag.
+/// A `file:` link to the page (`[[file:../Old.org]]`) gets the path of its new
+/// file from `source`, the page holding the links.
 /// Returns `None` when nothing changed. The display label is left untouched.
-pub fn rewrite_links(content: &str, rename: &Rename, ignore_case: bool, tags: TagSyntax, format: orgamnesia_core::Format) -> Option<String> {
+pub fn rewrite_links(content: &str, rename: &Rename, ignore_case: bool, tags: TagSyntax, source: &str) -> Option<String> {
+    let format = orgamnesia_core::Format::of_page(source);
     let hashtags = tags.hashtags;
     let chars: Vec<char> = content.chars().collect();
     let norm = |s: &str| orgamnesia_core::names::page_key(s, ignore_case);
@@ -85,8 +90,15 @@ pub fn rewrite_links(content: &str, rename: &Rename, ignore_case: bool, tags: Ta
                 links::Kind::Markdown => links::percent_decode(w),
                 links::Kind::Org => w.clone(),
             });
+            let file = links::page_file(&f.target).is_some();
             match (written, name) {
-                (Some((a, b, _)), Some(name)) if (rename.leads_here)(&name) => {
+                (Some((a, b, w)), Some(_)) if file && (rename.leads_here)(&format!("file:{w}")) => {
+                    out.extend(&chars[i..a]);
+                    out.push_str(&links::relative(source, rename.new_path));
+                    out.extend(&chars[b..f.end]);
+                    changed = true;
+                }
+                (Some((a, b, _)), Some(name)) if !file && (rename.leads_here)(&name) => {
                     // `Old.md` stays `New.md`
                     let mut to = match split_ext(&name).filter(|(stem, _)| norm(stem.trim()) == old) {
                         Some((stem, _)) => format!("{new}{}", &name[stem.len()..]),
@@ -130,7 +142,7 @@ mod tests {
     fn rw(content: &str, old: &str, new: &str, ignore_case: bool, tags: TagSyntax) -> Option<String> {
         let norm = |s: &str| orgamnesia_core::names::page_key(s.trim(), ignore_case);
         let leads_here = |t: &str| norm(split_ext(t).map_or(t, |(s, _)| s)) == norm(old);
-        rewrite_links(content, &Rename { leads_here: &leads_here, old, by_name: true, new }, ignore_case, tags, orgamnesia_core::Format::Org)
+        rewrite_links(content, &Rename { leads_here: &leads_here, old, by_name: true, new, new_path: "" }, ignore_case, tags, "/p/pages/Source.org")
     }
 
     fn extended() -> TagSyntax { TagSyntax { org_links: links::LinkSyntax::ALL, ..Hashtags::Off.into() } }

@@ -48,6 +48,8 @@ pub fn MentionsFrame() -> impl IntoView {
     let link_mention = move |m: MentionHit| {
         let syntax = ctx.tags().links(orgamnesia_core::Format::of_page(&m.path));
         let format = orgamnesia_core::Format::of_page(&m.path);
+        // Written as the settings say (`file:` in org-mode's style)
+        let m = MentionHit { target: ctx.with_link_writer(&m.path, |w| w.target(&m.target, None)), ..m };
         actions::change_page(ctx, m.path.clone(), move |text| {
             orgamnesia_core::mentions::link(text, m.start, m.end, &m.text, &m.target, format, syntax)
         }, || {});

@@ -172,6 +172,7 @@ impl App {
                 super::prune_trash(&project, &self.prefs);
                 self.take_project(project);
                 self.status = format!("project {}", crate::project::files::page_name(path));
+                self.warn_org_compatible();
             }
             Err(e) => self.status = e.to_string(),
         }

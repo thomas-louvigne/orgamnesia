@@ -74,6 +74,7 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
     prune_trash(&project, &prefs);
     let mut app = App::new(project, prefs, kb);
     app.watch_disk();
+    app.warn_org_compatible();
     app.projects = settings.projects.clone();
     // The columns as wide as they were dragged
     (app.split, app.right_split) = (settings.tui_left_width, settings.tui_right_width);
@@ -120,6 +121,8 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
 /// The trash of `project` emptied of the pages deleted for too long, or beyond
 /// its size, as the window does on opening a project (`trash_*` settings).
 fn prune_trash(project: &Project, prefs: &Prefs) {
+    // `.orgzlyignore` too: what to do on opening a project
+    if prefs.orgzly_ignore { let _ = project.orgzly_ignore(); }
     if prefs.trash_auto_empty {
         let keep = (prefs.trash_keep_days > 0).then_some(prefs.trash_keep_days);
         let _ = project.prune_trash(keep, prefs.trash_max_bytes);
@@ -351,6 +354,14 @@ impl App {
 
     fn resolver(&self) -> Resolver<'static> {
         Resolver::new(self.project.files(), self.prefs.case_insensitive_links, self.prefs.formats().default)
+    }
+
+    /// `f` given what writes the links of the page `from` (see `links::Writer`):
+    /// in org-mode's style with the setting `org_compatible`.
+    fn with_link_writer<T>(&self, from: &str, f: impl FnOnce(&orgamnesia_core::links::Writer) -> T) -> T {
+        let resolver = self.resolver();
+        let pages_root = resolver.pages_root(&self.project.path);
+        f(&orgamnesia_core::links::Writer { style: self.prefs.link_style(), from, resolver: &resolver, pages_root: &pages_root })
     }
 
     /// How the page `path` is read and drawn, `broken` telling its dead links.

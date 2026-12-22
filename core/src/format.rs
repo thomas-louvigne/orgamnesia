@@ -127,7 +127,10 @@ impl Format {
 /// A list of links to the pages `names`, one per line: what a new page named like
 /// a tag is offered (the pages pointing to it), in either format.
 pub fn links_list(names: &[String]) -> String {
-    names.iter().map(|n| format!("- [[{n}]]\n")).collect()
+    names.iter().map(|n| match crate::links::file_link_text(n) {
+        Some(text) => format!("- [[{n}][{text}]]\n"),
+        None => format!("- [[{n}]]\n"),
+    }).collect()
 }
 
 /// `name` without a page extension (`Note.md` → (`Note`, Markdown)), when it has one.

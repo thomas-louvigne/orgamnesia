@@ -115,7 +115,7 @@ impl App {
             },
             QuickItem::NewTemplate => self.ask("New template name: ", "", Then::NewTemplate),
             QuickItem::SuggestedTemplates => {
-                let format = self.prefs.default_format;
+                let format = self.prefs.page_format();
                 let made = orgamnesia_core::templates::defaults(&self.prefs.lang, format).into_iter()
                     .filter(|(name, text)| self.project.create_template(name, format, text).is_ok())
                     .count();

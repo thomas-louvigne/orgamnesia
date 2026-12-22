@@ -118,7 +118,7 @@ pub fn refresh_links(ctx: AppCtx, path: String) {
             None => match invoke::read_file(&path).await { Ok(c) => c, Err(e) => return ctx.error("error", &e) },
         };
         if !templates::has_links(&content, format) { return say("links_no_block"); }
-        let new = match links_filled(&path, &content, format).await {
+        let new = match links_filled(ctx, &path, &content, format).await {
             Ok(Some(new)) => new,
             Ok(None) => return say("links_up_to_date"),
             Err(e) => return ctx.error("error", &e),
@@ -136,7 +136,7 @@ pub fn refresh_links(ctx: AppCtx, path: String) {
 /// `text`, of the page `path`, with its blocks of links listing what they list
 /// now; `None` when they are up to date (or there are none). An error asking the
 /// backend leaves them as they are.
-pub async fn links_filled(path: &str, text: &str, format: orgamnesia_core::Format) -> Result<Option<String>, String> {
+pub async fn links_filled(ctx: AppCtx, path: &str, text: &str, format: orgamnesia_core::Format) -> Result<Option<String>, String> {
     use orgamnesia_core::templates;
     let mut found: Vec<(Option<String>, Vec<String>)> = Vec::new();
     for query in templates::link_blocks(text, format) {
@@ -145,6 +145,8 @@ pub async fn links_filled(path: &str, text: &str, format: orgamnesia_core::Forma
             None => invoke::get_backlinks(path).await?,
             Some(q) => invoke::get_tag_links(path, q).await?,
         };
+        // Written as the settings say (`file:` in org-mode's style)
+        let list = ctx.with_link_writer(path, |w| w.targets(&list));
         found.push((query, list));
     }
     Ok(templates::refresh_links(text, format, |query| {
@@ -173,5 +175,23 @@ fn restore_page(ctx: AppCtx, trashed: String, reopen: bool) {
             }
             Err(e) => ctx.error("restore_error", &e),
         }
+    });
+}
+
+/// The links to pages of every org-mode page of the project written in the style
+/// of the settings (see `links::restyle`), once confirmed: `[[file:Dragon.org][Dragon]]`
+/// with `org_compatible`, else `[[Dragon]]`.
+pub fn convert_links(ctx: AppCtx) {
+    let lang = ctx.lang.get_untracked();
+    let org = ctx.pref_untracked(|p| p.org_compatible);
+    let question = t(if org { "convert_links_to_org" } else { "convert_links_to_wiki" }, lang).to_string();
+    ctx.ask_confirm(question, move || {
+        let pages: Vec<String> = ctx.project.files.with_untracked(|fs| fs.iter().map(|f| f.path.clone())
+            .filter(|p| orgamnesia_core::Format::of_page(p) == orgamnesia_core::Format::Org).collect());
+        for path in pages {
+            let from = path.clone();
+            super::change_page(ctx, path, move |text| ctx.with_link_writer(&from, |w| orgamnesia_core::links::restyle(text, w)), || {});
+        }
+        ctx.notify_t("links_converted", "");
     });
 }

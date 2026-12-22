@@ -62,6 +62,7 @@ pub struct Prefs {
     pub journal_folder: String,
     /// See `Config::templates_folder`.
     pub templates_folder: String,
+    pub orgzly_ignore: bool,
     pub show_excalidraw: bool,
     pub git_ssh_key: String,
     /// See `Settings::git_auto_sync_minutes`.
@@ -87,6 +88,10 @@ pub struct Prefs {
     pub hashtag_dashes: bool,
     pub org_tag_links: bool,
     pub org_tag_dashes: bool,
+    /// See `Config::org_compatible`: it wins over the settings of the links it
+    /// covers, kept as they are for when it is off (read them through `tags`,
+    /// `link_style` and `image_size`).
+    pub org_compatible: bool,
     pub find_match_case: bool,
     pub indent_headings: bool,
     pub hide_leading_stars: bool,
@@ -170,6 +175,7 @@ impl Prefs {
             terminal_shell: s.terminal_shell.clone().unwrap_or_default(),
             journal_folder: s.journal_folder.clone().unwrap_or_else(|| "journals".to_string()),
             templates_folder: s.templates_folder.clone().filter(|f| !f.trim().is_empty()).unwrap_or_else(|| "templates".to_string()),
+            orgzly_ignore: s.orgzly_ignore.unwrap_or(true),
             show_excalidraw: s.show_excalidraw.unwrap_or(true),
             git_ssh_key: s.git_ssh_key.clone().unwrap_or_default(),
             git_auto_sync: s.git_auto_sync_minutes.unwrap_or(0),
@@ -200,6 +206,7 @@ impl Prefs {
             hashtag_dashes: s.hashtag_dashes.unwrap_or(true),
             org_tag_links: s.org_tag_links.unwrap_or(true),
             org_tag_dashes: s.org_tag_dashes.unwrap_or(true),
+            org_compatible: s.org_compatible.unwrap_or(false),
             find_match_case: s.find_match_case.unwrap_or(false),
             indent_headings: s.indent_headings.unwrap_or(true),
             hide_leading_stars: s.hide_leading_stars.unwrap_or(false),
@@ -245,6 +252,7 @@ impl Prefs {
             hashtag_dashes: Some(self.hashtag_dashes),
             org_tag_links: Some(self.org_tag_links),
             org_tag_dashes: Some(self.org_tag_dashes),
+            org_compatible: Some(self.org_compatible),
             find_match_case: Some(self.find_match_case),
             indent_headings: Some(self.indent_headings),
             hide_leading_stars: Some(self.hide_leading_stars),
@@ -306,6 +314,7 @@ impl Prefs {
             terminal_shell: some(&self.terminal_shell),
             journal_folder: Some(self.journal_folder.clone()),
             templates_folder: Some(self.templates_folder.clone()),
+            orgzly_ignore: Some(self.orgzly_ignore),
             show_excalidraw: Some(self.show_excalidraw),
             git_ssh_key: some(&self.git_ssh_key),
             git_auto_sync_minutes: Some(self.git_auto_sync),
@@ -334,19 +343,45 @@ impl Prefs {
         Settings { config, vault_path: some(&self.vault), projects, session: None, assets_declined: vec![], keep_json: false, tui_left_width: None, tui_right_width: None, first_run: false }
     }
 
-    /// How `#tags` and `:tags:` are read.
+    /// How `#tags` and `:tags:` are read: with `org_compatible`, as org-mode reads
+    /// them (no `#tags`, no dash in `:tags:`, no other links in org pages).
     pub fn tags(&self) -> TagSyntax {
+        let org = self.org_compatible;
         TagSyntax {
-            hashtags: Hashtags::new(self.hashtag_links, self.hashtag_dashes),
-            org: OrgTags { links: self.org_tag_links, dashes: self.org_tag_dashes },
-            org_links: self.org_links,
+            hashtags: Hashtags::new(self.hashtag_links && !org, self.hashtag_dashes),
+            org: OrgTags { links: self.org_tag_links, dashes: self.org_tag_dashes && !org },
+            org_links: if org { LinkSyntax::NONE } else { self.org_links },
             md_links: self.md_links,
         }
     }
 
+    /// The format of the pages: org-mode alone with `org_compatible` (Orgzly and
+    /// Bloom don't read Markdown, see `formats`), else `default_format`.
+    pub fn page_format(&self) -> Format {
+        if self.org_compatible { Format::Org } else { self.default_format }
+    }
+
+    /// The format of each new page is asked: not with one format read (as with
+    /// `org_compatible`).
+    pub fn asks_format(&self) -> bool {
+        self.ask_format && !self.formats().single
+    }
+
+    /// How the app writes a link to a page: as org-mode does with `org_compatible`.
+    pub fn link_style(&self) -> LinkStyle {
+        if self.org_compatible { LinkStyle::Org } else { LinkStyle::Wiki }
+    }
+
+    /// How an image's size is written (see `Config::image_size_format`): as
+    /// org-mode does with `org_compatible`.
+    pub fn image_size(&self) -> &str {
+        if self.org_compatible { "org" } else { &self.image_size_format }
+    }
+
     /// Which files are pages, and which one a name leads to.
     pub fn formats(&self) -> Formats {
-        Formats { default: self.default_format, single: self.single_format }
+        // `org_compatible`: org-mode only, the Markdown pages left aside (on the disk still)
+        Formats { default: self.page_format(), single: self.single_format || self.org_compatible }
     }
 
     /// Whether `frame` is shown: its own setting, and the feature it belongs to.

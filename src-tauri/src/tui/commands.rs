@@ -66,6 +66,7 @@ pub(super) enum Then {
     DeletePage(String),
     /// Every page of the trash deleted for good (`y`).
     EmptyTrash,
+    ConvertLinks,
     /// The format of the new page named so (`ask_format`).
     NewPage(String),
     /// The page at this path renamed.
@@ -125,7 +126,8 @@ impl App {
             .and_then(|t| self.project.read(&t.path).ok())
             .unwrap_or_else(|| templates::tag_template(&self.prefs.lang, format).to_string());
         let names = self.project.backlinks(&page.path, ic);
-        let text = templates::with_links(&templates::fill(&text, title, crate::tui::quick::now()), &names, format);
+        let links = self.with_link_writer(&page.path, |w| w.targets(&names));
+        let text = templates::with_links(&templates::fill(&text, title, crate::tui::quick::now()), &links, format);
         let text = self.links_filled(&page.path, &text, format).unwrap_or(text);
         let label = format!("Named like a tag: apply the template “Tag”? ({} pages point to it) (y/n) ", names.len());
         self.ask(&label, "", Then::ApplyTemplate { name: TAG_TEMPLATE.into(), text, replace: false });
@@ -147,7 +149,7 @@ impl App {
             },
             Then::Image if !input.is_empty() => if let Some(e) = &mut self.editor {
                 match self.project.import_image(&e.path, &input) {
-                    Ok(link) => e.put_lines(&orgamnesia_core::images::SizeStyle::of(e.format(), &self.prefs.image_size_format).image_link(e.format(), &link)),
+                    Ok(link) => e.put_lines(&orgamnesia_core::images::SizeStyle::of(e.format(), self.prefs.image_size()).image_link(e.format(), &link)),
                     Err(err) => self.status = err.to_string(),
                 }
             },
@@ -212,6 +214,7 @@ impl App {
                 Ok(n) => format!("{n} pages deleted for good"),
                 Err(e) => e.to_string(),
             },
+            Then::ConvertLinks if yes(&input) => self.convert_links(),
             Then::Rename(old) if !input.is_empty() => self.rename(&old, &input),
             Then::NewPage(name) => {
                 let format = match input.to_lowercase().as_str() { "md" | "markdown" => Format::Markdown, _ => Format::Org };
@@ -260,7 +263,7 @@ impl App {
                     Err(e) => self.status = e.to_string(),
                 }
             },
-            Then::NewTemplate if !input.is_empty() => match self.project.create_template(&input, self.prefs.default_format, "") {
+            Then::NewTemplate if !input.is_empty() => match self.project.create_template(&input, self.prefs.page_format(), "") {
                 Ok(t) => self.edit(&t.path),
                 Err(e) => self.status = e.to_string(),
             },
@@ -344,6 +347,7 @@ impl App {
             "graph" => self.links_popup(),
             "random_page" => self.random_page(),
             "link_mentions" => self.link_all_mentions(),
+            "convert_links" => self.ask(super::pages::CONVERT_QUESTION[self.prefs.org_compatible as usize], "", Then::ConvertLinks),
             "zen_mode" => self.zen = !self.zen,
             "panel_todos" => self.panel(Frame::Todos),
             "panel_tags" => self.panel(Frame::Tags),

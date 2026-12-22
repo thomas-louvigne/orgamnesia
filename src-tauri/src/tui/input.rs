@@ -189,6 +189,8 @@ impl App {
     pub(super) fn edit_key(&mut self, key: KeyEvent) -> bool {
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
         let page = self.height as usize;
+        // `[` on the region: a link to the page it names
+        if key.code == KeyCode::Char('[') && !ctrl && self.link_region() { return false; }
         let Some(e) = &mut self.editor else { return false };
         let act = |e: &mut Editor, id: &str| { e.action(id, page, None); };
         match key.code {

@@ -68,7 +68,9 @@ fn targets_are_pages_or_files() {
     assert_eq!(file_target("Page"), None);
     assert!(is_page_target("Ma page"));
     assert!(is_page_target("Recettes::*Desserts"));
-    for other in ["../assets/a.png", "file:../assets/a.svg", "file:a.org::*Titre", "/home/a.pdf",
+    // A page's file, as org-mode links it (see `page_file`)
+    assert!(is_page_target("file:a.org::*Titre"));
+    for other in ["../assets/a.png", "file:../assets/a.svg", "file:/home/a.org", "/home/a.pdf",
         "https://orgmode.org", "mailto:a@b.c", "*Titre", "#id", "::cible"] {
         assert!(!is_page_target(other), "{other}");
     }

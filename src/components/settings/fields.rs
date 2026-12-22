@@ -23,6 +23,8 @@ pub fn Check(
     #[prop(optional)] disabled: Option<fn(&Prefs) -> bool>,
     /// Action whose shortcut in the active profile replaces "{key}" in the hint.
     #[prop(optional)] shortcut: Option<&'static str>,
+    /// Set aside by `org_compatible`: hovering it then says why (see `compat_title`).
+    #[prop(optional)] compat: bool,
 ) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
@@ -31,7 +33,7 @@ pub fn Check(
         None => t(h, lang()).to_string(),
     };
     view! {
-        <div class=if sub { "setting-row setting-sub" } else { "setting-row" }>
+        <div class=if sub { "setting-row setting-sub" } else { "setting-row" } title=move || compat.then(|| compat_title(draft)).flatten()>
             <label class="setting-check">
                 <input
                     type="checkbox"
@@ -44,6 +46,13 @@ pub fn Check(
             {hint.map(|h| view! { <span class="setting-hint">{move || hint_text(h)}</span> })}
         </div>
     }
+}
+
+/// What hovering a setting set aside by `org_compatible` says while it is on: it
+/// is greyed out for org-mode, Orgzly and Bloom to read the pages.
+pub fn compat_title(draft: RwSignal<Prefs>) -> Option<&'static str> {
+    let lang = expect_context::<AppCtx>().lang.get();
+    draft.with(|p| p.org_compatible).then(|| t("org_compatible_locked", lang))
 }
 
 /// A whole number setting, greyed out while `disabled` (the setting it depends on

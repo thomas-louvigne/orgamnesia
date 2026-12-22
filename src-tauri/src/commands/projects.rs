@@ -26,6 +26,7 @@ fn open(state: &AppState, dir: &Path, path: &str) -> Cmd<Vec<FileEntry>> {
     let project = Project::open(path, state.prefs().tags(), state.prefs().formats(), &state.prefs().journal_folder, &state.prefs().templates_folder)?;
     let files = project.files();
     let prefs = state.prefs();
+    if prefs.orgzly_ignore { let _ = project.orgzly_ignore(); }
     if prefs.trash_auto_empty {
         let keep = (prefs.trash_keep_days > 0).then_some(prefs.trash_keep_days);
         let _ = project.prune_trash(keep, prefs.trash_max_bytes);

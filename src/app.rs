@@ -156,6 +156,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
                 None => ctx.notify_t("export_no_page", ""),
             }
         }
+        AppAction::ConvertLinks => actions::convert_links(ctx),
         AppAction::LinkMentions => if let Some(page) = ctx.work.active_tab_data().map(|t| t.path) {
             spawn_local(async move {
                 let hits = match invoke::get_unlinked_mentions(&page).await { Ok(h) => h, Err(e) => return ctx.error("error", &e) };
@@ -165,7 +166,10 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
                 ctx.notify_t("mentions_linked", &hits.len().to_string());
                 for path in paths {
                     let format = orgamnesia_core::Format::of_page(&path);
-                    let (syntax, mine) = (ctx.tags().links(format), hits.iter().filter(|h| h.path == path).cloned().collect::<Vec<_>>());
+                    // Each link written as the settings say (`file:` in org-mode's style)
+                    let mine: Vec<_> = ctx.with_link_writer(&path, |w| hits.iter().filter(|h| h.path == path)
+                        .map(|h| orgamnesia_core::MentionHit { target: w.target(&h.target, None), ..h.clone() }).collect());
+                    let syntax = ctx.tags().links(format);
                     actions::change_page(ctx, path, move |text| orgamnesia_core::mentions::link_all(text, &mine, format, syntax), || {});
                 }
             });

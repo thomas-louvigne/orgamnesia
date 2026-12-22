@@ -3,7 +3,7 @@
 use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
-use super::{fields::{Check, NumberField, PathField}, layout::LayoutEditor};
+use super::{compat::OrgCompatCard, fields::{compat_title, Check, NumberField, PathField}, layout::LayoutEditor};
 use crate::{i18n::t, invoke, state::{AppCtx, Prefs}};
 use orgamnesia_core::SiteConfig;
 mod about;
@@ -32,10 +32,12 @@ pub fn GeneralTab(draft: RwSignal<Prefs>) -> impl IntoView {
             </div>
             <Check draft get=|p| p.restore_session set=|p, v| p.restore_session = v label="restore_session" />
             <hr class="setting-separator" />
-            <div class="setting-row">
+            <div class="setting-row" title=move || compat_title(draft)>
                 <label>{move || t("default_format", lang())}</label>
+                // `org_compatible` writes the new pages in org-mode: greyed, shown as in effect
                 <select
-                    prop:value=move || draft.with(|p| p.default_format.id())
+                    prop:disabled=move || draft.with(|p| p.org_compatible)
+                    prop:value=move || draft.with(|p| p.page_format().id())
                     on:change=move |e| {
                         let f = orgamnesia_core::Format::from_id(&event_target_value(&e)).unwrap_or_default();
                         draft.update(|p| p.default_format = f);
@@ -46,10 +48,10 @@ pub fn GeneralTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 </select>
                 <span class="setting-hint">{move || t("default_format_hint", lang())}</span>
             </div>
-            <Check draft get=|p| p.single_format set=|p, v| p.single_format = v
-                label="single_format" hint="single_format_hint" sub=true />
-            <Check draft get=|p| p.ask_format set=|p, v| p.ask_format = v
-                label="ask_format" sub=true disabled=|p| p.single_format />
+            <Check draft get=|p| p.single_format || p.org_compatible set=|p, v| p.single_format = v
+                label="single_format" hint="single_format_hint" sub=true disabled=|p| p.org_compatible compat=true />
+            <Check draft get=|p| p.asks_format() set=|p, v| p.ask_format = v
+                label="ask_format" sub=true disabled=|p| p.single_format || p.org_compatible compat=true />
             <hr class="setting-separator" />
             {if orgamnesia_core::Package::current() == orgamnesia_core::Package::Flatpak {
                 view! { <div class="setting-row"><span class="setting-hint">{move || t("update_flatpak", lang())}</span></div> }.into_any()
@@ -88,32 +90,42 @@ pub fn LinksTab(draft: RwSignal<Prefs>) -> impl IntoView {
     let lang = move || ctx.lang.get();
     view! {
         <div class="tab-content">
+            <OrgCompatCard draft />
             <div class="setting-section-title">{move || t("links_syntaxes", lang())}</div>
+            // What `org_compatible` turns off: greyed, shown as in effect
             <div class="setting-row"><label>{move || t("org_links", lang())}</label>
                 <span class="setting-hint">{move || t("org_links_hint", lang())}</span></div>
-            <Check draft get=|p| p.org_links.pipe set=|p, v| p.org_links.pipe = v label="link_pipe" sub=true />
-            <Check draft get=|p| p.org_links.hash set=|p, v| p.org_links.hash = v label="link_hash" sub=true />
-            <Check draft get=|p| p.org_links.markdown set=|p, v| p.org_links.markdown = v label="link_markdown" sub=true />
+            <Check draft get=|p| p.org_links.pipe && !p.org_compatible set=|p, v| p.org_links.pipe = v label="link_pipe" sub=true
+                disabled=|p| p.org_compatible compat=true />
+            <Check draft get=|p| p.org_links.hash && !p.org_compatible set=|p, v| p.org_links.hash = v label="link_hash" sub=true
+                disabled=|p| p.org_compatible compat=true />
+            <Check draft get=|p| p.org_links.markdown && !p.org_compatible set=|p, v| p.org_links.markdown = v label="link_markdown" sub=true
+                disabled=|p| p.org_compatible compat=true />
             <div class="setting-row"><label>{move || t("md_links", lang())}</label></div>
-            <Check draft get=|p| p.md_links.pipe set=|p, v| p.md_links.pipe = v label="link_pipe" sub=true />
-            <Check draft get=|p| p.md_links.hash set=|p, v| p.md_links.hash = v label="link_hash" sub=true />
-            <Check draft get=|p| p.md_links.markdown set=|p, v| p.md_links.markdown = v label="link_markdown" sub=true />
+            <Check draft get=|p| p.md_links.pipe && !p.org_compatible set=|p, v| p.md_links.pipe = v label="link_pipe" sub=true
+                disabled=|p| p.org_compatible compat=true />
+            <Check draft get=|p| p.md_links.hash && !p.org_compatible set=|p, v| p.md_links.hash = v label="link_hash" sub=true
+                disabled=|p| p.org_compatible compat=true />
+            <Check draft get=|p| p.md_links.markdown && !p.org_compatible set=|p, v| p.md_links.markdown = v label="link_markdown" sub=true
+                disabled=|p| p.org_compatible compat=true />
             <div class="setting-section-title">{move || t("links_pages", lang())}</div>
             <Check draft get=|p| p.case_insensitive_links set=|p, v| p.case_insensitive_links = v label="ci_links" />
             <Check draft get=|p| p.update_links set=|p, v| p.update_links = v label="update_links" />
             <Check draft get=|p| p.click_follows_links set=|p, v| p.click_follows_links = v
                 label="click_follows_links" hint="click_follows_links_hint" />
             <div class="setting-section-title">{move || t("links_tags", lang())}</div>
-            <Check draft get=|p| p.hashtag_links set=|p, v| p.hashtag_links = v label="hashtag_links" />
+            <Check draft get=|p| p.hashtag_links && !p.org_compatible set=|p, v| p.hashtag_links = v label="hashtag_links"
+                disabled=|p| p.org_compatible compat=true />
             <Check draft get=|p| p.hashtag_dashes set=|p, v| p.hashtag_dashes = v
                 label="hashtag_dashes" hint="hashtag_dashes_hint" sub=true
-                disabled=|p| !p.hashtag_links />
+                disabled=|p| !p.hashtag_links || p.org_compatible compat=true />
             <Check draft get=|p| p.org_tag_links set=|p, v| p.org_tag_links = v
                 label="org_tag_links" hint="org_tag_links_hint" />
-            <Check draft get=|p| p.org_tag_dashes set=|p, v| p.org_tag_dashes = v
-                label="org_tag_dashes" hint="org_tag_dashes_hint" sub=true />
-            <div class="setting-row setting-sub">
+            <Check draft get=|p| p.org_tag_dashes && !p.org_compatible set=|p, v| p.org_tag_dashes = v
+                label="org_tag_dashes" hint="org_tag_dashes_hint" sub=true disabled=|p| p.org_compatible compat=true />
+            <div class="setting-row setting-sub" title=move || compat_title(draft)>
                 <button class="setting-doc-link"
+                    prop:disabled=move || draft.with(|p| p.org_compatible)
                     on:click=move |_| spawn_local(async move {
                         let url = t("org_tag_dashes_doc_url", ctx.lang.get_untracked());
                         if let Err(e) = invoke::open_url(url).await { ctx.error("open_url_failed", &e); }
@@ -207,11 +219,11 @@ pub fn DisplayTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 label="show_extensions" />
             <Check draft get=|p| p.show_images set=|p, v| p.show_images = v
                 label="show_images" hint="show_images_hint" />
-            <div class="setting-row setting-sub">
+            <div class="setting-row setting-sub" title=move || compat_title(draft)>
                 <label>{move || t("image_size_format", lang())}</label>
                 <select
-                    prop:disabled=move || !draft.with(|p| p.show_images)
-                    prop:value=move || draft.with(|p| p.image_size_format.clone())
+                    prop:disabled=move || draft.with(|p| !p.show_images || p.org_compatible)
+                    prop:value=move || draft.with(|p| p.image_size().to_string())
                     on:change=move |e| draft.update(|p| p.image_size_format = event_target_value(&e))
                 >
                     <option value="org">{move || t("image_size_org", lang())}</option>

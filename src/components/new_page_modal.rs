@@ -18,7 +18,7 @@ pub fn NewPageModal() -> impl IntoView {
     ctx.ui.new_page_name.set(String::new());
     // The format, when it is asked for each new page
     let ask = actions::asks_format(ctx);
-    let format = RwSignal::new(ctx.pref_untracked(|p| p.default_format));
+    let format = RwSignal::new(ctx.pref_untracked(|p| p.page_format()));
     let input_ref = NodeRef::<leptos::html::Input>::new();
 
     // Autofocus input on mount

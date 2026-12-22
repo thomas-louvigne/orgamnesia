@@ -72,7 +72,8 @@ pub(super) fn auto_pair(pane: Pane, e: &web_sys::KeyboardEvent, el: &Textarea) -
     let (start, end) = get_pos(el);
     // `[` on a selection: a link to it, the region done with
     let selected: String = el.value().chars().skip(start).take(end - start).collect();
-    if let Some(link) = edit::link_of(&key, &selected) {
+    let from = pane.path.get_value();
+    if let Some(link) = pane.ctx.with_link_writer(&from, |w| edit::link_of(&key, &selected, w)) {
         e.prevent_default();
         let caret = splice(el, start, end, &link);
         pane.mark.set(None);

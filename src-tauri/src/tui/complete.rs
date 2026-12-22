@@ -3,7 +3,7 @@
 //! org-mode `:tag`, the file of a Markdown link or a headline (`[[Page::*Ti`),
 //! under the cursor; and in the lines typed at the bottom (a tag, a link), Tab.
 
-use orgamnesia_core::complete::{accepted, being_typed, complete_page, place_prefix, Kind};
+use orgamnesia_core::complete::{accepted_page, being_typed, complete_page, place_prefix, Kind};
 use orgamnesia_core::links::headlines;
 use orgamnesia_core::pages::file_name;
 
@@ -81,11 +81,23 @@ impl App {
     /// The name chosen put in place of what was typed of it (the link closed).
     pub(super) fn accept_suggest(&mut self) {
         if !matches!(self.mode, Mode::Suggest(_)) { return; }
-        let (Mode::Suggest(s), Some(e)) = (self.normal(), &mut self.editor) else { return };
-        let chars: Vec<char> = e.text().chars().collect();
-        let edit = accepted(&chars, s.start, s.caret, s.kind, &s.items[s.selected]);
+        let Mode::Suggest(s) = self.normal() else { return };
+        let Some(from) = self.editor.as_ref().map(|e| e.path.clone()) else { return };
+        let chars: Vec<char> = self.editor.as_ref().map(|e| e.text().chars().collect()).unwrap_or_default();
+        let edit = self.with_link_writer(&from, |w| accepted_page(&chars, s.start, s.caret, s.kind, &s.items[s.selected], w));
+        let Some(e) = &mut self.editor else { return };
         e.put(edit.from, edit.to, &edit.insert);
         e.cursor = edit.cursor;
+    }
+
+    /// `[` typed on the region of the editor: the link to the page it names, as the
+    /// settings write it (see `edit::link_of`); false when there is no region.
+    pub(super) fn link_region(&mut self) -> bool {
+        let Some(from) = self.editor.as_ref().filter(|e| e.region().is_some()).map(|e| e.path.clone()) else { return false };
+        let resolver = self.resolver();
+        let pages_root = resolver.pages_root(&self.project.path);
+        let w = orgamnesia_core::links::Writer { style: self.prefs.link_style(), from: &from, resolver: &resolver, pages_root: &pages_root };
+        self.editor.as_mut().is_some_and(|e| e.link_region(|s| orgamnesia_core::edit::link_of("[", s, &w)))
     }
 
     /// Tab in a line typed at the bottom: the next name completing what is typed

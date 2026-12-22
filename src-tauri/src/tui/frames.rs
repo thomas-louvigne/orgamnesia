@@ -234,7 +234,9 @@ impl App {
         for p in paths {
             let format = orgamnesia_core::Format::of_page(&p);
             let syntax = self.prefs.tags().links(format);
-            let mine: Vec<_> = hits.iter().filter(|h| h.path == p).cloned().collect();
+            // Each link written as the settings say (`file:` in org-mode's style)
+            let mine: Vec<_> = self.with_link_writer(&p, |w| hits.iter().filter(|h| h.path == p)
+                .map(|h| orgamnesia_core::MentionHit { target: w.target(&h.target, None), ..h.clone() }).collect());
             self.change_page(&p, |text| orgamnesia_core::mentions::link_all(text, &mine, format, syntax));
         }
         self.status = if hits.is_empty() { "no unlinked mentions".into() } else { format!("{} mentions made links", hits.len()) };
@@ -245,7 +247,8 @@ impl App {
     pub(super) fn link_mention(&mut self, m: &orgamnesia_core::MentionHit) {
         let format = orgamnesia_core::Format::of_page(&m.path);
         let syntax = self.prefs.tags().links(format);
-        self.change_page(&m.path, |text| orgamnesia_core::mentions::link(text, m.start, m.end, &m.text, &m.target, format, syntax));
+        let target = self.with_link_writer(&m.path, |w| w.target(&m.target, None));
+        self.change_page(&m.path, |text| orgamnesia_core::mentions::link(text, m.start, m.end, &m.text, &target, format, syntax));
         self.status = format!("{} linked in {}", m.text, m.page);
         let in_popup = self.popup().is_some_and(|p| p.targets.iter().any(|t| matches!(t, Target::Unlinked(_))));
         if in_popup {

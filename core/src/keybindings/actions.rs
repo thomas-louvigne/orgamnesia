@@ -49,6 +49,9 @@ pub enum AppAction {
     S3Sync,
     /// Every unlinked mention of the page shown made a link (no shortcut by default).
     LinkMentions,
+    /// The links to pages of the project written in the style of the settings
+    /// (`org_compatible`: `[[file:Dragon.org][Dragon]]`, else `[[Dragon]]`).
+    ConvertLinks,
 }
 
 /// Editor actions.
@@ -107,6 +110,7 @@ pub fn aliases(id: &str) -> &'static [&'static str] {
         "close_split" | "single_window" => &["unsplit", "close split screen", "fermer le split"],
         "other_window" => &["switch split", "autre volet"],
         "link_mentions" => &["unlinked mentions", "mentions non liées", "lier"],
+        "convert_links" => &["org-mode", "orgzly", "bloom", "file:", "wiki"],
         _ => &[],
     }
 }
@@ -183,6 +187,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::Terminal, id: "terminal", label_key: "shortcut_terminal" },
     ActionDef { action: AppAction::S3Sync, id: "s3_sync", label_key: "shortcut_s3_sync" },
     ActionDef { action: AppAction::LinkMentions, id: "link_mentions", label_key: "shortcut_link_mentions" },
+    ActionDef { action: AppAction::ConvertLinks, id: "convert_links", label_key: "shortcut_convert_links" },
 ];
 
 /// Every editor action, whatever the profile: a profile simply leaves the ones

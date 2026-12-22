@@ -170,7 +170,7 @@ fn follows_the_settings_of_the_editor() {
     // `[` on the region: a link, the region done with
     e.mark = Some(1);
     e.cursor = 3;
-    e.type_char('[');
+    assert!(e.link_region(|s| Some(format!("[[{s}]]"))));
     assert_eq!((e.text().as_str(), e.cursor, e.mark), ("{[[ab]]}()", 7, None));
     e.prefs.emacs_mark = false;
     assert!(!e.action("set_mark", 10, None));

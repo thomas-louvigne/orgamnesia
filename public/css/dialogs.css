@@ -425,3 +425,18 @@
 .ext-card.open .ext-chevron { transform: rotate(90deg); }
 .ext-body { padding: 4px 16px 12px; border-top: 1px solid var(--border); }
 .ext-body .setting-sub { padding-left: 0; }
+
+/* ── Compatible with org-mode, Orgzly, Bloom: a card set apart, at the top of its tabs ── */
+.compat-card {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg2)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    border-left: 4px solid var(--accent); border-radius: 8px;
+}
+.compat-card.on { background: color-mix(in srgb, var(--green) 10%, var(--bg2)); border-color: color-mix(in srgb, var(--green) 50%, var(--border)); border-left-color: var(--green); }
+.compat-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--fs-label); color: var(--fg); }
+.compat-icon { font-size: 24px; line-height: 1; }
+.compat-desc { font-size: var(--fs-meta); color: var(--fg-dim); }
+.compat-warn { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 6px;
+    font-size: var(--fs-meta); background: color-mix(in srgb, var(--orange) 12%, transparent); border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--border)); }
+.compat-warn ul { margin: 0; padding-left: 18px; }
+.setting-row:has(> .setting-check input:disabled), .setting-row:has(> select:disabled), .setting-row:has(> button:disabled) { opacity: 0.5; }

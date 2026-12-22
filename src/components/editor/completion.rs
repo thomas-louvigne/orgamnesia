@@ -9,7 +9,7 @@ use super::{
 };
 use crate::keybindings::{EditorAction, Resolution, Scope};
 use crate::links;
-use orgamnesia_core::complete::{accepted, being_typed, Kind};
+use orgamnesia_core::complete::{accepted_page, being_typed, Kind};
 use orgamnesia_core::links::headlines;
 use wasm_bindgen_futures::spawn_local;
 
@@ -130,7 +130,8 @@ impl Completion {
         let Some(c) = self.shown.get_untracked() else { return };
         self.accepting.set_value(true);
         let chars: Vec<char> = el.value().chars().collect();
-        let edit = accepted(&chars, c.start, c.caret, c.kind, name);
+        let from = self.pane.path.get_value();
+        let edit = self.pane.ctx.with_link_writer(&from, |w| accepted_page(&chars, c.start, c.caret, c.kind, name, w));
         splice(el, edit.from, edit.to, &edit.insert);
         let cursor = edit.cursor;
         self.accepting.set_value(false);
@@ -209,6 +210,7 @@ impl Completion {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use orgamnesia_core::complete::accepted;
 
     fn accept(text: &str, start: usize, caret: usize, kind: Kind, name: &str) -> (String, usize) {
         let mut chars: Vec<char> = text.chars().collect();

@@ -25,6 +25,11 @@ contribution.
   Nextcloud or Dropbox work too: a page changed elsewhere is reloaded.
 - *Org-mode or Markdown? Both.* They mix in a project, and =[​[Page]]= links work
   everywhere.
+- *Strict org-mode, if you want.* One setting (=org_compatible=) writes the links as
+  org-mode does (=[​[file:Games/Dragon.org][Dragon]]=) and reads only what it reads:
+  your notes stay usable in Emacs, [[https://www.orgzlyrevived.com][Orgzly]] and [[https://github.com/rrajath/bloom][Bloom]] on your phone. A command converts
+  the links already written, both ways; the templates are kept out of Orgzly
+  (=.orgzlyignore=). See [[file:docs/features.org::*Compatible with org-mode (Emacs, Orgzly, Bloom)][the details]].
 - *A real wiki.* Links, backlinks, tags, completion. Rename a page: every link to it
   follows.
 - *Keyboard first.* A very complete Emacs profile (=C-x C-s=, kill ring, =C-t=,

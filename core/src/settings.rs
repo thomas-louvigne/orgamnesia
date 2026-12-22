@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{links::LinkSyntax, Format, Formats, Frame, Hashtags, Layout, OrgTags, TagSyntax, TodoKeywords};
+use crate::{links::{LinkStyle, LinkSyntax}, Format, Formats, Frame, Hashtags, Layout, OrgTags, TagSyntax, TodoKeywords};
 mod prefs;
 pub use prefs::*;
 
@@ -83,6 +83,10 @@ pub struct Config {
     pub org_tag_links: Option<bool>,
     /// Allow `-` in `:tags:` (`:mon-tag:`); org-mode doesn't.
     pub org_tag_dashes: Option<bool>,
+    /// Compatible with org-mode (Emacs, Orgzly, Bloom): the links to pages written
+    /// `[[file:Jeux/Dragon.org][Dragon]]`, and nothing read that org-mode doesn't
+    /// (`#tags`, dashes in `:tags:`, `[[Page|texte]]`…). Off by default.
+    pub org_compatible: Option<bool>,
     /// The search in the page matches case (and accents) when it opens.
     pub find_match_case: Option<bool>,
     /// Indent the text under a headline to the column of its title (on screen only).
@@ -258,6 +262,9 @@ pub struct Config {
     /// The folder of the page templates, in the project (Obsidian's "Template folder
     /// location"): `templates` when not set.
     pub templates_folder: Option<String>,
+    /// Write in `.orgzlyignore` (project's folder) the folders that are no notes,
+    /// the templates' and the trash, for Orgzly to leave them aside. On by default.
+    pub orgzly_ignore: Option<bool>,
     /// Look for a new version of the app when it starts.
     pub check_updates: Option<bool>,
     /// The new version the user chose to skip: not offered again at start.

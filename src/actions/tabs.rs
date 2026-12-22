@@ -75,6 +75,8 @@ pub fn day_page_name(day: orgamnesia_core::agenda::Day) -> String {
 pub enum Outside { Web(String), File(String) }
 
 pub fn outside(target: &str) -> Option<Outside> {
+    // `[[file:Jeux/Dragon.org]]` is a page of the project (org-mode's link to it)
+    if orgamnesia_core::links::page_file(target).is_some() { return None; }
     let t = target.trim();
     if t.contains("://") && !t.starts_with("file://") { return Some(Outside::Web(t.to_string())); }
     let path = t.strip_prefix("file://").or_else(|| t.strip_prefix("file:")).unwrap_or(t);
@@ -138,7 +140,8 @@ pub fn follow_link(ctx: AppCtx, name: String) {
     } else if let Some(file) = file {
         open_file(ctx, file, goto);
     } else {
-        create_and_open_page(ctx, page.to_string());
+        // `[[file:Jeux/Dragon.org]]`: the page `Jeux/Dragon.org` of the pages folder
+        create_and_open_page(ctx, orgamnesia_core::links::page_tail(page).unwrap_or(page).to_string());
     }
 }
 
@@ -156,7 +159,7 @@ pub fn create_and_open_page(ctx: AppCtx, name: String) {
 
 /// Whether the format of each new page is asked (both formats being read).
 pub fn asks_format(ctx: AppCtx) -> bool {
-    ctx.pref_untracked(|p| p.ask_format && !p.single_format)
+    ctx.pref_untracked(|p| p.asks_format())
 }
 
 /// Create the page `name` in `format` (`None`: the default one), add it to the
@@ -226,8 +229,9 @@ fn offer_tag_template(ctx: AppCtx, file: &FileEntry, content: RwSignal<String>, 
         let text = match own { Some(t) => invoke::read_file(&t.path).await.ok(), None => None }
             .unwrap_or_else(|| templates::tag_template(lang.as_str(), format).to_string());
         let names = invoke::get_backlinks(&path).await.unwrap_or_default();
-        let text = templates::with_links(&templates::fill(&text, &title, now()), &names, format);
-        let text = super::links_filled(&path, &text, format).await.ok().flatten().unwrap_or(text);
+        let links = ctx.with_link_writer(&path, |w| w.targets(&names));
+        let text = templates::with_links(&templates::fill(&text, &title, now()), &links, format);
+        let text = super::links_filled(ctx, &path, &text, format).await.ok().flatten().unwrap_or(text);
         let message = t("tag_page_template", lang).replace("{n}", &names.len().to_string());
         // Like typing in the page: marked unsaved, then auto-saved if enabled
         ctx.ask_confirm(message, move || {

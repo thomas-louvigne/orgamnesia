@@ -220,21 +220,23 @@ impl Editor {
         self.replace(a, a, s, a + s.chars().count(), kind);
     }
 
+    /// `[` typed on the region: the link `link` makes of its text (see
+    /// `edit::link_of`), the region done with. False when it makes none.
+    pub fn link_region(&mut self, link: impl FnOnce(&str) -> Option<String>) -> bool {
+        let Some((a, b)) = self.region() else { return false };
+        let selected: String = self.text[a..b].iter().collect();
+        let Some(link) = link(&selected) else { return false };
+        let end = a + link.chars().count();
+        self.replace(a, b, &link, end, Change::Other);
+        self.mark = None;
+        true
+    }
+
     /// A character typed, as the window's editor takes it: on a region, a
     /// bracket or quote wraps it (electric mode), an emphasis marker too
     /// (`electric_emphasis`); else `( [ { "` come with their closing one.
     pub fn type_char(&mut self, ch: char) {
         let key = ch.to_string();
-        // `[` on the region: a link to it, the region done with
-        if let Some((a, b)) = self.region() {
-            let selected: String = self.text[a..b].iter().collect();
-            if let Some(link) = edit::link_of(&key, &selected) {
-                let end = a + link.chars().count();
-                self.replace(a, b, &link, end, Change::Other);
-                self.mark = None;
-                return;
-            }
-        }
         if let Some((a, b)) = self.region().filter(|_| self.prefs.electric) {
             let emphasis = || self.prefs.electric_emphasis.then(|| edit::emphasis_pair(&key, self.format())).flatten();
             if let Some((open, close)) = edit::pair_of(&key).or_else(emphasis) {

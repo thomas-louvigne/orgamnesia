@@ -225,9 +225,11 @@ fn pairs() {
     assert_eq!(pair_of(")"), Some(("(", ")")));
     assert_eq!(pair_of("a"), None);
     assert!(auto_closes("[") && !auto_closes("'") && !auto_closes(")"));
-    assert_eq!(link_of("[", "Dragon"), Some("[[Dragon]]".into()));
-    assert_eq!(link_of("[", "a\nb"), None);
-    assert_eq!(link_of("(", "Dragon"), None);
+    let r = crate::pages::Resolver::new(Vec::<crate::FileEntry>::new(), false, crate::Format::Org);
+    let w = crate::links::Writer { style: crate::links::LinkStyle::Wiki, from: "/p/pages/A.org", resolver: &r, pages_root: "/p/pages" };
+    assert_eq!(link_of("[", "Dragon", &w), Some("[[Dragon]]".into()));
+    assert_eq!(link_of("[", "a\nb", &w), None);
+    assert_eq!(link_of("(", "Dragon", &w), None);
     use crate::Format::{Markdown, Org};
     assert_eq!(emphasis_pair("/", Org), Some(("/", "/")));
     assert_eq!(emphasis_pair("/", Markdown), None);

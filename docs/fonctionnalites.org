@@ -176,6 +176,20 @@ les liens, les tags ou la recherche.
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
   Personne, Lecture, Projet, Tag, en org-mode ou en Markdown selon le format par
   défaut, en français, anglais, allemand ou espagnol selon la langue.
+- *Cachés à Orgzly* : [[https://www.orgzlyrevived.com][Orgzly]] (Android) lit tous les fichiers =.org= du dossier qu'il
+  synchronise, modèles compris, qui apparaîtraient comme des carnets. À l'ouverture du
+  projet, Orgamnesia écrit dans =.orgzlyignore= (dossier du projet, la syntaxe d'un
+  =.gitignore=) le dossier des modèles et la corbeille :
+  #+begin_example
+  # Not notes, left aside by Orgzly (written by Orgamnesia)
+  templates/
+  .trash/
+  #+end_example
+  Seules les lignes qui manquent sont ajoutées, les vôtres sont gardées ; un dossier
+  des modèles renommé est ajouté à l'enregistrement des réglages. Réglages > Modèles >
+  « Cacher les modèles à Orgzly (.orgzlyignore) » (=orgzly_ignore= dans
+  =settings.yaml=), activé par défaut ; désactivé, le fichier n'est plus touché.
+  Indiquer à Orgzly le dossier du projet (pas =pages/=) pour que le fichier soit lu.
 
 ** Capture rapide
 Pour noter une idée sans quitter la page : « Capture rapide » (Ctrl+Alt+C en Classique,
@@ -668,6 +682,78 @@ tiret au milieu lui est donné en ={^open-source$}= ; les tirets dans les tags
 de titre demandent le réglage ci-dessus. Emacs n'ignore pas les accents dans les
 tags (=idee= ne trouve pas =:idée:=), et ne lit que les pages org-mode (pas les
 pages Markdown).
+
+** Compatible org-mode (Emacs, Orgzly, Bloom)
+Par défaut, Orgamnesia lie ses pages à la manière d'un wiki, =[[Dragon]]= : court à
+écrire, mais pour org-mode c'est un lien vers une cible /du même fichier/, qu'Emacs,
+[[https://www.orgzlyrevived.com][Orgzly]] (Android) et [[https://github.com/rrajath/bloom][Bloom]] ne suivent pas jusqu'à la page =Dragon.org=. *Réglages >
+Liens > « Compatibilité org-mode, Orgzly et Bloom »* (=org_compatible: true=
+dans =settings.yaml=, désactivé par défaut) garde les pages lisibles par eux :
+- *Les liens écrits comme le fait org-mode*, vers le fichier, le chemin relatif à la
+  page : =[[file:Jeux/Dragon.org][Dragon]]=, =[[file:../Notes.org::*Titre][Titre]]=.
+  La complétion après =[[=, =[= sur une sélection, les mentions non liées devenues
+  des liens et les blocs de liens les écrivent ainsi. Une page pas encore créée va
+  dans =pages/= (=[[file:Idée neuve.org][Idée neuve]]=) ; suivre le lien l'y crée.
+- *Les pages org-mode seulement* : Orgzly et Bloom ne lisent pas le Markdown. L'app
+  ne lit et n'écrit que les pages =.org= : les pages Markdown restent sur le disque,
+  intactes, mais hors de l'app (liste, liens, recherche) tant que l'option est
+  activée. « Format des nouvelles pages », « Demander le format », « Un seul format »
+  (Réglages > Général) et les liens des pages Markdown (Réglages > Liens) sont grisés.
+- *Seul ce que lit org-mode est lu* : pas de =#mots-clés=, pas de tirets dans les
+  =:tags:=, pas de =[[Page|texte]]=, =[[Page#Titre]]= ni =[texte](Page.md)= dans les
+  pages org, la taille des images écrite en =#+ATTR_ORG:= (Réglages > Affichage). Ces
+  réglages sont grisés, affichés tels qu'ils s'appliquent (le survol de l'un dit
+  pourquoi), et restent tels quels pour quand l'option est désactivée.
+- *Les liens déjà écrits* : la commande *Convertir les liens du projet* (dans la
+  liste des commandes, =>= dans l'ouverture rapide ; dans le terminal aussi) réécrit,
+  après confirmation, les liens vers les pages de toutes les pages org dans le style
+  des réglages : =[[Dragon::*Ailes][ailes]]= devient
+  =[[file:Jeux/Dragon.org::*Ailes][ailes]]=, et l'inverse quand l'option est
+  désactivée. Un lien vers une page qui n'existe pas reste tel quel. Les pages
+  ouvertes sont modifiées dans leur onglet ; avec git, un commit annule le tout.
+
+Quel que soit le réglage, un lien =[[file:…/Page.org]]= (=.org= ou =.md=, un chemin
+relatif) est un lien vers la page : il s'ouvre dans l'app (pas avec le programme du
+système), apparaît dans les rétroliens, le graphe et les liens cassés, et suit la page
+quand elle est renommée ou déplacée dans un autre dossier (comme les liens =file:=
+d'une page déplacée).
+
+Pour cacher les modèles à Orgzly, voir =.orgzlyignore= dans [[#modèles-de-page][Modèles de page]].
+
+L'option est dans un cadre mis en évidence, en haut de Réglages > Liens. Cochée, le
+cadre signale ce qui la gêne dans le projet : des pages qui ont le même nom de
+fichier dans des dossiers différents (voir plus bas). Les mêmes avertissements
+s'affichent à l'ouverture du projet, dans le terminal aussi (sa ligne d'état).
+
+*** Orgzly sur Android
+[[https://www.orgzlyrevived.com][Orgzly Revived]] est la version maintenue d'Orgzly (l'app d'origine n'est plus
+développée). Pour l'utiliser sur les notes d'un projet :
+1. *Activer la compatibilité* (ci-dessus), puis lancer /Convertir les liens du projet/.
+2. *Synchroniser le dossier du projet* avec le téléphone (Syncthing, git, WebDAV,
+   Dropbox…) et le donner à Orgzly comme dépôt : Réglages > Synchronisation > Dépôts,
+   le dossier du projet plutôt que =pages/=, pour que =.orgzlyignore= soit lu et que
+   les modèles et la corbeille restent de côté. Chaque fichier =.org= est un carnet.
+3. *Les mêmes mots-clés TODO* : Orgzly les prend dans ses propres réglages, pas dans
+   les fichiers. Y écrire ceux d'Orgamnesia (=TODO DOING HANGUP | DONE= par défaut,
+   =todo_keywords= dans =settings.yaml=), chacun « à faire » ou « fait ».
+4. *Synchroniser avant d'écrire*, de chaque côté. Une page modifiée des deux côtés
+   entre deux synchronisations est « en conflit » pour Orgzly, qui ne sait garder
+   qu'une des deux versions (Force Load, Force Save).
+
+À savoir :
+- Orgzly trouve la page d'un lien =file:= par son *seul nom de fichier*
+  (=[[file:Jeux/Dragon.org][Dragon]]= ouvre le carnet =Dragon.org=). Deux pages de
+  même nom de fichier dans des dossiers différents ne se distinguent pas :
+  l'avertissement les liste, renommez-en une de chaque.
+- Un lien vers un titre (=[[file:Dragon.org::*Ailes]]=) ouvre le carnet dans Orgzly,
+  pas le titre.
+- Les pages Markdown ne sont pas lues par Orgzly.
+- Orgzly peut écrire les espaces d'une page autrement (un seul espace avant les tags
+  d'un titre), et met ce qu'il ne connaît pas sous un titre dans le texte de la note :
+  avec git, de petits diffs.
+- Les pages dans des dossiers (=pages/Jeux/=) et le journal (=journals/=) : sa
+  documentation ne dit pas si Orgzly lit les sous-dossiers d'un dépôt ; à essayer sur
+  votre téléphone.
 
 ** Recherche de tags
 Dans le cadre des tags, avec la syntaxe d'org-mode :

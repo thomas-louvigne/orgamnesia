@@ -118,7 +118,8 @@ impl App {
         }
         let file = match self.resolver().resolve(name).cloned() {
             Some(f) => f,
-            None => match self.project.create(name, None, self.prefs.tags()) {
+            // `[[file:Jeux/Dragon.org]]`: the page `Jeux/Dragon.org` of the pages folder
+            None => match self.project.create(links::page_tail(name).unwrap_or(name), None, self.prefs.tags()) {
                 Ok(f) => { self.folders_changed(); self.status = format!("{name}: page created"); f }
                 Err(e) => { self.status = e.to_string(); return; }
             },
@@ -236,7 +237,7 @@ impl App {
         if name.is_empty() { self.status = "type the name of the new page first".into(); return; }
         let existing = self.project.files().into_iter().find(|f| f.name.eq_ignore_ascii_case(&name));
         // The format of each new page asked, when the settings say so
-        if existing.is_none() && self.prefs.ask_format && !self.prefs.single_format {
+        if existing.is_none() && self.prefs.asks_format() {
             self.ask_format(name);
             return;
         }

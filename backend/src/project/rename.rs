@@ -79,9 +79,15 @@ impl Project {
             crate::write_atomic(Path::new(&new_path), format.title_line(super::leaf(&new_name)))?;
         }
         let tags = prefs.tags();
+        // Moved to another folder: its own `file:` links written from there
+        let mut text = std::fs::read_to_string(&new_path).unwrap_or_default();
+        if let Some(rebased) = orgamnesia_core::links::rebase(&text, &crate::slash(Path::new(old_path)), &new_path) {
+            crate::write_atomic(Path::new(&new_path), &rebased)?;
+            text = rebased;
+        }
 
         self.forget(old_path);
-        self.store(&new_path, std::fs::read_to_string(&new_path).unwrap_or_default(), tags);
+        self.store(&new_path, text, tags);
         self.remember(&new_path);
 
         if prefs.update_links && old_name != new_name {
@@ -97,8 +103,8 @@ impl Project {
             }
             for path in paths {
                 let Ok(text) = std::fs::read_to_string(&path) else { continue };
-                let rename = links::Rename { leads_here: &leads_here, old: &old_name, by_name, new: &new_name };
-                let updated = links::rewrite_links(&text, &rename, prefs.case_insensitive_links, tags, Format::of_page(&path));
+                let rename = links::Rename { leads_here: &leads_here, old: &old_name, by_name, new: &new_name, new_path: &new_path };
+                let updated = links::rewrite_links(&text, &rename, prefs.case_insensitive_links, tags, &path);
                 if let Some(updated) = updated {
                     // The page is renamed already: a page that can't be written keeps
                     // its old link (shown among the broken ones), the others follow

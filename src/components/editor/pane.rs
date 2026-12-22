@@ -44,6 +44,8 @@ pub struct Pane {
     pub config: bool,
     /// Its format (org-mode, Markdown), from its extension.
     pub format: Option<orgamnesia_core::Format>,
+    /// Its path, where the links it holds are written from.
+    pub path: StoredValue<String>,
 }
 
 impl Pane {
@@ -86,6 +88,7 @@ impl Pane {
             checking: RwSignal::new(None),
             config: crate::preferences::config_file(&tab.path).is_some(),
             format: orgamnesia_core::Format::of_path(&tab.path),
+            path: StoredValue::new(tab.path.clone()),
         }
     }
 

@@ -128,10 +128,11 @@ impl App {
     pub(super) fn links_filled(&self, path: &str, text: &str, format: Format) -> Option<String> {
         let ic = self.prefs.case_insensitive_links;
         let todo = self.prefs.todo();
-        orgamnesia_core::templates::refresh_links(text, format, |query| match query {
+        // Written as the settings say (`file:` in org-mode's style)
+        orgamnesia_core::templates::refresh_links(text, format, |query| self.with_link_writer(path, |w| w.targets(&match query {
             None => self.project.backlinks(path, ic),
             Some(q) => self.project.tag_links(q, path, self.prefs.tags().org, todo.as_ref(), ic),
-        })
+        })))
     }
 
     /// A new page `Sans titre` (`Untitled` in English…; `Sans titre 2`…) in the
@@ -187,7 +188,7 @@ impl App {
 
     /// The format of the new page `name` asked (`ask_format`).
     pub(super) fn ask_format(&mut self, name: String) {
-        let default = if self.prefs.default_format == Format::Markdown { "md" } else { "org" };
+        let default = if self.prefs.page_format() == Format::Markdown { "md" } else { "org" };
         self.ask(&format!("Format of “{name}” (org/md): "), default, Then::NewPage(name));
     }
 
@@ -261,5 +262,43 @@ impl App {
         lines.extend(self.project.backlinks(&path, self.prefs.case_insensitive_links).into_iter().map(|p| format!("  ← {}", crate::project::files::page_name(&p))));
         let p = Popup::text(format!("Links: {}", crate::project::files::page_name(&path)), lines);
         self.show_screen(super::screens::Screen::Links(path), p);
+    }
+}
+
+impl App {
+    /// With `org_compatible`, the pages Orgzly can't tell apart (one file name, two
+    /// folders) said in the status line, on opening a project (as the card of the
+    /// window's settings does).
+    pub(super) fn warn_org_compatible(&mut self) {
+        if !self.prefs.org_compatible { return; }
+        let twins = orgamnesia_core::pages::same_file_names(&self.project.files());
+        if !twins.is_empty() {
+            let list: Vec<String> = twins.iter().map(|names| names.join(" · ")).collect();
+            self.status = format!("same file name in several folders, which Orgzly can't tell apart: {}", list.join(", "));
+        }
+    }
+}
+
+/// What `convert_links` asks, by `org_compatible`.
+pub(super) const CONVERT_QUESTION: [&str; 2] = [
+    "Write the links to pages of the project as [[Page]] (wiki style)? (y/n) ",
+    "Write the links to pages of the project as [[file:Page.org][Page]] (org-mode, Orgzly, Bloom)? (y/n) ",
+];
+
+impl App {
+    /// The links to pages of every org-mode page written in the style of the
+    /// settings (see `links::restyle`), as the window does.
+    pub(super) fn convert_links(&mut self) {
+        let pages: Vec<String> = self.project.files().into_iter().map(|f| f.path).filter(|p| Format::of_page(p) == Format::Org).collect();
+        let mut changed = 0;
+        for path in pages {
+            // As edited when open, else as on disk
+            let open = [&self.editor, &self.other].into_iter().flatten().find(|e| e.path == path).map(|e| e.text());
+            let text = open.or_else(|| self.project.read(&path).ok());
+            let Some(edits) = text.and_then(|t| self.with_link_writer(&path, |w| orgamnesia_core::links::restyle(&t, w))) else { continue };
+            changed += 1;
+            self.change_page(&path, |_| Some(edits));
+        }
+        self.status = format!("links written again in {changed} pages");
     }
 }

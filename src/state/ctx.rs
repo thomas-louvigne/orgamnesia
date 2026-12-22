@@ -18,7 +18,7 @@ impl AppCtx {
                 files,
                 folders: RwSignal::new(vec![]),
                 resolver: Memo::new(move |_| {
-                    let (loose, default) = prefs.with(|p| (p.case_insensitive_links, p.default_format));
+                    let (loose, default) = prefs.with(|p| (p.case_insensitive_links, p.page_format()));
                     orgamnesia_core::pages::Resolver::new(files.get(), loose, default)
                 }),
                 tags: RwSignal::new(vec![]),
@@ -127,6 +127,17 @@ impl AppCtx {
     /// are two, see `orgamnesia_core::pages`).
     pub fn find_page(&self, name: &str) -> Option<FileEntry> {
         self.project.resolver.with_untracked(|r| r.resolve(name).cloned())
+    }
+
+    /// `f` given what writes the links of the page `from` (see `links::Writer`):
+    /// in org-mode's style with the setting `org_compatible`.
+    pub fn with_link_writer<T>(&self, from: &str, f: impl FnOnce(&orgamnesia_core::links::Writer) -> T) -> T {
+        let style = self.pref_untracked(|p| p.link_style());
+        let vault = self.project.vault_path.get_untracked().unwrap_or_default();
+        self.project.resolver.with_untracked(|r| {
+            let pages_root = r.pages_root(&vault);
+            f(&orgamnesia_core::links::Writer { style, from, resolver: r, pages_root: &pages_root })
+        })
     }
 
     /// The names links give the pages, to complete them: their name, with its

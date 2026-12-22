@@ -5,6 +5,9 @@
 
 use crate::{names::fold, Format, TodoKeywords};
 
+mod files;
+pub use files::*;
+
 /// Between the page and the place in it.
 pub const SEPARATOR: &str = "::";
 
@@ -113,8 +116,15 @@ fn org_link(chars: &[char], at: usize, syntax: LinkSyntax) -> Option<Found> {
         (format!("{}{SEPARATOR}*{}", page.trim(), place.trim()), trimmed(ts, h))
     } else {
         let page_end = sep.unwrap_or(te);
-        let address = raw.contains("://") || raw.trim_start().starts_with("file:") || raw.trim_start().starts_with("mailto:");
-        (raw.trim().to_string(), trimmed(ts, page_end).filter(|&(a, _)| !address && !matches!(chars[a], '*' | '#')))
+        let page = if page_file(&raw).is_some() {
+            // `[[file:Jeux/Dragon.org]]`: the path, what renaming the page rewrites
+            let colon = (ts..page_end).find(|&j| chars[j] == ':').map_or(ts, |c| c + 1);
+            trimmed(colon, page_end)
+        } else {
+            let address = raw.contains("://") || raw.trim_start().starts_with("file:") || raw.trim_start().starts_with("mailto:");
+            trimmed(ts, page_end).filter(|&(a, _)| !address && !matches!(chars[a], '*' | '#'))
+        };
+        (raw.trim().to_string(), page)
     };
     Some(Found { start: at, end, target, page, kind: Kind::Org })
 }
@@ -274,8 +284,9 @@ pub fn targets(text: &str) -> Vec<String> {
 }
 
 /// The path a link target points to when it names a file: `file:x`, `./x`, `../x`,
-/// `/x` or `~/x`.
+/// `/x` or `~/x`; not a page (`file:Jeux/Dragon.org`, see `page_file`).
 pub fn file_target(target: &str) -> Option<&str> {
+    if page_file(target).is_some() { return None; }
     let t = target.trim();
     let t = t.strip_prefix("file:").unwrap_or(t);
     let file = t.starts_with("./") || t.starts_with("../") || t.starts_with('/') || t.starts_with("~/");
@@ -284,10 +295,11 @@ pub fn file_target(target: &str) -> Option<&str> {
 
 /// Whether a link target names a page: not a file (an image named alone,
 /// `photo.png` as Obsidian writes it, is one), an address (`https://`, `mailto:`)
-/// nor a place in the page (`#id`, `*Titre`). `Page::*Titre` names `Page`.
+/// nor a place in the page (`#id`, `*Titre`). `Page::*Titre` names `Page`, and
+/// `file:Jeux/Dragon.org` the page of that file.
 pub fn is_page_target(target: &str) -> bool {
     let t = split(target).0;
-    !(t.is_empty() || t.contains("://") || t.starts_with("mailto:") || t.starts_with("file:")
+    page_file(t).is_some() || !(t.is_empty() || t.contains("://") || t.starts_with("mailto:") || t.starts_with("file:")
         || t.starts_with('#') || t.starts_with('*') || file_target(t).is_some() || crate::assets::embeds(t))
 }
 

@@ -36,6 +36,12 @@ pub(super) async fn load_project(ctx: AppCtx, path: String) {
         Ok(files) => {
             ctx.project.single_file.set(None);
             ctx.project.vault_path.set(Some(path.clone()));
+            // Compatible with Orgzly: the pages it can't tell apart, said
+            let twins = orgamnesia_core::pages::same_file_names(&files);
+            if ctx.pref_untracked(|p| p.org_compatible) && !twins.is_empty() {
+                let list: Vec<String> = twins.iter().map(|names| names.join(" · ")).collect();
+                ctx.notify_t("org_compatible_twins_notice", &list.join(", "));
+            }
             ctx.project.files.set(files);
             ctx.work.tabs.set(vec![]);
             ctx.work.active_tab.set(None);

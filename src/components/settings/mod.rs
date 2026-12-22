@@ -1,6 +1,7 @@
 //! The settings, shown in the workspace over the pages (they stay mounted): a
 //! draft of the settings and keybindings, edited in tabs, applied or saved together.
 
+mod compat;
 pub mod fields;
 mod layout;
 mod shortcuts;
@@ -69,7 +70,7 @@ fn reset_tab(tab: Tab, p: &mut Prefs, d: Prefs) {
     macro_rules! take { ($($f:ident),*) => {{ $(p.$f = d.$f;)* }} }
     match tab {
         Tab::General => take!(restore_session, default_format, single_format, ask_format, check_updates, lang),
-        Tab::Links => take!(org_links, md_links, case_insensitive_links, update_links, click_follows_links, hashtag_links,
+        Tab::Links => take!(org_compatible, org_links, md_links, case_insensitive_links, update_links, click_follows_links, hashtag_links,
             hashtag_dashes, org_tag_links, org_tag_dashes, mark_broken_links, link_preview, link_preview_trigger, video_files),
         Tab::Editing => take!(autosave, electric_mode, electric_emphasis, find_match_case, indent_headings, tab_folds, todo_enabled,
             todo_keywords, delete_empty, delete_title_only, trash_auto_empty, trash_keep_days, trash_max_bytes),
@@ -84,7 +85,7 @@ fn reset_tab(tab: Tab, p: &mut Prefs, d: Prefs) {
         Tab::Extensions => take!(org_bloom, org_bloom_path, org_bloom_zip, org_bloom_no_external_deps, git_ext,
             git_ssh_key, git_fetch, git_pull_rebase, git_unpushed_marker, git_commit_push, git_commit_template,
             git_auto_sync, git_sync_on_quit, graph, terminal, terminal_folder, terminal_shell, journal, journal_folder, s3),
-        Tab::Templates => take!(templates_folder),
+        Tab::Templates => take!(templates_folder, orgzly_ignore),
         Tab::About => {}
     }
 }

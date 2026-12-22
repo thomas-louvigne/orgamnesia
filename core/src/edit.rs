@@ -290,9 +290,10 @@ pub fn emphasis_pair(key: &str, format: crate::Format) -> Option<(&'static str, 
     }
 }
 
-/// `[` typed on a selection of one line: the link to the page it names, `[[it]]`.
-pub fn link_of(key: &str, selected: &str) -> Option<String> {
-    (key == "[" && !selected.trim().is_empty() && !selected.contains('\n')).then(|| format!("[[{selected}]]"))
+/// `[` typed on a selection of one line: the link to the page it names, as
+/// `writer` writes it (`[[it]]`, or `[[file:it.org][it]]` in org-mode's style).
+pub fn link_of(key: &str, selected: &str, writer: &crate::links::Writer) -> Option<String> {
+    (key == "[" && !selected.trim().is_empty() && !selected.contains('\n')).then(|| writer.link(selected, ""))
 }
 
 /// Typing this character with no selection also inserts its closing one.

@@ -92,6 +92,42 @@ use super::*;
     }
 
     #[test]
+    fn links_in_org_mode_style() {
+        let (dir, mut app) = app_on("org-compatible", &[("Dragon", "* Dragon\n"), ("Conte", "[[Dragon]] et [[Dragon::*Ailes][ailes]]\nwyrm\n")]);
+        let conte = crate::slash(dir.join("pages/Conte.org"));
+        app.prefs.org_compatible = true;
+        app.run_action("convert_links");
+        answer(&mut app, "y");
+        let org = "[[file:Dragon.org][Dragon]] et [[file:Dragon.org::*Ailes][ailes]]\nwyrm\n";
+        assert_eq!(std::fs::read_to_string(&conte).unwrap(), org);
+        assert_eq!(app.project.backlinks(&crate::slash(dir.join("pages/Dragon.org")), false), ["Conte"]);
+        // `[` on a selection: a link to its file
+        app.edit(&conte);
+        let e = app.editor.as_mut().unwrap();
+        e.cursor = org.len() - 1;
+        e.mark = Some(e.cursor - 4);
+        press(&mut app, KeyCode::Char('['), KeyModifiers::NONE);
+        assert!(app.editor.as_ref().unwrap().text().ends_with("[[file:wyrm.org][wyrm]]\n"));
+        app.save();
+        // Two pages Orgzly can't tell apart, said
+        std::fs::create_dir_all(dir.join("pages/Jeux")).unwrap();
+        std::fs::write(dir.join("pages/Jeux/Dragon.org"), "* Autre\n").unwrap();
+        app.project.refresh(app.prefs.tags()).unwrap();
+        app.warn_org_compatible();
+        assert_eq!(app.status, "same file name in several folders, which Orgzly can't tell apart: Dragon · Jeux/Dragon");
+        std::fs::remove_dir_all(dir.join("pages/Jeux")).unwrap();
+        app.project.refresh(app.prefs.tags()).unwrap();
+        // And back
+        app.prefs.org_compatible = false;
+        app.run_action("convert_links");
+        answer(&mut app, "y");
+        // In the page edited, as typed
+        app.save();
+        assert_eq!(std::fs::read_to_string(&conte).unwrap(), "[[Dragon]] et [[Dragon::*Ailes][ailes]]\n[[file:wyrm.org][wyrm]]\n");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn a_page_deleted_then_brought_back_from_the_trash() {
         let (dir, mut app) = app_on("trash", &[("Note", "* Note\n"), ("Autre", "* Autre\n")]);
         let note = crate::slash(dir.join("pages/Note.org"));

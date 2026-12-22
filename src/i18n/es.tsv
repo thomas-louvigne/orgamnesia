@@ -86,6 +86,13 @@ delete_title_only_pages	Al salir, borrar las páginas que solo contienen su tít
 restore_session	Al iniciar, reabrir las páginas y paneles abiertos al salir
 tab_links	Enlaces
 links_syntaxes	Sintaxis
+org_compatible	Activar la compatibilidad
+org_compatible_title	Compatibilidad con org-mode, Orgzly y Bloom
+org_compatible_desc	Sus notas se abren también en Emacs, y en el teléfono en Orgzly o Bloom: sus enlaces llevan a las páginas correctas, y no se escribe nada que no lean.
+org_compatible_twins_notice	Mismo nombre de archivo en varias carpetas, que Orgzly no distingue:
+org_compatible_twins	Estas páginas tienen el mismo nombre de archivo en carpetas distintas: Orgzly, que encuentra una página solo por su nombre de archivo, no las distingue. Cambie el nombre de una de cada.
+org_compatible_locked	No disponible: «Compatibilidad con org-mode, Orgzly y Bloom» está activada (Ajustes > Enlaces), y org-mode no lee esto.
+org_compatible_hint	Los enlaces a páginas se escriben [[file:Carpeta/Página.org][Página]], que estas aplicaciones siguen, solo se leen y escriben páginas org-mode (las páginas Markdown se quedan en el disco, fuera de la aplicación), y solo se lee lo que lee org-mode: sin #etiquetas, sin guiones en :etiquetas:, sin [[Página|texto]] en páginas org, tamaños de imagen como #+ATTR_ORG:. Los ajustes en gris (aquí, en General y Visualización) se quedan como están. Los enlaces ya escritos: el comando «Convertir los enlaces del proyecto», en la lista de comandos.
 links_pages	Nombres de página
 links_tags	Etiquetas
 links_display	Visualización
@@ -300,6 +307,8 @@ tab_templates	Plantillas
 templates_hint	Esqueletos de páginas, un archivo cada uno en una carpeta del proyecto (sincronizada con tus notas), como en Obsidian. Aplica una desde la apertura rápida (escribe «template»): en una página vacía la reemplaza, si no se inserta en el cursor. Solo se ofrecen las del formato de la página. {{title}}, {{date}} y {{time}} se reemplazan, {{date:DD/MM/YYYY}} también.
 templates_folder	Carpeta de plantillas
 templates_folder_hint	En el proyecto: templates por defecto; la carpeta Templates de una bóveda de Obsidian funciona tal cual. Sus archivos no son páginas.
+orgzly_ignore	Ocultar las plantillas a Orgzly (.orgzlyignore)
+orgzly_ignore_hint	Al abrir el proyecto, la carpeta de las plantillas y la papelera (.trash/) se escriben en .orgzlyignore, en la carpeta del proyecto: Orgzly las deja de lado. Sus propias líneas se conservan.
 templates_none	Aún no hay plantillas en este proyecto.
 template_delete	Borrar la plantilla
 template_delete_confirm	¿Borrar la plantilla «{}»? Va a la papelera del proyecto.
@@ -499,6 +508,10 @@ zen_hint	{key}: salir del modo zen
 shortcut_random_page	Página al azar
 shortcut_link_mentions	Enlazar las menciones sin enlazar de la página
 mentions_linked	Menciones convertidas en enlaces:
+shortcut_convert_links	Convertir los enlaces del proyecto (estilo org-mode o wiki)
+convert_links_to_org	¿Escribir los enlaces a páginas de todas las páginas org como [[file:Página.org][Página]] (org-mode, Orgzly, Bloom)?
+convert_links_to_wiki	¿Escribir los enlaces a páginas de todas las páginas org como [[Página]] (estilo wiki)?
+links_converted	Enlaces del proyecto convertidos
 random_no_page	Aún no hay páginas en este proyecto.
 shortcut_rename_page	Renombrar la página
 shortcut_panel_todos	Por hacer (encabezados TODO)
