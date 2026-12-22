@@ -4,6 +4,14 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.6.0
+- Compatible with org-mode (Emacs), Orgzly and Bloom (beta): a setting, off by default, at the top of Settings › Links. Links to pages are written as org-mode does, only org-mode pages are read (the Markdown ones stay on the disk), and nothing is read that org-mode doesn't. The settings it covers are greyed out, hovering one says why. It has not been tried at length with these apps yet: keep your notes under git or backed up.
+- Links by identifier (beta), with that setting: [[id:…][Page]] leads to a page or a headline, wherever it is, and holds when the page is renamed. What a link leads to gets an :ID: property. Untick “Links by identifier” to link by file and add nothing to your pages.
+- The command “Convert the links of the project” (beta) rewrites the links already written, from one style to the other, in the window and in the terminal.
+- Orgzly leaves the templates and the trash aside (beta): their folders are written in .orgzlyignore when the project opens. On by default, in Settings › Templates.
+- A link [[file:Page.org]] or [[id:…]] is now a link to the page, whatever the settings: it opens in the app and not with the system's program, and counts in the backlinks, the graph and the broken links.
+- :PROPERTIES:, :ID: and :END: are no longer read as tags.
+
 * 2.5.0
 - S3 (beta): the project synced both ways with a bucket of Amazon S3 or of a compatible service (MinIO, Cloudflare R2, Scaleway…), in the window and in the terminal. Off by default, set up in Settings › Extensions. A page changed on both sides keeps your text, the other version is written next to it. It is a beta: keep your notes under git or backed up as well.
 - Terminal: the commit is on one screen: its message, the files to take, what changed in the one chosen, then what came of it.

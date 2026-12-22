@@ -226,7 +226,7 @@ fn pairs() {
     assert_eq!(pair_of("a"), None);
     assert!(auto_closes("[") && !auto_closes("'") && !auto_closes(")"));
     let r = crate::pages::Resolver::new(Vec::<crate::FileEntry>::new(), false, crate::Format::Org);
-    let w = crate::links::Writer { style: crate::links::LinkStyle::Wiki, from: "/p/pages/A.org", resolver: &r, pages_root: "/p/pages" };
+    let w = crate::links::Writer::new(crate::links::LinkStyle::Wiki, "/p/pages/A.org", &r, "/p/pages", None);
     assert_eq!(link_of("[", "Dragon", &w), Some("[[Dragon]]".into()));
     assert_eq!(link_of("[", "a\nb", &w), None);
     assert_eq!(link_of("(", "Dragon", &w), None);

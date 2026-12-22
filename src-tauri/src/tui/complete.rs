@@ -96,8 +96,23 @@ impl App {
         let Some(from) = self.editor.as_ref().filter(|e| e.region().is_some()).map(|e| e.path.clone()) else { return false };
         let resolver = self.resolver();
         let pages_root = resolver.pages_root(&self.project.path);
-        let w = orgamnesia_core::links::Writer { style: self.prefs.link_style(), from: &from, resolver: &resolver, pages_root: &pages_root };
-        self.editor.as_mut().is_some_and(|e| e.link_region(|s| orgamnesia_core::edit::link_of("[", s, &w)))
+        let todo = self.prefs.todo();
+        let w = orgamnesia_core::links::Writer::new(self.prefs.link_style(), &from, &resolver, &pages_root, todo.as_ref());
+        let done = self.editor.as_mut().is_some_and(|e| e.link_region(|s| orgamnesia_core::edit::link_of("[", s, &w)));
+        self.anchors.borrow_mut().extend(w.anchors());
+        done
+    }
+
+    /// The ids the links just written lead to (see `with_link_writer`), written in
+    /// their pages; those edited are saved, so that the links find them.
+    pub(super) fn write_anchors(&mut self) {
+        let anchors = std::mem::take(&mut *self.anchors.borrow_mut());
+        let todo = self.prefs.todo();
+        for a in anchors {
+            self.change_page(&a.path, |text| orgamnesia_core::links::write_id(text, &a, todo.as_ref()));
+            let on = |e: &Option<super::editor::Editor>| e.as_ref().is_some_and(|e| e.path == a.path);
+            if on(&self.editor) { self.save(); } else if on(&self.other) { self.save_other(); }
+        }
     }
 
     /// Tab in a line typed at the bottom: the next name completing what is typed

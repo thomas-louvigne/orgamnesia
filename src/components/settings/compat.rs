@@ -1,6 +1,6 @@
 //! The card of the setting `org_compatible` (org-mode, Orgzly, Bloom), set apart
 //! at the top of the Links tab: the setting, what it does, and what
-//! stands in its way in the project (file names Orgzly can't tell apart).
+//! Orgzly reads of the project only when told to (the pages in folders).
 
 use leptos::prelude::*;
 
@@ -12,24 +12,26 @@ pub fn OrgCompatCard(draft: RwSignal<Prefs>) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
     let on = move || draft.with(|p| p.org_compatible);
-    // Orgzly finds the page of a `file:` link by its file name alone
-    let twins = move || {
-        let groups = ctx.project.files.with(|f| orgamnesia_core::pages::same_file_names(f));
-        groups.iter().map(|names| names.join(" · ")).collect::<Vec<_>>()
-    };
+    let folders = Memo::new(move |_| {
+        let vault = ctx.project.vault_path.get().unwrap_or_default();
+        ctx.project.files.with(|f| orgamnesia_core::pages::page_folders(f, &vault))
+    });
     view! {
         <div class="compat-card" class:on=on>
             <div class="compat-title">
                 <span class="compat-icon">"🦄"</span>
                 <span>{move || t("org_compatible_title", lang())}</span>
+                <span class="graph-beta">{move || t("graph_beta", lang())}</span>
             </div>
             <span class="compat-desc">{move || t("org_compatible_desc", lang())}</span>
             <Check draft get=|p| p.org_compatible set=|p, v| p.org_compatible = v
                 label="org_compatible" hint="org_compatible_hint" />
-            <Show when=move || on() && !twins().is_empty()>
+            <Check draft get=|p| p.org_id_links set=|p, v| p.org_id_links = v
+                label="org_id_links" hint="org_id_links_hint" sub=true disabled=|p| !p.org_compatible />
+            <Show when=move || on() && folders.with(|f| !f.is_empty())>
                 <div class="compat-warn">
-                    <span>{move || t("org_compatible_twins", lang())}</span>
-                    <ul>{move || twins().into_iter().map(|g| view! { <li>{g}</li> }).collect_view()}</ul>
+                    <span>{move || t("org_compatible_folders", lang())}</span>
+                    <ul>{move || folders.get().into_iter().map(|f| view! { <li>{format!("{f}/")}</li> }).collect_view()}</ul>
                 </div>
             </Show>
         </div>

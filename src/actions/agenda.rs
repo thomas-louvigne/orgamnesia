@@ -42,7 +42,7 @@ pub fn change_page(ctx: AppCtx, path: String, f: impl FnOnce(&str) -> Option<Vec
                 }
                 None => {
                     if let Err(e) = invoke::write_file(&path, &new).await { return ctx.error("save_error", &e); }
-                    ctx.bump_links();
+                    ctx.page_written(&path, &new);
                 }
             }
         }

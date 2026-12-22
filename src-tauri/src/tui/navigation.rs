@@ -71,8 +71,9 @@ impl App {
 
     /// The page the link `target` leads to, read, in the tab of the preview.
     pub(super) fn preview_of(&mut self, target: String) {
-        let (name, place) = links::split(&target);
-        let Some(file) = self.resolver().resolve(name).cloned() else { self.status = format!("{name}: no such page yet"); return };
+        let resolver = self.resolver();
+        let (name, place) = resolver.destination(&target);
+        let Some(file) = resolver.resolve(name).cloned() else { self.status = format!("{name}: no such page yet"); return };
         let text = self.project.read(&file.path).unwrap_or_default();
         let format = orgamnesia_core::Format::of_page(&file.path);
         let part: String = match place.and_then(|p| links::find(&text, p, self.prefs.todo().as_ref(), format)) {
@@ -80,7 +81,7 @@ impl App {
             None => text,
         };
         let lines = part.trim_end().lines().take(40).map(String::from).collect();
-        let p = super::frames::Popup::text(format!("Preview: {target}"), lines);
+        let p = super::frames::Popup::text(format!("Preview: {}", super::pages::named(&resolver, &target)), lines);
         self.show_screen(super::screens::Screen::Preview(target), p);
     }
 
@@ -108,7 +109,7 @@ impl App {
             return;
         }
         // `[[Page::*Titre]]`: the page, at the headline; `[[*Titre]]`: this page's
-        let (name, place) = links::split(target);
+        let (name, place) = self.resolver().destination(target);
         if name.is_empty() {
             if let Some(place) = place {
                 if self.editor.is_none() && let Some(path) = current.clone() { self.edit(&path); }
@@ -118,6 +119,8 @@ impl App {
         }
         let file = match self.resolver().resolve(name).cloned() {
             Some(f) => f,
+            // No name to give a page
+            None if links::target_id(name).is_some() => { self.status = format!("{name}: no page has this :ID:"); return; }
             // `[[file:Jeux/Dragon.org]]`: the page `Jeux/Dragon.org` of the pages folder
             None => match self.project.create(links::page_tail(name).unwrap_or(name), None, self.prefs.tags()) {
                 Ok(f) => { self.folders_changed(); self.status = format!("{name}: page created"); f }

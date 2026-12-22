@@ -45,7 +45,7 @@ impl Project {
         let path = crate::slash(&path);
         self.store(&path, std::fs::read_to_string(&path).unwrap_or_default(), tags);
         self.remember(&path);
-        Ok(FileEntry { name: name.to_string(), path, ..Default::default() })
+        Ok(FileEntry { name: name.to_string(), ..self.entry(&path) })
     }
 
     /// The pages in the trash, newest first: the name each had (`Jeux/Dragon`),

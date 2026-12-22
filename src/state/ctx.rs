@@ -111,13 +111,16 @@ impl AppCtx {
         self.project.links_version.update(|v| *v += 1);
     }
 
-    /// The page `path` was written with `content`: its aliases, which links may
-    /// name, are taken in, and the views derived from the links refresh.
+    /// The page `path` was written with `content`: its aliases and ids, which links
+    /// may name, are taken in, and the views derived from the links refresh.
     pub fn page_written(&self, path: &str, content: &str) {
-        let aliases = orgamnesia_core::aliases::aliases(content, orgamnesia_core::Format::of_page(path));
-        let stale = self.project.files.with_untracked(|fs| fs.iter().any(|f| f.path == path && f.aliases != aliases));
+        let format = orgamnesia_core::Format::of_page(path);
+        let (aliases, ids) = (orgamnesia_core::aliases::aliases(content, format), orgamnesia_core::links::ids(content, format));
+        let stale = self.project.files.with_untracked(|fs| fs.iter().any(|f| f.path == path && (f.aliases != aliases || f.ids != ids)));
         if stale {
-            self.project.files.update(|fs| for f in fs.iter_mut().filter(|f| f.path == path) { f.aliases = aliases.clone(); });
+            self.project.files.update(|fs| for f in fs.iter_mut().filter(|f| f.path == path) {
+                (f.aliases, f.ids) = (aliases.clone(), ids.clone());
+            });
         }
         self.bump_links();
     }
@@ -130,14 +133,32 @@ impl AppCtx {
     }
 
     /// `f` given what writes the links of the page `from` (see `links::Writer`):
-    /// in org-mode's style with the setting `org_compatible`.
+    /// in org-mode's style with the setting `org_compatible`; the pages and
+    /// headlines its links lead to then get their `:ID:`.
     pub fn with_link_writer<T>(&self, from: &str, f: impl FnOnce(&orgamnesia_core::links::Writer) -> T) -> T {
-        let style = self.pref_untracked(|p| p.link_style());
+        let (style, todo) = self.pref_untracked(|p| (p.link_style(), p.todo()));
         let vault = self.project.vault_path.get_untracked().unwrap_or_default();
-        self.project.resolver.with_untracked(|r| {
+        let (out, anchors) = self.project.resolver.with_untracked(|r| {
             let pages_root = r.pages_root(&vault);
-            f(&orgamnesia_core::links::Writer { style, from, resolver: r, pages_root: &pages_root })
-        })
+            let writer = orgamnesia_core::links::Writer::new(style, from, r, &pages_root, todo.as_ref());
+            (f(&writer), writer.anchors())
+        });
+        let mut by_page: Vec<(String, Vec<_>)> = Vec::new();
+        for a in anchors {
+            match by_page.iter_mut().find(|(p, _)| *p == a.path) {
+                Some((_, list)) => list.push(a),
+                None => by_page.push((a.path.clone(), vec![a])),
+            }
+        }
+        for (path, list) in by_page {
+            let todo = todo.clone();
+            crate::actions::change_page(*self, path, move |text| {
+                let mut edits: Vec<_> = list.iter().filter_map(|a| orgamnesia_core::links::write_id(text, a, todo.as_ref())).flatten().collect();
+                edits.sort_by_key(|e| e.a);
+                (!edits.is_empty()).then_some(edits)
+            }, || {});
+        }
+        out
     }
 
     /// The names links give the pages, to complete them: their name, with its

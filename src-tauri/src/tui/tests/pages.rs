@@ -98,32 +98,36 @@ use super::*;
         app.prefs.org_compatible = true;
         app.run_action("convert_links");
         answer(&mut app, "y");
-        let org = "[[file:Dragon.org][Dragon]] et [[file:Dragon.org::*Ailes][ailes]]\nwyrm\n";
+        assert!(app.status.contains("1 pages; Orgzly reads pages only from"), "{}", app.status);
+        let dragon = crate::slash(dir.join("pages/Dragon.org"));
+        let id = |app: &App, path: &str| app.project.files().into_iter().find(|f| f.path == path).unwrap().ids[0].id.clone();
+        let page = id(&app, &dragon);
+        // No headline `Ailes` in the page: by its file
+        let org = format!("[[id:{page}][Dragon]] et [[file:Dragon.org::*Ailes][ailes]]\nwyrm\n");
         assert_eq!(std::fs::read_to_string(&conte).unwrap(), org);
-        assert_eq!(app.project.backlinks(&crate::slash(dir.join("pages/Dragon.org")), false), ["Conte"]);
-        // `[` on a selection: a link to its file
+        assert_eq!(std::fs::read_to_string(&dragon).unwrap(), format!(":PROPERTIES:\n:ID:       {page}\n:END:\n* Dragon\n"));
+        assert_eq!(app.project.backlinks(&dragon, false), ["Conte"]);
+        // `[` on a selection: a link to its page, which gets its id
+        std::fs::write(dir.join("pages/wyrm.org"), "* wyrm\n").unwrap();
+        app.project.refresh(app.prefs.tags()).unwrap();
         app.edit(&conte);
         let e = app.editor.as_mut().unwrap();
-        e.cursor = org.len() - 1;
+        e.cursor = org.chars().count() - 1;
         e.mark = Some(e.cursor - 4);
         press(&mut app, KeyCode::Char('['), KeyModifiers::NONE);
-        assert!(app.editor.as_ref().unwrap().text().ends_with("[[file:wyrm.org][wyrm]]\n"));
-        app.save();
-        // Two pages Orgzly can't tell apart, said
-        std::fs::create_dir_all(dir.join("pages/Jeux")).unwrap();
-        std::fs::write(dir.join("pages/Jeux/Dragon.org"), "* Autre\n").unwrap();
-        app.project.refresh(app.prefs.tags()).unwrap();
-        app.warn_org_compatible();
-        assert_eq!(app.status, "same file name in several folders, which Orgzly can't tell apart: Dragon · Jeux/Dragon");
-        std::fs::remove_dir_all(dir.join("pages/Jeux")).unwrap();
-        app.project.refresh(app.prefs.tags()).unwrap();
+        app.write_anchors();
+        let wyrm = id(&app, &crate::slash(dir.join("pages/wyrm.org")));
+        assert!(app.editor.as_ref().unwrap().text().ends_with(&format!("[[id:{wyrm}][wyrm]]\n")));
+        // Followed to the page
+        app.follow(&format!("id:{page}"));
+        assert_eq!(app.current_path(), Some(dragon.clone()));
+        app.follow("id:absent");
+        assert_eq!(app.status, "id:absent: no page has this :ID:");
         // And back
         app.prefs.org_compatible = false;
         app.run_action("convert_links");
         answer(&mut app, "y");
-        // In the page edited, as typed
-        app.save();
-        assert_eq!(std::fs::read_to_string(&conte).unwrap(), "[[Dragon]] et [[Dragon::*Ailes][ailes]]\n[[file:wyrm.org][wyrm]]\n");
+        assert_eq!(std::fs::read_to_string(&conte).unwrap(), "[[Dragon]] et [[Dragon::*Ailes][ailes]]\n[[wyrm]]\n");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

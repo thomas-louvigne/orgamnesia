@@ -117,7 +117,7 @@ impl Project {
                 }
             }
         }
-        Ok(FileEntry { name: new_name, path: new_path, ..Default::default() })
+        Ok(FileEntry { name: new_name, ..self.entry(&new_path) })
     }
 
     /// Make the folder `name` of the pages (`Jeux/Quêtes`: a folder in a folder).

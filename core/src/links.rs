@@ -6,7 +6,9 @@
 use crate::{names::fold, Format, TodoKeywords};
 
 mod files;
+mod ids;
 pub use files::*;
+pub use ids::*;
 
 /// Between the page and the place in it.
 pub const SEPARATOR: &str = "::";
@@ -120,6 +122,9 @@ fn org_link(chars: &[char], at: usize, syntax: LinkSyntax) -> Option<Found> {
             // `[[file:Jeux/Dragon.org]]`: the path, what renaming the page rewrites
             let colon = (ts..page_end).find(|&j| chars[j] == ':').map_or(ts, |c| c + 1);
             trimmed(colon, page_end)
+        } else if raw.trim_start().starts_with("id:") {
+            // An id follows its page: nothing to rewrite
+            None
         } else {
             let address = raw.contains("://") || raw.trim_start().starts_with("file:") || raw.trim_start().starts_with("mailto:");
             trimmed(ts, page_end).filter(|&(a, _)| !address && !matches!(chars[a], '*' | '#'))
@@ -355,9 +360,11 @@ pub fn headlines(text: &str, keywords: Option<&TodoKeywords>, format: Format) ->
 /// Where the place `place` of a link is in the page `text`, as a char range: the
 /// line of the headline for `*Titre`; the `<<cible>>` for `cible`, failing that
 /// a headline titled `cible`, as org-mode does. Case and accents are ignored.
-/// `None` when it isn't there, and for a `#custom-id` (not supported).
+/// what has the `:ID:` of `id:X`. `None` when it isn't there, and for a
+/// `#custom-id` (not supported).
 pub fn find(text: &str, place: &str, keywords: Option<&TodoKeywords>, format: Format) -> Option<(usize, usize)> {
     if place.starts_with('#') { return None; }
+    if let Some(id) = target_id(place) { return find_id(text, id); }
     let code = format.code_lines(text);
     let headline = |title: &str| {
         let wanted = fold(&title.split_whitespace().collect::<Vec<_>>().join(" "));

@@ -25,11 +25,11 @@ contribution.
   Nextcloud or Dropbox work too: a page changed elsewhere is reloaded.
 - *Org-mode or Markdown? Both.* They mix in a project, and =[​[Page]]= links work
   everywhere.
-- *Strict org-mode, if you want.* One setting (=org_compatible=) writes the links as
-  org-mode does (=[​[file:Games/Dragon.org][Dragon]]=) and reads only what it reads:
+- *Strict org-mode, if you want (beta).* One setting (=org_compatible=) writes the links as
+  org-mode does (=[​[id:…][Dragon]]=) and reads only what it reads:
   your notes stay usable in Emacs, [[https://www.orgzlyrevived.com][Orgzly]] and [[https://github.com/rrajath/bloom][Bloom]] on your phone. A command converts
   the links already written, both ways; the templates are kept out of Orgzly
-  (=.orgzlyignore=). See [[file:docs/features.org::*Compatible with org-mode (Emacs, Orgzly, Bloom)][the details]].
+  (=.orgzlyignore=). See [[file:docs/features.org::*Compatible with org-mode (Emacs, Orgzly, Bloom) (beta)][the details]].
 - *A real wiki.* Links, backlinks, tags, completion. Rename a page: every link to it
   follows.
 - *Keyboard first.* A very complete Emacs profile (=C-x C-s=, kill ring, =C-t=,
@@ -48,8 +48,8 @@ contribution.
 | Debian, Ubuntu, Mint…         | =.deb=         | =sudo apt install ./Orgamnesia_*.deb=         |
 | Arch Linux                    | AUR            | =yay -S orgamnesia-bin=                       |
 | Any Linux                     | =.AppImage=    | =chmod +x Orgamnesia_*.AppImage=, then run it |
-| macOS 11+ (experimental)      | =.dmg=         | drag Orgamnesia to Applications               |
-| Windows 10, 11 (experimental) | =-setup.exe=   | double-click, then "Next"                     |
+| macOS 11+ (beta)              | =.dmg=         | drag Orgamnesia to Applications               |
+| Windows 10, 11 (beta)         | =-setup.exe=   | double-click, then "Next"                     |
 
 *Linux is the only system used and tested day to day.* The macOS and Windows versions
 are built automatically but not yet tested on a real machine: they may not work.

@@ -83,6 +83,14 @@ pub async fn empty_trash(state: State<'_, AppState>) -> Cmd<usize> {
     state.with_project(|p| p.empty_trash())
 }
 
+/// The links of every org-mode page written in the style of the settings; how
+/// many pages had some to change.
+#[tauri::command]
+pub async fn convert_links(state: State<'_, AppState>) -> Cmd<usize> {
+    let prefs = state.prefs();
+    state.with_project(|p| p.convert_links(&prefs))
+}
+
 /// Bring back a deleted page from the project's trash.
 #[tauri::command]
 pub async fn restore_page(state: State<'_, AppState>, trashed: String) -> Cmd<FileEntry> {

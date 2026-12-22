@@ -122,7 +122,7 @@ pub fn follow_link(ctx: AppCtx, name: String) {
         return;
     }
     // `[[Page::*Titre]]`: the headline `Titre` of `Page`; `[[*Titre]]`: of this page
-    let (page, place) = orgamnesia_core::links::split(&name);
+    let (page, place) = ctx.project.resolver.with_untracked(|r| r.destination(&name));
     // The caret in the page reached, as quick open does: the keyboard goes on there
     let goto = Some(place.map_or(Goto::Focus, |p| Goto::Place(p.to_string())));
     if page.is_empty() {
@@ -149,6 +149,8 @@ pub fn follow_link(ctx: AppCtx, name: String) {
 /// the format of new pages is asked (and `name` doesn't tell it, as `Note.md`
 /// does), the new page window opens with the name instead.
 pub fn create_and_open_page(ctx: AppCtx, name: String) {
+    // `[[id:…]]` leading nowhere: no name to give a page
+    if let Some(id) = orgamnesia_core::links::target_id(&name) { return ctx.notify_t("link_id_missing", id); }
     if asks_format(ctx) && orgamnesia_core::format::split_ext(name.trim()).is_none() {
         ctx.ui.new_page_name.set(name);
         ctx.ui.show_new_page.set(true);

@@ -165,7 +165,7 @@ tags nor the search.
   field to create an empty one, and "Add the suggested templates": Meeting, Person,
   Reading, Project, Tag, in org-mode or Markdown per the default format, in English,
   French, German or Spanish per the language.
-- *Kept out of Orgzly*: [[https://www.orgzlyrevived.com][Orgzly]] (Android) reads every =.org= file of the folder it
+- *Kept out of Orgzly* (beta): [[https://www.orgzlyrevived.com][Orgzly]] (Android) reads every =.org= file of the folder it
   syncs, templates included, which would show as notebooks. On opening the project,
   Orgamnesia writes in =.orgzlyignore= (project's folder, the syntax of a
   =.gitignore=) the folder of the templates and the trash:
@@ -176,7 +176,7 @@ tags nor the search.
   #+end_example
   Only the missing lines are added, yours are kept; a templates folder renamed is
   added when the settings are saved. Settings > Templates > "Keep the templates out of
-  Orgzly (.orgzlyignore)" (=orgzly_ignore= in =settings.yaml=), on by default; off,
+  Orgzly (.orgzlyignore, beta)" (=orgzly_ignore= in =settings.yaml=), on by default; off,
   the file is no longer touched. Point Orgzly to the project's folder (not =pages/=)
   for the file to be read.
 
@@ -643,17 +643,35 @@ is given to it as ={^open-source$}=; the dashes in headline tags need the settin
 above. Emacs does not ignore accents in tags (=idee= does not find =:idée:=), and only
 reads the org-mode pages (not the Markdown ones).
 
-** Compatible with org-mode (Emacs, Orgzly, Bloom)
+** Compatible with org-mode (Emacs, Orgzly, Bloom) (beta)
+*Beta.* This mode follows what the documentation and the code of these apps say, but has
+not been tried at length with them. Keep your notes under git or backed up, and try it
+on a copy first.
+
 By default Orgamnesia links its pages wiki-style, =[[Dragon]]=: short to write, but
 for org-mode a link to a target /of the same file/, which Emacs, [[https://www.orgzlyrevived.com][Orgzly]] (Android)
 and [[https://github.com/rrajath/bloom][Bloom]] don't follow to the page =Dragon.org=. *Settings > Links >
 "Compatible with org-mode, Orgzly and Bloom"* (=org_compatible: true= in
 =settings.yaml=, off by default) keeps the pages readable by them:
-- *Links written as org-mode does*, to the file, the path relative to the page:
-  =[[file:Games/Dragon.org][Dragon]]=, =[[file:../Notes.org::*Heading][Heading]]=.
-  Completion after =[[=, =[= on a selection, the unlinked mentions made links and the
-  blocks of links write them so. A page not made yet goes in =pages/=
-  (=[[file:New idea.org][New idea]]=); following the link makes it there.
+- *Links written as org-mode does*, by the identifier of the page or headline:
+  =[[id:…][Dragon]]=. They are the only links Emacs, Orgzly and Bloom all follow,
+  whatever the folder, and they hold when the page is renamed or moved. What a link
+  leads to gets its =:ID:= when it has none, in the properties at the top of the page
+  or under the headline:
+  #+begin_example
+  :PROPERTIES:
+  :ID:       5f0c…
+  :END:
+  #+end_example
+  Completion after =[[= (=[[Dragon::*Wi= for a headline of a page), =[= on a
+  selection, the unlinked mentions made links and the blocks of links write them so.
+  Still written otherwise: a page not made yet (=[[file:New idea.org][New idea]]=, made
+  in =pages/= by following the link), a =<<target>>=, and a headline of the page
+  itself completed after =[[*= (the conversion below gives it an id).
+- *Without identifiers, if you prefer*: untick "Links by identifier" under the option
+  (=org_id_links: false=). Links go by file, the path relative to the page
+  (=[[file:Games/Dragon.org][Dragon]]=, =[[file:../Notes.org::*Heading][Heading]]=), and
+  nothing is added to your pages. Emacs and Bloom follow them; Orgzly hardly (below).
 - *Org-mode pages only*: Orgzly and Bloom don't read Markdown. The app reads and
   writes only the =.org= pages: the Markdown pages stay on the disk, untouched, but
   out of the app (list, links, search) until the option is off. "Format of new
@@ -666,22 +684,30 @@ and [[https://github.com/rrajath/bloom][Bloom]] don't follow to the page =Dragon
   off.
 - *The links already written*: the command *Convert the links of the project* (in the
   command list, =>= in quick open; in the terminal too) rewrites, after a
-  confirmation, the links to pages of every org page in the style of the settings:
-  =[[Dragon::*Wings][wings]]= becomes =[[file:Games/Dragon.org::*Wings][wings]]=, and
-  back when the option is off. A link to a page that doesn't exist is left as it is.
-  The pages open are changed in their tab; with git, a commit undoes it all.
+  confirmation, the links to pages of every org page in the style of the settings
+  (by identifier, by file, or =[[Dragon]]= when the option is off), and writes the
+  identifiers missing. A link to a page that doesn't exist is left as it is, and the
+  =:ID:= written stay when the option is off. The pages open are saved first; with
+  git, a commit undoes it all.
 
-Whatever the setting, a =[[file:…/Page.org]]= link (=.org= or =.md=, a relative path)
-is a link to the page: it opens in the app (not with the system's program), shows in
-the backlinks, the graph and the broken links, and follows the page when it is renamed
-or moved to another folder (as do the =file:= links of a page moved).
+Whatever the setting, =[[id:…]]= and =[[file:…/Page.org]]= (=.org= or =.md=, a relative
+path) are links to the page: they open in the app (not with the system's program), show
+in the backlinks, the graph and the broken links. A =file:= link follows the page when it
+is renamed or moved to another folder (as do the =file:= links of a page moved).
 
 To keep the templates out of Orgzly, see =.orgzlyignore= in [[#page-templates][Page templates]].
 
 The option is in a card set apart, at the top of Settings > Links. Checked, the card
-warns of what stands in its way in the project: pages sharing a file name in
-different folders (see below). The same warnings show on opening the project, in the
-terminal too (its status line).
+lists the folders whose pages Orgzly reads only when told to (see below); in the
+terminal, the conversion says it.
+
+*** Emacs
+Emacs finds an identifier in the files it knows. To have it look in your notes, in its
+configuration:
+#+begin_src emacs-lisp
+(setq org-id-extra-files (directory-files-recursively "~/notes" "\\.org\\'"))
+#+end_src
+then =M-x org-id-update-id-locations= (again after adding pages from elsewhere).
 
 *** Orgzly on Android
 [[https://www.orgzlyrevived.com][Orgzly Revived]] is the maintained version of Orgzly (the original app is no longer
@@ -699,19 +725,19 @@ developed). To use it on the notes of a project:
    (Force Load, Force Save).
 
 What to know:
-- Orgzly finds the page of a =file:= link by its *file name alone*
-  (=[[file:Games/Dragon.org][Dragon]]= opens the notebook =Dragon.org=). Two pages of
-  the same file name in different folders can't be told apart: the warning lists
-  them, rename one of each.
-- A link to a headline (=[[file:Dragon.org::*Wings]]=) opens the notebook in Orgzly,
-  not the headline.
+- *Pages in folders* (=pages/=, =pages/Games/=, =journals/=): Orgzly reads them from a
+  *Git* or *WebDAV* repository, with its option "Support repository subfolders" on. A
+  repository that is a folder of the phone reads only its first level: give it
+  =pages/= then (without its folders nor the journal, and =.orgzlyignore= isn't read
+  there).
+- With links by file, Orgzly opens the notebook only when the path has no folder
+  (=[[file:Dragon.org]]=) and no headline: the others lead nowhere there.
+- A link to a =<<target>>= or to a headline of the same page (=[[*Heading]]=) does
+  nothing in Orgzly.
 - Markdown pages are not read by Orgzly.
 - Orgzly may write the spaces of a page differently (one space before the tags of a
   headline), and puts what it doesn't know under a headline in the note's text: with
   git, small diffs.
-- Pages in folders (=pages/Games/=) and the journal (=journals/=): whether Orgzly
-  reads the subfolders of a repository is not said in its documentation; try it on
-  your phone.
 
 ** Tag search
 In the tags frame, with the org-mode syntax:

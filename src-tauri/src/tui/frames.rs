@@ -234,7 +234,7 @@ impl App {
         for p in paths {
             let format = orgamnesia_core::Format::of_page(&p);
             let syntax = self.prefs.tags().links(format);
-            // Each link written as the settings say (`file:` in org-mode's style)
+            // Each link written as the settings say (`id:` in org-mode's style)
             let mine: Vec<_> = self.with_link_writer(&p, |w| hits.iter().filter(|h| h.path == p)
                 .map(|h| orgamnesia_core::MentionHit { target: w.target(&h.target, None), ..h.clone() }).collect());
             self.change_page(&p, |text| orgamnesia_core::mentions::link_all(text, &mine, format, syntax));

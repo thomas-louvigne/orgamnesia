@@ -10,6 +10,9 @@ pub struct FileEntry {
     /// Its other names (see `aliases`): links naming them lead to it too.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub aliases: Vec<String>,
+    /// The `:ID:`s written in it, its own and its headlines': `[[id:…]]` leads to them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ids: Vec<crate::links::PageId>,
 }
 
 /// The pages of the project and the links between them, for the graph view.

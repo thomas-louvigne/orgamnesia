@@ -28,6 +28,12 @@ fn title_value(line: &str) -> Option<&str> {
     key.eq_ignore_ascii_case("#+title:").then(|| &line[8..])
 }
 
+/// How many lines the property drawer at the top of the page `content` takes (0
+/// without one): org-mode reads it only there, what is added goes after it.
+pub fn drawer_lines(content: &str) -> usize {
+    content.chars().take(crate::links::top_drawer_end(content)).filter(|&c| c == '\n').count()
+}
+
 /// `content` with its `#+TITLE:` set to `title`: the keyword is rewritten in
 /// place, or added as the first line when the page has none.
 pub fn set_title(content: &str, title: &str) -> String {
@@ -43,7 +49,7 @@ pub fn set_title(content: &str, title: &str) -> String {
         }
     }).collect();
     if !done {
-        out.insert(0, format!("#+TITLE: {title}"));
+        out.insert(drawer_lines(content), format!("#+TITLE: {title}"));
     }
     out.join("\n")
 }
@@ -73,7 +79,8 @@ pub fn add_filetag(content: &str, tag: &str) -> Option<String> {
             };
         }
         None => {
-            let at = lines.iter().take_while(|l| l.trim_start().starts_with("#+")).count();
+            let top = drawer_lines(content);
+            let at = top + lines[top..].iter().take_while(|l| l.trim_start().starts_with("#+")).count();
             lines.insert(at, format!("#+FILETAGS: :{tag}:"));
         }
     }

@@ -25,11 +25,11 @@ contribution.
   Nextcloud ou Dropbox marchent aussi : une page modifiée ailleurs est rechargée.
 - *Org-mode ou Markdown ? Les deux.* Ils se mélangent dans un projet, et les liens
   =[​[Page]]= marchent partout.
-- *Du org-mode strict, si vous voulez.* Un seul réglage (=org_compatible=) écrit les
-  liens comme org-mode (=[​[file:Jeux/Dragon.org][Dragon]]=) et ne lit que ce qu'il
+- *Du org-mode strict, si vous voulez (bêta).* Un seul réglage (=org_compatible=) écrit les
+  liens comme org-mode (=[​[id:…][Dragon]]=) et ne lit que ce qu'il
   lit : vos notes restent utilisables dans Emacs, [[https://www.orgzlyrevived.com][Orgzly]] et [[https://github.com/rrajath/bloom][Bloom]] sur votre téléphone.
   Une commande convertit les liens déjà écrits, dans les deux sens ; les modèles sont
-  cachés à Orgzly (=.orgzlyignore=). Voir [[file:docs/fonctionnalites.org::*Compatible org-mode (Emacs, Orgzly, Bloom)][le détail]].
+  cachés à Orgzly (=.orgzlyignore=). Voir [[file:docs/fonctionnalites.org::*Compatible org-mode (Emacs, Orgzly, Bloom) (bêta)][le détail]].
 - *Un vrai wiki.* Liens, liens entrants, tags, complétion. Renommez une page : tous
   les liens qui y mènent suivent.
 - *Le clavier d'abord.* Un profil Emacs très complet (=C-x C-s=, kill ring, =C-t=,
@@ -48,8 +48,8 @@ contribution.
 | Debian, Ubuntu, Mint…         | =.deb=         | =sudo apt install ./Orgamnesia_*.deb=            |
 | Arch Linux                    | AUR            | =yay -S orgamnesia-bin=                          |
 | Tout Linux                    | =.AppImage=    | =chmod +x Orgamnesia_*.AppImage=, puis le lancer |
-| macOS 11+ (expérimental)      | =.dmg=         | glisser Orgamnesia dans Applications             |
-| Windows 10, 11 (expérimental) | =-setup.exe=   | double-cliquer, puis « Suivant »                 |
+| macOS 11+ (bêta)              | =.dmg=         | glisser Orgamnesia dans Applications             |
+| Windows 10, 11 (bêta)         | =-setup.exe=   | double-cliquer, puis « Suivant »                 |
 
 *Linux est le seul système utilisé et testé au quotidien.* Les versions macOS et
 Windows sont compilées automatiquement, mais pas encore testées sur une vraie

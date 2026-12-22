@@ -88,11 +88,12 @@ tab_links	Links
 links_syntaxes	Syntaxen
 org_compatible	Kompatibilität einschalten
 org_compatible_title	Kompatibel mit org-mode, Orgzly und Bloom
-org_compatible_desc	Ihre Notizen öffnen sich auch in Emacs und auf dem Handy in Orgzly oder Bloom: ihre Links führen zu den richtigen Seiten, und nichts wird geschrieben, was sie nicht lesen.
-org_compatible_twins_notice	Gleicher Dateiname in mehreren Ordnern, den Orgzly nicht unterscheiden kann:
-org_compatible_twins	Diese Seiten haben denselben Dateinamen in verschiedenen Ordnern: Orgzly, das eine Seite nur am Dateinamen erkennt, kann sie nicht unterscheiden. Benennen Sie jeweils eine um.
+org_compatible_desc	Ihre Notizen öffnen sich auch in Emacs und auf dem Handy in Orgzly oder Bloom: ihre Links führen zu den richtigen Seiten, und nichts wird geschrieben, was sie nicht lesen. In der Beta: mit diesen Apps noch nicht lange erprobt; behalten Sie Ihre Notizen unter git oder gesichert.
+org_id_links	Links über eine Kennung: [[id:…][Seite]]
+org_id_links_hint	Die einzigen Links, denen Emacs, Orgzly und Bloom alle folgen, zu Seiten wie zu Überschriften: das Ziel eines Links erhält eine Eigenschaft :ID:. Ausgeschaltet führen die Links über die Datei, [[file:Ordner/Seite.org][Seite]], und Ihren Seiten wird nichts hinzugefügt; Emacs und Bloom folgen ihnen, Orgzly kaum.
+org_compatible_folders	In Orgzly werden die Seiten dieser Ordner nur aus einem Git- oder WebDAV-Repository gelesen, mit eingeschalteter Option „Support repository subfolders“; ein Repository, das ein Ordner des Telefons ist, liest nur die erste Ebene. Emacs und Bloom lesen sie alle.
 org_compatible_locked	Nicht verfügbar: „Kompatibel mit org-mode, Orgzly und Bloom“ ist eingeschaltet (Einstellungen > Links), und org-mode liest dies nicht.
-org_compatible_hint	Links zu Seiten werden [[file:Ordner/Seite.org][Seite]] geschrieben, denen diese Apps folgen, nur org-mode-Seiten werden gelesen und geschrieben (Markdown-Seiten bleiben auf der Festplatte, außerhalb der App), und nur was org-mode liest wird gelesen: keine #Tags, keine Bindestriche in :Tags:, kein [[Seite|Text]] in org-Seiten, Bildgrößen als #+ATTR_ORG:. Die ausgegrauten Einstellungen (hier, unter Allgemein und Anzeige) bleiben, wie sie sind. Bereits geschriebene Links: der Befehl „Die Links des Projekts umwandeln“, in der Befehlsliste.
+org_compatible_hint	Links zu Seiten werden so geschrieben, wie org-mode es tut; nur org-mode-Seiten werden gelesen und geschrieben (Markdown-Seiten bleiben auf der Festplatte, außerhalb der App), und nur was org-mode liest wird gelesen: keine #Tags, keine Bindestriche in :Tags:, kein [[Seite|Text]] in org-Seiten, Bildgrößen als #+ATTR_ORG:. Die ausgegrauten Einstellungen (hier, unter Allgemein und Anzeige) bleiben, wie sie sind. Bereits geschriebene Links: der Befehl „Die Links des Projekts umwandeln“, in der Befehlsliste.
 links_pages	Seitennamen
 links_tags	Tags
 links_display	Anzeige
@@ -307,7 +308,7 @@ tab_templates	Vorlagen
 templates_hint	Seitengerüste, je eine Datei in einem Ordner des Projekts (mit deinen Notizen synchronisiert), wie in Obsidian. Eine über die Schnellsuche anwenden („template“ tippen): Auf einer leeren Seite ersetzt sie diese, sonst wird sie am Cursor eingefügt. Nur die im Format der Seite werden angeboten. {{title}}, {{date}} und {{time}} werden ersetzt, {{date:DD/MM/YYYY}} auch.
 templates_folder	Vorlagenordner
 templates_folder_hint	Im Projekt: standardmäßig templates; der Ordner Templates eines Obsidian-Vaults funktioniert so, wie er ist. Seine Dateien sind keine Seiten.
-orgzly_ignore	Die Vorlagen vor Orgzly verbergen (.orgzlyignore)
+orgzly_ignore	Die Vorlagen vor Orgzly verbergen (.orgzlyignore, Beta)
 orgzly_ignore_hint	Beim Öffnen des Projekts werden der Vorlagenordner und der Papierkorb (.trash/) in .orgzlyignore im Projektordner eingetragen: Orgzly lässt sie beiseite. Eigene Zeilen bleiben erhalten.
 templates_none	Noch keine Vorlage in diesem Projekt.
 template_delete	Vorlage löschen
@@ -508,10 +509,12 @@ zen_hint	{key}: Zen-Modus verlassen
 shortcut_random_page	Zufällige Seite
 shortcut_link_mentions	Die unverlinkten Erwähnungen der Seite verlinken
 mentions_linked	Zu Links gemachte Erwähnungen:
-shortcut_convert_links	Die Links des Projekts umwandeln (org-mode- oder Wiki-Stil)
-convert_links_to_org	Die Links zu Seiten aller org-Seiten als [[file:Seite.org][Seite]] schreiben (org-mode, Orgzly, Bloom)?
+shortcut_convert_links	Die Links des Projekts umwandeln (org-mode- oder Wiki-Stil, Beta)
+convert_links_to_id	Die Links zu Seiten aller org-Seiten als [[id:…][Seite]] schreiben (org-mode, Orgzly, Bloom)? Die Seiten und Überschriften, zu denen sie führen, erhalten eine Eigenschaft :ID:.
+convert_links_to_file	Die Links zu Seiten aller org-Seiten als [[file:Seite.org][Seite]] schreiben (org-mode)?
 convert_links_to_wiki	Die Links zu Seiten aller org-Seiten als [[Seite]] schreiben (Wiki-Stil)?
-links_converted	Links des Projekts umgewandelt
+link_id_missing	Keine Seite hat diese :ID::
+links_converted	Links umgewandelt, geänderte Seiten:
 random_no_page	Noch keine Seite in diesem Projekt.
 shortcut_rename_page	Seite umbenennen
 shortcut_panel_todos	Zu erledigen (TODO-Überschriften)

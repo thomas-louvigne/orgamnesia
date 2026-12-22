@@ -265,6 +265,9 @@ pub struct Config {
     /// Write in `.orgzlyignore` (project's folder) the folders that are no notes,
     /// the templates' and the trash, for Orgzly to leave them aside. On by default.
     pub orgzly_ignore: Option<bool>,
+    /// With `org_compatible`, links by `:ID:` (`[[id:…]]`, one added to what they
+    /// lead to); off, by file (`[[file:Page.org]]`), nothing added to the pages.
+    pub org_id_links: Option<bool>,
     /// Look for a new version of the app when it starts.
     pub check_updates: Option<bool>,
     /// The new version the user chose to skip: not offered again at start.

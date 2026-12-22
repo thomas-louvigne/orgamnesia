@@ -20,7 +20,8 @@ pub fn mark(text: &str, name: &str, format: Format) -> String {
     match lines.iter().position(|l| is_key(l)) {
         Some(i) => lines[i] = line,
         None => {
-            let at = lines.iter().take_while(|l| l.trim_start().starts_with("#+")).count();
+            let top = crate::org::drawer_lines(text);
+            let at = top + lines[top..].iter().take_while(|l| l.trim_start().starts_with("#+")).count();
             lines.insert(at, line);
         }
     }

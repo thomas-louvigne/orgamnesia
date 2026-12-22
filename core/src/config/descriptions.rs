@@ -38,8 +38,9 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
     ("restore_session", "On start, open again the pages and split windows open when the app was quit."),
     ("check_updates", "Look for a new version of the app when it starts."),
     ("skipped_update", "A new version you chose to skip: not offered again. Set by the app."),
-    ("org_compatible", "Compatible with org-mode (Emacs, Orgzly, Bloom): links to pages written\n[[file:Folder/Page.org][Page]], only org-mode pages read and written (the Markdown ones stay on the\ndisk, out of the app; default_format, ask_format and single_format set aside), and only what org-mode reads is read: no #tags, no dashes in\n:tags:, no [[Page|text]], [[Page#Heading]] or [text](Page.md) in org pages, image sizes as\n#+ATTR_ORG:. The settings of these stay as they are, for when it is off. The command\n\"Convert the links of the project\" rewrites the links already written."),
-    ("orgzly_ignore", "Write in .orgzlyignore, in the project's folder, the folders that are not notes (the templates'\nand the trash .trash/), for Orgzly to leave them aside. Your own lines in it are kept."),
+    ("org_compatible", "Compatible with org-mode (Emacs, Orgzly, Bloom), beta: links to pages written\nas org-mode does (see org_id_links), only org-mode pages read and written (the Markdown ones stay on the\ndisk, out of the app; default_format, ask_format and single_format set aside), and only what org-mode reads is read: no #tags, no dashes in\n:tags:, no [[Page|text]], [[Page#Heading]] or [text](Page.md) in org pages, image sizes as\n#+ATTR_ORG:. The settings of these stay as they are, for when it is off. The command\n\"Convert the links of the project\" rewrites the links already written."),
+    ("org_id_links", "With org_compatible, links written [[id:…][Page]], an :ID: property added to the pages and\nheadlines they lead to: the only links Emacs, Orgzly and Bloom all follow. false:\n[[file:Folder/Page.org][Page]], nothing added to the pages (Orgzly follows few of them)."),
+    ("orgzly_ignore", "Beta. Write in .orgzlyignore, in the project's folder, the folders that are not notes (the templates'\nand the trash .trash/), for Orgzly to leave them aside. Your own lines in it are kept."),
     ("org_links", "In org pages, also read as links: [[Page|text]] (pipe), [[Page#Heading]] (hash),\n[text](Page.md) (markdown)."),
     ("md_links", "The same in Markdown pages."),
     ("case_insensitive_links", "Links ignore case and accents: [[elodie]] leads to the page Élodie."),
@@ -137,7 +138,7 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
 /// how `settings.yaml` is written, each tab as a comment above its settings.
 pub const SECTIONS: &[(&str, &[&str])] = &[
     ("General", &["language", "default_format", "single_format", "ask_format", "restore_session", "check_updates", "skipped_update"]),
-    ("Links", &["org_compatible", "org_links", "md_links", "case_insensitive_links", "update_links_on_rename", "click_follows_links", "hashtag_links", "hashtag_dashes",
+    ("Links", &["org_compatible", "org_id_links", "org_links", "md_links", "case_insensitive_links", "update_links_on_rename", "click_follows_links", "hashtag_links", "hashtag_dashes",
         "org_tag_links", "org_tag_dashes", "mark_broken_links", "link_preview", "link_preview_trigger", "embed_videos", "video_files"]),
     ("Editing", &["autosave", "electric_mode", "electric_emphasis", "find_match_case", "indent_headings", "tab_folds",
         "todo_enabled", "todo_keywords", "delete_empty_pages", "delete_title_only_pages", "trash_auto_empty", "trash_keep_days", "trash_max_bytes"]),

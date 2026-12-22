@@ -111,6 +111,7 @@ made for it.", env!("CARGO_PKG_VERSION"));
             commands::links::list_todos,
             commands::links::get_agenda,
             commands::pages::rename_page,
+            commands::pages::convert_links,
             commands::pages::delete_page,
             commands::pages::restore_page,
             commands::pages::trash_count,

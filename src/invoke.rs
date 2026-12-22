@@ -287,6 +287,11 @@ pub async fn create_template(name: &str, format: orgamnesia_core::Format, text: 
     call("create_template", serde_json::json!({ "name": name, "format": format, "text": text })).await
 }
 
+/// The links of every org-mode page written in the style of the settings.
+pub async fn convert_links() -> Result<usize, String> {
+    call("convert_links", serde_json::json!({})).await
+}
+
 pub async fn rename_page(old_path: &str, new_name: &str) -> Result<FileEntry, String> {
     call("rename_page", serde_json::json!({ "oldPath": old_path, "newName": new_name })).await
 }

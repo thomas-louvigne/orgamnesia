@@ -42,6 +42,8 @@ pub struct Resolver<'a> {
     /// Index in `files` of the page, by the key of each of its aliases (the first
     /// page giving it).
     by_alias: HashMap<String, usize>,
+    /// Where each `:ID:` is: the page, and which of its ids.
+    by_id: HashMap<String, (usize, usize)>,
 }
 
 impl<'a> Resolver<'a> {
@@ -50,11 +52,13 @@ impl<'a> Resolver<'a> {
         let files = files.into();
         let mut by_name: HashMap<String, Vec<usize>> = HashMap::new();
         let mut by_alias: HashMap<String, usize> = HashMap::new();
+        let mut by_id = HashMap::new();
         for (i, f) in files.iter().enumerate() {
             by_name.entry(page_key(f.name.trim(), loose)).or_default().push(i);
             for a in &f.aliases { by_alias.entry(page_key(a.trim(), loose)).or_insert(i); }
+            for (k, id) in f.ids.iter().enumerate() { by_id.entry(id.id.clone()).or_insert((i, k)); }
         }
-        Self { loose, default, files, by_name, by_alias }
+        Self { loose, default, files, by_name, by_alias, by_id }
     }
 
     fn pages(&self, key: &str) -> impl Iterator<Item = &FileEntry> {
@@ -71,6 +75,7 @@ impl<'a> Resolver<'a> {
     /// The page `name` leads to by the page names alone, not their aliases.
     pub fn resolve_name(&self, name: &str) -> Option<&FileEntry> {
         let name = name.trim();
+        if let Some(id) = crate::links::target_id(name) { return self.by_id(id).map(|(f, _)| f); }
         if let Some(tail) = crate::links::page_tail(name) { return self.by_file(tail); }
         if let Some((stem, format)) = split_ext(name)
             && let Some(f) = self.pages(&page_key(stem.trim(), self.loose)).find(|f| Format::of_path(&f.path) == Some(format))
@@ -86,6 +91,24 @@ impl<'a> Resolver<'a> {
     fn by_file(&self, tail: &str) -> Option<&FileEntry> {
         let tail = page_key(&format!("/{}", tail.replace('\\', "/")), self.loose);
         self.files.iter().filter(|f| page_key(&f.path.replace('\\', "/"), self.loose).ends_with(&tail)).min_by_key(|f| f.path.len())
+    }
+
+    /// The page holding the `:ID:` `id`, and that id (its headline's, or the page's own).
+    pub fn by_id(&self, id: &str) -> Option<(&FileEntry, &crate::links::PageId)> {
+        self.by_id.get(id).map(|&(f, k)| (&self.files[f], &self.files[f].ids[k]))
+    }
+
+    /// The page at `path`.
+    pub fn by_path(&self, path: &str) -> Option<&FileEntry> {
+        self.files.iter().find(|f| f.path == path)
+    }
+
+    /// The page the link target `target` names and the place in it (see
+    /// `links::split`); for the id of a headline, the place is the id itself.
+    pub fn destination<'t>(&self, target: &'t str) -> (&'t str, Option<&'t str>) {
+        let (page, place) = crate::links::split(target);
+        let headline = || crate::links::target_id(page).and_then(|id| self.by_id(id)).is_some_and(|(_, id)| id.heading.is_some());
+        if place.is_none() && headline() { (page, Some(page)) } else { (page, place) }
     }
 
     /// The format of the pages `[[Note]]` leads to when there are two.
@@ -126,20 +149,16 @@ impl<'a> Resolver<'a> {
     }
 }
 
-/// The org-mode pages of `files` sharing a file name in different folders
-/// (`Dragon.org` and `Jeux/Dragon.org`), by their names, a group per file name in
-/// the order of `files`: Orgzly, which finds a page of a `file:` link by its file
-/// name alone, can't tell them apart.
-pub fn same_file_names(files: &[FileEntry]) -> Vec<Vec<String>> {
-    let mut groups: Vec<(String, Vec<String>)> = Vec::new();
-    for f in files.iter().filter(|f| Format::of_path(&f.path) == Some(Format::Org)) {
-        let key = file_name(&f.path).to_lowercase();
-        match groups.iter_mut().find(|(k, _)| *k == key) {
-            Some((_, names)) => names.push(f.name.clone()),
-            None => groups.push((key, vec![f.name.clone()])),
-        }
-    }
-    groups.into_iter().map(|(_, names)| names).filter(|names| names.len() > 1).collect()
+/// The folders of the project at `vault` holding org-mode pages (`pages`,
+/// `pages/Jeux`, `journals`), sorted: Orgzly reads them only from a Git or WebDAV
+/// repository, its option for subfolders on.
+pub fn page_folders(files: &[FileEntry], vault: &str) -> Vec<String> {
+    let root = format!("{}/", vault.replace('\\', "/").trim_end_matches('/'));
+    let mut out: Vec<String> = files.iter().filter(|f| Format::of_path(&f.path) == Some(Format::Org))
+        .filter_map(|f| Some(f.path.replace('\\', "/").strip_prefix(&root)?.rsplit_once('/')?.0.to_string())).collect();
+    out.sort();
+    out.dedup();
+    out
 }
 
 /// A page of `files` picked with `r` (in `[0, 1)`), never the one at `shown`

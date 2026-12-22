@@ -63,6 +63,7 @@ pub struct Prefs {
     /// See `Config::templates_folder`.
     pub templates_folder: String,
     pub orgzly_ignore: bool,
+    pub org_id_links: bool,
     pub show_excalidraw: bool,
     pub git_ssh_key: String,
     /// See `Settings::git_auto_sync_minutes`.
@@ -176,6 +177,7 @@ impl Prefs {
             journal_folder: s.journal_folder.clone().unwrap_or_else(|| "journals".to_string()),
             templates_folder: s.templates_folder.clone().filter(|f| !f.trim().is_empty()).unwrap_or_else(|| "templates".to_string()),
             orgzly_ignore: s.orgzly_ignore.unwrap_or(true),
+            org_id_links: s.org_id_links.unwrap_or(true),
             show_excalidraw: s.show_excalidraw.unwrap_or(true),
             git_ssh_key: s.git_ssh_key.clone().unwrap_or_default(),
             git_auto_sync: s.git_auto_sync_minutes.unwrap_or(0),
@@ -315,6 +317,7 @@ impl Prefs {
             journal_folder: Some(self.journal_folder.clone()),
             templates_folder: Some(self.templates_folder.clone()),
             orgzly_ignore: Some(self.orgzly_ignore),
+            org_id_links: Some(self.org_id_links),
             show_excalidraw: Some(self.show_excalidraw),
             git_ssh_key: some(&self.git_ssh_key),
             git_auto_sync_minutes: Some(self.git_auto_sync),
@@ -367,9 +370,14 @@ impl Prefs {
         self.ask_format && !self.formats().single
     }
 
-    /// How the app writes a link to a page: as org-mode does with `org_compatible`.
+    /// How the app writes a link to a page: as org-mode does with `org_compatible`,
+    /// by id or by file as `org_id_links` says.
     pub fn link_style(&self) -> LinkStyle {
-        if self.org_compatible { LinkStyle::Org } else { LinkStyle::Wiki }
+        match (self.org_compatible, self.org_id_links) {
+            (false, _) => LinkStyle::Wiki,
+            (true, false) => LinkStyle::File,
+            (true, true) => LinkStyle::Id,
+        }
     }
 
     /// How an image's size is written (see `Config::image_size_format`): as

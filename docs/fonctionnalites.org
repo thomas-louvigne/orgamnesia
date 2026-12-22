@@ -176,7 +176,7 @@ les liens, les tags ou la recherche.
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
   Personne, Lecture, Projet, Tag, en org-mode ou en Markdown selon le format par
   défaut, en français, anglais, allemand ou espagnol selon la langue.
-- *Cachés à Orgzly* : [[https://www.orgzlyrevived.com][Orgzly]] (Android) lit tous les fichiers =.org= du dossier qu'il
+- *Cachés à Orgzly* (bêta) : [[https://www.orgzlyrevived.com][Orgzly]] (Android) lit tous les fichiers =.org= du dossier qu'il
   synchronise, modèles compris, qui apparaîtraient comme des carnets. À l'ouverture du
   projet, Orgamnesia écrit dans =.orgzlyignore= (dossier du projet, la syntaxe d'un
   =.gitignore=) le dossier des modèles et la corbeille :
@@ -187,7 +187,7 @@ les liens, les tags ou la recherche.
   #+end_example
   Seules les lignes qui manquent sont ajoutées, les vôtres sont gardées ; un dossier
   des modèles renommé est ajouté à l'enregistrement des réglages. Réglages > Modèles >
-  « Cacher les modèles à Orgzly (.orgzlyignore) » (=orgzly_ignore= dans
+  « Cacher les modèles à Orgzly (.orgzlyignore, bêta) » (=orgzly_ignore= dans
   =settings.yaml=), activé par défaut ; désactivé, le fichier n'est plus touché.
   Indiquer à Orgzly le dossier du projet (pas =pages/=) pour que le fichier soit lu.
 
@@ -683,17 +683,37 @@ de titre demandent le réglage ci-dessus. Emacs n'ignore pas les accents dans le
 tags (=idee= ne trouve pas =:idée:=), et ne lit que les pages org-mode (pas les
 pages Markdown).
 
-** Compatible org-mode (Emacs, Orgzly, Bloom)
+** Compatible org-mode (Emacs, Orgzly, Bloom) (bêta)
+*Bêta.* Ce mode suit ce que disent la documentation et le code de ces applications, mais
+n'a pas encore été éprouvé avec elles. Gardez vos notes sous git ou sauvegardées, et
+essayez-le d'abord sur une copie.
+
 Par défaut, Orgamnesia lie ses pages à la manière d'un wiki, =[[Dragon]]= : court à
 écrire, mais pour org-mode c'est un lien vers une cible /du même fichier/, qu'Emacs,
 [[https://www.orgzlyrevived.com][Orgzly]] (Android) et [[https://github.com/rrajath/bloom][Bloom]] ne suivent pas jusqu'à la page =Dragon.org=. *Réglages >
 Liens > « Compatibilité org-mode, Orgzly et Bloom »* (=org_compatible: true=
 dans =settings.yaml=, désactivé par défaut) garde les pages lisibles par eux :
-- *Les liens écrits comme le fait org-mode*, vers le fichier, le chemin relatif à la
-  page : =[[file:Jeux/Dragon.org][Dragon]]=, =[[file:../Notes.org::*Titre][Titre]]=.
-  La complétion après =[[=, =[= sur une sélection, les mentions non liées devenues
-  des liens et les blocs de liens les écrivent ainsi. Une page pas encore créée va
-  dans =pages/= (=[[file:Idée neuve.org][Idée neuve]]=) ; suivre le lien l'y crée.
+- *Les liens écrits comme le fait org-mode*, par l'identifiant de la page ou du
+  titre : =[[id:…][Dragon]]=. Ce sont les seuls liens que suivent à la fois Emacs,
+  Orgzly et Bloom, quel que soit le dossier, et ils tiennent quand la page est
+  renommée ou déplacée. Ce que vise un lien reçoit son =:ID:= s'il n'en a pas, dans les
+  propriétés en tête de la page ou sous le titre :
+  #+begin_example
+  :PROPERTIES:
+  :ID:       5f0c…
+  :END:
+  #+end_example
+  La complétion après =[[= (=[[Dragon::*Ai= pour un titre d'une page), =[= sur une
+  sélection, les mentions non liées devenues des liens et les blocs de liens les
+  écrivent ainsi. S'écrivent encore autrement : une page pas encore créée
+  (=[[file:Idée neuve.org][Idée neuve]]=, créée dans =pages/= en suivant le lien), une
+  =<<cible>>=, et un titre de la page elle-même complété après =[[*= (la conversion
+  ci-dessous lui donne un identifiant).
+- *Sans identifiants, si vous préférez* : décochez « Liens par identifiant » sous
+  l'option (=org_id_links: false=). Les liens passent par le fichier, le chemin relatif
+  à la page (=[[file:Jeux/Dragon.org][Dragon]]=, =[[file:../Notes.org::*Titre][Titre]]=),
+  et rien n'est ajouté à vos pages. Emacs et Bloom les suivent ; Orgzly presque pas
+  (plus bas).
 - *Les pages org-mode seulement* : Orgzly et Bloom ne lisent pas le Markdown. L'app
   ne lit et n'écrit que les pages =.org= : les pages Markdown restent sur le disque,
   intactes, mais hors de l'app (liste, liens, recherche) tant que l'option est
@@ -707,23 +727,31 @@ dans =settings.yaml=, désactivé par défaut) garde les pages lisibles par eux 
 - *Les liens déjà écrits* : la commande *Convertir les liens du projet* (dans la
   liste des commandes, =>= dans l'ouverture rapide ; dans le terminal aussi) réécrit,
   après confirmation, les liens vers les pages de toutes les pages org dans le style
-  des réglages : =[[Dragon::*Ailes][ailes]]= devient
-  =[[file:Jeux/Dragon.org::*Ailes][ailes]]=, et l'inverse quand l'option est
-  désactivée. Un lien vers une page qui n'existe pas reste tel quel. Les pages
-  ouvertes sont modifiées dans leur onglet ; avec git, un commit annule le tout.
+  des réglages (par identifiant, par fichier, ou =[[Dragon]]= quand l'option est
+  désactivée), et écrit les identifiants qui manquent. Un lien vers une page qui
+  n'existe pas reste tel quel, et les =:ID:= écrits restent quand l'option est
+  désactivée. Les pages ouvertes sont d'abord enregistrées ; avec git, un commit annule
+  le tout.
 
-Quel que soit le réglage, un lien =[[file:…/Page.org]]= (=.org= ou =.md=, un chemin
-relatif) est un lien vers la page : il s'ouvre dans l'app (pas avec le programme du
-système), apparaît dans les rétroliens, le graphe et les liens cassés, et suit la page
-quand elle est renommée ou déplacée dans un autre dossier (comme les liens =file:=
-d'une page déplacée).
+Quel que soit le réglage, =[[id:…]]= et =[[file:…/Page.org]]= (=.org= ou =.md=, un chemin
+relatif) sont des liens vers la page : ils s'ouvrent dans l'app (pas avec le programme
+du système), apparaissent dans les rétroliens, le graphe et les liens cassés. Un lien
+=file:= suit la page quand elle est renommée ou déplacée dans un autre dossier (comme
+les liens =file:= d'une page déplacée).
 
 Pour cacher les modèles à Orgzly, voir =.orgzlyignore= dans [[#modèles-de-page][Modèles de page]].
 
 L'option est dans un cadre mis en évidence, en haut de Réglages > Liens. Cochée, le
-cadre signale ce qui la gêne dans le projet : des pages qui ont le même nom de
-fichier dans des dossiers différents (voir plus bas). Les mêmes avertissements
-s'affichent à l'ouverture du projet, dans le terminal aussi (sa ligne d'état).
+cadre liste les dossiers dont Orgzly ne lit les pages que si on le lui demande (voir
+plus bas) ; dans le terminal, la conversion le dit.
+
+*** Emacs
+Emacs trouve un identifiant dans les fichiers qu'il connaît. Pour qu'il cherche dans vos
+notes, dans sa configuration :
+#+begin_src emacs-lisp
+(setq org-id-extra-files (directory-files-recursively "~/notes" "\\.org\\'"))
+#+end_src
+puis =M-x org-id-update-id-locations= (à refaire après avoir ajouté des pages ailleurs).
 
 *** Orgzly sur Android
 [[https://www.orgzlyrevived.com][Orgzly Revived]] est la version maintenue d'Orgzly (l'app d'origine n'est plus
@@ -741,19 +769,19 @@ développée). Pour l'utiliser sur les notes d'un projet :
    qu'une des deux versions (Force Load, Force Save).
 
 À savoir :
-- Orgzly trouve la page d'un lien =file:= par son *seul nom de fichier*
-  (=[[file:Jeux/Dragon.org][Dragon]]= ouvre le carnet =Dragon.org=). Deux pages de
-  même nom de fichier dans des dossiers différents ne se distinguent pas :
-  l'avertissement les liste, renommez-en une de chaque.
-- Un lien vers un titre (=[[file:Dragon.org::*Ailes]]=) ouvre le carnet dans Orgzly,
-  pas le titre.
+- *Les pages dans des dossiers* (=pages/=, =pages/Jeux/=, =journals/=) : Orgzly les lit
+  depuis un dépôt *Git* ou *WebDAV*, son option « Support repository subfolders »
+  activée. Un dépôt qui est un dossier du téléphone ne lit que son premier niveau :
+  donnez-lui alors =pages/= (sans ses dossiers ni le journal, et =.orgzlyignore= n'y est
+  pas lu).
+- Avec les liens par fichier, Orgzly n'ouvre le carnet que si le chemin n'a ni dossier
+  ni titre (=[[file:Dragon.org]]=) : les autres n'y mènent nulle part.
+- Un lien vers une =<<cible>>= ou vers un titre de la même page (=[[*Titre]]=) ne fait
+  rien dans Orgzly.
 - Les pages Markdown ne sont pas lues par Orgzly.
 - Orgzly peut écrire les espaces d'une page autrement (un seul espace avant les tags
   d'un titre), et met ce qu'il ne connaît pas sous un titre dans le texte de la note :
   avec git, de petits diffs.
-- Les pages dans des dossiers (=pages/Jeux/=) et le journal (=journals/=) : sa
-  documentation ne dit pas si Orgzly lit les sous-dossiers d'un dépôt ; à essayer sur
-  votre téléphone.
 
 ** Recherche de tags
 Dans le cadre des tags, avec la syntaxe d'org-mode :

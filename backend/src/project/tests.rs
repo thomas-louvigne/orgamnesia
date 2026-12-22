@@ -245,6 +245,40 @@ fn rename_follows_the_file_links() {
 }
 
 #[test]
+fn links_converted_to_ids_and_back() {
+    let conte = "[[Dragon]] [[Dragon::*Ailes][les ailes]] [[*Fin]] [[Dragon::*Non]] [[Absente]]\n* Fin\n";
+    let (dir, mut p) = project("convert-ids", &[("Dragon", "* TODO Ailes\ntexte\n"), ("Conte", conte)]);
+    let (dragon, path) = (path_of(&p, "Dragon"), path_of(&p, "Conte"));
+    let mut prefs = Prefs { org_compatible: true, ..Prefs::default() };
+    prefs.todo_enabled = true;
+    assert_eq!(p.convert_links(&prefs).unwrap(), 1);
+    let ids: Vec<String> = p.files().into_iter().flat_map(|f| f.ids).map(|i| i.id).collect();
+    let [fin, page, ailes] = &ids[..] else { panic!("{ids:?}") };
+    assert_eq!(p.read(&dragon).unwrap(),
+        format!(":PROPERTIES:\n:ID:       {page}\n:END:\n* TODO Ailes\n:PROPERTIES:\n:ID:       {ailes}\n:END:\ntexte\n"));
+    assert_eq!(p.read(&path).unwrap(), format!("[[id:{page}][Dragon]] [[id:{ailes}][les ailes]] [[id:{fin}][Fin]] \
+        [[file:Dragon.org::*Non][Non]] [[Absente]]\n* Fin\n:PROPERTIES:\n:ID:       {fin}\n:END:\n"));
+    // Links to the page: backlinks, graph, not broken, nor tags made of the drawers
+    assert_eq!(p.backlinks(&dragon, false), vec!["Conte"]);
+    assert_eq!(p.graph(false).links.len(), 1);
+    assert_eq!(p.broken_links(false).iter().map(|b| b.target.as_str()).collect::<Vec<_>>(), vec!["Absente"]);
+    // Again: nothing more to do. Moved, the page is still found, the link untouched
+    assert_eq!(p.convert_links(&prefs).unwrap(), 0);
+    let moved = p.rename(&dragon, "Jeux/Wyrm", &prefs).unwrap();
+    assert_eq!(moved.ids.len(), 2);
+    assert!(p.read(&path).unwrap().starts_with(&format!("[[id:{page}][Dragon]]")));
+    assert_eq!(p.backlinks(&moved.path, false), vec!["Conte"]);
+    // By file, then back to names; the ids left in their pages
+    prefs.org_id_links = false;
+    p.convert_links(&prefs).unwrap();
+    assert!(p.read(&path).unwrap().starts_with("[[file:Jeux/Wyrm.org][Dragon]] [[file:Jeux/Wyrm.org::*Ailes][les ailes]] [[*Fin][Fin]] "), "{}", p.read(&path).unwrap());
+    prefs.org_compatible = false;
+    p.convert_links(&prefs).unwrap();
+    assert!(p.read(&path).unwrap().starts_with("[[Jeux/Wyrm][Dragon]] [[Jeux/Wyrm::*Ailes][les ailes]] [[*Fin][Fin]] "), "{}", p.read(&path).unwrap());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn aliases_are_names_of_the_page() {
     let (dir, mut p) = project("aliases", &[("Dragon", "#+ALIAS: Drake\n* Dragon\n"), ("other", "[[Drake]] [[Wyrm]]\n")]);
     let dragon = path_of(&p, "Dragon");

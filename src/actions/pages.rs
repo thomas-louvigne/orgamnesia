@@ -1,5 +1,7 @@
 //! Operations on pages: renaming, deleting, tagging, restoring from the trash.
 
+use orgamnesia_core::links::LinkStyle;
+
 use super::*;
 
 /// Rename the page at `old_path`; the backend also rewrites the links to it.
@@ -145,7 +147,7 @@ pub async fn links_filled(ctx: AppCtx, path: &str, text: &str, format: orgamnesi
             None => invoke::get_backlinks(path).await?,
             Some(q) => invoke::get_tag_links(path, q).await?,
         };
-        // Written as the settings say (`file:` in org-mode's style)
+        // Written as the settings say (`id:` in org-mode's style)
         let list = ctx.with_link_writer(path, |w| w.targets(&list));
         found.push((query, list));
     }
@@ -179,19 +181,25 @@ fn restore_page(ctx: AppCtx, trashed: String, reopen: bool) {
 }
 
 /// The links to pages of every org-mode page of the project written in the style
-/// of the settings (see `links::restyle`), once confirmed: `[[file:Dragon.org][Dragon]]`
-/// with `org_compatible`, else `[[Dragon]]`.
+/// of the settings (see `links::restyle`), once confirmed: `[[id:…][Dragon]]` or
+/// `[[file:Dragon.org][Dragon]]` with `org_compatible`, else `[[Dragon]]`. The pages edited are saved first, then read again.
 pub fn convert_links(ctx: AppCtx) {
     let lang = ctx.lang.get_untracked();
-    let org = ctx.pref_untracked(|p| p.org_compatible);
-    let question = t(if org { "convert_links_to_org" } else { "convert_links_to_wiki" }, lang).to_string();
-    ctx.ask_confirm(question, move || {
-        let pages: Vec<String> = ctx.project.files.with_untracked(|fs| fs.iter().map(|f| f.path.clone())
-            .filter(|p| orgamnesia_core::Format::of_page(p) == orgamnesia_core::Format::Org).collect());
-        for path in pages {
-            let from = path.clone();
-            super::change_page(ctx, path, move |text| ctx.with_link_writer(&from, |w| orgamnesia_core::links::restyle(text, w)), || {});
+    let question = t(match ctx.pref_untracked(|p| p.link_style()) {
+        LinkStyle::Id => "convert_links_to_id",
+        LinkStyle::File => "convert_links_to_file",
+        LinkStyle::Wiki => "convert_links_to_wiki",
+    }, lang).to_string();
+    ctx.ask_confirm(question, move || spawn_local(async move {
+        if !save_dirty_tabs(ctx).await { return; }
+        let done = invoke::convert_links().await;
+        // Even when it stopped on a page: what was written before is shown
+        if let Ok(files) = invoke::list_pages().await { ctx.project.files.set(files); }
+        reload_clean_tabs(ctx).await;
+        ctx.bump_links();
+        match done {
+            Ok(n) => ctx.notify_t("links_converted", &n.to_string()),
+            Err(e) => ctx.error("save_error", &e),
         }
-        ctx.notify_t("links_converted", "");
-    });
+    }));
 }

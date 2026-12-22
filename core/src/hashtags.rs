@@ -127,11 +127,23 @@ pub fn text_tags_at(chars: &[char], i: usize, org: OrgTags) -> Option<(Vec<(usiz
         while j < chars.len() && org.is_tag_char(chars[j]) { j += 1; }
         if j == a || chars.get(j) != Some(&':') { return None; }
         tags.push((a, j));
+        // `:PROPERTIES:`, `:ID:`…: a drawer, not a tag
+        if tags.len() == 1 && is_drawer_word(&chars[a..j]) && starts_line(chars, i) { return None; }
         j += 1;
         if !chars.get(j).is_some_and(|&c| org.is_tag_char(c)) { break; }
     }
     let ends = chars.get(j).is_none_or(|&c| c.is_whitespace() || ".,;!?)]}\"'".contains(c));
     ends.then_some((tags, j))
+}
+
+/// The names that make a drawer of a line starting with them.
+fn is_drawer_word(word: &[char]) -> bool {
+    let word: String = word.iter().collect();
+    ["PROPERTIES", "ID", "CUSTOM_ID", "LOGBOOK", "END"].iter().any(|w| word.eq_ignore_ascii_case(w))
+}
+
+fn starts_line(chars: &[char], i: usize) -> bool {
+    chars[..i].iter().rev().take_while(|&&c| c != '\n').all(|c| c.is_whitespace())
 }
 
 /// Char ranges of the org-mode tags in `chars`: in `#+FILETAGS:` lines, at the end of

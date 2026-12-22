@@ -4,6 +4,14 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.6.0
+- Compatibilité org-mode (Emacs), Orgzly et Bloom (bêta) : un réglage, désactivé par défaut, en haut de Réglages › Liens. Les liens vers les pages s'écrivent comme le fait org-mode, seules les pages org-mode sont lues (les pages Markdown restent sur le disque), et rien n'est lu que org-mode ne lise pas. Les réglages concernés sont grisés, le survol de l'un dit pourquoi. Ce n'est pas encore éprouvé avec ces applications : gardez vos notes sous git ou sauvegardées.
+- Liens par identifiant (bêta), avec ce réglage : [[id:…][Page]] mène à une page ou à un titre, où qu'il soit, et tient quand la page est renommée. Ce que vise un lien reçoit une propriété :ID:. Décochez « Liens par identifiant » pour passer par le fichier et ne rien ajouter à vos pages.
+- La commande « Convertir les liens du projet » (bêta) réécrit les liens déjà écrits, d'un style à l'autre, dans la fenêtre et dans le terminal.
+- Orgzly laisse de côté les modèles et la corbeille (bêta) : leurs dossiers sont écrits dans .orgzlyignore à l'ouverture du projet. Activé par défaut, dans Réglages › Modèles.
+- Un lien [[file:Page.org]] ou [[id:…]] est maintenant un lien vers la page, quels que soient les réglages : il s'ouvre dans l'app et non avec le programme du système, et compte dans les rétroliens, le graphe et les liens cassés.
+- :PROPERTIES:, :ID: et :END: ne sont plus lus comme des tags.
+
 * 2.5.0
 - S3 (bêta) : le projet synchronisé dans les deux sens avec un bucket d'Amazon S3 ou d'un service compatible (MinIO, Cloudflare R2, Scaleway…), dans la fenêtre et dans le terminal. Désactivé par défaut, à régler dans Réglages › Extensions. Une page modifiée des deux côtés garde votre texte, l'autre version est écrite à côté. C'est une bêta : gardez aussi vos notes sous git ou sauvegardées.
 - Terminal : le commit tient sur un seul écran : son message, les fichiers à prendre, ce qui a changé dans celui choisi, puis le résultat.

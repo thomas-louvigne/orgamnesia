@@ -154,18 +154,29 @@ pub fn accepted(chars: &[char], start: usize, caret: usize, kind: Kind, name: &s
     Accepted { from: start, to: caret, insert, cursor: after_name + n }
 }
 
-/// Accepting the page `name` (see `accepted`), the link written by `writer`: in
-/// org-mode's style `[[file:Jeux/Dragon.org][Dragon]]`, the text shown kept when
-/// the link has one already (`[[dra][texte]]`).
+/// Accepting the page `name`, or the headline `name` of a page (see `accepted`),
+/// the link written by `writer`: in org-mode's style `[[id:…][Dragon]]`, the text
+/// shown kept when the link has one already (`[[dra][texte]]`). A headline of the
+/// page itself stays `[[*Titre]]`.
 pub fn accepted_page(chars: &[char], start: usize, caret: usize, kind: Kind, name: &str, writer: &crate::links::Writer) -> Accepted {
-    if kind != Kind::Link || !writer.org() { return accepted(chars, start, caret, kind, name); }
-    let target = writer.target(name, None);
+    let as_typed = || accepted(chars, start, caret, kind, name);
+    if !writer.org() { return as_typed(); }
+    let (start, target, text) = match kind {
+        Kind::Link => (start, writer.target(name, None), crate::links::shown_text(name, None)),
+        // `[[Dragon::*Ti`: the whole target is replaced, from the page on
+        Kind::Place => {
+            let from = start - chars[..start].iter().rev().take_while(|&&c| !matches!(c, '[' | '\n')).count();
+            let typed: String = chars[from..start].iter().collect();
+            let page = typed.trim_end_matches(':').trim();
+            if page.is_empty() || !writer.knows(page) { return as_typed(); }
+            (from, writer.target(page, Some(name)), crate::links::shown_text("", Some(name)))
+        }
+        _ => return as_typed(),
+    };
     let target_end = caret + chars[caret..].iter().take_while(|&&ch| !matches!(ch, ']' | '[' | '\n')).count();
     let shown = chars.get(target_end) == Some(&']') && chars.get(target_end + 1) == Some(&'[');
-    if shown { return accepted(chars, start, caret, kind, &target); }
-    let leaf = name.rsplit('/').next().unwrap_or(name);
-    let leaf = crate::format::split_ext(leaf).map_or(leaf, |(stem, _)| stem);
-    accepted(chars, start, caret, kind, &format!("{target}][{}", leaf.trim()))
+    let insert = if shown { target } else { format!("{target}][{text}") };
+    accepted(chars, start, caret, Kind::Link, &insert)
 }
 
 #[cfg(test)]

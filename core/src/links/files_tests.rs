@@ -4,11 +4,15 @@ use crate::{agenda::apply, pages::Resolver, FileEntry, Format};
 fn page(name: &str, path: &str) -> FileEntry { FileEntry { name: name.into(), path: path.into(), ..Default::default() } }
 
 fn project() -> Vec<FileEntry> {
-    vec![page("Dragon", "/p/pages/Jeux/Dragon.org"), page("Notes", "/p/pages/Notes.org"), page("2026-12-22", "/p/journals/2026-12-22.org")]
+    let mut files = vec![page("Dragon", "/p/pages/Jeux/Dragon.org"), page("Notes", "/p/pages/Notes.org"), page("2026-12-22", "/p/journals/2026-12-22.org")];
+    let id = |id: &str, heading: Option<&str>| PageId { id: id.into(), heading: heading.map(Into::into) };
+    files[0].ids = vec![id("dragon", None), id("ailes", Some("** Ailes :a:"))];
+    files[1].ids = vec![id("notes", None), id("ici", Some("* Ici"))];
+    files
 }
 
 fn writer<'r, 'a>(style: LinkStyle, from: &'r str, resolver: &'r Resolver<'a>) -> Writer<'r, 'a> {
-    Writer { style, from, resolver, pages_root: "/p/pages" }
+    Writer::new(style, from, resolver, "/p/pages", None)
 }
 
 #[test]
@@ -50,18 +54,32 @@ fn paths_relative_to_the_page() {
 fn links_written_in_each_style() {
     let files = project();
     let r = Resolver::new(&files, false, Format::Org);
-    let org = writer(LinkStyle::Org, "/p/pages/Notes.org", &r);
-    assert_eq!(org.link("Dragon", ""), "[[file:Jeux/Dragon.org][Dragon]]");
-    assert_eq!(org.link("Dragon", "le dragon"), "[[file:Jeux/Dragon.org][le dragon]]");
-    assert_eq!(org.target("Dragon", Some("*Titre")), "file:Jeux/Dragon.org::*Titre");
+    let org = writer(LinkStyle::Id, "/p/pages/Notes.org", &r);
+    assert_eq!(org.link("Dragon", ""), "[[id:dragon][Dragon]]");
+    assert_eq!(org.link("Dragon", "le dragon"), "[[id:dragon][le dragon]]");
+    assert_eq!(org.target("Dragon", Some("*ailes")), "id:ailes");
+    // A `<<cible>>` has no id: by the file
+    assert_eq!(org.target("Dragon", Some("cible")), "file:Jeux/Dragon.org::cible");
     // A page not made yet: in the pages folder
     assert_eq!(org.link("Idée neuve", ""), "[[file:Idée neuve.org][Idée neuve]]");
-    assert_eq!(writer(LinkStyle::Org, "/p/journals/2026-12-22.org", &r).link("Notes", ""), "[[file:../pages/Notes.org][Notes]]");
-    assert_eq!(org.targets(&["Dragon::*T".into(), "*Ici".into()]), ["file:Jeux/Dragon.org::*T", "*Ici"]);
+    assert_eq!(writer(LinkStyle::Id, "/p/journals/2026-12-22.org", &r).link("Absente", ""), "[[file:../pages/Absente.org][Absente]]");
+    assert_eq!(org.targets(&["Dragon::*Ailes".into(), "Dragon".into(), "*Ici".into()]), ["id:ailes][Ailes", "id:dragon][Dragon", "*Ici"]);
+    assert!(org.anchors().is_empty());
+    // No id yet: one to write, the same each time
+    let org = writer(LinkStyle::Id, "/p/pages/Notes.org", &r);
+    let target = org.target("Dragon", Some("*La  queue"));
+    assert_eq!((target.starts_with("id:"), org.target("Dragon", Some("*La queue"))), (true, target.clone()));
+    let anchors = org.anchors();
+    assert_eq!(anchors, [Anchor { path: "/p/pages/Jeux/Dragon.org".into(), title: Some("La queue".into()), id: target[3..].into() }]);
+    // By file: no id looked for nor asked
+    let file = writer(LinkStyle::File, "/p/pages/Notes.org", &r);
+    assert_eq!(file.link("Dragon", ""), "[[file:Jeux/Dragon.org][Dragon]]");
+    assert_eq!(file.targets(&["Dragon::*Ailes".into()]), ["file:Jeux/Dragon.org::*Ailes"]);
+    assert!(file.anchors().is_empty());
     let wiki = writer(LinkStyle::Wiki, "/p/pages/Notes.org", &r);
     assert_eq!(wiki.link("Dragon", ""), "[[Dragon]]");
     // A Markdown page keeps its links
-    assert_eq!(writer(LinkStyle::Org, "/p/pages/Note.md", &r).link("Dragon", ""), "[[Dragon]]");
+    assert_eq!(writer(LinkStyle::Id, "/p/pages/Note.md", &r).link("Dragon", ""), "[[Dragon]]");
     assert_eq!(crate::format::links_list(&["file:Jeux/Dragon.org".into(), "file:A.org::*Titre".into(), "B".into()]),
         "- [[file:Jeux/Dragon.org][Dragon]]\n- [[file:A.org::*Titre][Titre]]\n- [[B]]\n");
 }
@@ -70,14 +88,30 @@ fn links_written_in_each_style() {
 fn the_links_of_a_page_turned_from_one_style_to_the_other() {
     let files = project();
     let r = Resolver::new(&files, false, Format::Org);
-    let wiki = "[[Dragon]] [[Dragon::*Ailes][ailes]] [[Absente]] [[https://a.b]] [[*Ici]] [[Notes][Notes]]";
-    let org = "[[file:Jeux/Dragon.org][Dragon]] [[file:Jeux/Dragon.org::*Ailes][ailes]] [[Absente]] [[https://a.b]] [[*Ici]] [[file:Notes.org][Notes]]";
-    let to_org = restyle(wiki, &writer(LinkStyle::Org, "/p/pages/Notes.org", &r)).unwrap();
-    assert_eq!(apply(wiki, &to_org), org);
+    let wiki = "[[Dragon]] [[Dragon::*Ailes][les ailes]] [[Dragon::*Ailes]] [[Absente]] [[https://a.b]] [[*Ici]] [[Notes][Notes]] [[Dragon::*Non]]";
+    let org = "[[id:dragon][Dragon]] [[id:ailes][les ailes]] [[id:ailes][Ailes]] [[Absente]] [[https://a.b]] [[id:ici][Ici]] [[id:notes][Notes]] [[Dragon::*Non]]";
+    // The headline `Non` isn't in the page: by the file
+    let exists = |_: &str, title: &str| title != "Non";
+    let to_org = restyle(wiki, &writer(LinkStyle::Id, "/p/pages/Notes.org", &r).checking(&exists)).unwrap();
+    assert_eq!(apply(wiki, &to_org), org.replace("[[Dragon::*Non]]", "[[file:Jeux/Dragon.org::*Non][Non]]"));
     let to_wiki = restyle(org, &writer(LinkStyle::Wiki, "/p/pages/Notes.org", &r)).unwrap();
-    assert_eq!(apply(org, &to_wiki), "[[Dragon]] [[Dragon::*Ailes][ailes]] [[Absente]] [[https://a.b]] [[*Ici]] [[Notes]]");
-    assert!(restyle(org, &writer(LinkStyle::Org, "/p/pages/Notes.org", &r)).is_none());
-    assert!(restyle(wiki, &writer(LinkStyle::Org, "/p/pages/Note.md", &r)).is_none());
+    assert_eq!(apply(org, &to_wiki), wiki.replace("[[Notes][Notes]]", "[[Notes]]"));
+    // The links by the file of before, both ways
+    let file = "[[file:Jeux/Dragon.org::*Ailes][x]] [[file:Notes.org][Notes]]";
+    let by_id = restyle(file, &writer(LinkStyle::Id, "/p/pages/Notes.org", &r)).unwrap();
+    assert_eq!(apply(file, &by_id), "[[id:ailes][x]] [[id:notes][Notes]]");
+    let by_name = restyle(file, &writer(LinkStyle::Wiki, "/p/pages/Notes.org", &r)).unwrap();
+    assert_eq!(apply(file, &by_name), "[[Dragon::*Ailes][x]] [[Notes]]");
+    // From ids to files, and nothing more to do then
+    let ids = "[[id:dragon][Dragon]] [[id:ailes][x]] [[id:ici][Ici]] [[id:absent][?]]";
+    let files_w = || writer(LinkStyle::File, "/p/pages/Notes.org", &r);
+    let by_file = apply(ids, &restyle(ids, &files_w()).unwrap());
+    assert_eq!(by_file, "[[file:Jeux/Dragon.org][Dragon]] [[file:Jeux/Dragon.org::*Ailes][x]] [[*Ici][Ici]] [[id:absent][?]]");
+    assert!(restyle(&by_file, &files_w()).is_none());
+    let org = org.replace(" [[Dragon::*Non]]", "");
+    let org = org.as_str();
+    assert!(restyle(org, &writer(LinkStyle::Id, "/p/pages/Notes.org", &r)).is_none());
+    assert!(restyle(wiki, &writer(LinkStyle::Id, "/p/pages/Note.md", &r)).is_none());
 }
 
 #[test]
@@ -89,21 +123,26 @@ fn a_page_moved_keeps_its_file_links() {
 }
 
 #[test]
-fn completion_writes_the_file_link() {
+fn completion_writes_the_link_by_id() {
     use crate::complete::{accepted_page, Kind};
     let files = project();
     let r = Resolver::new(&files, false, Format::Org);
-    let w = writer(LinkStyle::Org, "/p/pages/Notes.org", &r);
-    let accept = |text: &str, start, caret| {
+    let w = writer(LinkStyle::Id, "/p/pages/Notes.org", &r);
+    let accept_as = |text: &str, start, caret, kind, name: &str| {
         let mut chars: Vec<char> = text.chars().collect();
-        let a = accepted_page(&chars, start, caret, Kind::Link, "Dragon", &w);
+        let a = accepted_page(&chars, start, caret, kind, name, &w);
         chars.splice(a.from..a.to, a.insert.chars());
         (chars.into_iter().collect::<String>(), a.cursor)
     };
-    assert_eq!(accept("[[dra", 2, 5).0, "[[file:Jeux/Dragon.org][Dragon]]");
-    assert_eq!(accept("[[dra]] x", 2, 5), ("[[file:Jeux/Dragon.org][Dragon]] x".into(), 32));
+    let accept = |text: &str, start, caret| accept_as(text, start, caret, Kind::Link, "Dragon");
+    assert_eq!(accept("[[dra", 2, 5).0, "[[id:dragon][Dragon]]");
+    assert_eq!(accept("[[dra]] x", 2, 5), ("[[id:dragon][Dragon]] x".into(), 21));
     // Its text kept
-    assert_eq!(accept("[[dra][le dragon]]", 2, 5).0, "[[file:Jeux/Dragon.org][le dragon]]");
+    assert_eq!(accept("[[dra][le dragon]]", 2, 5).0, "[[id:dragon][le dragon]]");
+    // A headline: the whole target written again; of the page itself, as typed
+    assert_eq!(accept_as("x [[Dragon::*Ai", 12, 15, Kind::Place, "*Ailes"), ("x [[id:ailes][Ailes]]".into(), 21));
+    assert_eq!(accept_as("[[Dragon::*Ai][les]]", 10, 13, Kind::Place, "*Ailes").0, "[[id:ailes][les]]");
+    assert_eq!(accept_as("[[*Ic", 2, 5, Kind::Place, "*Ici").0, "[[*Ici]]");
 }
 
 #[test]
@@ -116,7 +155,10 @@ fn org_compatible_reads_only_what_org_mode_reads() {
     p.image_size_format = "logseq".into();
     let tags = p.tags();
     assert_eq!((tags.hashtags, tags.org.dashes, tags.org_links), (crate::Hashtags::Off, false, LinkSyntax::NONE));
-    assert_eq!((p.link_style(), p.image_size()), (LinkStyle::Org, "org"));
+    assert_eq!((p.link_style(), p.image_size()), (LinkStyle::Id, "org"));
+    // Without ids in the pages
+    p.org_id_links = false;
+    assert_eq!(p.link_style(), LinkStyle::File);
     // The settings it covers kept, for when it is off
     assert!(p.org_tag_dashes && p.to_settings(vec![]).config.org_links == Some(LinkSyntax::ALL));
     assert!(p.orgzly_ignore);
@@ -129,13 +171,9 @@ fn org_compatible_reads_only_what_org_mode_reads() {
 }
 
 #[test]
-fn pages_orgzly_cannot_tell_apart() {
+fn folders_orgzly_may_not_read() {
     let mut files = project();
-    assert!(crate::pages::same_file_names(&files).is_empty());
-    files.push(page("Dragon", "/p/pages/Dragon.org"));
-    files.push(page("Dragon", "/p/pages/Dragon.md"));
-    assert_eq!(crate::pages::same_file_names(&files), [["Dragon", "Dragon"]]);
-    files[3].name = "Archives/dragon".into();
-    files[3].path = "/p/pages/Archives/dragon.org".into();
-    assert_eq!(crate::pages::same_file_names(&files), [["Dragon", "Archives/dragon"]]);
+    files.push(page("Racine", "/p/Racine.org"));
+    files.push(page("Autre", "/p/md/Autre.md"));
+    assert_eq!(crate::pages::page_folders(&files, "/p/"), ["journals", "pages", "pages/Jeux"]);
 }

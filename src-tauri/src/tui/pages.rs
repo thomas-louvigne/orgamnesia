@@ -128,7 +128,7 @@ impl App {
     pub(super) fn links_filled(&self, path: &str, text: &str, format: Format) -> Option<String> {
         let ic = self.prefs.case_insensitive_links;
         let todo = self.prefs.todo();
-        // Written as the settings say (`file:` in org-mode's style)
+        // Written as the settings say (`id:` in org-mode's style)
         orgamnesia_core::templates::refresh_links(text, format, |query| self.with_link_writer(path, |w| w.targets(&match query {
             None => self.project.backlinks(path, ic),
             Some(q) => self.project.tag_links(q, path, self.prefs.tags().org, todo.as_ref(), ic),
@@ -256,7 +256,8 @@ impl App {
         let mut lines = vec!["Links of this page".to_string()];
         // The text edited, else the saved one
         let text = match &self.editor { Some(e) if e.path == path => e.text(), _ => self.project.read(&path).unwrap_or_default() };
-        lines.extend(super::highlight::links(&text, &self.draw_of(&path, None, &|_| false)).into_iter().map(|l| format!("  → {}", l.target)));
+        let resolver = self.resolver();
+        lines.extend(super::highlight::links(&text, &self.draw_of(&path, None, &|_| false)).into_iter().map(|l| format!("  → {}", named(&resolver, &l.target))));
         lines.push(String::new());
         lines.push("Pages linking here".into());
         lines.extend(self.project.backlinks(&path, self.prefs.case_insensitive_links).into_iter().map(|p| format!("  ← {}", crate::project::files::page_name(&p))));
@@ -265,40 +266,35 @@ impl App {
     }
 }
 
-impl App {
-    /// With `org_compatible`, the pages Orgzly can't tell apart (one file name, two
-    /// folders) said in the status line, on opening a project (as the card of the
-    /// window's settings does).
-    pub(super) fn warn_org_compatible(&mut self) {
-        if !self.prefs.org_compatible { return; }
-        let twins = orgamnesia_core::pages::same_file_names(&self.project.files());
-        if !twins.is_empty() {
-            let list: Vec<String> = twins.iter().map(|names| names.join(" · ")).collect();
-            self.status = format!("same file name in several folders, which Orgzly can't tell apart: {}", list.join(", "));
-        }
-    }
-}
-
-/// What `convert_links` asks, by `org_compatible`.
-pub(super) const CONVERT_QUESTION: [&str; 2] = [
+/// What `convert_links` asks, by the style of the links (`links::LinkStyle`).
+pub(super) const CONVERT_QUESTION: [&str; 3] = [
     "Write the links to pages of the project as [[Page]] (wiki style)? (y/n) ",
-    "Write the links to pages of the project as [[file:Page.org][Page]] (org-mode, Orgzly, Bloom)? (y/n) ",
+    "Write the links to pages of the project as [[file:Page.org][Page]] (org-mode, beta)? (y/n) ",
+    "Write the links to pages of the project as [[id:…][Page]] (org-mode, Orgzly, Bloom; beta), an :ID: added to the pages they lead to? (y/n) ",
 ];
 
 impl App {
     /// The links to pages of every org-mode page written in the style of the
-    /// settings (see `links::restyle`), as the window does.
+    /// settings (see `Project::convert_links`), as the window does; the folders
+    /// Orgzly reads only when told to said, as the card of the window's settings does.
     pub(super) fn convert_links(&mut self) {
-        let pages: Vec<String> = self.project.files().into_iter().map(|f| f.path).filter(|p| Format::of_page(p) == Format::Org).collect();
-        let mut changed = 0;
-        for path in pages {
-            // As edited when open, else as on disk
-            let open = [&self.editor, &self.other].into_iter().flatten().find(|e| e.path == path).map(|e| e.text());
-            let text = open.or_else(|| self.project.read(&path).ok());
-            let Some(edits) = text.and_then(|t| self.with_link_writer(&path, |w| orgamnesia_core::links::restyle(&t, w))) else { continue };
-            changed += 1;
-            self.change_page(&path, |_| Some(edits));
+        if !self.save() || !self.save_other() { return; }
+        let done = self.project.convert_links(&self.prefs);
+        self.reload();
+        if let Some(path) = self.other.as_ref().map(|e| e.path.clone()) { self.reread(&path, false); }
+        self.status = match done {
+            Ok(n) => format!("links written again in {n} pages"),
+            Err(e) => e.to_string(),
+        };
+        let folders = orgamnesia_core::pages::page_folders(&self.project.files(), &self.project.path);
+        if self.prefs.org_compatible && !folders.is_empty() {
+            self.status.push_str(&format!("; Orgzly reads {} only from a Git or WebDAV repository, “Support repository subfolders” on", folders.join(", ")));
         }
-        self.status = format!("links written again in {changed} pages");
     }
+}
+
+/// The link target `target` as a person reads it: the page's name for an id.
+pub(super) fn named(resolver: &orgamnesia_core::pages::Resolver, target: &str) -> String {
+    let page = orgamnesia_core::links::target_id(target).and_then(|id| resolver.by_id(id));
+    page.map_or_else(|| target.to_string(), |(file, _)| resolver.link_name(file))
 }

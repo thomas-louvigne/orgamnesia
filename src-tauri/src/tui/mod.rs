@@ -74,7 +74,6 @@ pub fn run(folder: Option<String>) -> Result<(), String> {
     prune_trash(&project, &prefs);
     let mut app = App::new(project, prefs, kb);
     app.watch_disk();
-    app.warn_org_compatible();
     app.projects = settings.projects.clone();
     // The columns as wide as they were dragged
     (app.split, app.right_split) = (settings.tui_left_width, settings.tui_right_width);
@@ -176,6 +175,8 @@ struct App {
     prefs: Prefs,
     kb: Keybindings,
     chord: keys::Chord,
+    /// Ids of links just written, to write in their pages (see `write_anchors`).
+    anchors: std::cell::RefCell<Vec<orgamnesia_core::links::Anchor>>,
     /// The lines of help among the pages and in the editor.
     help: [String; 2],
     filter: String,
@@ -274,7 +275,7 @@ impl App {
     fn new(project: Project, prefs: Prefs, kb: Keybindings) -> Self {
         let folders = project.folders();
         let mut app = Self {
-            project, prefs, help: [help(&kb, false), help(&kb, true)], kb, chord: keys::Chord::default(),
+            project, prefs, help: [help(&kb, false), help(&kb, true)], kb, chord: keys::Chord::default(), anchors: Default::default(),
             filter: String::new(), list: ListState::default(), editor: None, link: None,
             scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, repaint: false, draft: None, tip: clock_nanos() as usize, todo_filter: String::new(),
             page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
@@ -357,11 +358,16 @@ impl App {
     }
 
     /// `f` given what writes the links of the page `from` (see `links::Writer`):
-    /// in org-mode's style with the setting `org_compatible`.
+    /// in org-mode's style with the setting `org_compatible`; the ids they lead to
+    /// wait in `anchors` for `write_anchors`.
     fn with_link_writer<T>(&self, from: &str, f: impl FnOnce(&orgamnesia_core::links::Writer) -> T) -> T {
         let resolver = self.resolver();
         let pages_root = resolver.pages_root(&self.project.path);
-        f(&orgamnesia_core::links::Writer { style: self.prefs.link_style(), from, resolver: &resolver, pages_root: &pages_root })
+        let todo = self.prefs.todo();
+        let writer = orgamnesia_core::links::Writer::new(self.prefs.link_style(), from, &resolver, &pages_root, todo.as_ref());
+        let out = f(&writer);
+        self.anchors.borrow_mut().extend(writer.anchors());
+        out
     }
 
     /// How the page `path` is read and drawn, `broken` telling its dead links.
@@ -425,6 +431,7 @@ impl App {
                 Event::Paste(text) => { self.paste(&text.replace("\r\n", "\n").replace('\r', "\n")); false }
                 _ => false,
             };
+            self.write_anchors();
             self.after_event();
             // Quitting saves the page edited first, and waits while it can't be; the
             // pages and windows open kept for the next start first

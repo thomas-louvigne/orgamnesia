@@ -16,6 +16,7 @@ pub mod files;
 pub mod graph;
 pub mod links;
 mod queries;
+mod convert;
 mod orgzly;
 mod rename;
 mod search;
@@ -35,6 +36,8 @@ pub struct Project {
     links: BacklinkIndex,
     /// The aliases of the pages having some, by path (see `orgamnesia_core::aliases`).
     aliases: HashMap<String, Vec<String>>,
+    /// The `:ID:`s of the pages having some, by path (see `orgamnesia_core::links::ids`).
+    ids: HashMap<String, Vec<orgamnesia_core::links::PageId>>,
     /// Which files are pages, and which one a name leads to.
     formats: Formats,
     /// The journal folder from the settings (see `files::journal_dir`).
@@ -66,6 +69,7 @@ impl Project {
             pages: HashMap::new(),
             links: BacklinkIndex::new(),
             aliases: HashMap::new(),
+            ids: HashMap::new(),
             formats,
             journal: journal.to_string(),
             templates: templates.to_string(),
@@ -120,11 +124,19 @@ impl Project {
         files::list_folders(&self.path, &self.journal, &self.templates)
     }
 
+    /// The page `path`, with the other names and the ids links give it.
+    fn entry(&self, path: &str) -> FileEntry {
+        FileEntry {
+            name: self.name_of(path),
+            path: path.to_string(),
+            aliases: self.aliases.get(path).cloned().unwrap_or_default(),
+            ids: self.ids.get(path).cloned().unwrap_or_default(),
+        }
+    }
+
     /// The pages, sorted by name.
     pub fn files(&self) -> Vec<FileEntry> {
-        let mut files: Vec<FileEntry> = self.pages.keys()
-            .map(|p| FileEntry { name: self.name_of(p), path: p.clone(), aliases: self.aliases.get(p).cloned().unwrap_or_default() })
-            .collect();
+        let mut files: Vec<FileEntry> = self.pages.keys().map(|p| self.entry(p)).collect();
         files.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.path.cmp(&b.path)));
         files
     }
@@ -280,12 +292,16 @@ impl Project {
         let aliases = orgamnesia_core::aliases::aliases(&content, Format::of_page(path));
         let aliases_changed = self.aliases.get(path).map_or(!aliases.is_empty(), |a| *a != aliases);
         if aliases.is_empty() { self.aliases.remove(path); } else { self.aliases.insert(path.to_string(), aliases); }
-        if self.pages.insert(path.to_string(), content).is_none() || aliases_changed { self.resolver.take(); }
+        let ids = orgamnesia_core::links::ids(&content, Format::of_page(path));
+        let ids_changed = self.ids.get(path).map_or(!ids.is_empty(), |i| *i != ids);
+        if ids.is_empty() { self.ids.remove(path); } else { self.ids.insert(path.to_string(), ids); }
+        if self.pages.insert(path.to_string(), content).is_none() || aliases_changed || ids_changed { self.resolver.take(); }
     }
 
     fn forget(&mut self, path: &str) {
         self.links.remove_source(path);
         self.aliases.remove(path);
+        self.ids.remove(path);
         if self.pages.remove(path).is_some() { self.resolver.take(); }
         self.snapshot.remove(path);
     }

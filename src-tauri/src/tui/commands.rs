@@ -347,7 +347,7 @@ impl App {
             "graph" => self.links_popup(),
             "random_page" => self.random_page(),
             "link_mentions" => self.link_all_mentions(),
-            "convert_links" => self.ask(super::pages::CONVERT_QUESTION[self.prefs.org_compatible as usize], "", Then::ConvertLinks),
+            "convert_links" => self.ask(super::pages::CONVERT_QUESTION[self.prefs.link_style() as usize], "", Then::ConvertLinks),
             "zen_mode" => self.zen = !self.zen,
             "panel_todos" => self.panel(Frame::Todos),
             "panel_tags" => self.panel(Frame::Tags),

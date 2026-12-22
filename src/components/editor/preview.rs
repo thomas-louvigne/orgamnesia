@@ -112,7 +112,7 @@ impl Preview {
     /// page (or of the place it names), else why there is none.
     async fn contents(self, target: &str) -> (Option<String>, &'static str) {
         let ctx = self.pane.ctx;
-        let (page, at) = place::split(target);
+        let (page, at) = ctx.project.resolver.with_untracked(|r| r.destination(target));
         let Some((text, keywords, format)) = self.pane.named_page_text(page).await else { return (None, "link_preview_new") };
         let part = match at {
             None => text,
