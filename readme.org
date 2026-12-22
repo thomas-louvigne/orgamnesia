@@ -8,6 +8,8 @@
 
 [[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Download]] · [[file:docs/features.org][All the features]] · [[file:readme.fr.org][🇫🇷 Français]]
 
+#+HTML: <p align="center"><a href="https://youtu.be/MY84U8FTezM"><img src="https://img.youtube.com/vi/MY84U8FTezM/maxresdefault.jpg" alt="Watch the demo" width="720"></a></p>
+
 ▶ [[https://youtu.be/MY84U8FTezM][Watch the demo]]
 
 #+BEGIN_QUOTE
@@ -30,8 +32,8 @@ contribution.
   your notes stay usable in Emacs, [[https://www.orgzlyrevived.com][Orgzly]] and [[https://github.com/rrajath/bloom][Bloom]] on your phone. A command converts
   the links already written, both ways; the templates are kept out of Orgzly
   (=.orgzlyignore=). See [[file:docs/features.org::*Compatible with org-mode (Emacs, Orgzly, Bloom) (beta)][the details]].
-  With *Nextcloud*, your notes reach Orgzly over WebDAV, with nothing to turn on in the
-  app: [[file:docs/features.org::*With Nextcloud][how to]].
+  With *Nextcloud*, your notes reach Orgzly over WebDAV, with nothing to set up in
+  Orgamnesia: [[file:docs/features.org::*With Nextcloud][see how]].
 - *A real wiki.* Links, backlinks, tags, completion. Rename a page: every link to it
   follows.
 - *Keyboard first.* A very complete Emacs profile (=C-x C-s=, kill ring, =C-t=,
@@ -40,39 +42,6 @@ contribution.
   your notes.
 - *Fast.* Written in Rust, up in an instant.
 - *Free software.* Licensed under the [[https://www.gnu.org/licenses/gpl-3.0.html][GPL v3]]: the code is open, to read, change and share.
-
-* Install
-
-[[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Download the file for your system]], then:
-
-| System                        | File           | Install                                       |
-|-------------------------------+----------------+-----------------------------------------------|
-| Debian, Ubuntu, Mint…         | =.deb=         | =sudo apt install ./Orgamnesia_*.deb=         |
-| Arch Linux                    | AUR            | =yay -S orgamnesia-bin=                       |
-| Any Linux                     | =.AppImage=    | =chmod +x Orgamnesia_*.AppImage=, then run it |
-| macOS 11+ (beta)              | =.dmg=         | drag Orgamnesia to Applications               |
-| Windows 10, 11 (beta)         | =-setup.exe=   | double-click, then "Next"                     |
-
-*Linux is the only system used and tested day to day.* The macOS and Windows versions
-are built automatically but not yet tested on a real machine: they may not work.
-Feedback is welcome in the [[https://github.com/thomas-louvigne/orgamnesia/issues][issues]].
-
-- *macOS*: the app is not signed and refuses to open the first time. Run
-  =xattr -dr com.apple.quarantine /Applications/Orgamnesia.app=, or go through
-  /System Settings › Privacy & Security › Open Anyway/.
-- *Windows*: no administrator rights needed, git comes with the app. It is not
-  signed: on "Windows protected your PC", click /More info/, then /Run anyway/.
-
-From the sources, =main= on Arch, macOS and Windows particulars:
-[[file:docs/install.org][docs/install.org]].
-
-* Up and running in a minute
-
-1. *Open a folder of notes.* An existing one opens as is; a new one gets =pages/= and
-   =assets/=.
-2. *Create a page* with the =+= of the list of pages.
-3. *Type* =[​[Other page]]=. Ctrl+click opens it, and creates it if needed.
-4. *Ctrl+K* opens any page. *F1* lists all the shortcuts.
 
 * What's inside
 
@@ -123,6 +92,39 @@ Every detail, with all the shortcuts: [[file:docs/features.org][docs/features.or
 | Agenda and calendar                | Git history                     |
 
  Type to filter the pages, =Enter= edits the page right there, drawn in colour as in the window; =Esc= saves it and goes back to the pages. The shortcuts are those of your keybinding profile, the editing ones done by the same code as the window's (moving, region, kill ring, folding, tables, TODO states, emphasis, dates, links, search and replace, git, projects); =F1= lists them. The mouse moves the cursor, picks a page and drags the border of the pages. The screen splits as in Emacs (=C-x 2=, =C-x 3=). Not in the terminal yet: export (HTML, PDF).
+
+* Install
+
+[[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Download the file for your system]], then:
+
+| System                        | File           | Install                                       |
+|-------------------------------+----------------+-----------------------------------------------|
+| Debian, Ubuntu, Mint…         | =.deb=         | =sudo apt install ./Orgamnesia_*.deb=         |
+| Arch Linux                    | AUR            | =yay -S orgamnesia-bin=                       |
+| Any Linux                     | =.AppImage=    | =chmod +x Orgamnesia_*.AppImage=, then run it |
+| macOS 11+ (beta)              | =.dmg=         | drag Orgamnesia to Applications               |
+| Windows 10, 11 (beta)         | =-setup.exe=   | double-click, then "Next"                     |
+
+*Linux is the only system used and tested day to day.* The macOS and Windows versions
+are built automatically but not yet tested on a real machine: they may not work.
+Feedback is welcome in the [[https://github.com/thomas-louvigne/orgamnesia/issues][issues]].
+
+- *macOS*: the app is not signed and refuses to open the first time. Run
+  =xattr -dr com.apple.quarantine /Applications/Orgamnesia.app=, or go through
+  /System Settings › Privacy & Security › Open Anyway/.
+- *Windows*: no administrator rights needed, git comes with the app. It is not
+  signed: on "Windows protected your PC", click /More info/, then /Run anyway/.
+
+From the sources, =main= on Arch, macOS and Windows particulars:
+[[file:docs/install.org][docs/install.org]].
+
+* Up and running in a minute
+
+1. *Open a folder of notes.* An existing one opens as is; a new one gets =pages/= and
+   =assets/=.
+2. *Create a page* with the =+= of the list of pages.
+3. *Type* =[​[Other page]]=. Ctrl+click opens it, and creates it if needed.
+4. *Ctrl+K* opens any page. *F1* lists all the shortcuts.
 
 * Your data
 

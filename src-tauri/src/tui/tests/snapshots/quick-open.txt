@@ -12,7 +12,7 @@
 │                      │┌ Garden ──────────────────────────────────────────┐│· TODO Sow the tomatoe│
 │                      ││#+TITLE: Garden                                   █│✓ DONE Prune the apple│
 │                      ││                                                  █└──────────────────────┘
-│                      ││* TODO Sow the tomatoes                           █┌ Pages not created ───┐
+│                      ││* TODO Sow the tomatoes                           █┌ Pages to create ─────┐
 │                      ││  See [[Seeds]] for the varieties.                █│(none)                │
 │                      ││* DONE Prune the apple tree                       █└──────────────────────┘
 │                      ││* Notes                                           █┌ Did you know? ───────┐

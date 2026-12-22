@@ -12,7 +12,7 @@
 │                      ││| A   | Tomato |                                  ││· TODO Sow the tomatoe│
 │                      ││                                                  ││✓ DONE Prune the apple│
 │                      ││                                                  │└──────────────────────┘
-│                      ││                                                  │┌ Pages not created ───┐
+│                      ││                                                  │┌ Pages to create ─────┐
 │                      ││                                                  ││(none)                │
 │                      ││                                                  │└──────────────────────┘
 │                      ││                                                  │┌ Did you know? ───────┐

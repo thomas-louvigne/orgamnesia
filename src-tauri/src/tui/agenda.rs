@@ -119,7 +119,7 @@ impl App {
             // The page of the day: only opened
             ('t' | 's' | 'd' | '+' | '-', Some(h)) if h.when == When::Page => {}
             ('t', Some(h)) => {
-                let Some(keywords) = self.prefs.todo() else { self.status = "TODO keywords are off (settings)".into(); return true };
+                let Some(keywords) = self.prefs.todo() else { self.status = "TODO states are off (Settings › Editing)".into(); return true };
                 let format = Format::of_page(&h.path);
                 self.change_page(&h.path, |text| agenda::cycle_todo(text, h.line, &keywords, format, true, &super::editor::now()));
                 self.agenda(from, selected);

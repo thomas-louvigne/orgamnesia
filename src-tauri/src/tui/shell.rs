@@ -55,7 +55,7 @@ impl App {
     /// started, when the extension is on.
     pub(super) fn toggle_shell(&mut self) {
         if !self.prefs.terminal {
-            self.status = "the terminal extension is off (settings)".into();
+            self.status = "the terminal extension is off (Settings › Extensions)".into();
             return;
         }
         match &mut self.shell {

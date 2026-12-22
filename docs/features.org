@@ -143,7 +143,7 @@ tags nor the search.
   rendered). It has the shape of an org-mode dynamic block. *Update the list of
   links* rewrites only what is between its two lines, with the pages pointing to the
   page now: right click on the page's title (when the page has a block), right click
-  on the page in the list of the pages, or the command list (=>= in quick open), or
+  on the page in the list of the pages, or the quick open (=>=), or
   Ctrl+Shift+R (Classic) / =C-c C-x C-u= (Emacs, as org-dblock-update). The rest of the
   page is left as it is. A page without a block says so.
 - *Block of a tag search*: =#+BEGIN: links :tags "open-source+software"=
@@ -157,7 +157,7 @@ tags nor the search.
   rewrites them all. In a template, the variables are filled when it is applied:
   =#+BEGIN: links :tags "{{title}}+software"= gives each tag page its own list.
   *Insert a list of links to the pages with tags* (Ctrl+Alt+K in Classic,
-  =C-c C-x l= in Emacs, or the command list, in the terminal too) puts an empty
+  =C-c C-x l= in Emacs, or the quick open, in the terminal too) puts an empty
   block on its own line, the caret between the quotes where the tags complete;
   type the search, then update the list.
 - *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
@@ -258,7 +258,7 @@ package manager. The Arch package offers a new version only once the AUR package
 - Links =[[page]]= and =[[page][text]]=, =#keywords=, =:tags:=.
 - =#+TITLE:= and =#+FILETAGS:=: the keyword dimmed, the value highlighted.
 - Tables, their header rows in bold.
-- TODO keywords (see [[#states][TODO states]]).
+- TODO states (see [[#states][TODO states]]).
 - Markdown pages have their own highlighting (see [[#markdown][Markdown]]).
 
 ** Page title
@@ -717,7 +717,7 @@ developed). To use it on the notes of a project:
    give it to Orgzly as a repository: Settings > Sync > Repositories, the project's
    folder rather than =pages/=, so that =.orgzlyignore= is read and the templates
    and the trash left aside. Each =.org= file is a notebook.
-3. *The same TODO keywords*: Orgzly takes them from its own settings, not from the
+3. *The same TODO states*: Orgzly takes them from its own settings, not from the
    files. Write there those of Orgamnesia (=TODO DOING HANGUP | DONE= by default,
    =todo_keywords= in =settings.yaml=), each as "to-do" or "done".
 4. *Sync before writing*, on each side. A page changed on both sides between two
@@ -741,35 +741,36 @@ What to know:
 
 *** With Nextcloud
 Nothing to turn on in Orgamnesia: the Nextcloud client syncs the project's folder on the
-computer, and Orgzly reads the same folder on the server, over WebDAV. The steps come from
-Nextcloud's documentation and Orgzly's code; the whole has not been tried yet (*beta*):
-start with a copy of your notes.
+computer, and Orgzly reads the same folder on the server, over WebDAV. These steps come
+from Nextcloud's documentation and Orgzly's code, but the whole setup hasn't been tested
+yet (*beta*): start with a copy of your notes.
 
 On the computer:
-1. Put the project's folder (the one holding =pages/=) in the folder the
-   [[https://nextcloud.com/install/#install-clients][Nextcloud client]] syncs, =~/Nextcloud/Notes= for instance, then open it in Orgamnesia.
-   A page changed elsewhere is reloaded by itself.
-2. Check on your Nextcloud's site that =Notes/.orgzlyignore= got there (show the hidden
-   files, in the settings of Files): without it, Orgzly also shows the templates.
-3. If the project is under git too, add =.git/= to the client's ignored files (Advanced >
-   Edit Ignored Files), so that Nextcloud doesn't sync the repository while it is being
-   written. Leave the S3 extension off: one sync at a time on a folder.
+1. Put the project's folder (the one holding =pages/=) inside the folder synced by the
+   [[https://nextcloud.com/install/#install-clients][Nextcloud client]], =~/Nextcloud/Notes= for instance, then open it in Orgamnesia.
+   A page changed elsewhere is reloaded automatically.
+2. On your Nextcloud's website, check that =Notes/.orgzlyignore= was synced (turn on
+   "Show hidden files" in the Files settings): without it, Orgzly also shows the templates.
+3. If the project also uses git, add =.git/= to the client's ignored files (Advanced >
+   Edit Ignored Files), so that Nextcloud doesn't sync the repository halfway through a
+   write. Keep Orgamnesia's S3 extension off: only one sync per folder.
 
 In Orgzly:
-1. On Nextcloud's site, create an *app password* (Settings > Security): give Orgzly that
-   one, not your account's.
-2. Add a *WebDAV* repository: the address
-   =webdavs://cloud.example.com/remote.php/dav/files/USERNAME/Notes/= (the address of your
-   files is shown in the settings of Files on the site; =webdavs= replaces =https=), your
-   username and the app password, in their fields and not in the address.
-3. In the sync settings, turn on *"Support repository subfolders"*, off by default:
+1. On your Nextcloud's website, create an *app password* (Settings > Security): give
+   Orgzly this one, not your account's password.
+2. Add a *WebDAV* repository with the address
+   =webdavs://cloud.example.com/remote.php/dav/files/USERNAME/Notes/= (your files' address
+   is shown in the Files settings on the website; replace =https= with =webdavs=), then
+   your username and the app password in their own fields, not in the address.
+3. In the sync settings, turn on *"Support repository subfolders"* (off by default):
    without it, Orgzly sees neither =pages/= nor =journals/=.
-4. Sync. The pages show under the name of their path, =pages/Dragon=.
+4. Sync. Each page appears under its path, =pages/Dragon= for instance.
 
-A page changed on both sides before a sync: the Nextcloud client keeps the server's
-version under the page's name, and puts *yours* next to it, in
-=Dragon (conflicted copy 2026-12-22 101500).org=. It shows as one more page, on this
-computer only (it isn't sent to the server): take back what is missing, then delete it.
+If a page is changed on both sides between two syncs, the Nextcloud client keeps the
+server's version under the page's name and saves *yours* next to it, as
+=Dragon (conflicted copy 2026-12-22 101500).org=. That copy shows up as an extra page, on
+this computer only (it isn't sent to the server): copy what is missing into the page, then
+delete it.
 
 ** Tag search
 In the tags frame, with the org-mode syntax:
@@ -859,7 +860,7 @@ As in org-mode, a keyword after the stars of a headline gives its state.
   stars of a headline or a list dash) is drawn as the image while the cursor is not
   on it; it turns back into text to be edited.
 - The button at the bottom right of the editor, "Insert an image…" in the
-  right-click menu or the command list (=>=, in the terminal too: it asks the
+  right-click menu or the quick open (=>=, in the terminal too: it asks the
   file's path), or dropping a file on the page, copies the image into the
   project's =assets/= folder, named as Logseq names them
   (=photo_1759520598218_0.png=), and adds its link on a line of its own.
@@ -996,7 +997,7 @@ the other column: app name and logo, open project, git state, pages menu, Settin
 button, quit button, org-bloom button, Graph button, backlinks, tags, to do, pages not
 created, "Did you know?". A column with no frame shown goes away. Their width can be
 changed with the mouse. By default, on the left: name, project, git, org-bloom, pages,
-Settings; on the right: quit, Graph, backlinks, tags, to do, pages not created, "Did
+Settings; on the right: quit, Graph, backlinks, tags, to do, pages to create, "Did
 you know?".
 
 [[file:images/side-panel.png]]
@@ -1010,7 +1011,7 @@ you know?".
 - *To do*: the TODO headlines of the whole project, by page. The filter shows the
   headlines in progress (default), done, all, or a single state. A click opens the
   page on the headline.
-- *Pages not created*: links to pages that don't exist, most used first. Click:
+- *Pages to create*: links to pages that don't exist, most used first. Click:
   visits in turn the pages using the link; right click: create the page, or go to
   the link in a given page. With another list in its column, its height can be
   changed with the mouse; alone, it fills the column.
@@ -1076,7 +1077,7 @@ profile gets those of the actions it didn't know.
   [[#quick-open][Quick open]]). An action is found by its name, its id
   (=split vertical=) or a usual word for it (=split screen=).
 - *Reminders*: an action that has a shortcut, used without it (a button clicked
-  with the mouse, a right-click menu item, the command list) recalls it in the
+  with the mouse, a right-click menu item, the quick open) recalls it in the
   status bar ("Tip: …") and in a toast at the bottom right, three times at most per
   action and per session. In the terminal, a command chosen in the list recalls it
   in the status line. Turned off in Settings > Shortcuts.
@@ -1119,7 +1120,7 @@ profile gets those of the actions it didn't know.
 | To do (TODO headlines)      | F4               | F4                        |
 | Tags                        | F5               | F5                        |
 | Pages linking here          | F8               | F8                        |
-| Pages not created yet       | F9               | F9                        |
+| Pages to create       | F9               | F9                        |
 | The list of the pages       | F10              | F3                        |
 
 Splitting the screen puts the cursor in the new pane, where it was.
@@ -1207,7 +1208,7 @@ A click on "⚠ N in conflict" opens a page in conflict (the next one at each cl
 the cursor on its first =<<<<<<<= marker. The markers stand out, and a bar at the
 bottom of the page counts the conflicts left and resolves the one of the cursor (else
 the next one): *Keep mine*, *Keep theirs*, *Keep both* (Emacs: smerge's =C-c ^ u=,
-=C-c ^ l=, =C-c ^ a=; also in the command list). You can also edit by hand and remove
+=C-c ^ l=, =C-c ^ a=; also in the quick open). You can also edit by hand and remove
 the markers. Saved without markers, the page is marked resolved (=git add=) and the count goes down; also when it
 is fixed in another editor. A merge is then concluded with Commit; a rebase, in a
 terminal (=git rebase --continue=). A commit is refused while a page in conflict still
@@ -1330,7 +1331,7 @@ in Settings > Spelling, which also tells how to install a dictionary when none i
   Your own words are kept in =dictionary.txt=, in the settings folder.
 - *Next misspelled word*: F7 in Classic, Ctrl+, in Emacs (as =flyspell-goto-next-error=).
 - *Correct the page*: Shift+F7 in Classic, C-c $ in Emacs, or "Correct the spelling of the page" in
-  the command list (also in the terminal). Each misspelled word is selected in
+  the quick open (also in the terminal). Each misspelled word is selected in
   turn, as with =aspell check=: 1 to 8 put a suggestion in its place, i or Space
   skips it, a adds it to the dictionary, Escape stops. In the window, another key
   stops too and does its work (a letter typed over the word).
@@ -1405,7 +1406,7 @@ as well for now.
 - *When*: when the project opens, on each save or change of a file of the project
   (a page, an image…), every 5 minutes for the changes made on other computers
   (=s3_sync_minutes=, 0: never), and with the action "S3: sync now" (no shortcut by
-  default; in the command list).
+  default; in the quick open).
 - *What*: every file of the project, but the hidden ones (=.git/=, =.trash/=…).
   A page deleted or renamed on a computer is too in the bucket, then on the
   others, where it goes to the trash (=.trash/=).
@@ -1665,7 +1666,7 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
   and "add suggested templates" too. Quick capture: the same shortcut as the window.
   A new page named like a tag asks whether to apply the template =Tag= (=y=).
 - Tags: following a tag (=open_link=, =Ctrl+click=) lists over the page what it tags,
-  the page of the same name first. "refresh_links" in the command list updates the
+  the page of the same name first. "refresh_links" in the quick open updates the
   block of links of the page; a right click in a page holding one offers it too.
 - Insert a link: the prompt "Link to:" completes the page with =Tab=; =Enter= puts the
   link in the page.
@@ -1683,12 +1684,12 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
   follows =#+ATTR_ORG: :width= and Logseq's sizes; =show_images= turns them off.
 - Shortcuts of the profiles, to change in Settings > Shortcuts like the others: =F2=
   renames the page (the links follow), =F4= the TODO headlines, =F5= the tags, =F8= the
-  pages linking here, =F9= the pages not created yet, shown as panels; =Enter= or a click
+  pages linking here, =F9= the pages to create, shown as panels; =Enter= or a click
   opens the page at the line. In the window, the same shortcuts open the title's field
   to rename the page, and give the focus to the frame.
 - The frames are in columns on each side of the page, as the settings lay them out
   for the window (Settings > Frames): project, git, pages, backlinks, tags, TODO,
-  pages not created, "Did you know?" (not the window's buttons). The right column shows on a wide
+  pages to create, "Did you know?" (not the window's buttons). The right column shows on a wide
   enough terminal; both columns are resized with the mouse, their widths kept.
   =F10= (=F3= in the Emacs profile) goes to the list of the pages.
 - Completion as in the window: =[[= pages, =[[Page::*= headlines, =#tags=, =:tags:=,

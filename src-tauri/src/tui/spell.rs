@@ -22,7 +22,7 @@ impl App {
     /// `spell_check`: the correction of the page edited, from its first misspelled word.
     pub(super) fn spell_check(&mut self) {
         let Some(e) = &self.editor else { return };
-        if !self.prefs.spell { self.status = "the spelling is off (settings › Spelling)".into(); return; }
+        if !self.prefs.spell { self.status = "the spelling is off (Settings › Spelling)".into(); return; }
         let text = e.text();
         let chars: Vec<char> = text.chars().collect();
         let words: HashSet<String> = orgamnesia_core::spell::words(&text).into_iter().map(|(a, b)| chars[a..b].iter().collect()).collect();

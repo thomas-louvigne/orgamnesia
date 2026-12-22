@@ -197,7 +197,7 @@ impl App {
     }
 
     pub(super) fn journal(&mut self) {
-        if !self.prefs.journal { self.status = "the journal extension is off (settings)".into(); return; }
+        if !self.prefs.journal { self.status = "the journal extension is off (Settings › Extensions)".into(); return; }
         let today = chrono::Local::now().format("%Y-%m-%d").to_string();
         self.open_or_create(today);
     }
@@ -206,7 +206,7 @@ impl App {
     /// page), or after it with `forward`.
     pub(super) fn journal_step(&mut self, forward: bool) {
         use orgamnesia_core::agenda;
-        if !self.prefs.journal { self.status = "the journal extension is off (settings)".into(); return; }
+        if !self.prefs.journal { self.status = "the journal extension is off (Settings › Extensions)".into(); return; }
         let files = self.project.files();
         let shown = self.editor.as_ref().and_then(|e| agenda::day_of_name(&self.project.name_of(&e.path)))
             .unwrap_or_else(|| editor::now().day_number());

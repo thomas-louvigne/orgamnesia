@@ -142,7 +142,7 @@ impl App {
                         items.push((format!("  ← {}", crate::project::files::page_name(&source)), Target::Mention(source, b.target.clone())));
                     }
                 }
-                ("Pages not created".into(), items)
+                ("Pages to create".into(), items)
             }
             _ => (String::new(), vec![]),
         }
@@ -151,7 +151,7 @@ impl App {
     /// The shortcut of a frame (TODO, tags, backlinks, broken links): the focus
     /// on it when a column shows it, as the window does; else it opens over the page.
     pub(super) fn panel(&mut self, frame: Frame) {
-        if frame == Frame::Todos && self.prefs.todo().is_none() { self.status = "TODO keywords are off (settings)".into(); return; }
+        if frame == Frame::Todos && self.prefs.todo().is_none() { self.status = "TODO states are off (Settings › Editing)".into(); return; }
         if self.frame_shown_here(frame) {
             self.focus_frame(frame);
             return;

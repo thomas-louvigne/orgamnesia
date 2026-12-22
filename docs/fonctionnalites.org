@@ -108,7 +108,7 @@ Les pages se rangent dans des dossiers et des sous-dossiers de =pages/=
   le vide* : nouvelle page, nouveau dossier.
 - *Glisser une page* à la souris (fenêtre) sur un dossier l'y range, sur une page la met
   dans le dossier de celle-ci, dans le vide la sort au premier niveau.
-- *Commandes* (liste des commandes =>=, sans raccourci par défaut) : « Nouveau dossier »,
+- *Commandes* (ouverture rapide =>=, sans raccourci par défaut) : « Nouveau dossier »,
   « Déplacer la page dans un dossier », « Renommer un dossier », « Supprimer un dossier ».
   Le nom se tape dans une petite boîte qui propose les dossiers (Tab prend le premier).
 - *Déplacer une page*, ou *renommer un dossier* (=Autre/Jeux= le déplace) : les liens qui
@@ -124,7 +124,7 @@ Les pages se rangent dans des dossiers et des sous-dossiers de =pages/=
 
 ** Modèles de page
 Comme dans Obsidian : un modèle est une page d'un dossier du projet, =templates/= par
-défaut (Réglages > Modèles > « Dossier des modèles » ; le dossier =Templates= d'un coffre
+défaut (Paramètres > Modèles > « Dossier des modèles » ; le dossier =Templates= d'un coffre
 Obsidian marche tel quel). Ces fichiers ne sont pas des pages : ni dans la liste, ni dans
 les liens, les tags ou la recherche.
 - *Appliquer* : dans l'ouverture rapide, taper « modèle » propose « Modèle : Réunion »…
@@ -152,8 +152,8 @@ les liens, les tags ou la recherche.
   rendus). C'est la forme d'un bloc dynamique d'org-mode. *Mettre à jour la liste
   des liens* réécrit seulement ce qu'il y a entre ses deux lignes, avec les pages qui
   pointent vers la page maintenant : clic droit sur le titre de la page (quand elle a
-  un bloc), clic droit sur la page dans la liste des pages, ou la liste des commandes
-  (=>= dans l'ouverture rapide), ou Ctrl+Maj+R (Classique) / =C-c C-x C-u= (Emacs,
+  un bloc), clic droit sur la page dans la liste des pages, ou l'ouverture rapide
+  (=>=), ou Ctrl+Maj+R (Classique) / =C-c C-x C-u= (Emacs,
   comme org-dblock-update). Le reste de la page ne bouge pas. Une page sans bloc
   le signale.
 - *Bloc d'une recherche de tags* : =#+BEGIN: links :tags "open-source+logiciel"=
@@ -168,10 +168,10 @@ les liens, les tags ou la recherche.
   variables sont remplies à l'application : =#+BEGIN: links :tags "{{title}}+logiciel"=
   donne à chaque page de tag sa propre liste.
   *Insérer une liste de liens vers les pages qui ont des tags* (Ctrl+Alt+K en
-  Classique, =C-c C-x l= en Emacs, ou la liste des commandes, aussi dans le
+  Classique, =C-c C-x l= en Emacs, ou l'ouverture rapide, aussi dans le
   terminal) pose un bloc vide sur sa propre ligne, le curseur entre les guillemets
   où les tags se complètent ; taper la recherche, puis mettre à jour la liste.
-- *Réglages > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
+- *Paramètres > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
   × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
   Personne, Lecture, Projet, Tag, en org-mode ou en Markdown selon le format par
@@ -186,7 +186,7 @@ les liens, les tags ou la recherche.
   .trash/
   #+end_example
   Seules les lignes qui manquent sont ajoutées, les vôtres sont gardées ; un dossier
-  des modèles renommé est ajouté à l'enregistrement des réglages. Réglages > Modèles >
+  des modèles renommé est ajouté à l'enregistrement des réglages. Paramètres > Modèles >
   « Cacher les modèles à Orgzly (.orgzlyignore, bêta) » (=orgzly_ignore= dans
   =settings.yaml=), activé par défaut ; désactivé, le fichier n'est plus touché.
   Indiquer à Orgzly le dossier du projet (pas =pages/=) pour que le fichier soit lu.
@@ -242,7 +242,7 @@ Ces pages sont effacées définitivement, sans passer par la corbeille.
 
 ** Nouvelles versions
 Quelques secondes après le démarrage, l'application cherche une version plus
-récente (désactivable dans Préférences > Général, où « Rechercher une nouvelle
+récente (désactivable dans Paramètres > Général, où « Rechercher une nouvelle
 version maintenant » le fait tout de suite). S'il y en a une, une fenêtre montre
 les nouveautés de chaque version depuis celle utilisée, dans la langue de
 l'interface, et propose :
@@ -280,7 +280,7 @@ Au démarrage, les onglets et les volets ouverts à la fermeture sont rouverts
 ** Titre de la page
 Au-dessus de l'éditeur, en grand : le =#+TITLE:= de la page s'il en a un, sinon son
 nom. Clic droit dessus : renommer le fichier, ajouter ou modifier le =#+TITLE:=.
-Masquable dans les préférences.
+Masquable dans les paramètres.
 
 ** Plier
 Tab plie et déplie comme =org-cycle= dans org-mode. Sur un titre :
@@ -314,11 +314,11 @@ En option, seule la dernière étoile d'un titre reste visible, comme
 
 ** Ligatures
 La police de l'éditeur dessine =->= et ==>= en flèches, =!== en ≠… Chaque ligature garde
-la largeur de ses caractères. Activées par défaut, elles se coupent dans Préférences >
+la largeur de ses caractères. Activées par défaut, elles se coupent dans Paramètres >
 Affichage, pour voir la page exactement comme tapée.
 
 ** Aperçu en direct
-En option (Préférences > Affichage), le balisage s'estompe : étoiles et =#= des titres,
+En option (Paramètres > Affichage), le balisage s'estompe : étoiles et =#= des titres,
 =*gras*=, =/italique/=, =**gras**=, crochets et cible des liens. Le texte se lit comme
 rendu, et le balisage réapparaît sur la ligne du curseur. Il garde sa place : un lien
 =[[cible][texte]]= laisse un blanc avant son texte.
@@ -339,7 +339,7 @@ droit) met les lignes de la sélection, ou la ligne du curseur, dans un commenta
 Markdown. Refait dans le commentaire, il le retire.
 
 ** Extensions dans la liste des pages
-=show_extensions= (Réglages › Affichage) écrit =.org= ou =.md= après le nom de chaque page
+=show_extensions= (Paramètres › Affichage) écrit =.org= ou =.md= après le nom de chaque page
 dans la liste des pages, dans la fenêtre et le terminal.
 
 ** Complétion
@@ -477,7 +477,7 @@ abandonnée après 4 secondes. On peut garder Ctrl enfoncé pour la deuxième to
   par défaut (=#mon-tag=) ; décoché, =#mon-tag= est lu comme =#mon=, comme org-mode.
 - Ctrl+clic, ou le raccourci « Suivre le lien » (Ctrl+Entrée en Classique,
   Ctrl+C Ctrl+O en Emacs), ouvre la page du lien sous le curseur et la crée si elle
-  n'existe pas. Avec « Un clic sur un lien le suit » (Réglages > Liens, désactivé
+  n'existe pas. Avec « Un clic sur un lien le suit » (Paramètres > Liens, désactivé
   par défaut), un clic simple fait de même ; le curseur se place alors dans un lien
   au clavier. Un clic droit sur un lien propose aussi « Suivre le lien », en tête du
   menu (dans la TUI aussi).
@@ -505,11 +505,11 @@ la casse ni des accents, hors des liens et des lignes =#+= ; noms de 3 lettres a
 moins. Un clic ouvre la page sur la mention ; « Lier » en fait un lien
 (=[[Dragon][dragon]]= quand le texte diffère du nom). C'est un cadre à part
 (=mentions=), sous les liens entrants par défaut, qu'on affiche ou masque et
-déplace dans Réglages > Affichage. Dans le terminal, le même cadre ; sans lui
+déplace dans Paramètres > Affichage. Dans le terminal, le même cadre ; sans lui
 dans une colonne, elles suivent les liens entrants (F8). =l= lie celle choisie.
 « Lier les mentions non liées de la page », dans les commandes (=>= dans
 l'ouverture rapide ; sans raccourci par défaut, on peut lui en donner un dans
-Réglages > Raccourcis), en fait des liens toutes à la fois, dans la fenêtre et le
+Paramètres > Raccourcis), en fait des liens toutes à la fois, dans la fenêtre et le
 terminal.
 
 ** Liens vers un titre ou une cible
@@ -537,7 +537,7 @@ son texte coloré comme dans l'éditeur, tronqué après 40 lignes. Pour
 suite jusqu'au titre suivant. Le nom en haut de la bulle ouvre la page. Une page
 qui n'existe pas encore le dit.
 
-Dans Préférences > Affichage, l'aperçu s'active ou se désactive, et s'affiche :
+Dans Paramètres > Affichage, l'aperçu s'active ou se désactive, et s'affiche :
 - Ctrl enfoncé, la souris sur le lien (par défaut, comme Ctrl+clic qui le suit) ;
 - ou la souris posée sur le lien une demi-seconde.
 
@@ -690,7 +690,7 @@ essayez-le d'abord sur une copie.
 
 Par défaut, Orgamnesia lie ses pages à la manière d'un wiki, =[[Dragon]]= : court à
 écrire, mais pour org-mode c'est un lien vers une cible /du même fichier/, qu'Emacs,
-[[https://www.orgzlyrevived.com][Orgzly]] (Android) et [[https://github.com/rrajath/bloom][Bloom]] ne suivent pas jusqu'à la page =Dragon.org=. *Réglages >
+[[https://www.orgzlyrevived.com][Orgzly]] (Android) et [[https://github.com/rrajath/bloom][Bloom]] ne suivent pas jusqu'à la page =Dragon.org=. *Paramètres >
 Liens > « Compatibilité org-mode, Orgzly et Bloom »* (=org_compatible: true=
 dans =settings.yaml=, désactivé par défaut) garde les pages lisibles par eux :
 - *Les liens écrits comme le fait org-mode*, par l'identifiant de la page ou du
@@ -718,14 +718,14 @@ dans =settings.yaml=, désactivé par défaut) garde les pages lisibles par eux 
   ne lit et n'écrit que les pages =.org= : les pages Markdown restent sur le disque,
   intactes, mais hors de l'app (liste, liens, recherche) tant que l'option est
   activée. « Format des nouvelles pages », « Demander le format », « Un seul format »
-  (Réglages > Général) et les liens des pages Markdown (Réglages > Liens) sont grisés.
+  (Paramètres > Général) et les liens des pages Markdown (Paramètres > Liens) sont grisés.
 - *Seul ce que lit org-mode est lu* : pas de =#mots-clés=, pas de tirets dans les
   =:tags:=, pas de =[[Page|texte]]=, =[[Page#Titre]]= ni =[texte](Page.md)= dans les
-  pages org, la taille des images écrite en =#+ATTR_ORG:= (Réglages > Affichage). Ces
+  pages org, la taille des images écrite en =#+ATTR_ORG:= (Paramètres > Affichage). Ces
   réglages sont grisés, affichés tels qu'ils s'appliquent (le survol de l'un dit
   pourquoi), et restent tels quels pour quand l'option est désactivée.
-- *Les liens déjà écrits* : la commande *Convertir les liens du projet* (dans la
-  liste des commandes, =>= dans l'ouverture rapide ; dans le terminal aussi) réécrit,
+- *Les liens déjà écrits* : la commande *Convertir les liens du projet* (dans l'ouverture
+  rapide, =>= ; dans le terminal aussi) réécrit,
   après confirmation, les liens vers les pages de toutes les pages org dans le style
   des réglages (par identifiant, par fichier, ou =[[Dragon]]= quand l'option est
   désactivée), et écrit les identifiants qui manquent. Un lien vers une page qui
@@ -735,13 +735,13 @@ dans =settings.yaml=, désactivé par défaut) garde les pages lisibles par eux 
 
 Quel que soit le réglage, =[[id:…]]= et =[[file:…/Page.org]]= (=.org= ou =.md=, un chemin
 relatif) sont des liens vers la page : ils s'ouvrent dans l'app (pas avec le programme
-du système), apparaissent dans les rétroliens, le graphe et les liens cassés. Un lien
+du système), apparaissent dans les liens entrants, le graphe et les liens cassés. Un lien
 =file:= suit la page quand elle est renommée ou déplacée dans un autre dossier (comme
 les liens =file:= d'une page déplacée).
 
 Pour cacher les modèles à Orgzly, voir =.orgzlyignore= dans [[#modèles-de-page][Modèles de page]].
 
-L'option est dans un cadre mis en évidence, en haut de Réglages > Liens. Cochée, le
+L'option est dans un cadre mis en évidence, en haut de Paramètres > Liens. Cochée, le
 cadre liste les dossiers dont Orgzly ne lit les pages que si on le lui demande (voir
 plus bas) ; dans le terminal, la conversion le dit.
 
@@ -761,7 +761,7 @@ développée). Pour l'utiliser sur les notes d'un projet :
    Dropbox…) et le donner à Orgzly comme dépôt : Réglages > Synchronisation > Dépôts,
    le dossier du projet plutôt que =pages/=, pour que =.orgzlyignore= soit lu et que
    les modèles et la corbeille restent de côté. Chaque fichier =.org= est un carnet.
-3. *Les mêmes mots-clés TODO* : Orgzly les prend dans ses propres réglages, pas dans
+3. *Les mêmes états TODO* : Orgzly les prend dans ses propres réglages, pas dans
    les fichiers. Y écrire ceux d'Orgamnesia (=TODO DOING HANGUP | DONE= par défaut,
    =todo_keywords= dans =settings.yaml=), chacun « à faire » ou « fait ».
 4. *Synchroniser avant d'écrire*, de chaque côté. Une page modifiée des deux côtés
@@ -785,39 +785,40 @@ développée). Pour l'utiliser sur les notes d'un projet :
 
 *** Avec Nextcloud
 Rien à activer dans Orgamnesia : le client Nextcloud synchronise le dossier du projet sur
-l'ordinateur, et Orgzly lit le même dossier sur le serveur, en WebDAV. Les étapes viennent
-de la documentation de Nextcloud et du code d'Orgzly ; l'ensemble n'a pas encore été
-essayé (*bêta*) : commencez avec une copie de vos notes.
+l'ordinateur, et Orgzly lit le même dossier sur le serveur, en WebDAV. Ces étapes
+s'appuient sur la documentation de Nextcloud et le code d'Orgzly, mais l'ensemble n'a pas
+encore été testé (*bêta*) : commencez avec une copie de vos notes.
 
 Sur l'ordinateur :
-1. Placez le dossier du projet (celui qui contient =pages/=) dans le dossier que
-   synchronise le [[https://nextcloud.com/install/#install-clients][client Nextcloud]], par exemple =~/Nextcloud/Notes=, puis ouvrez-le dans
-   Orgamnesia. Une page modifiée ailleurs est relue toute seule.
-2. Vérifiez sur le site de votre Nextcloud que =Notes/.orgzlyignore= y est bien arrivé
-   (afficher les fichiers cachés dans les réglages de Fichiers) : sans lui, Orgzly montre
-   aussi les modèles.
-3. Si le projet est aussi sous git, ajoutez =.git/= aux fichiers ignorés du client
-   (Avancé > modifier les fichiers ignorés), pour que Nextcloud ne synchronise pas le
-   dépôt en cours d'écriture. Laissez l'extension S3 désactivée : une seule synchro à la
-   fois sur un dossier.
+1. Placez le dossier du projet (celui qui contient =pages/=) dans le dossier synchronisé
+   par le [[https://nextcloud.com/install/#install-clients][client Nextcloud]], par exemple =~/Nextcloud/Notes=, puis ouvrez-le dans
+   Orgamnesia. Une page modifiée ailleurs est rechargée automatiquement.
+2. Sur le site de votre Nextcloud, vérifiez que =Notes/.orgzlyignore= a bien été
+   synchronisé (cochez « Afficher les fichiers cachés » dans les réglages de Fichiers) :
+   sans lui, Orgzly affiche aussi les modèles.
+3. Si le projet utilise aussi git, ajoutez =.git/= aux fichiers ignorés du client
+   (Avancé > Modifier les fichiers ignorés), pour que Nextcloud ne synchronise pas le
+   dépôt en pleine écriture. Laissez l'extension S3 d'Orgamnesia désactivée : une seule
+   synchronisation par dossier.
 
 Dans Orgzly :
-1. Sur le site de Nextcloud, créez un *mot de passe d'application* (Paramètres >
-   Sécurité) : c'est lui qu'il faut donner à Orgzly, pas celui de votre compte.
-2. Ajoutez un dépôt *WebDAV* : l'adresse
+1. Sur le site de votre Nextcloud, créez un *mot de passe d'application* (Paramètres >
+   Sécurité) : c'est celui-là qu'il faut donner à Orgzly, pas le mot de passe de votre
+   compte.
+2. Ajoutez un dépôt *WebDAV* avec l'adresse
    =webdavs://cloud.example.com/remote.php/dav/files/UTILISATEUR/Notes/= (l'adresse de vos
-   fichiers est affichée dans les réglages de Fichiers sur le site ; =webdavs= remplace
-   =https=), votre nom d'utilisateur et le mot de passe d'application, dans leurs champs
-   et non dans l'adresse.
-3. Dans les réglages de synchronisation, activez *« Support repository subfolders »*,
-   désactivé par défaut : sans lui, Orgzly ne voit ni =pages/= ni =journals/=.
-4. Synchronisez. Les pages apparaissent sous le nom de leur chemin, =pages/Dragon=.
+   fichiers est indiquée dans les réglages de Fichiers sur le site ; remplacez =https= par
+   =webdavs=), puis votre nom d'utilisateur et le mot de passe d'application, chacun dans
+   son champ et non dans l'adresse.
+3. Dans les réglages de synchronisation, activez *« Support repository subfolders »*
+   (désactivé par défaut) : sans lui, Orgzly ne voit ni =pages/= ni =journals/=.
+4. Synchronisez. Chaque page apparaît sous son chemin, par exemple =pages/Dragon=.
 
-Une page modifiée des deux côtés avant une synchronisation : le client Nextcloud garde la
-version du serveur sous le nom de la page, et met *la vôtre* à côté, dans
-=Dragon (conflicted copy 2026-12-22 101500).org=. Elle apparaît comme une page de plus,
-sur cet ordinateur seulement (elle n'est pas envoyée au serveur) : reprenez-y ce qui
-manque, puis supprimez-la.
+Si une page est modifiée des deux côtés entre deux synchronisations, le client Nextcloud
+garde la version du serveur sous le nom de la page et enregistre *la vôtre* à côté, sous
+=Dragon (conflicted copy 2026-12-22 101500).org=. Cette copie apparaît comme une page de
+plus, sur cet ordinateur seulement (elle n'est pas envoyée au serveur) : reprenez-y ce
+qui manque à la page, puis supprimez-la.
 
 ** Recherche de tags
 Dans le cadre des tags, avec la syntaxe d'org-mode :
@@ -840,7 +841,7 @@ Une page est en org-mode (=.org=) ou en Markdown (=.md=), selon son extension ; 
 deux formats se mélangent dans un même projet.
 
 - *Format des nouvelles pages* : choisi au premier lancement (avec les raccourcis
-  Classique ou Emacs), puis dans les préférences. Le réglage « Demander le format de
+  Classique ou Emacs), puis dans les paramètres. Le réglage « Demander le format de
   chaque nouvelle page » fait choisir =.org= ou =.md= à chaque création par un lien (Nouvelle
   page prend le format par défaut) ; un nom qui
   finit par =.md= ou =.org= (=[[Note.md]]= suivi) le dit déjà.
@@ -848,7 +849,7 @@ deux formats se mélangent dans un même projet.
   l'autre format sont laissées de côté, sans être touchées sur le disque.
 - *Liens* : =[[Page]]=, =[[Page][texte]]= et =[[Page::*Titre]]= marchent dans les
   deux formats. =[[Page|texte]]=, =[[Page#Titre]]= et =[texte](Page.md)= se
-  choisissent un par un dans les préférences, pour les pages Markdown (tous lus
+  choisissent un par un dans les paramètres, pour les pages Markdown (tous lus
   par défaut) et pour les pages org-mode (aucun par défaut : Emacs ne les
   comprend pas). Tous comptent pour les liens entrants, les liens cassés et le
   renommage.
@@ -880,18 +881,18 @@ Comme org-mode : un mot-clé après les étoiles d'un titre donne son état.
 - *Changer d'état* : sur une ligne de titre, quelle que soit la position du curseur,
   « État TODO suivant » / « État TODO précédent » parcourt (rien) → TODO → DOING →
   HANGUP → DONE → (rien). Raccourcis par défaut : Maj+→ et Maj+← dans le profil
-  Emacs, aucun dans le profil Classique (à attribuer dans les préférences). Hors
+  Emacs, aucun dans le profil Classique (à attribuer dans les paramètres). Hors
   d'un titre, le raccourci fait ce qu'il fait d'habitude (Maj+flèches sélectionne).
 - *Affichage* : les états en cours en rouge, les états terminés en vert ; un titre
   terminé est atténué.
-- *Liste des états* : dans les préférences, au format Emacs =TODO DOING HANGUP | DONE=.
+- *Liste des états* : dans les paramètres, au format Emacs =TODO DOING HANGUP | DONE=.
   Les états après le =|= sont les états terminés ; sans =|=, seul le dernier l'est.
   Les suffixes Emacs (=TODO(t)=, =DONE(d!)=) sont acceptés et ignorés.
 - *Par page* : une ligne =#+TODO:= (ou =#+SEQ_TODO:=, =#+TYP_TODO:=) donne à la page
   ses propres états. Plusieurs lignes font plusieurs suites : le cycle reste dans
   la suite du mot-clé en cours.
 - *Vue d'ensemble* : le cadre « À faire » (colonne de droite par défaut).
-- Toute la fonction se désactive dans les préférences.
+- Toute la fonction se désactive dans les paramètres.
 
 [[file:images/todo-states.png]]
 
@@ -916,7 +917,7 @@ Comme org-mode : un mot-clé après les étoiles d'un titre donne son état.
   comme l'image tant que le curseur n'est pas dessus ; elle redevient du texte pour
   l'éditer.
 - Le bouton en bas à droite de l'éditeur, « Insérer une image… » dans le menu du
-  clic droit ou la liste des commandes (=>=, dans le terminal aussi : il demande
+  clic droit ou l'ouverture rapide (=>=, dans le terminal aussi : il demande
   le chemin du fichier), ou le dépôt d'un fichier sur la page, copie l'image dans le dossier
   =assets/= du projet, nommée comme le fait Logseq (=photo_1759520598218_0.png=),
   et ajoute son lien sur une ligne à part.
@@ -945,7 +946,7 @@ d'Obsidian) est une image comme une autre : rangé dans =assets/= et lié seul s
 ligne (=[[../assets/schema.excalidraw.svg]]=), il est dessiné dans la page.
 Orgamnesia ne l'édite pas : rouvrez le fichier dans Excalidraw (glissé sur
 excalidraw.com, ou dans Obsidian ou VS Code) pour le modifier, il reste modifiable.
-Même chose pour un =.excalidraw.png=. Préférences > Affichage, « Aussi les dessins
+Même chose pour un =.excalidraw.png=. Paramètres > Affichage, « Aussi les dessins
 Excalidraw » (sous l'affichage des images, coché par défaut) : décoché, le lien d'un
 dessin reste du texte, les autres images restent affichées.
 
@@ -961,7 +962,7 @@ Seul sur sa ligne (éventuellement après les étoiles d'un titre ou un tiret de
 le lien est dessiné comme la vignette de la vidéo, avec un bouton lecture, tant que
 le curseur n'est pas dessus. La vignette est téléchargée depuis le site (affichée
 comme du texte hors connexion) et se redimensionne comme une image ; un lien avec une
-description (=[[url][titre]]=) reste un lien. Désactivable dans Préférences > Liens.
+description (=[[url][titre]]=) reste un lien. Désactivable dans Paramètres > Liens.
 
 Les sites reconnus :
 - YouTube : =youtube.com/watch?v==, =youtu.be/=, =/shorts/=, =/embed/=, =/live/= ;
@@ -975,7 +976,7 @@ nom du site est dessinée à la place.
 
 Un clic sur la vignette lit la vidéo dans une fenêtre de l'application, avec le
 lecteur du site (intégré), et un bouton pour l'ouvrir plutôt dans le navigateur.
-Désactivé dans Préférences > Liens (« Lire les vidéos dans l'application »), le clic
+Désactivé dans Paramètres > Liens (« Lire les vidéos dans l'application »), le clic
 ouvre la vidéo dans le navigateur, et rien n'est chargé depuis le site hormis la
 vignette.
 
@@ -1055,14 +1056,14 @@ commentaires et les tiroirs =:PROPERTIES:= ne sont pas exportés.
   navigateur.
 
 * Colonnes de gauche et de droite
-L'éditeur est entre deux colonnes de cadres. Dans Préférences > Affichage, chaque
+L'éditeur est entre deux colonnes de cadres. Dans Paramètres > Affichage, chaque
 cadre s'affiche ou se masque, et ses flèches le placent au-dessus ou en dessous d'un
 autre cadre, ou dans l'autre colonne : nom et logo, projet ouvert, état git, menu
 des pages, bouton Paramètres, bouton pour quitter, bouton org-bloom, bouton Graphe,
-liens entrants, tags, à faire, pages non créées, « Le saviez-vous ? ». Une colonne
+liens entrants, tags, à faire, pages à créer, « Le saviez-vous ? ». Une colonne
 sans cadre affiché disparaît. Leur largeur se règle à la souris. Par défaut, à
 gauche : nom, projet, git, org-bloom, pages, Paramètres ; à droite : quitter, Graphe,
-liens entrants, tags, à faire, pages non créées, « Le saviez-vous ? ».
+liens entrants, tags, à faire, pages à créer, « Le saviez-vous ? ».
 
 [[file:images/side-panel.png]]
 
@@ -1075,7 +1076,7 @@ liens entrants, tags, à faire, pages non créées, « Le saviez-vous ? ».
 - *À faire* : les titres TODO de tout le projet, regroupés par page. Le filtre
   affiche les titres en cours (par défaut), terminés, tous, ou un seul état. Un
   clic ouvre la page sur le titre.
-- *Pages non créées* : les liens vers des pages qui n'existent pas, les plus
+- *Pages à créer* : les liens vers des pages qui n'existent pas, les plus
   utilisés en premier. Clic : visite tour à tour les pages qui les utilisent ;
   clic droit : créer la page, ou aller au lien dans une page précise. Avec une
   autre liste dans sa colonne, sa hauteur se règle à la souris ; seul, il la remplit.
@@ -1091,13 +1092,13 @@ liens entrants, tags, à faire, pages non créées, « Le saviez-vous ? ».
 - Une page supprimée va dans le dossier =.trash/= du projet, sous le nom
   =<heure>-<page>.org=. Ce dossier contient un =.gitignore= qui le garde hors de git.
 - Dans la liste des pages, =Suppr= sur la page choisie la supprime (fenêtre et
-  terminal ; la touche se change dans Réglages > Raccourcis, « Supprimer la page »).
+  terminal ; la touche se change dans Paramètres > Raccourcis, « Supprimer la page »).
 - La suppression demande confirmation (bouton rouge, focus sur Annuler : Entrée
   n'efface pas).
 - Juste après, « Annuler » dans la barre d'état remet la page en place et la
   rouvre si elle était ouverte. Si une page du même nom a été créée entre-temps,
   la restauration est refusée.
-- Préférences > Édition > Corbeille :
+- Paramètres > Édition > Corbeille :
   - le nombre de pages dans la corbeille et un bouton « Vider la corbeille »
     (définitif, avec confirmation) ;
   - « Vider la corbeille automatiquement » (désactivé par défaut) : à l'ouverture
@@ -1127,7 +1128,7 @@ profil personnalisé est un fichier à lui, à son nom (=keybindings/Personnalis
 par défaut), modifiable en texte (voir [[#préférences-en-texte][Préférences en texte]]).
 
 Sous Linux, WebKitGTK ouvre son sélecteur d'emojis avec Ctrl+., Ctrl+; et Ctrl+M.
-La case « Raccourcis du sélecteur d'emojis de WebKit » de Préférences > Raccourcis
+La case « Raccourcis du sélecteur d'emojis de WebKit » de Paramètres > Raccourcis
 le désactive ; « Insérer un emoji », dans le menu du clic droit de l'éditeur, l'ouvre
 toujours.
 
@@ -1144,10 +1145,10 @@ connaissait pas.
   (voir [[#ouverture-rapide][Ouverture rapide]]). Une action se trouve par son nom,
   son identifiant (=split vertical=) ou un mot courant (=split screen=, =écran partagé=).
 - *Rappels* : une action qui a un raccourci, faite sans lui (un bouton cliqué à la
-  souris, un élément d'un menu du clic droit, la liste de commandes), le rappelle
+  souris, un élément d'un menu du clic droit, l'ouverture rapide), le rappelle
   dans la barre d'état (« Astuce : … ») et dans une bulle en bas à droite, trois
   fois au plus par action et par session. Dans le terminal, une commande choisie
-  dans la liste le rappelle dans la ligne d'état. Se désactive dans Préférences >
+  dans la liste le rappelle dans la ligne d'état. Se désactive dans Paramètres >
   Raccourcis.
 - *Le saviez-vous ?* : le cadre des astuces (voir
   [[#colonnes-de-gauche-et-de-droite][Colonnes de gauche et de droite]]).
@@ -1188,7 +1189,7 @@ connaissait pas.
 | À faire (titres TODO)       | F4               | F4                        |
 | Tags                        | F5               | F5                        |
 | Pages qui pointent ici      | F8               | F8                        |
-| Pages pas encore créées     | F9               | F9                        |
+| Pages à créer     | F9               | F9                        |
 | La liste des pages          | F10              | F3                        |
 
 Séparer l'écran met le curseur dans le nouveau volet, à l'endroit où il était.
@@ -1247,7 +1248,7 @@ Séparer l'écran met le curseur dans le nouveau volet, à l'endroit où il éta
 Alt+Q laisse de côté ce qui n'est pas du texte courant (tableaux, blocs, titres) ; le
 texte d'un élément de liste s'aligne sous son texte et un lien n'est pas coupé. Ces
 actions n'ont pas de raccourci en Classique, mais peuvent en recevoir un dans
-Réglages > Raccourcis.
+Paramètres > Raccourcis.
 
 En Classique, les déplacements et la sélection restent ceux du système (flèches,
 Origine, Fin, Maj+flèches…). Dans un profil, les raccourcis d'édition du navigateur
@@ -1256,64 +1257,64 @@ qui ne sont pas attribués (par exemple Ctrl+C en Emacs) ne font rien.
 * Extensions
 
 ** Git
-Nécessite git. Activé par défaut ; se désactive dans Préférences > Extensions.
+Nécessite git. Activé par défaut ; se désactive dans Paramètres > Extensions.
 
 [[file:images/git-status.png]]
 
 *** État du projet
-Sous le nom du projet : sa branche et ce qu'il reste à commiter, à pousser ou à
-récupérer (« À jour », « pas de branche distante », « pas de dépôt distant »,
-« détachée »…), les fichiers en conflit et une fusion en cours. L'état se met à jour
+Sous le nom du projet : sa branche et ce qu'il reste à commiter, à pusher ou à
+puller (« À jour », « pas de branche distante », « pas de dépôt distant »,
+« détachée »…), les fichiers en conflit et un merge en cours. L'état se met à jour
 quand le dépôt change. Le dépôt distant est consulté (=git fetch=) à l'ouverture du
-projet puis toutes les 5 minutes, pour compter les commits à récupérer ; hors
+projet puis toutes les 5 minutes, pour compter les commits à puller ; hors
 connexion, cela échoue simplement jusqu'à la fois suivante. L'intervalle se règle
-dans Préférences > Extensions (0 : jamais ; les commits à récupérer sont alors
+dans Paramètres > Extensions (0 : jamais ; les commits à puller sont alors
 comptés depuis le dernier pull).
 
 Dans la liste des pages, une petite flèche ↑ marque les pages qui diffèrent de la
-branche distante : modifiées, ou commitées et pas encore poussées. Sans branche
+branche distante : modifiées, ou commitées et pas encore pushées. Sans branche
 distante, celles modifiées depuis le dernier commit. Elle se désactive dans
-Préférences > Extensions.
+Paramètres > Extensions.
 
 Un clic sur « ⚠ N en conflit » ouvre une page en conflit (la suivante à chaque clic),
 le curseur sur son premier marqueur =<<<<<<<=. Les marqueurs ressortent, et une barre
 en bas de la page compte les conflits restants et résout celui du curseur (sinon le
 suivant) : *Garder le mien*, *Garder le leur*, *Garder les deux* (Emacs : ceux de
-smerge, =C-c ^ u=, =C-c ^ l=, =C-c ^ a= ; aussi dans la liste des commandes). Vous
+smerge, =C-c ^ u=, =C-c ^ l=, =C-c ^ a= ; aussi dans l'ouverture rapide). Vous
 pouvez aussi modifier à la main et retirer les marqueurs. Enregistrée sans marqueurs,
 la page est marquée résolue (=git add=) et le compteur
-baisse ; de même quand elle est corrigée dans un autre éditeur. Une fusion se
+baisse ; de même quand elle est corrigée dans un autre éditeur. Un merge se
 termine ensuite avec Commit ; un rebase, dans un terminal (=git rebase --continue=).
 Un commit est refusé tant qu'une page en conflit contient encore des marqueurs, et la
-synchro automatique attend que la fusion soit terminée (dans le terminal aussi).
+synchronisation automatique attend que le merge soit terminé (dans le terminal aussi).
 
 Quand git ne peut pas lire le dossier (par exemple un dossier appartenant à un autre
 utilisateur, « dubious ownership »), le cadre le dit, avec ce qu'il faut faire.
 
 *** Commit, pull, push
-Trois boutons sous l'état ; leurs raccourcis sont dans Préférences > Raccourcis
+Trois boutons sous l'état ; leurs raccourcis sont dans Paramètres > Raccourcis
 (Classique : Ctrl+Maj+G, Ctrl+Maj+U, Ctrl+Maj+P ; Emacs : =C-x g c c=,
 =C-x g F p=, =C-x g P p=). Les pages non enregistrées le sont d'abord. Push affiche
-le nombre de commits à pousser ; une branche sans branche distante est poussée vers
+le nombre de commits à pusher ; une branche sans branche distante est pushée vers
 =origin= et la suit.
 
 - *Commit* ouvre une fenêtre listant les fichiers modifiés, chacun avec une case :
   seuls les fichiers cochés sont commités. Un clic sur un fichier montre ses
   modifications. Le message proposé liste les fichiers cochés, et les suit tant que
   vous ne l'avez pas modifié. Ctrl+Entrée fait comme le bouton principal
-  (=C-c C-c= en Emacs), Échap annule (=C-c C-k=). « Commit et push » pousse juste
+  (=C-c C-c= en Emacs), Échap annule (=C-c C-k=). « Commit et push » pushe juste
   après. Avec « Commit et push par défaut », le bouton principal est « Commit et
   push », l'autre « Commit seulement ».
-- Le message proposé peut venir d'un modèle (Préférences > Extensions) : ={date}=,
+- Le message proposé peut venir d'un modèle (Paramètres > Extensions) : ={date}=,
   ={time}=, ={count}= et ={files}= y sont remplacés, par exemple
   =Notes {date} ({count} fichiers)=. Vide : un résumé et la liste des fichiers.
-- *Pull* met de côté les modifications non commitées le temps de récupérer, puis les
+- *Pull* met de côté les modifications non commitées le temps du pull, puis les
   remet (=--autostash=). Quand l'historique a divergé du dépôt distant, vos commits
   sont rejoués sur les siens (=--rebase=) ; avec « Pull : rebaser un historique
   divergent » désactivé, le pull ne fait qu'avancer et il est alors refusé. Quand
   les deux modifient les mêmes
-  lignes, rien n'est changé : fusionnez la branche distante depuis « Comparer /
-  fusionner… » (ci-dessous), puis résolvez les conflits dans les pages.
+  lignes, rien n'est changé : mergez la branche distante depuis « Comparer /
+  merger… » (ci-dessous), puis résolvez les conflits dans les pages.
 - Les erreurs courantes sont accompagnées de ce qu'il faut faire : clé SSH,
   identifiants https, nom et e-mail de git, push refusé parce que le dépôt distant
   a de nouveaux commits…
@@ -1321,24 +1322,24 @@ le nombre de commits à pousser ; une branche sans branche distante est poussée
   cadre git, puis se relance. Elle reste en mémoire jusqu'à la fermeture de
   l'application et n'est jamais enregistrée ; une clé chargée dans =ssh-agent= n'a
   besoin de rien. Dans le terminal, elle est demandée en bas de l'écran, masquée, aussi
-  pour un commit signé par cette clé ; une synchro automatique ne demande rien, elle
-  dit ce qui a échoué. La clé à utiliser se choisit dans Préférences > Extensions (vide :
+  pour un commit signé par cette clé ; une synchronisation automatique ne demande rien, elle
+  dit ce qui a échoué. La clé à utiliser se choisit dans Paramètres > Extensions (vide :
   la configuration SSH du système). Un dépôt distant en =https://= a besoin d'un
   gestionnaire d'identifiants.
 
-*** Comparer et fusionner des branches (bêta)
-Le diff et la fusion sont en bêta : ils fonctionnent, mais peuvent encore changer ou
-avoir des défauts. Commitez ou poussez votre travail avant de fusionner.
+*** Comparer et merger des branches (bêta)
+Le diff et le merge sont en bêta : ils fonctionnent, mais peuvent encore changer ou
+avoir des défauts. Commitez ou pushez votre travail avant de merger.
 
-« Comparer / fusionner… », en bas de la liste des branches (ou son raccourci, Emacs
+« Comparer / merger… », en bas de la liste des branches (ou son raccourci, Emacs
 =C-x g m m=), ouvre une page : choisissez une branche, ou « Branche distante (@{u}) »,
 celle de la branche courante. Les fichiers qui diffèrent entre elle et la branche
 courante sont listés ; un clic sur l'un montre ce qui diffère dans un onglet à côté,
-l'éditeur divisé s'il le faut (de même pour les fichiers d'un commit). *Fusionner* apporte ses
-commits ici (=git merge=). Quand les deux branches ont modifié les mêmes lignes, la
-fusion s'arrête et la première page en conflit s'ouvre avec sa barre (voir plus haut) ;
-une fois tous les conflits résolus, Commit termine la fusion. « Annuler la fusion »,
-sous les boutons git pendant une fusion (Emacs =C-x g m a=), remet tout comme avant,
+l'éditeur divisé s'il le faut (de même pour les fichiers d'un commit). *Merger* apporte ses
+commits ici (=git merge=). Quand les deux branches ont modifié les mêmes lignes, le
+merge s'arrête et la première page en conflit s'ouvre avec sa barre (voir plus haut) ;
+une fois tous les conflits résolus, Commit termine le merge. « Annuler le merge »,
+sous les boutons git pendant un merge (Emacs =C-x g m a=), remet tout comme avant,
 après confirmation.
 
 Chaque diff (commit, historique, branches) s'affiche *Unifié* ou *Côte à côte* :
@@ -1346,24 +1347,24 @@ l'ancien texte à gauche, le nouveau à droite, chaque ligne modifiée face à s
 version.
 
 Dans le terminal : =git_merge= demande la branche (Tab complète), liste les fichiers
-qui diffèrent (Entrée : le diff), =m= la fusionne ; dans un diff, =s= l'affiche côte à
-côte ; =git_merge_abort= annule la fusion ; les actions =conflict_ours=,
+qui diffèrent (Entrée : le diff), =m= la merge ; dans un diff, =s= l'affiche côte à
+côte ; =git_merge_abort= annule le merge ; les actions =conflict_ours=,
 =conflict_theirs=, =conflict_both= résolvent le conflit du curseur.
 
 *** Historique d'une page
 L'icône d'horloge du cadre git (Classique : Ctrl+Maj+L ; Emacs : =C-x g l l=)
 pour la page affichée, ou « Historique git… » dans le menu du clic droit d'un onglet
 ou d'une page de la liste des pages : les commits qui ont modifié la page, du plus récent au plus ancien, en
-suivant ses renommages ; ceux qui ne sont pas encore poussés, sur aucune branche distante,
+suivant ses renommages ; ceux qui ne sont pas encore pushés, sur aucune branche distante,
 d'une autre couleur et marqués =↑= (en jaune dans le terminal). Pour chacun, ses modifications, ou la page telle qu'elle
 était alors. « Restaurer cette version » la remet : dans son onglet si la page est
 ouverte (l'annulation de l'éditeur la défait), sinon sur le disque, après
 confirmation.
 
 *** Synchronisation automatique
-Préférences > Extensions > « Synchroniser automatiquement toutes les (minutes) » :
+Paramètres > Extensions > « Synchroniser automatiquement toutes les (minutes) » :
 toutes les N minutes, les modifications sont commitées avec le message proposé,
-puis récupérées (pull) et poussées (push). Silencieuse quand il n'y a rien à faire.
+puis pullées et pushées. Silencieuse quand il n'y a rien à faire.
 « Synchroniser aussi en quittant » fait de même en quittant le programme (bouton
 Quitter ou son raccourci), quel que soit l'intervalle. Elle s'arrête à
 la première erreur (un conflit…), indiquée dans la barre d'état, et reprend après
@@ -1386,7 +1387,7 @@ demande s'il faut quitter quand même. 0 (par défaut) : jamais.
 web statique : un site global, toutes les pages du projet ensemble, les liens entre
 pages devenus des liens cliquables (là où l'export d'une page seule, en PDF ou en
 HTML, n'en fait qu'un document isolé). Désactivé par défaut. Activé, un bouton « org-bloom » (placé comme les
-autres cadres, dans Préférences > Affichage) enregistre les pages puis lance
+autres cadres, dans Paramètres > Affichage) enregistre les pages puis lance
 =org-bloom build <projet>= ; la barre d'état affiche le dossier du site, ou l'erreur.
 
 - Le site va dans l'=output_dir= de la table =[site]= de =org-bloom.toml=, à la racine
@@ -1404,21 +1405,21 @@ autres cadres, dans Préférences > Affichage) enregistre les pages puis lance
 
 ** Orthographe
 Les mots inconnus du dictionnaire sont soulignés en rouge. Activé par défaut : à
-désactiver dans Préférences > Orthographe, qui indique aussi comment installer un
+désactiver dans Paramètres > Orthographe, qui indique aussi comment installer un
 dictionnaire quand aucun n'est trouvé.
 
 - *Dictionnaires* : ceux de Hunspell installés sur le système (sous Linux, les
   paquets =hunspell-fr=, =hunspell-en-us=… ; ceux de LibreOffice sur macOS), ou un
-  dossier de fichiers =.aff= + =.dic= choisi dans les préférences, consulté en
+  dossier de fichiers =.aff= + =.dic= choisi dans les paramètres, consulté en
   premier. Le dictionnaire est celui de la langue de l'interface par défaut, ou
-  celui choisi dans les préférences.
+  celui choisi dans les paramètres.
 - *Non vérifiés* : le code, les liens, les tags, et les mots avec chiffres ou
   majuscules.
 - *Clic droit* sur un mot souligné : suggestions, et « Ajouter au dictionnaire ».
   Vos mots sont gardés dans =dictionary.txt=, dans le dossier des réglages.
 - *Faute suivante* : F7 en Classique, Ctrl+, en Emacs (comme =flyspell-goto-next-error=).
 - *Corriger la page* : Maj+F7 en Classique, C-c $ en Emacs, ou « Corriger l'orthographe de la page »
-  dans la liste des commandes (aussi dans le terminal). Chaque faute est
+  dans l'ouverture rapide (aussi dans le terminal). Chaque faute est
   sélectionnée à son tour, comme avec =aspell check= : 1 à 8 mettent une suggestion
   à sa place, i ou Espace la passe, a l'ajoute au dictionnaire, Échap arrête. Dans
   la fenêtre, une autre touche arrête aussi et fait son travail (une lettre tapée
@@ -1426,16 +1427,16 @@ dictionnaire quand aucun n'est trouvé.
 
 ** Journal
 Une page par jour, pour noter sans se demander où ranger. Désactivé par défaut :
-à activer dans Préférences > Extensions.
+à activer dans Paramètres > Extensions.
 
 - *Page du jour* : Ctrl+Maj+J en Classique, Ctrl+C J en Emacs, ou la commande
   « Page du jour » de l'ouverture rapide.
 - Elle est nommée par sa date, =2026-11-15=, et créée la première fois dans le
   format des nouvelles pages ; c'est une page comme les autres (liens, tags,
-  rétroliens), et =[[2026-11-15]]= y mène.
+  liens entrants), et =[[2026-11-15]]= y mène.
 - *Dossier des jours* : les pages nommées par une date sont créées dans
   =journals/=, à côté de =pages/= (comme Logseq), et lues avec les autres pages.
-  Le nom se change dans Préférences > Extensions. Si ce dossier n'existe pas mais
+  Le nom se change dans Paramètres > Extensions. Si ce dossier n'existe pas mais
   que le projet a un dossier =posts/= ou =daily/= (org-roam), c'est lui qui est
   pris. Dans un dossier sans =pages/=, les jours restent avec les autres pages.
   Les pages datées déjà dans =pages/= y restent : rien n'est déplacé.
@@ -1443,7 +1444,7 @@ Une page par jour, pour noter sans se demander où ranger. Désactivé par défa
 ** Terminal
 Votre shell sous l'éditeur, dans le dossier du projet, comme dans un IDE. Activé
 par défaut ; se désactive dans Paramètres > Extensions (le shell est alors arrêté).
-Dans l'interface terminal aussi, dans un panneau sous la page (un clic dedans lui
+Dans l'interface terminal aussi, sous la page (un clic dedans lui
 donne les touches, un clic ailleurs les reprend).
 
 - *Afficher / cacher* : F12, comme les terminaux déroulants (Guake, Yakuake) : il
@@ -1459,7 +1460,7 @@ donne les touches, un clic ailleurs les reprend).
 
 ** Graphe (bêta)
 Les pages du projet et les liens entre elles, dessinés en 3D dans la zone principale.
-Désactivé par défaut : proposé au premier lancement, ou dans Préférences >
+Désactivé par défaut : proposé au premier lancement, ou dans Paramètres >
 Extensions. Cette extension est en bêta : elle peut être lente sur un gros projet.
 
 - *Ouvrir / fermer* : Ctrl+Maj+M en Classique, Ctrl+C G en Emacs, ou le bouton
@@ -1484,7 +1485,7 @@ Extensions. Cette extension est en bêta : elle peut être lente sur un gros pro
 Les fichiers du projet gardés dans un bucket d'Amazon S3, ou d'un service qui parle
 son API (MinIO, Cloudflare R2, Scaleway, Backblaze B2, Garage…), synchronisés dans
 les deux sens : un autre ordinateur avec les mêmes réglages retrouve les mêmes pages.
-Désactivée par défaut ; activée et réglée dans Réglages > Extensions (=s3_*= dans
+Désactivée par défaut ; activée et réglée dans Paramètres > Extensions (=s3_*= dans
 =settings.yaml=). Dans l'interface terminal aussi. *Cette extension est en bêta* :
 gardez aussi vos notes sous git ou sauvegardées pour l'instant.
 
@@ -1496,7 +1497,7 @@ gardez aussi vos notes sous git ou sauvegardées pour l'instant.
   fichier du projet (une page, une image…), toutes les 5 minutes pour les
   changements faits sur d'autres ordinateurs (=s3_sync_minutes=, 0 : jamais), et
   avec l'action « S3 : synchroniser maintenant » (sans raccourci par défaut ; dans
-  la liste des commandes).
+  l'ouverture rapide).
 - *Quoi* : tous les fichiers du projet, sauf les cachés (=.git/=, =.trash/=…). Une
   page supprimée ou renommée sur un ordinateur l'est aussi dans le bucket, puis sur
   les autres, où elle va à la corbeille (=.trash/=).
@@ -1505,14 +1506,14 @@ gardez aussi vos notes sous git ou sauvegardées pour l'instant.
   d'état. Aucun texte n'est perdu : une page modifiée ici et supprimée ailleurs
   revient, et une écriture ne remplace jamais un objet changé entre-temps (écritures
   conditionnelles de S3).
-- *Un bucket trouvé vide* après une synchro ne supprime rien ici : la synchro
-  s'arrête et le dit. L'état de la dernière synchro est dans =.s3/= dans le projet
+- *Un bucket trouvé vide* après une synchronisation ne supprime rien ici : la synchronisation
+  s'arrête et le dit. L'état de la dernière synchronisation est dans =.s3/= dans le projet
   (gardé hors de git).
 - *Les erreurs* (hors ligne, mauvaise clé) sont dites une fois dans la barre d'état ;
-  la synchro suivante réessaie.
+  la synchronisation suivante réessaie.
 
 * Thèmes
-Préférences > Thèmes choisit les couleurs de l'application : *Automatique* (Jour ou
+Paramètres > Thèmes choisit les couleurs de l'application : *Automatique* (Jour ou
 Nuit selon que le système est en clair ou en sombre, en le suivant quand il
 change), *Nuit* (sombre, l'apparence par défaut), *Jour* (clair), *Fjord* (un
 gris-bleu sombre et calme, d'après la palette Nord) ou *Papier* (un crème chaud
@@ -1541,7 +1542,7 @@ Un thème est un fichier CSS du dossier =themes/= des réglages
 son propre style : il peut donc tout changer, mais le plus souvent il ne donne que
 les couleurs.
 
-1. Dans Préférences > Thèmes, choisir le thème de départ et cliquer sur
+1. Dans Paramètres > Thèmes, choisir le thème de départ et cliquer sur
    *Dupliquer* : il est copié dans =themes/<nom>-copy.css=, choisi à sa place, et
    le dossier s'ouvre.
 2. Renommer le fichier si besoin (le nom affiché est celui du fichier sans
@@ -1550,7 +1551,7 @@ les couleurs.
    *Appliquer*. Un fichier modifié alors qu'il est en vigueur n'a besoin que de
    *Recharger*.
 
-*Éditer* ouvre les couleurs du thème choisi dans les préférences, une ligne par
+*Éditer* ouvre les couleurs du thème choisi dans les paramètres, une ligne par
 couleur avec un sélecteur et sa valeur (un thème intégré est d'abord dupliqué). Un
 changement se voit aussitôt dans l'application ; *Enregistrer* l'écrit dans le
 fichier, *Annuler les changements* revient au fichier tel qu'ouvert, *Fermer* remet
@@ -1674,11 +1675,11 @@ l'onglet, « Annuler » ou Échap le ferme sans enregistrer.
 - org-bloom et sa commande.
 - Git (voir [[#git][Git]]) : activé ou non, la clé SSH pour pull / push, la fréquence de
   consultation du dépôt distant, le rebase d'un historique divergent au pull, le
-  marqueur des pages non poussées, commit et push par défaut, le message de commit
+  marqueur des pages non pushées, commit et push par défaut, le message de commit
   proposé, la synchronisation automatique et celle en quittant.
 - Le graphe des pages (bêta, voir Graphe plus haut).
 - Le journal, une page par jour (voir Journal plus haut).
-- S3 (bêta) : le bucket, son adresse et ses clés, la fréquence de synchro (voir S3 plus haut).
+- S3 (bêta) : le bucket, son adresse et ses clés, la fréquence de synchronisation (voir S3 plus haut).
 
 ** Orthographe
 - Souligner les fautes d'orthographe.
@@ -1752,7 +1753,7 @@ Une page donnée (=orgamnesia note.org=, =orgamnesia -nw note.md=) s'ouvre dans
 son projet quand elle est dans son dossier =pages/= ou =content/=. Sinon elle
 est modifiée seule : la liste des pages ne contient qu'elle, et rien n'est créé
 autour. Un projet est proposé au démarrage, et le bouton /Créer un projet/ du
-panneau des pages (=>create_project= dans la liste des commandes du terminal)
+panneau des pages (=>create_project= dans l'ouverture rapide du terminal)
 en fait un : son dossier choisi, puis toutes les pages =.org= et =.md= du
 dossier du fichier déplacées dans son =pages/=, ou seulement cette page copiée.
 
@@ -1772,7 +1773,7 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
   Une nouvelle page qui porte le nom d'un tag demande s'il faut appliquer le modèle
   =Tag= (=y=).
 - Tags : suivre un tag (=open_link=, =Ctrl+clic=) liste par-dessus la page ce qu'il
-  tague, la page du même nom en tête. « refresh_links » dans la liste des commandes
+  tague, la page du même nom en tête. « refresh_links » dans l'ouverture rapide
   met à jour le bloc de liens de la page ; un clic droit dans une page qui en a un le
   propose aussi.
 - Insérer un lien : l'invite « Link to: » complète la page avec =Tab= ; =Entrée= met
@@ -1790,14 +1791,14 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
   avec le graphisme du terminal (kitty, WezTerm, iTerm2, sixel), sinon en demi-blocs
   colorés. Leur taille suit =#+ATTR_ORG: :width= et les tailles de Logseq ;
   =show_images= les coupe.
-- Raccourcis des profils, modifiables dans Réglages > Raccourcis comme les autres :
+- Raccourcis des profils, modifiables dans Paramètres > Raccourcis comme les autres :
   =F2= renomme la page (les liens suivent), =F4= les titres TODO, =F5= les tags, =F8=
-  les pages qui pointent ici, =F9= les pages pas encore créées, en panneaux ; =Entrée=
+  les pages qui pointent ici, =F9= les pages à créer, en cadres ; =Entrée=
   ou un clic ouvre la page à la ligne. Dans la fenêtre, les mêmes raccourcis ouvrent le
   champ de renommage du titre, et donnent le focus au cadre.
 - Les cadres sont en colonnes de chaque côté de la page, disposés comme les réglages
-  les mettent pour la fenêtre (Réglages > Cadres) : projet, git, pages, rétroliens,
-  tags, TODO, pages non créées, « Le saviez-vous ? » (pas les boutons de la fenêtre). La colonne de droite
+  les mettent pour la fenêtre (Paramètres > Cadres) : projet, git, pages, liens entrants,
+  tags, TODO, pages à créer, « Le saviez-vous ? » (pas les boutons de la fenêtre). La colonne de droite
   s'affiche dans un terminal assez large ; les deux se redimensionnent à la souris,
   leur largeur est gardée. =F10= (=F3= dans le profil Emacs) va dans la liste des pages.
 - Complétion comme dans la fenêtre : pages après =[[=, titres après =[[Page::*=,
@@ -1819,7 +1820,7 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
 - Un lien vers un titre (=[[Page::*Titre]]=, =[[*Titre]]=, =<<cible>>=) ouvre la page dessus.
 - Une page modifiée sur le disque par un autre programme (outil de synchro, la fenêtre)
   est relue ; avec des modifications non enregistrées, on demande quel texte garder.
-- Terminal (=F12=) : le shell dans un panneau sous la page, dans le dossier du projet.
+- Terminal (=F12=) : le shell sous la page, dans le dossier du projet.
   =F12= lui donne les touches, puis le cache ; un clic dedans lui donne les touches, un
   clic ailleurs les reprend. Pas d'historique qui défile ni de sélection à la souris
   dans le panneau.

@@ -8,6 +8,8 @@
 
 [[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Télécharger]] · [[file:docs/fonctionnalites.org][Toutes les fonctionnalités]] · [[file:readme.org][English]]
 
+#+HTML: <p align="center"><a href="https://youtu.be/MY84U8FTezM"><img src="https://img.youtube.com/vi/MY84U8FTezM/maxresdefault.jpg" alt="Voir la démo" width="720"></a></p>
+
 ▶ [[https://youtu.be/MY84U8FTezM][Voir la démo]]
 
 #+BEGIN_QUOTE
@@ -30,8 +32,8 @@ contribution.
   lit : vos notes restent utilisables dans Emacs, [[https://www.orgzlyrevived.com][Orgzly]] et [[https://github.com/rrajath/bloom][Bloom]] sur votre téléphone.
   Une commande convertit les liens déjà écrits, dans les deux sens ; les modèles sont
   cachés à Orgzly (=.orgzlyignore=). Voir [[file:docs/fonctionnalites.org::*Compatible org-mode (Emacs, Orgzly, Bloom) (bêta)][le détail]].
-  Avec *Nextcloud*, vos notes arrivent dans Orgzly par WebDAV, sans rien activer dans
-  l'app : [[file:docs/fonctionnalites.org::*Avec Nextcloud][comment faire]].
+  Avec *Nextcloud*, vos notes arrivent dans Orgzly par WebDAV, sans rien régler dans
+  Orgamnesia : [[file:docs/fonctionnalites.org::*Avec Nextcloud][voir comment]].
 - *Un vrai wiki.* Liens, liens entrants, tags, complétion. Renommez une page : tous
   les liens qui y mènent suivent.
 - *Le clavier d'abord.* Un profil Emacs très complet (=C-x C-s=, kill ring, =C-t=,
@@ -40,41 +42,6 @@ contribution.
   quitter vos notes.
 - *Rapide.* Écrit en Rust, lancé en un instant.
 - *Libre.* Sous licence [[https://www.gnu.org/licenses/gpl-3.0.html][GPL v3]] : le code est ouvert, à lire, modifier et partager.
-
-* Installer
-
-[[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Téléchargez le fichier de votre système]], puis :
-
-| Système                       | Fichier        | Installation                                     |
-|-------------------------------+----------------+--------------------------------------------------|
-| Debian, Ubuntu, Mint…         | =.deb=         | =sudo apt install ./Orgamnesia_*.deb=            |
-| Arch Linux                    | AUR            | =yay -S orgamnesia-bin=                          |
-| Tout Linux                    | =.AppImage=    | =chmod +x Orgamnesia_*.AppImage=, puis le lancer |
-| macOS 11+ (bêta)              | =.dmg=         | glisser Orgamnesia dans Applications             |
-| Windows 10, 11 (bêta)         | =-setup.exe=   | double-cliquer, puis « Suivant »                 |
-
-*Linux est le seul système utilisé et testé au quotidien.* Les versions macOS et
-Windows sont compilées automatiquement, mais pas encore testées sur une vraie
-machine : elles peuvent ne pas marcher. Vos retours sont les bienvenus dans les
-[[https://github.com/thomas-louvigne/orgamnesia/issues][issues]].
-
-- *macOS* : l'application n'est pas signée et refuse de s'ouvrir la première fois.
-  Lancez =xattr -dr com.apple.quarantine /Applications/Orgamnesia.app=, ou passez par
-  /Réglages Système › Confidentialité et sécurité › Ouvrir quand même/.
-- *Windows* : pas besoin de droits d'administrateur, git est fourni. L'application
-  n'est pas signée : sur « Windows a protégé votre ordinateur », cliquez sur
-  /Informations complémentaires/ puis /Exécuter quand même/.
-
-Depuis les sources, =main= sur Arch, particularités de macOS et de Windows :
-[[file:docs/installation.org][docs/installation.org]].
-
-* En route en une minute
-
-1. *Ouvrez un dossier de notes.* Un dossier existant s'ouvre tel quel ; un nouveau
-   reçoit =pages/= et =assets/=.
-2. *Créez une page* avec le =+= de la liste des pages.
-3. *Tapez* =[​[Autre page]]=. Ctrl+clic l'ouvre, et la crée au besoin.
-4. *Ctrl+K* ouvre n'importe quelle page. *F1* liste tous les raccourcis.
 
 * Tout ce qu'il y a dedans
 
@@ -128,6 +95,41 @@ Le détail, avec tous les raccourcis : [[file:docs/fonctionnalites.org][docs/fon
 
  On tape pour filtrer les pages, =Entrée= modifie la page sur place, colorée comme dans la fenêtre ; =Échap= l'enregistre et revient aux pages. Les raccourcis sont ceux de votre profil, ceux d'édition faits par le même code que dans la fenêtre (déplacements, zone, couper/coller, repli, tableaux, états TODO, emphase, dates, liens, recherche et remplacement, git, projets) ; =F1= les liste. La souris place le curseur, choisit une page et déplace la bordure des pages. L'écran se découpe comme dans Emacs (=C-x 2=, =C-x 3=). Pas encore dans le terminal : l'export (HTML, PDF).
 
+* Installer
+
+[[https://github.com/thomas-louvigne/orgamnesia/releases/latest][Téléchargez le fichier de votre système]], puis :
+
+| Système                       | Fichier        | Installation                                     |
+|-------------------------------+----------------+--------------------------------------------------|
+| Debian, Ubuntu, Mint…         | =.deb=         | =sudo apt install ./Orgamnesia_*.deb=            |
+| Arch Linux                    | AUR            | =yay -S orgamnesia-bin=                          |
+| Tout Linux                    | =.AppImage=    | =chmod +x Orgamnesia_*.AppImage=, puis le lancer |
+| macOS 11+ (bêta)              | =.dmg=         | glisser Orgamnesia dans Applications             |
+| Windows 10, 11 (bêta)         | =-setup.exe=   | double-cliquer, puis « Suivant »                 |
+
+*Linux est le seul système utilisé et testé au quotidien.* Les versions macOS et
+Windows sont compilées automatiquement, mais pas encore testées sur une vraie
+machine : elles peuvent ne pas marcher. Vos retours sont les bienvenus dans les
+[[https://github.com/thomas-louvigne/orgamnesia/issues][issues]].
+
+- *macOS* : l'application n'est pas signée et refuse de s'ouvrir la première fois.
+  Lancez =xattr -dr com.apple.quarantine /Applications/Orgamnesia.app=, ou passez par
+  /Réglages Système › Confidentialité et sécurité › Ouvrir quand même/.
+- *Windows* : pas besoin de droits d'administrateur, git est fourni. L'application
+  n'est pas signée : sur « Windows a protégé votre ordinateur », cliquez sur
+  /Informations complémentaires/ puis /Exécuter quand même/.
+
+Depuis les sources, =main= sur Arch, particularités de macOS et de Windows :
+[[file:docs/installation.org][docs/installation.org]].
+
+* En route en une minute
+
+1. *Ouvrez un dossier de notes.* Un dossier existant s'ouvre tel quel ; un nouveau
+   reçoit =pages/= et =assets/=.
+2. *Créez une page* avec le =+= de la liste des pages.
+3. *Tapez* =[​[Autre page]]=. Ctrl+clic l'ouvre, et la crée au besoin.
+4. *Ctrl+K* ouvre n'importe quelle page. *F1* liste tous les raccourcis.
+
 * Vos données
 
 - *Les pages* : les fichiers =.org= et =.md= de votre dossier. C'est tout.
@@ -156,7 +158,7 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [ ] Tester la version Windows
 - [ ] Paquet dans les dépôts Debian
 - [ ] Raccourcis clavier vi
-- [ ] Serveur MCP : chercher, lire, rétroliens, tags, TODO et créer des pages depuis Claude Desktop, Claude Code ou un autre client
+- [ ] Serveur MCP : chercher, lire, liens entrants, tags, TODO et créer des pages depuis Claude Desktop, Claude Code ou un autre client
 - [ ] Revue de la semaine (pages modifiées, TODO ouverts)
 - [ ] Extension Todoist : importer les tâches dans une page (dates, labels en tags, priorité), renvoyer les DONE et les nouvelles tâches, reliées par une propriété =:TODOIST_ID:=
 - [ ] Faire remonter les notes : les pages orphelines (sans aucun lien), ce qui était écrit il y a un an
