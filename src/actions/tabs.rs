@@ -1,4 +1,4 @@
-//! The tabs: opening a page or following a link in one, creating a page, closing them.
+//! The tabs: opening a page or following a link in one, creating a page (closing them: `closing`).
 
 use super::*;
 use crate::state::Special;
@@ -280,14 +280,6 @@ pub fn capture(ctx: AppCtx) {
     }
 }
 
-/// Close the tab at `idx`; the one before it becomes active.
-pub fn close_tab(ctx: AppCtx, idx: usize) {
-    let len = ctx.work.tabs.with_untracked(|t| t.len());
-    if idx >= len { return; }
-    ctx.work.tabs.update(|tabs| { tabs.remove(idx); });
-    ctx.work.active_tab.update(|active| *active = active_after_close(*active, idx, len));
-}
-
 /// The key of the title of the special screen `special`, its tab's name (none
 /// for the terminal's own screens).
 fn special_title(special: Special) -> Option<&'static str> {
@@ -341,38 +333,10 @@ pub fn toggle_special(ctx: AppCtx, special: Special) {
     if ctx.work.active_tab_any().is_some_and(|t| t.path == special.path()) { close_special(ctx, special) } else { open_special(ctx, special) }
 }
 
-/// Close the tab of the special screen `special`, if open.
-pub fn close_special(ctx: AppCtx, special: Special) {
-    close_tab_of(ctx, &special.path());
-}
-
 /// Whether the special screen `special` is shown in a pane (tracked).
 pub fn special_shown(ctx: AppCtx, special: Special) -> bool {
     let path = Some(special.path());
     ctx.work.pane_path(false) == path || (ctx.work.split.get().is_some() && ctx.work.pane_path(true) == path)
-}
-
-/// Close every tab.
-pub fn close_all_tabs(ctx: AppCtx) {
-    ctx.work.tabs.set(vec![]);
-    ctx.work.active_tab.set(None);
-}
-
-/// The active tab once tab `closed` of `len` is closed: the same tab (its index
-/// shifts when it was after the closed one), or the one before the closed tab.
-fn active_after_close(active: Option<usize>, closed: usize, len: usize) -> Option<usize> {
-    match active? {
-        i if i == closed => (len > 1).then(|| closed.saturating_sub(1)),
-        i if i > closed => Some(i - 1),
-        i => Some(i),
-    }
-}
-
-/// Close the tab showing the page at `path`, if any.
-pub fn close_tab_of(ctx: AppCtx, path: &str) {
-    if let Some(idx) = ctx.work.tab_index(path) {
-        close_tab(ctx, idx);
-    }
 }
 
 #[cfg(test)]
@@ -387,19 +351,6 @@ mod tests {
         assert_eq!(outside("file:///tmp/a.pdf"), Some(Outside::File("/tmp/a.pdf".into())));
         assert_eq!(outside("C:/Users/moi/doc.pdf"), Some(Outside::File("C:/Users/moi/doc.pdf".into())));
         assert_eq!(outside("Une page"), None);
-    }
-
-    #[test]
-    fn closing_a_tab_keeps_a_sensible_active_one() {
-        // Closing the active tab: the previous one, or the first when it was first
-        assert_eq!(active_after_close(Some(2), 2, 4), Some(1));
-        assert_eq!(active_after_close(Some(0), 0, 3), Some(0));
-        // The last tab: none left
-        assert_eq!(active_after_close(Some(0), 0, 1), None);
-        // Another tab: the active one stays, shifted when it was after it
-        assert_eq!(active_after_close(Some(3), 1, 4), Some(2));
-        assert_eq!(active_after_close(Some(1), 2, 4), Some(1));
-        assert_eq!(active_after_close(None, 0, 2), None);
     }
 
     #[test]

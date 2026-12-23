@@ -69,7 +69,12 @@ pub fn kind_key(kind: GitChangeKind) -> &'static str {
 /// What to do about a git error, when it is a common one (git runs in English).
 pub fn hint(err: &str) -> Option<&'static str> {
     let e = err.to_lowercase();
-    Some(if e.contains("conflict markers left") {
+    // Before the ssh hint: offline, ssh also says it "could not read from remote"
+    let offline = ["could not resolve host", "network is unreachable", "no route to host", "connection timed out", "operation timed out",
+        "failed to connect", "couldn't connect", "temporary failure in name resolution"];
+    Some(if offline.iter().any(|w| e.contains(w)) {
+        "git_hint_offline"
+    } else if e.contains("conflict markers left") {
         "git_hint_markers"
     } else if e.contains("autostash") && e.contains("conflict") {
         "git_hint_autostash"
@@ -114,7 +119,7 @@ fn report(ctx: AppCtx, key: &'static str, err: &str) {
         Some(h) => format!("{} : {last} — {}", t(key, lang), t(h, lang)),
         None => format!("{} : {last}", t(key, lang)),
     };
-    ctx.notify(msg);
+    ctx.notify_error(msg);
 }
 
 /// The remote refused the SSH key, which may need its passphrase: ask for it, to
@@ -248,6 +253,7 @@ pub fn commit(ctx: AppCtx, message: String, files: Option<Vec<String>>, and_push
     run(ctx, GitOp::Commit, move || async move {
         match invoke::git_commit(&message, files.as_deref()).await {
             Ok(_) => {
+                ctx.ui.commit_draft.set_value(None);
                 let first = message.lines().next().unwrap_or_default().to_string();
                 ctx.notify_t("git_committed", &first);
                 if and_push {
@@ -332,7 +338,7 @@ pub fn sync_then(ctx: AppCtx, quit: impl Fn() + Send + Sync + Clone + 'static) {
         if ok {
             quit();
         } else {
-            ctx.ask_confirm(t("git_sync_quit_failed", ctx.lang.get_untracked()).to_string(), quit);
+            ctx.ask_confirm_danger(t("git_sync_quit_failed", ctx.lang.get_untracked()).to_string(), "quit_anyway", quit);
         }
     });
 }

@@ -90,14 +90,16 @@ fn replace_all(ctx: AppCtx) {
     );
     let (hits, pages) = s.results.with_untracked(|r| included(r, &skip));
     if query.is_empty() || hits == 0 { return; }
+    // An empty replacement takes the text away: said so, and Enter doesn't do it
+    let delete = with.is_empty();
+    let what = if delete { format!("{} « {query} »", t("ps_delete_confirm", lang)) } else { format!("{} « {query} » → « {with} »", t("ps_replace_confirm", lang)) };
     let message = format!(
-        "{} « {query} » → « {with} » : {}, {}. {}",
-        t("ps_replace_confirm", lang),
+        "{what} : {}, {}. {}",
         count(hits, "ps_hit", "ps_hits", lang),
         count(pages, "ps_page", "ps_pages", lang),
         t("ps_replace_saves", lang),
     );
-    ctx.ask_confirm(message, move || {
+    let run = move || {
         let (query, with, skip) = (query.clone(), with.clone(), skip.clone());
         spawn_local(async move {
             if !actions::save_dirty_tabs(ctx).await { return; }
@@ -119,7 +121,8 @@ fn replace_all(ctx: AppCtx) {
                 }
             }
         });
-    });
+    };
+    if delete { ctx.ask_confirm_danger(message, "ps_delete_button", run) } else { ctx.ask_confirm_as(message, "ps_replace_button", run) }
 }
 
 /// Put the pages of the last project replacement back as they were.

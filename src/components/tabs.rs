@@ -1,6 +1,6 @@
 use leptos::{html, prelude::*};
 
-use crate::{actions, i18n::t, state::{AppCtx, FileEntry}};
+use crate::{actions, i18n::t, state::{AppCtx, FileEntry, SplitKind}};
 
 /// The open pages. With `pane` (false: left / top, true: right / bottom), the bar
 /// belongs to one pane of a split: it shows that pane's page and clicking a tab
@@ -19,6 +19,7 @@ pub fn TabBar(#[prop(optional)] pane: Option<bool>) -> impl IntoView {
             e.prevent_default();
             menu.set(Some((e.client_x(), e.client_y())));
         }>
+            <div class="tab-list" role="tablist" aria-label=move || t("open_tabs", ctx.lang.get())>
             <For
                 each=move || ctx.work.tabs.get()
                 key=|t| t.path.clone()
@@ -26,6 +27,7 @@ pub fn TabBar(#[prop(optional)] pane: Option<bool>) -> impl IntoView {
             >
                 <TabItem tab_path=tab.path name=tab.name dirty=tab.dirty pane=pane />
             </For>
+            </div>
             // After the last tab: a new page (in this bar's pane)
             <button
                 class="tab-new"
@@ -46,6 +48,52 @@ pub fn TabBar(#[prop(optional)] pane: Option<bool>) -> impl IntoView {
                     </div>
                 </div>
             })}
+        </div>
+        // At the end of the top bar; side by side, of the right pane's
+        {move || (pane.is_none() || (pane == Some(true)) == (ctx.work.split.get() == Some(SplitKind::Vertical))).then(|| view! { <Tools /> })}
+    }
+}
+
+/// The ways to what has no frame of its own: the pages and commands, the search,
+/// the agenda and the cheat sheet, each with its shortcut in its tooltip.
+#[component]
+fn Tools() -> impl IntoView {
+    use orgamnesia_core::{agenda, keybindings::AppAction};
+    use wasm_bindgen_futures::spawn_local;
+    let ctx = expect_context::<AppCtx>();
+    // The agenda only when the week it opens on has something dated (the pages of
+    // the journal are no events); read again after every write
+    let events = RwSignal::new(false);
+    let seq = StoredValue::new(0u32);
+    Effect::new(move |_| {
+        ctx.project.files.track();
+        ctx.project.links_version.track();
+        let open = ctx.project.vault_path.get().is_some();
+        let n = seq.get_value() + 1;
+        seq.set_value(n);
+        crate::keybindings::after_ms(400, move || {
+            if seq.try_get_value() != Some(n) { return; }
+            spawn_local(async move {
+                let from = agenda::week_start(actions::today());
+                let hits = if open { crate::invoke::get_agenda(from, 7).await.unwrap_or_default() } else { vec![] };
+                // Only the answer to the last question counts
+                if seq.try_get_value() == Some(n) { events.set(hits.iter().any(|h| h.when != agenda::When::Page)); }
+            });
+        });
+    });
+    let tool = move |action: AppAction, id: &'static str, label: &'static str, path: &'static str| view! {
+        <button class="tool-btn" data-shortcut=id aria-label=move || t(label, ctx.lang.get()) title=move || ctx.with_shortcut(label, id)
+            on:click=move |_| crate::app::run_app_action(ctx, action)>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=path /></svg>
+        </button>
+    };
+    view! {
+        <div class="tab-tools" role="toolbar" aria-label=move || t("tools", ctx.lang.get())>
+            {tool(AppAction::QuickOpen, "quick_open", "tool_go_to", "M13 4H6v16h5M13 4l5 5v3M13 4v5h5M14 17h7M18 14l3 3-3 3")}
+            {tool(AppAction::ProjectSearch, "project_search", "shortcut_project_search", "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16.2 16.2L20.5 20.5")}
+            {move || events.get().then(|| tool(AppAction::Agenda, "agenda", "shortcut_agenda", "M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7"))}
+            {tool(AppAction::ShowShortcuts, "show_shortcuts", "shortcut_show_shortcuts", "M9 9.2a3 3 0 1 1 4.4 2.7c-.9.5-1.4 1.1-1.4 2.1M12 17.4v.1M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18")}
         </div>
     }
 }
@@ -83,7 +131,7 @@ fn TabItem(
     let is_active = move || {
         let shown = match pane {
             Some(second) => ctx.work.pane_path(second),
-            None => ctx.work.active_tab_data().map(|t| t.path),
+            None => ctx.work.active_tab_any().map(|t| t.path),
         };
         // Also re-run when the pane is closed (C-x 0), after this tab is disposed
         path.try_with_value(|p| shown.as_ref() == Some(p)).unwrap_or(false)
@@ -116,7 +164,7 @@ fn TabItem(
 
     let close = move |e: web_sys::MouseEvent| {
         e.stop_propagation();
-        if let Some(idx) = index() { actions::close_tab(ctx, idx); }
+        if let Some(idx) = index() { actions::ask_close_tab(ctx, idx); }
     };
 
     let select = move |_| {
@@ -138,6 +186,17 @@ fn TabItem(
                 (_, true)      => "tab active editing",
                 (true, false)  => "tab active",
                 (false, false) => "tab",
+            }
+            role="tab"
+            tabindex=move || if is_active() { "0" } else { "-1" }
+            aria-selected=move || is_active().to_string()
+            // The arrows go along the tabs, Enter shows one, Delete closes it
+            on:keydown=move |e: web_sys::KeyboardEvent| {
+                if e.target() != e.current_target() || e.ctrl_key() || e.alt_key() || e.meta_key() { return; }
+                match e.key().as_str() {
+                    "Delete" => if let Some(idx) = index() { e.prevent_default(); actions::ask_close_tab(ctx, idx); },
+                    _ => crate::a11y::tab_keys(&e),
+                }
             }
             on:click=select
             on:dblclick=move |e: web_sys::MouseEvent| {
@@ -182,6 +241,7 @@ fn TabItem(
             })}
             <button
                 class="tab-close"
+                tabindex="-1"
                 aria-label=move || t("shortcut_close_tab", ctx.lang.get())
                 data-shortcut="close_tab"
                 title=move || ctx.with_shortcut("shortcut_close_tab", "close_tab")
@@ -207,7 +267,7 @@ fn TabItem(
                                     // Not to the tab underneath, which may be gone
                                     e.stop_propagation();
                                     menu.set(None);
-                                    if let Some(idx) = index() { actions::close_tab(ctx, idx); }
+                                    if let Some(idx) = index() { actions::ask_close_tab(ctx, idx); }
                                 }
                             >
                                 <span>{move || t("close_this_tab", ctx.lang.get())}</span>
@@ -219,7 +279,7 @@ fn TabItem(
                                     // Not to the tab underneath, which may be gone
                                     e.stop_propagation();
                                     menu.set(None);
-                                    actions::close_all_tabs(ctx);
+                                    actions::ask_close_all_tabs(ctx);
                                 }
                             >
                                 {move || t("close_all_tabs", ctx.lang.get())}

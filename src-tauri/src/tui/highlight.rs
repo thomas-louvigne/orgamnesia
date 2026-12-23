@@ -185,6 +185,7 @@ impl Paint<'_, '_> {
             // A link: its text first (link_text_first) dims the rest of it
             "link" => s.fg(if first { Color::DarkGray } else { Color::Cyan }),
             "broken" => s.fg(Color::Red),
+            "to-create" => s.fg(Color::Indexed(141)),
             "link-t" if first && !link_text => s.fg(Color::Cyan).add_modifier(Modifier::BOLD),
             "link-t" => s.add_modifier(Modifier::UNDERLINED),
             "link-d" if first => s.fg(Color::Cyan).add_modifier(Modifier::BOLD),
@@ -270,7 +271,7 @@ mod tests {
         assert!(styled(&lines[1], "gras").add_modifier.contains(Modifier::BOLD));
         assert_eq!(styled(&lines[1], "Page").fg, Some(Color::Cyan));
         assert!(styled(&lines[1], "Page").add_modifier.contains(Modifier::UNDERLINED));
-        assert_eq!(styled(&lines[1], "Nulle").fg, Some(Color::Red));
+        assert_eq!(styled(&lines[1], "Nulle").fg, Some(Color::Indexed(141)));
         assert_eq!(styled(&lines[2], "| a | b |").fg, Some(Color::Cyan));
         let found = links(text, &d);
         assert_eq!(found.iter().map(|l| l.target.as_str()).collect::<Vec<_>>(), ["Page", "Nulle"]);

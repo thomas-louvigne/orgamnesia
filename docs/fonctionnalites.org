@@ -324,8 +324,9 @@ rendu, et le balisage réapparaît sur la ligne du curseur. Il garde sa place : 
 =[[cible][texte]]= laisse un blanc avant son texte.
 
 ** Liens cassés
-Un lien qui n'aboutit à rien (page inexistante, fichier ou image absents) est en
-rouge, et un ❌ est dessiné dans la marge de sa ligne. C'est un affichage seulement :
+Un lien vers un fichier ou une image absents est en rouge, et un ❌ est dessiné dans la
+marge de sa ligne. Un lien vers une page pas encore écrite n'est pas une erreur : il est
+dans la couleur d'accent, comme dans « Pages à créer ». C'est un affichage seulement :
 rien n'est écrit dans le fichier. Désactivable.
 
 ** Numéros de ligne
@@ -996,7 +997,15 @@ les lit avec GStreamer : ses plugins pour le format doivent être installés.
 ** Onglets
 Chaque volet a ses onglets. Clic pour activer, double-clic pour renommer la page,
 clic droit pour créer une page, renommer, exporter en PDF ou en HTML, ou supprimer,
-=×= pour fermer. Clic droit sur la barre à côté des onglets : une nouvelle page.
+=×= pour fermer. Clic droit sur la barre à côté des onglets : une nouvelle page. Fermer
+un onglet non enregistré demande : enregistrer, abandonner les modifications ou annuler (avec
+l'enregistrement automatique, la page est plutôt écrite). Au clavier, ← et → parcourent
+les onglets, Entrée en affiche un, Suppr le ferme.
+
+Au bout de la barre, des boutons : aller à une page ou une commande, chercher dans
+le projet, agenda, raccourcis. Leurs infobulles donnent les raccourcis. Celui de
+l'agenda n'apparaît que si un titre est daté dans la semaine qu'il ouvre (les retards
+compris).
 
 ** Deux volets
 Comme les fenêtres d'Emacs : séparer l'éditeur côte à côte ou l'un au-dessus de
@@ -1019,7 +1028,8 @@ Sans page ouverte : un bouton pour aller à une page et les raccourcis essentiel
 
 ** Barre d'état
 En bas de la fenêtre : messages (page enregistrée, erreur, combinaison en cours…).
-Après une suppression, elle propose « Annuler ». =×= la ferme.
+Une erreur est sur fond rouge. Après une suppression, elle propose « Annuler ». =×= la
+ferme.
 
 ** Mode zen
 Seulement la page, en plein écran : ni colonnes, ni onglets, ni barres, pour écrire
@@ -1323,7 +1333,8 @@ le nombre de commits à pusher ; une branche sans branche distante est pushée v
   seuls les fichiers cochés sont commités. Un clic sur un fichier montre ses
   modifications. Le message proposé liste les fichiers cochés, et les suit tant que
   vous ne l'avez pas modifié. Ctrl+Entrée fait comme le bouton principal
-  (=C-c C-c= en Emacs), Échap annule (=C-c C-k=). « Commit et push » pushe juste
+  (=C-c C-c= en Emacs), Échap ferme l'écran et garde le message pour la prochaine fois,
+  Annuler (=C-c C-k=) l'abandonne. « Commit et push » pushe juste
   après. Avec « Commit et push par défaut », le bouton principal est « Commit et
   push », l'autre « Commit seulement ».
 - Le message proposé peut venir d'un modèle (Paramètres > Extensions) : ={date}=,
@@ -1667,7 +1678,8 @@ terminal l'agenda, l'historique, le commit, les branches, les raccourcis,
 d'un lien. Les écrans qui gardent ce qu'on y tape (préférences, commit, recherche…)
 le conservent pendant qu'un autre onglet est affiché. « Appliquer » enregistre les changements
 sans fermer (un point signale qu'il y en a), « Sauvegarder » enregistre et ferme
-l'onglet, « Annuler » ou Échap le ferme sans enregistrer.
+l'onglet, « Annuler » le ferme sans enregistrer ; Échap et =×= demandent d'abord s'il reste des
+modifications.
 
 [[file:images/settings-editing.png]]
 

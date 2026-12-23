@@ -374,6 +374,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("shortcut_save",     Lang::Fr) => "Enregistrer",
         ("shortcut_settings", Lang::En) => "Open settings",
         ("shortcut_settings", Lang::Fr) => "Ouvrir les paramètres",
+        ("kb_clear", Lang::En) => "Clear the shortcut:",
+        ("kb_clear", Lang::Fr) => "Effacer le raccourci :",
         ("shortcut_show_shortcuts", Lang::En) => "Shortcuts cheat sheet",
         ("shortcut_show_shortcuts", Lang::Fr) => "Aide-mémoire des raccourcis",
         ("shortcuts_help_title", Lang::En) => "Keyboard shortcuts",

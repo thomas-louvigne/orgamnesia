@@ -1017,3 +1017,24 @@ s3_conflicts	S3: cambiado en ambos lados, la otra versión guardada como
 s3_synced	S3: sincronizado
 s3_off	La extensión S3 está desactivada o sin configurar (Ajustes > Extensiones)
 shortcut_s3_sync	S3: sincronizar ahora
+quit_anyway	Salir de todos modos
+discard	Descartar los cambios
+unsaved_close	«{}» tiene cambios sin guardar. ¿Guardarlos antes de cerrar?
+unsaved_close_all	{} páginas tienen cambios sin guardar. ¿Guardarlos antes de cerrar?
+settings_discard	Hay ajustes cambiados sin aplicar. ¿Cerrar y perder estos cambios?
+git_conflict_left	1 conflicto en esta página
+conflict_page_done	Ya no hay conflictos en esta página. Quedan en otros archivos.
+conflict_all_done	Todos los conflictos están resueltos. Haz el commit para terminar la fusión.
+conflict_next_file	Archivo siguiente
+conflict_commit	Commit…
+git_hint_offline	sin conexión con el remoto. Tus commits están a salvo en este equipo: vuelve a intentarlo cuando tengas conexión.
+conflict_keep_ours	Conservar la mía
+conflict_keep_theirs	Conservar la suya
+conflict_keep_both	Conservar ambas
+ps_delete_confirm	Borrar en todas partes
+ps_delete_button	Borrar
+ps_replace_button	Reemplazar
+open_tabs	Pestañas abiertas
+tools	Herramientas
+tool_go_to	Ir a una página o un comando
+kb_clear	Borrar el atajo:

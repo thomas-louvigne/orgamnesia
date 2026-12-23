@@ -33,9 +33,9 @@ pub fn GeneralTab(draft: RwSignal<Prefs>) -> impl IntoView {
             <Check draft get=|p| p.restore_session set=|p, v| p.restore_session = v label="restore_session" />
             <hr class="setting-separator" />
             <div class="setting-row" title=move || compat_title(draft)>
-                <label>{move || t("default_format", lang())}</label>
+                <label for="set-format">{move || t("default_format", lang())}</label>
                 // `org_compatible` writes the new pages in org-mode: greyed, shown as in effect
-                <select
+                <select id="set-format"
                     prop:disabled=move || draft.with(|p| p.org_compatible)
                     prop:value=move || draft.with(|p| p.page_format().id())
                     on:change=move |e| {
@@ -68,8 +68,8 @@ pub fn GeneralTab(draft: RwSignal<Prefs>) -> impl IntoView {
             }}
             <hr class="setting-separator" />
             <div class="setting-row">
-                <label>{move || t("language", lang())}</label>
-                <select
+                <label for="set-language">{move || t("language", lang())}</label>
+                <select id="set-language"
                     prop:value=move || draft.with(|p| p.lang.clone())
                     on:change=move |e| draft.update(|p| p.lang = event_target_value(&e))
                 >
@@ -139,8 +139,8 @@ pub fn LinksTab(draft: RwSignal<Prefs>) -> impl IntoView {
             <Check draft get=|p| p.link_preview set=|p, v| p.link_preview = v
                 label="link_preview" hint="link_preview_hint" />
             <div class="setting-row setting-sub">
-                <label>{move || t("link_preview_trigger", lang())}</label>
-                <select
+                <label for="set-preview">{move || t("link_preview_trigger", lang())}</label>
+                <select id="set-preview"
                     prop:disabled=move || !draft.with(|p| p.link_preview)
                     prop:value=move || draft.with(|p| p.link_preview_trigger.clone())
                     on:change=move |e| draft.update(|p| p.link_preview_trigger = event_target_value(&e))
@@ -220,8 +220,8 @@ pub fn DisplayTab(draft: RwSignal<Prefs>) -> impl IntoView {
             <Check draft get=|p| p.show_images set=|p, v| p.show_images = v
                 label="show_images" hint="show_images_hint" />
             <div class="setting-row setting-sub" title=move || compat_title(draft)>
-                <label>{move || t("image_size_format", lang())}</label>
-                <select
+                <label for="set-image-size">{move || t("image_size_format", lang())}</label>
+                <select id="set-image-size"
                     prop:disabled=move || draft.with(|p| !p.show_images || p.org_compatible)
                     prop:value=move || draft.with(|p| p.image_size().to_string())
                     on:change=move |e| draft.update(|p| p.image_size_format = event_target_value(&e))

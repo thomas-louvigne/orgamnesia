@@ -1017,3 +1017,24 @@ s3_conflicts	S3: auf beiden Seiten geändert, die andere Version gespeichert als
 s3_synced	S3: abgeglichen
 s3_off	Die S3-Erweiterung ist aus oder nicht eingerichtet (Einstellungen > Erweiterungen)
 shortcut_s3_sync	S3: jetzt abgleichen
+quit_anyway	Trotzdem beenden
+discard	Änderungen verwerfen
+unsaved_close	„{}“ hat nicht gespeicherte Änderungen. Vor dem Schließen speichern?
+unsaved_close_all	{} Seiten haben nicht gespeicherte Änderungen. Vor dem Schließen speichern?
+settings_discard	Einstellungen wurden geändert, aber nicht angewendet. Schließen und diese Änderungen verlieren?
+git_conflict_left	1 Konflikt auf dieser Seite
+conflict_page_done	Kein Konflikt mehr auf dieser Seite. In anderen Dateien gibt es noch welche.
+conflict_all_done	Alle Konflikte sind gelöst. Mit dem Commit schließen Sie die Zusammenführung ab.
+conflict_next_file	Nächste Datei
+conflict_commit	Commit…
+git_hint_offline	keine Verbindung zum Remote. Ihre Commits sind auf diesem Computer sicher: Versuchen Sie es online erneut.
+conflict_keep_ours	Meine behalten
+conflict_keep_theirs	Ihre behalten
+conflict_keep_both	Beide behalten
+ps_delete_confirm	Überall löschen
+ps_delete_button	Löschen
+ps_replace_button	Ersetzen
+open_tabs	Offene Reiter
+tools	Werkzeuge
+tool_go_to	Zu einer Seite oder einem Befehl
+kb_clear	Tastenkürzel löschen:

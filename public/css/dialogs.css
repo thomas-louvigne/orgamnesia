@@ -102,6 +102,7 @@
 .btn-close {
     background: none; border: none; color: var(--fg-dim);
     font-size: 20px; cursor: pointer; line-height: 1;
+    width: 28px; height: 28px; margin-right: -8px;
 }
 .btn-close:hover { color: var(--red); }
 
@@ -128,14 +129,14 @@
 /* A link from a setting to its documentation, opened in the browser */
 .setting-doc-link {
     align-self: flex-start; background: none; border: none; padding: 0 0 0 12px; cursor: pointer;
-    color: var(--accent); font: inherit; font-size: var(--fs-meta); text-decoration: underline;
+    min-height: 24px; color: var(--accent2); font: inherit; font-size: var(--fs-meta); text-decoration: underline;
 }
 .setting-doc-link:hover { text-decoration-thickness: 2px; }
 /* Between two groups of settings (one extension and the next) */
 .setting-separator { border: none; border-top: 1px solid var(--border); margin: 4px 0; width: 100%; }
 .setting-sub:has(input:disabled) { opacity: 0.5; }
 
-.setting-check { display: flex !important; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.setting-check { display: flex !important; flex-direction: row; align-items: center; gap: 8px; min-height: 24px; cursor: pointer; }
 
 .setting-input-row { display: flex; gap: 8px; }
 
@@ -181,12 +182,12 @@
 .btn-secondary:hover { border-color: var(--fg-dim); }
 
 .btn-danger {
-    background: var(--red); border: none; border-radius: 4px;
-    color: #fff; padding: 7px 20px; font-size: var(--fs-ui); cursor: pointer;
+    background: var(--danger-fill); border: none; border-radius: 4px;
+    color: var(--on-danger); padding: 7px 20px; font-size: var(--fs-ui); cursor: pointer;
 }
-.btn-danger:hover { opacity: .9; }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger-fill) 88%, #000); }
 .btn-pick-danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }
-.btn-pick-danger:hover:not(:disabled) { color: #fff; background: var(--red); border-color: var(--red); }
+.btn-pick-danger:hover:not(:disabled) { color: var(--on-danger); background: var(--danger-fill); border-color: var(--danger-fill); }
 .btn-pick-danger:disabled { opacity: .4; cursor: not-allowed; }
 .number-row { align-items: center; }
 .setting-number { max-width: 160px; font-variant-numeric: tabular-nums; }
@@ -220,7 +221,7 @@
 .layout-frame.off .setting-check { color: var(--fg-dim); }
 .layout-frame .setting-check:has(input:disabled) { opacity: .5; cursor: help; }
 .layout-arrows { display: flex; flex-shrink: 0; }
-.layout-arrow { font-size: var(--fs-ui); padding: 2px 5px; border-radius: 3px; }
+.layout-arrow { font-size: var(--fs-ui); min-width: 24px; min-height: 24px; padding: 2px 5px; border-radius: 3px; }
 .layout-arrow:hover:not(:disabled) { background: var(--bg3); color: var(--accent2); }
 .layout-arrow:disabled { opacity: .3; cursor: default; }
 .layout-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
@@ -345,6 +346,7 @@
     color: var(--fg-dim);
     font-size: 15px;
     line-height: 1;
+    min-width: 24px; min-height: 24px;
     cursor: pointer;
     padding: 2px 4px;
 }

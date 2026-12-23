@@ -189,6 +189,8 @@ pub fn PagesFrame() -> impl IntoView {
                         let path_s = file.path.clone();
                         let link = orgamnesia_core::pages::file_name(&file.path).to_string();
                         let name = leaf;
+                        // Over a name cut short: the whole of it, with its folders
+                        let whole = file.name.clone();
                         let path_e = file.path.clone();
                         let file_open = file.clone();
                         let file_menu = file.clone();
@@ -260,12 +262,13 @@ pub fn PagesFrame() -> impl IntoView {
                                     let path_s = path_s.clone();
                                     let shadowed = Signal::derive(move || twins.with(|t| t.get(&path_s) == Some(&true)));
                                     let link = link.clone();
+                                    let whole = whole.clone();
                                     let (name, path_e) = (name.clone(), path_e.clone());
                                     let name = move || orgamnesia_core::pages::listed_name(&name, &path_e, ctx.pref(|p| p.show_extensions));
                                     view! {
                                         <span
                                             class=move || if shadowed.get() { "file-name file-shadowed" } else { "file-name" }
-                                            title=move || shadowed.get().then(|| format!("{} [[{}]]", t("twin_shadowed", ctx.lang.get()), link))
+                                            title=move || if shadowed.get() { format!("{} [[{}]]", t("twin_shadowed", ctx.lang.get()), link) } else { whole.clone() }
                                         >{name}</span>
                                     }.into_any()
                                 }}

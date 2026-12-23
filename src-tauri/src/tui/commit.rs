@@ -197,7 +197,13 @@ impl App {
                 }
                 _ => { prompt::line_key(&self.kb, field, key); }
             },
-            Step::Write(_) if cancel => self.commit_close(),
+            // What was typed is kept, for the next time
+            Step::Write(_) if cancel => {
+                self.leave_screen();
+                let draft = self.draft.take();
+                self.commit_close();
+                self.draft = draft;
+            }
             Step::Write(_) => {
                 let last_line = f.message.line() + 1 >= f.message.text().split('\n').count();
                 let before = f.selected;

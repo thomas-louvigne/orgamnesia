@@ -70,7 +70,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         } else {
             ctx.notify(t("tag_add_no_page", ctx.lang.get_untracked()));
         },
-        AppAction::CloseTab     => if let Some(idx) = active { actions::close_tab(ctx, idx) },
+        AppAction::CloseTab     => if let Some(idx) = active { actions::ask_close_tab(ctx, idx) },
         AppAction::Save         => if let Some(tab) = ctx.work.active_tab_data() { actions::save_tab(ctx, tab) },
         AppAction::NextTab | AppAction::PrevTab => {
             let step = if action == AppAction::NextTab { 1 } else { -1 };
@@ -87,7 +87,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::CloseSplit => if ctx.work.split.get_untracked().is_some() {
             ctx.work.close_window()
         } else if let Some(idx) = active {
-            actions::close_tab(ctx, idx)
+            actions::ask_close_tab(ctx, idx)
         },
         AppAction::SingleWindow    => ctx.work.single_window(),
         AppAction::OtherWindow     => ctx.work.other_window(),
@@ -205,7 +205,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
                 }
             }));
             if ctx.work.has_unsaved_tabs() || crate::preferences::aside_unsaved(ctx) {
-                ctx.ask_confirm(t("quit_unsaved_confirm", ctx.lang.get_untracked()).to_string(), quit);
+                ctx.ask_confirm_danger(t("quit_unsaved_confirm", ctx.lang.get_untracked()).to_string(), "quit_anyway", quit);
             } else {
                 quit();
             }
@@ -223,7 +223,13 @@ pub fn App() -> impl IntoView {
     let ctx = AppCtx::new();
     provide_context(ctx);
     // The backend's errors and the crash message are worded in the chosen language
-    Effect::new(move |_| crate::i18n::set_current(ctx.lang.get()));
+    // and the page says it to the screen readers
+    Effect::new(move |_| {
+        let lang = ctx.lang.get();
+        crate::i18n::set_current(lang);
+        if let Some(html) = document().document_element() { let _ = html.set_attribute("lang", lang.as_str()); }
+    });
+    actions::track_recent(ctx);
     // The folders of the pages, read again when the pages change (or the project)
     Effect::new(move |_| {
         ctx.project.files.track();
@@ -306,6 +312,7 @@ pub fn App() -> impl IntoView {
         if gone || tabs.is_empty() { ctx.work.single_window(); }
     });
 
+    crate::a11y::listen_menus();
     crate::emoji::listen();
     crate::components::frames::project::listen(ctx);
     crate::keybindings::listen_tips(ctx);
@@ -432,22 +439,7 @@ pub fn App() -> impl IntoView {
                     {label.map(|l| view! { <span class="key-toast-label">{l}</span> })}
                 </div>
             })}
-            {move || ctx.ui.status.get().map(|msg| {
-                // The "Undo" button of this message, if it has one
-                let undo = ctx.ui.status_undo.get().filter(|(m, _)| *m == msg).map(|(_, f)| f);
-                view! {
-                <div class="status-bar">
-                    <span>{msg}</span>
-                    {undo.map(|f| view! {
-                        <button class="status-undo" on:click=move |_| {
-                            ctx.ui.status_undo.set(None);
-                            ctx.ui.status.set(None);
-                            f.run(());
-                        }>{move || t("undo", ctx.lang.get())}</button>
-                    })}
-                    <button class="status-close" aria-label=move || t("close", ctx.lang.get()) on:click=move |_| ctx.ui.status.set(None)>"×"</button>
-                </div>
-            }})}
+            <crate::components::status_bar::StatusBar />
         </div>
     }
 }

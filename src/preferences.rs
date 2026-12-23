@@ -121,7 +121,7 @@ pub fn leave(ctx: AppCtx, then: impl Fn() + Send + Sync + 'static) {
         then();
     };
     if ctx.work.has_unsaved_tabs() {
-        ctx.ask_confirm(t("pref_leave_unapplied", ctx.lang.get_untracked()).to_string(), back);
+        ctx.ask_confirm_danger(t("pref_leave_unapplied", ctx.lang.get_untracked()).to_string(), "discard", back);
     } else {
         back();
     }
@@ -178,7 +178,7 @@ pub fn apply(ctx: AppCtx, tab: Tab) {
     let content = tab.content.get_untracked();
     let profiles = ctx.project.files.with_untracked(|f| profile_names(f));
     if let Err(p) = check(&file, &content, &profiles) {
-        ctx.notify(format!("{} {} : {}", t("pref_not_applied", lang), file.name(), describe(&p, lang)));
+        ctx.notify_error(format!("{} {} : {}", t("pref_not_applied", lang), file.name(), describe(&p, lang)));
         return;
     }
     spawn_local(async move {

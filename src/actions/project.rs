@@ -25,7 +25,7 @@ pub async fn open_project(ctx: AppCtx, path: String) {
     }
     if ctx.work.has_unsaved_tabs() {
         let msg = t("discard_confirm", ctx.lang.get_untracked()).to_string();
-        ctx.ask_confirm(msg, move || spawn_local(load_project(ctx, path.clone())));
+        ctx.ask_confirm_danger(msg, "discard", move || spawn_local(load_project(ctx, path.clone())));
         return;
     }
     load_project(ctx, path).await;

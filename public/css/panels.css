@@ -59,16 +59,18 @@
 .link       { color: var(--cyan); }
 .link-t     { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .link-d     { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
-/* A link leading nowhere (a page that doesn't exist, a missing file): in red, dashed,
+/* A link leading nowhere (a missing file): in red, dashed,
    and a cross in the margin of its line, where the mark of a folded headline goes */
 .link.broken, .link.broken :is(.link-t, .link-d) { color: var(--red); text-decoration-style: dashed; }
+/* A page not written yet: as in "Pages to create", an invitation, not an error */
+.link.to-create, .link.to-create :is(.link-t, .link-d) { color: var(--accent2); text-decoration-style: dashed; }
 /* "Bring out the text of links": the target and brackets dimmed, the target underlined;
    the text (or the target of a link without one, which is then its text) in bold */
-.link-text-first .link:not(.broken),
-.link-text-first .link:not(.broken) .link-t { color: var(--link-target); }
-.link-text-first .link:not(.broken) .link-d,
-.link-text-first .link:not(.broken, :has(.link-d)) .link-t { color: var(--link-text); font-weight: var(--link-text-weight); }
-.link-text-first .link:not(.broken) .link-d { text-decoration: none; }
+.link-text-first .link:not(.broken, .to-create),
+.link-text-first .link:not(.broken, .to-create) .link-t { color: var(--link-target); }
+.link-text-first .link:not(.broken, .to-create) .link-d,
+.link-text-first .link:not(.broken, .to-create, :has(.link-d)) .link-t { color: var(--link-text); font-weight: var(--link-text-weight); }
+.link-text-first .link:not(.broken, .to-create) .link-d { text-decoration: none; }
 .broken-mark { position: absolute; margin-left: -20px; pointer-events: none; user-select: none; }
 .broken-mark::before { content: "❌"; font-size: 10px; }
 .editor-wrap.line-numbers .broken-mark { margin-left: calc(-0.9ch - 6px); }
@@ -84,6 +86,7 @@
     font-size: var(--fs-label);
     letter-spacing: .05em;
 }
+.panel-header-row > span { white-space: nowrap; }
 
 .panel-body { flex: 1; overflow-y: auto; padding: 4px 0; }
 
@@ -91,7 +94,7 @@
 .panel-add {
     background: none; border: 1px solid var(--border); border-radius: 4px;
     color: var(--fg-dim); cursor: pointer; font-size: var(--fs-body); line-height: 1;
-    width: 20px; height: 20px; padding: 0; margin: -4px 0;
+    width: 24px; height: 24px; padding: 0; margin: -6px 0;
 }
 .panel-add:hover:not(:disabled) { color: var(--fg); border-color: var(--accent); }
 .panel-add:disabled { opacity: .4; cursor: default; }
@@ -134,7 +137,7 @@
 }
 .mention-link {
     background: none; border: 1px solid var(--border); border-radius: 4px; color: var(--fg-dim);
-    font-size: var(--fs-meta); padding: 1px 6px; cursor: pointer;
+    font-size: var(--fs-meta); padding: 1px 6px; min-height: 24px; cursor: pointer;
 }
 .mention-link:hover, .mention-link:focus-visible { color: var(--fg); border-color: var(--accent); }
 
@@ -156,8 +159,8 @@
 .link-suggest li { color: var(--fg); }
 .tag-item { align-items: center; }
 .tag-item-end { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.tag-add-btn { width: 18px; height: 18px; padding: 0; line-height: 1; font-size: var(--fs-body); opacity: .45; }
-.tag-item:hover .tag-add-btn { opacity: 1; }
+.tag-add-btn { width: 24px; height: 24px; margin: -2px 0; padding: 0; line-height: 1; font-size: var(--fs-body); }
+.tag-item:hover .tag-add-btn { color: var(--fg); }
 .tag-add-btn:disabled { display: none; }
 .tag-hit-page { overflow: hidden; text-overflow: ellipsis; }
 .tag-hit-heading { color: var(--fg-dim); font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis; }
@@ -181,6 +184,7 @@
 .todo-filter {
     background: var(--bg); color: var(--fg-dim); border: 1px solid var(--border);
     border-radius: 4px; font: inherit; font-size: var(--fs-meta); font-weight: normal; padding: 1px 4px;
+    min-width: 0; min-height: 24px; margin: -4px 0; text-transform: none; letter-spacing: normal;
 }
 .todo-page {
     padding: 8px 12px 2px; color: var(--fg-dim); font-size: var(--fs-meta);
@@ -190,7 +194,7 @@
 .todo-item .todo, .todo-item .done { font-size: var(--fs-meta); font-weight: 600; padding: 0 4px; flex-shrink: 0; }
 .todo-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .todo-item.is-done .todo-item-title { color: var(--fg-dim); }
-.todo-tags { margin: 0 12px 4px; width: auto; font-size: var(--fs-meta); }
+.panel-section .todo-tags { flex: none; margin: 8px 12px 4px; padding: 4px 8px; width: auto; font-size: var(--fs-meta); }
 
 /* The agenda of a week: its days, the dated headlines of each */
 .agenda-nav { display: flex; gap: 4px; margin-left: auto; margin-right: 8px; }
@@ -237,6 +241,10 @@
     font-size: var(--fs-meta);
     flex-shrink: 0;
 }
+/* A failure: the deep red of a destructive button, and a sign for those who don't see it */
+.status-bar.failed { background: var(--danger-fill); color: var(--on-danger); }
+.status-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.status-icon { width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0; }
 
 .status-close {
     background: none;
@@ -245,8 +253,8 @@
     font-size: 16px;
     line-height: 1;
     cursor: pointer;
-    padding: 0 2px;
-    margin-left: 12px;
+    min-width: 24px; min-height: 24px; margin: -4px -4px -4px 8px;
+    padding: 0;
 }
 .status-close:hover { color: #fff; }
 
@@ -255,7 +263,7 @@
 .git-btn {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     background: none; border: 1px solid var(--border); border-radius: 4px;
-    color: var(--fg-dim); font: inherit; font-size: var(--fs-meta); padding: 2px 4px; cursor: pointer;
+    color: var(--fg-dim); font: inherit; font-size: var(--fs-meta); min-height: 24px; padding: 2px 4px; cursor: pointer;
 }
 .git-btn:hover:not(:disabled) { color: var(--fg); border-color: var(--fg-dim); }
 .git-btn:disabled { opacity: .4; cursor: default; }
@@ -263,7 +271,7 @@
 .git-btn.ready:hover:not(:disabled) { color: var(--fg); border-color: var(--accent2); }
 .git-count {
     min-width: 14px; padding: 0 4px; border-radius: 7px; line-height: 14px; text-align: center;
-    background: var(--accent); color: var(--bg); font-size: .85em; font-weight: 600;
+    background: var(--accent); color: #fff; font-size: var(--fs-label); font-weight: 600;
 }
 .git-btn.running { color: var(--accent2); border-color: var(--accent); opacity: 1; cursor: progress; }
 /* Setting up: create the repository, add a remote */
@@ -378,7 +386,7 @@ pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .bloom-folder {
     display: flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 100%;
     background: none; border: none; padding: 0; cursor: pointer;
-    color: var(--accent); font: inherit; font-size: var(--fs-ui); text-align: left;
+    color: var(--accent2); font: inherit; font-size: var(--fs-ui); text-align: left;
 }
 .bloom-folder-path { text-decoration: underline; overflow-wrap: anywhere; }
 .bloom-folder:hover .bloom-folder-path { text-decoration-thickness: 2px; }
@@ -434,7 +442,7 @@ pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .ctx-menu-danger { color: var(--red); }
 /* The shortcut of a menu item, at its right */
 .ctx-menu-key { color: var(--fg-dim); font-size: var(--fs-meta); }
-.ctx-menu-item:hover:not(:disabled) .ctx-menu-key { color: inherit; }
+.ctx-menu-item:is(:hover, :focus-visible):not(:disabled) .ctx-menu-key { color: inherit; }
 .ctx-menu-sep { height: 1px; margin: 4px 0; background: var(--border); }
-.ctx-menu-item:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.ctx-menu-item:is(:hover, :focus-visible):not(:disabled) { background: var(--accent); color: #fff; }
 .ctx-menu-item:disabled { opacity: .45; cursor: default; }

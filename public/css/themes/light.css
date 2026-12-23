@@ -21,10 +21,13 @@
     --green:    #346d18;
     --yellow:   #7f5c00;
     --orange:   #9c520c;
-    /* Level-1 headlines, errors, deleting */
+    /* Errors, deleting, a TODO */
     --red:      #c22a45;
     --purple:   #8a3aa8;
     --cyan:     #11707b;
+    /* Headlines: red is kept for what is wrong or left to do */
+    --h1:       var(--accent2);
+    --h2:       var(--link);
     /* Bold text */
     --fg-strong: #000;
     /* Git: lines added and removed, the place of a change, the sides of a conflict */

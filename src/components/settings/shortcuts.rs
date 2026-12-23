@@ -244,9 +244,9 @@ pub fn ShortcutsTab(draft: RwSignal<Prefs>, kb: KbDraft) -> impl IntoView {
     view! {
         <div class="tab-content">
             <div class="setting-row">
-                <label>{move || t("kb_profile", lang())}</label>
+                <label for="set-kb-profile">{move || t("kb_profile", lang())}</label>
                 <div class="setting-input-row">
-                    <select on:change=on_profile_change>
+                    <select id="set-kb-profile" on:change=on_profile_change>
                         {keybindings::EDITOR_PRESETS.iter().map(|p| view! {
                             <option value=*p selected=move || active_id.get() == *p>
                                 {move || t(preset_label_key(p), lang())}

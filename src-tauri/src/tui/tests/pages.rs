@@ -243,8 +243,13 @@ use super::*;
         // A committed alone, under the message typed
         press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
         for _ in 0..80 { press(&mut app, KeyCode::Backspace, KeyModifiers::NONE); }
-        answer(&mut app, "only A");
-        assert_eq!(written(&app).0, "only A");
+        for c in "only A".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
+        // Escape closes the screen, not the message nor the ticks: both are back
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        assert!(!matches!(app.mode, Mode::Commit(_)));
+        app.command("git_commit");
+        assert_eq!(written(&app), ("only A".to_string(), 1));
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.commit_work());
         press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
         let changes = crate::git::changes(&crate::slash(&dir)).unwrap();

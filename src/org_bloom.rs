@@ -19,7 +19,7 @@ pub fn build(ctx: AppCtx) {
                     ctx.notify_t("bloom_done", &folder);
                     read_built(ctx).await;
                 }
-                Err(e) => ctx.notify(format!("{} : {e}", t("bloom_error", ctx.lang.get_untracked()))),
+                Err(e) => ctx.notify_error(format!("{} : {e}", t("bloom_error", ctx.lang.get_untracked()))),
             }
         }
         ctx.project.bloom_busy.set(false);

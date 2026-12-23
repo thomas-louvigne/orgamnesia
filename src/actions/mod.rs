@@ -12,6 +12,7 @@ use crate::{
 };
 
 mod agenda;
+mod closing;
 mod disk;
 mod folders;
 mod history;
@@ -21,6 +22,7 @@ mod single;
 mod tabs;
 
 pub use agenda::{change_page, now, today};
+pub use closing::*;
 pub use disk::*;
 pub use folders::*;
 pub use history::*;

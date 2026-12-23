@@ -76,7 +76,7 @@ pub fn watch(pane: Pane) {
                     }
                     Err(e) => {
                         unknown.set(HashSet::new());
-                        if shown_error.get_value().as_ref() != Some(&e) { ctx.notify(e.clone()); }
+                        if shown_error.get_value().as_ref() != Some(&e) { ctx.notify_error(e.clone()); }
                         shown_error.set_value(Some(e));
                     }
                 }

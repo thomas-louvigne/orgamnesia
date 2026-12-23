@@ -105,8 +105,8 @@ pub(super) fn KeybindingRow(
         <div class="keybinding-row">
             <label>{move || t(label_key, lang.get())}</label>
             <div class="keybinding-slots">
-                <KeybindingSlot map=map id=id index=0 lang=lang />
-                <KeybindingSlot map=map id=id index=1 lang=lang />
+                <KeybindingSlot map=map id=id index=0 lang=lang label_key=label_key />
+                <KeybindingSlot map=map id=id index=1 lang=lang label_key=label_key />
             </div>
         </div>
     }
@@ -119,6 +119,8 @@ pub(super) fn KeybindingSlot(
     id: &'static str,
     index: usize,
     lang: Memo<Lang>,
+    /// The action's name, said with its keys.
+    label_key: &'static str,
 ) -> impl IntoView {
     let recording = RwSignal::new(false);
     let input_ref = NodeRef::<html::Input>::new();
@@ -239,6 +241,10 @@ pub(super) fn KeybindingSlot(
                 view! {
                     <button
                         title=move || keybindings::display(&current())
+                        aria-label=move || {
+                            let keys = keybindings::display(&current());
+                            format!("{}, {} : {keys}", t(label_key, lang.get()), t(if index == 0 { "kb_col1" } else { "kb_col2" }, lang.get()))
+                        }
                         class=move || if in_conflict() { "keybinding-field conflict" } else { "keybinding-field" }
                         on:click=move |_| recording.set(true)
                     >
@@ -248,6 +254,8 @@ pub(super) fn KeybindingSlot(
             }}
             <button
                 class="keybinding-clear"
+                aria-label=move || format!("{} {}", t("kb_clear", lang.get()), t(label_key, lang.get()))
+                title=move || t("kb_clear", lang.get())
                 on:click=clear
             >"×"</button>
         </div>

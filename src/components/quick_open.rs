@@ -212,6 +212,8 @@ pub fn QuickOpenModal() -> impl IntoView {
         spawn_local(async move { if let Ok(found) = crate::invoke::list_templates().await { templates.set(found); } });
     }
 
+    let root = NodeRef::<html::Div>::new();
+    crate::a11y::hold_focus(root);
     Effect::new(move |_| {
         if let Some(el) = input_ref.get() { let _ = el.focus(); }
     });
@@ -260,12 +262,19 @@ pub fn QuickOpenModal() -> impl IntoView {
 
     view! {
         <div class="quick-open-overlay" on:click=move |_| ctx.ui.show_quick_open.set(false)>
-            <div class="quick-open-modal" on:click=|e: web_sys::MouseEvent| e.stop_propagation()>
+            <div node_ref=root class="quick-open-modal" role="dialog" aria-modal="true" aria-label=move || t("shortcut_quick_open", ctx.lang.get())
+                on:click=|e: web_sys::MouseEvent| e.stop_propagation()>
                 <input
                     node_ref=input_ref
                     class="quick-open-input"
                     type="text"
                     placeholder=move || t("quick_open_ph", ctx.lang.get())
+                    aria-label=move || t("quick_open_ph", ctx.lang.get())
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-autocomplete="list"
+                    aria-controls="quick-open-list"
+                    aria-activedescendant=move || format!("quick-open-{}", selected.get().min(items().len().saturating_sub(1)))
                     prop:value=move || query.get()
                     on:input=move |e| {
                         query.set(event_target_value(&e));
@@ -285,7 +294,9 @@ pub fn QuickOpenModal() -> impl IntoView {
                         }.into_any()
                     } else {
                         view! {
-                            <div class="quick-open-list" node_ref=list_ref>
+                            <div class="quick-open-list" id="quick-open-list" role="listbox" node_ref=list_ref
+                                // A click leaves the keyboard in the field
+                                on:mousedown=|e: web_sys::MouseEvent| e.prevent_default()>
                                 {list.into_iter().enumerate().map(|(i, item)| {
                                     let name   = item.display_name();
                                     let command = matches!(item, QuickItem::Command { .. } | QuickItem::Edit { .. } | QuickItem::Template { .. });
@@ -302,13 +313,16 @@ pub fn QuickOpenModal() -> impl IntoView {
                                     view! {
                                         <div
                                             class=move || format!("quick-open-item{}{}", if command { " qo-command" } else { "" }, if selected.get().min(last) == i { " selected" } else { "" })
+                                            id=format!("quick-open-{i}")
+                                            role="option"
+                                            aria-selected=move || (selected.get().min(last) == i).to_string()
                                             on:click=move |_| do_open(ctx, item.clone())
                                             // Only a mouse that moves: the list scrolling under a still one is not a choice
                                             on:mousemove=move |e: web_sys::MouseEvent| {
                                                 if e.movement_x() != 0 || e.movement_y() != 0 { selected.set(i); }
                                             }
                                         >
-                                            <span class=format!("qo-icon {}", cls)>{icon}</span>
+                                            <span class=format!("qo-icon {}", cls) aria-hidden="true">{icon}</span>
                                             <span class="qo-name">{name}</span>
                                             {hint.map(|h| view! { <span class="qo-hint">{h}</span> })}
                                         </div>

@@ -20,7 +20,7 @@ fn links_in_pieces() {
     let broken = |t: &str| t == "Rien";
     let d = Draw { broken: Some(Box::new(broken)), ..Draw::new(Format::Org, crate::Hashtags::Off.into()) };
     assert_eq!(html(&line("voir [[Page][texte]] [[Rien]]", &d)),
-        "voir <link><mk>[[<link-t>Page</>][</><link-d>texte</><mk>]]</></> <link broken><mk>[[</><link-t>Rien</><mk>]]</></>");
+        "voir <link><mk>[[<link-t>Page</>][</><link-d>texte</><mk>]]</></> <link to-create><mk>[[</><link-t>Rien</><mk>]]</></>");
     let md = Draw::new(Format::Markdown, crate::Hashtags::Off.into());
     assert_eq!(html(&line("[t](Ma%20page.md) `x`", &md)),
         "<link →Ma page.md><mk>[</><link-d>t</><mk>](<link-t>Ma%20page.md</>)</></> <md-code>`x`</>");

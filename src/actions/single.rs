@@ -20,7 +20,7 @@ pub fn pick_and_open_file(ctx: AppCtx) {
         if ctx.project.preference.get_untracked() {
             preferences::leave(ctx, alone);
         } else if ctx.work.has_unsaved_tabs() {
-            ctx.ask_confirm(t("discard_confirm", ctx.lang.get_untracked()).to_string(), alone);
+            ctx.ask_confirm_danger(t("discard_confirm", ctx.lang.get_untracked()).to_string(), "discard", alone);
         } else {
             alone();
         }

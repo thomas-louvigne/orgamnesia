@@ -286,13 +286,15 @@ mod tests {
 
     #[test]
     fn broken_links_are_marked_in_the_margin() {
-        let page = "a [[Existe]]\nb [[Absente]] et [[Existe]]\n[[x]]";
+        let page = "a [[Existe]]\nb [[./absent.pdf]] et [[Absente]]\n[[./x.pdf]]";
         let v = crate::tables::View::build(page, None, 80, |_| 1, |_, _, _| None, true, false, &[]);
         let html = render_view(&v, Hashtags::Off.into(), None, false, Some(Box::new(|t: &str| t != "Existe")), Format::Org, None);
         let lines: Vec<&str> = html.split('\n').collect();
         assert!(!lines[0].contains("broken"));
         assert!(lines[1].starts_with("<span class='broken-mark'></span>b "));
-        assert!(lines[1].contains("<span class='link broken'><span class='mk'>[[</span><span class='link-t'>Absente"));
+        assert!(lines[1].contains("<span class='link broken'><span class='mk'>[[</span><span class='link-t'>./absent.pdf"));
+        // A page not written yet: its own class, no mark in the margin for it
+        assert!(lines[1].contains("<span class='link to-create'><span class='mk'>[[</span><span class='link-t'>Absente"));
         assert!(lines[2].starts_with("<span class='broken-mark'>"));
         // Not marked when not asked
         assert!(!render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, None).contains("broken"));

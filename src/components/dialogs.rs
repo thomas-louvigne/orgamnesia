@@ -4,7 +4,7 @@
 use leptos::{ev, prelude::*};
 use wasm_bindgen_futures::spawn_local;
 
-use crate::{actions, i18n::t, state::AppCtx};
+use crate::{a11y, actions, i18n::t, state::AppCtx};
 
 /// In-app yes/no dialog (or message with OK) driven by `ctx.ui.confirm`.
 #[component]
@@ -18,7 +18,7 @@ pub fn ConfirmDialog() -> impl IntoView {
             req.on_yes.run(());
         }
     };
-    // A destructive action is not done by Enter: Cancel has the focus, Enter presses it
+    // Enter presses the button that has the focus: Cancel when the action destroys something
     let danger = ctx.ui.confirm.get_untracked().and_then(|r| r.danger);
     let info = ctx.ui.confirm.get_untracked().is_some_and(|r| r.info);
     // A choice: the first button, in place of Cancel, and the label of the second
@@ -27,31 +27,35 @@ pub fn ConfirmDialog() -> impl IntoView {
         close();
         if let Some((_, on_no, _)) = choice { on_no.run(()); }
     };
+    let yes_label = ctx.ui.confirm.get_untracked().and_then(|r| r.yes);
+    let cancel = ctx.ui.confirm.get_untracked().is_some_and(|r| r.cancel);
+    // The Escape that opened the dialog (leaving the settings) goes on to the window: not for it
+    let ready = StoredValue::new(false);
+    crate::keybindings::after_ms(0, move || { let _ = ready.try_set_value(true); });
     let keys = window_event_listener(ev::keydown, move |e: web_sys::KeyboardEvent| {
-        match e.key().as_str() {
-            "Escape" => { e.stop_propagation(); close(); }
-            "Enter" if danger.is_none() => { e.stop_propagation(); accept(); }
-            _ => {}
-        }
+        if e.key() == "Escape" && ready.get_value() { e.stop_propagation(); close(); }
     });
     on_cleanup(move || keys.remove());
-    let cancel_ref = NodeRef::<leptos::html::Button>::new();
-    Effect::new(move |_| {
-        if danger.is_some() && let Some(b) = cancel_ref.get() { let _ = b.focus(); }
-    });
+    let root = NodeRef::<leptos::html::Div>::new();
+    a11y::hold_focus(root);
 
     view! {
         <div class="alert-overlay" on:click=move |_| close()>
-            <div class="alert-box confirm" role="alertdialog" on:click=|e| e.stop_propagation()>
-                <p>{move || ctx.ui.confirm.get().map(|r| r.message).unwrap_or_default()}</p>
+            <div node_ref=root class="alert-box confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text" on:click=|e| e.stop_propagation()
+                // The key held down since before the dialog presses nothing
+                on:keydown=|e| if e.key() == "Enter" && e.repeat() { e.prevent_default() }>
+                <p id="confirm-text">{move || ctx.ui.confirm.get().map(|r| r.message).unwrap_or_default()}</p>
                 <div class="alert-buttons">
+                    {cancel.then(|| view! {
+                        <button class="btn-secondary" on:click=move |_| close()>{move || t("cancel", lang())}</button>
+                    })}
                     {(!info).then(|| view! {
-                        <button class="btn-secondary" node_ref=cancel_ref on:click=move |_| no()>
+                        <button class="btn-secondary" data-first=danger.map(|_| "") on:click=move |_| no()>
                             {move || t(choice.map_or("cancel", |(label, _, _)| label), lang())}
                         </button>
                     })}
-                    <button class=if danger.is_some() { "btn-danger" } else { "btn-primary" } on:click=move |_| accept()>
-                        {move || t(if info { "ok" } else { choice.map(|(_, _, yes)| yes).or(danger).unwrap_or("confirm") }, lang())}
+                    <button class=if danger.is_some() { "btn-danger" } else { "btn-primary" } data-first=danger.is_none().then_some("") on:click=move |_| accept()>
+                        {move || t(if info { "ok" } else { choice.map(|(_, _, yes)| yes).or(danger).or(yes_label).unwrap_or("confirm") }, lang())}
                     </button>
                 </div>
             </div>
@@ -83,11 +87,12 @@ pub fn PromptDialog() -> impl IntoView {
         list
     });
     let input = NodeRef::<leptos::html::Input>::new();
-    Effect::new(move |_| if let Some(el) = input.get() { let _ = el.focus(); });
+    let root = NodeRef::<leptos::html::Div>::new();
+    a11y::hold_focus(root);
     view! {
         <div class="alert-overlay" on:click=move |_| close()>
-            <div class="alert-box confirm prompt-box" role="dialog" on:click=|e| e.stop_propagation()>
-                <label for="prompt-input">{req.label.clone()}</label>
+            <div node_ref=root class="alert-box confirm prompt-box" role="dialog" aria-modal="true" aria-labelledby="prompt-label" on:click=|e| e.stop_propagation()>
+                <label id="prompt-label" for="prompt-input">{req.label.clone()}</label>
                 <input
                     id="prompt-input"
                     node_ref=input
@@ -136,21 +141,21 @@ pub fn WholeConflictDialog() -> impl IntoView {
         }
     });
     on_cleanup(move || keys.remove());
-    let mine_ref = NodeRef::<leptos::html::Button>::new();
-    Effect::new(move |_| if let Some(b) = mine_ref.get() { let _ = b.focus(); });
+    let root = NodeRef::<leptos::html::Div>::new();
+    a11y::hold_focus(root);
     let name = move || ctx.ui.git_whole.get().unwrap_or_default();
     let choose = move |c: ConflictChoice| crate::git::resolve_whole(ctx, c);
     view! {
         <div class="alert-overlay">
-            <div class="alert-box confirm" role="alertdialog">
-                <h3 class="disk-conflict-title">{move || t("git_whole_title", lang())}</h3>
+            <div node_ref=root class="alert-box confirm" role="alertdialog" aria-modal="true" aria-labelledby="conflict-title">
+                <h3 id="conflict-title" class="disk-conflict-title">{move || t("git_whole_title", lang())}</h3>
                 <p class="git-whole-file">{name}</p>
                 <p>{move || t("git_whole_text", lang())}</p>
                 <div class="alert-buttons">
                     <button class="btn-secondary" on:click=move |_| later()>{move || t("git_whole_later", lang())}</button>
                     <button class="btn-danger" on:click=move |_| choose(ConflictChoice::Delete)>{move || t("git_whole_delete", lang())}</button>
                     <button class="btn-secondary" on:click=move |_| choose(ConflictChoice::Theirs)>{move || t("git_whole_theirs", lang())}</button>
-                    <button class="btn-primary" node_ref=mine_ref on:click=move |_| choose(ConflictChoice::Mine)>{move || t("git_whole_mine", lang())}</button>
+                    <button class="btn-primary" data-first="" on:click=move |_| choose(ConflictChoice::Mine)>{move || t("git_whole_mine", lang())}</button>
                 </div>
             </div>
         </div>
@@ -172,19 +177,19 @@ pub fn DiskConflictDialog() -> impl IntoView {
     });
     on_cleanup(move || keys.remove());
     // The keyboard leaves the editor: typing on would change the text being decided on
-    let keep_ref = NodeRef::<leptos::html::Button>::new();
-    Effect::new(move |_| if let Some(b) = keep_ref.get() { let _ = b.focus(); });
+    let root = NodeRef::<leptos::html::Div>::new();
+    a11y::hold_focus(root);
     let name = move || {
         let path = ctx.ui.disk_conflicts.with(|q| q.first().cloned()).unwrap_or_default();
         ctx.work.tabs.with(|tabs| tabs.iter().find(|t| t.path == path).map(|t| t.name.clone())).unwrap_or_default()
     };
     view! {
         <div class="alert-overlay">
-            <div class="alert-box confirm" role="alertdialog">
-                <h3 class="disk-conflict-title">{move || t("disk_conflict_title", lang())}</h3>
+            <div node_ref=root class="alert-box confirm" role="alertdialog" aria-modal="true" aria-labelledby="conflict-title">
+                <h3 id="conflict-title" class="disk-conflict-title">{move || t("disk_conflict_title", lang())}</h3>
                 <p>{move || format!("« {} » {}", name(), t("disk_conflict", lang()))}</p>
                 <div class="alert-buttons">
-                    <button class="btn-secondary" node_ref=keep_ref on:click=move |_| settle(false)>{move || t("disk_keep_mine", lang())}</button>
+                    <button class="btn-secondary" data-first="" on:click=move |_| settle(false)>{move || t("disk_keep_mine", lang())}</button>
                     <button class="btn-primary" on:click=move |_| settle(true)>{move || t("disk_take", lang())}</button>
                 </div>
             </div>

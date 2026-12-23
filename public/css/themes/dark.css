@@ -23,10 +23,13 @@
     --green:    #98c379;
     --yellow:   #e5c07b;
     --orange:   #d19a66;
-    /* The icon's coral: level-1 headlines, errors, deleting */
+    /* The icon's coral: errors, deleting, a TODO */
     --red:      #ef6f83;
     --purple:   #c678dd;
     --cyan:     #56b6c2;
+    /* Headlines: red is kept for what is wrong or left to do */
+    --h1:       var(--accent2);
+    --h2:       var(--link);
     /* Bold text */
     --fg-strong: #fff;
     /* Git: lines added and removed, the place of a change, the sides of a conflict */

@@ -93,11 +93,15 @@ pub struct ConfirmReq {
     pub on_yes: Callback<()>,
     /// A destructive action: the label key of its (red) button, and Cancel has the focus.
     pub danger: Option<&'static str>,
+    /// The label key of the button that confirms, when it says more than "Confirm".
+    pub yes: Option<&'static str>,
     /// Only a message to read: a single OK button, nothing to confirm.
     pub info: bool,
     /// A choice between two actions: the label keys of the buttons, and what
     /// the first one does (it replaces Cancel; the second one runs `on_yes`).
     pub choice: Option<(&'static str, Callback<()>, &'static str)>,
+    /// A choice that also shows Cancel, to do neither.
+    pub cancel: bool,
 }
 
 /// A value asked in a small dialog (see `AppCtx::ask_text`).
@@ -180,6 +184,8 @@ pub struct Workspace {
     pub focus_second: RwSignal<bool>,
     /// The quick capture is open in the second pane; `true` when it split the editor itself.
     pub capture: RwSignal<Option<bool>>,
+    /// The tabs in the order they were last shown (most recent last).
+    pub recent: StoredValue<Vec<String>>,
     /// (page path, target): the editor showing that page moves the cursor there.
     pub goto: RwSignal<Option<(String, Goto)>>,
     /// Text of the last Emacs kill, for yank.
@@ -255,6 +261,12 @@ pub struct Ui {
     pub prompt: RwSignal<Option<PromptReq>>,
     /// Message of the status bar.
     pub status: RwSignal<Option<String>>,
+    /// The message of the status bar tells a failure: the one it holds, while shown.
+    pub status_error: RwSignal<Option<String>>,
+    /// The settings being edited have changes not applied.
+    pub settings_pending: RwSignal<bool>,
+    /// The message typed for a commit not made yet, and its project.
+    pub commit_draft: StoredValue<Option<(String, String)>>,
     /// A message of the status bar with an "Undo" button, and what the button does.
     /// The button shows while the status bar shows that message.
     pub status_undo: RwSignal<Option<(String, Callback<()>)>>,

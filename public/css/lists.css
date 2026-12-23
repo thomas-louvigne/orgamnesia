@@ -60,8 +60,9 @@
     color: var(--fg);
     user-select: none;
 }
-.quick-open-item:hover,
-.quick-open-item.selected { background: var(--bg3); }
+.quick-open-item:hover { background: var(--bg3); }
+/* What Enter opens */
+.quick-open-item.selected { background: color-mix(in srgb, var(--accent) 28%, var(--bg2)); box-shadow: inset 3px 0 0 var(--accent2); }
 
 .qo-icon {
     width: 16px;
@@ -73,8 +74,8 @@
 .qo-file   { color: var(--fg-dim); }
 .qo-tag    { color: var(--purple); font-weight: bold; }
 .qo-create { color: var(--green); font-size: 15px; font-weight: bold; }
-.qo-cmd    { color: var(--accent); font-weight: bold; }
-.quick-open-item.qo-command .qo-name { color: var(--accent); }
+.qo-cmd    { color: var(--accent2); font-weight: bold; }
+.quick-open-item.qo-command .qo-name { color: var(--accent2); }
 
 .qo-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

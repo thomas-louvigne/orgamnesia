@@ -36,7 +36,9 @@ impl Draw<'_> {
 
     /// Class of a link to `target`.
     fn link_class(&self, target: &str) -> &'static str {
-        if self.broken.as_ref().is_some_and(|f| f(target)) { "link broken" } else { "link" }
+        if !self.broken.as_ref().is_some_and(|f| f(target)) { return "link"; }
+        // A page not written yet is an invitation; a missing file, a mistake
+        if crate::links::is_page_target(target) { "link to-create" } else { "link broken" }
     }
 }
 

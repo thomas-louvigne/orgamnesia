@@ -1,4 +1,4 @@
-/* The workspace, the tabs and the editor: the page title, the text and what is drawn over it.
+/* The workspace and the editor: the page title, the text and what is drawn over it.
    Loaded after app.css, in the order of index.html. */
 
 /* ── Workspace ─────────────────────────────────────────────── */
@@ -17,67 +17,6 @@
     border-bottom: 1px solid var(--border);
     min-height: 36px;
 }
-
-/* ── Tabs ──────────────────────────────────────────────────── */
-.tab-bar {
-    display: flex;
-    align-items: stretch;
-    flex: 1;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.tab-bar::-webkit-scrollbar { display: none; }
-
-.tab {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 12px;
-    min-width: 100px;
-    max-width: 200px;
-    border-right: 1px solid var(--border);
-    cursor: pointer;
-    white-space: nowrap;
-    color: var(--fg-dim);
-    font-size: var(--fs-ui);
-}
-.tab:hover { color: var(--fg); background: var(--bg3); }
-.tab.active { color: var(--fg); background: var(--bg); }
-
-.tab-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.tab-dot { color: var(--orange); font-size: 16px; line-height: 1; }
-.tab-close {
-    background: none; border: none; color: var(--fg-dim);
-    cursor: pointer; font-size: 16px; line-height: 1; padding: 0 2px;
-    display: none;
-}
-.tab:hover .tab-close,
-.tab.active .tab-close { display: block; }
-.tab.editing .tab-close { display: none; }
-.tab-close:hover { color: var(--red); }
-/* After the last tab: a new page */
-.tab-new {
-    flex-shrink: 0; align-self: center; width: 26px; height: 26px; margin: 0 6px;
-    background: none; border: 1px solid transparent; border-radius: 6px;
-    color: var(--fg-dim); font-size: 18px; line-height: 1; cursor: pointer;
-}
-.tab-new:hover { color: var(--fg); background: var(--bg3); border-color: var(--border); }
-.tab-new:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-
-.tab-rename-input {
-    flex: 1;
-    background: var(--bg3);
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-    color: var(--fg);
-    font-size: var(--fs-ui);
-    font-family: inherit;
-    padding: 1px 5px;
-    outline: none;
-    min-width: 60px;
-    max-width: 150px;
-}
-
 
 /* ── Editor area ───────────────────────────────────────────── */
 .editor-split { flex: 1; display: flex; overflow: hidden; min-height: 0; }
@@ -409,7 +348,11 @@ kbd {
 .spell-bar-word { color: var(--red); font-weight: 600; margin-right: 6px; }
 .spell-bar-note { color: var(--fg-dim); }
 /* The conflicts of a merge left in the page: at the bottom, out of the find bar's way */
-.conflict-bar { top: auto; bottom: 8px; border-color: var(--git-conflict); }
+.conflict-bar { top: auto; bottom: 8px; max-width: calc(100% - 36px); border-color: var(--git-conflict); }
+.conflict-bar .find-row { flex-wrap: wrap; }
+.conflict-bar .find-btn { white-space: nowrap; }
+.conflict-bar.resolved { border-color: var(--git-ours); }
+.conflict-bar.resolved .conflict-bar-count { color: var(--git-ours); }
 .conflict-bar-count { color: var(--git-conflict); font-weight: 600; margin-right: 6px; }
 .conflict-bar .conflict_ours   { color: var(--git-ours); border-color: color-mix(in srgb, var(--git-ours) 60%, transparent); }
 .conflict-bar .conflict_theirs { color: var(--git-theirs); border-color: color-mix(in srgb, var(--git-theirs) 60%, transparent); }
@@ -469,8 +412,8 @@ kbd {
     display: flex; align-items: baseline; gap: 8px;
     padding: 3px 6px 3px 14px; border-radius: 4px; cursor: pointer;
 }
-.ps-hit:hover, .ps-hit.selected { background: var(--bg3); }
-.ps-hit.selected { box-shadow: inset 2px 0 0 var(--accent); }
+.ps-hit:hover { background: var(--bg3); }
+.ps-hit.selected { background: color-mix(in srgb, var(--accent) 28%, var(--bg2)); }
 .ps-hit.left-out .ps-text { opacity: .45; }
 .ps-line { min-width: 3ch; text-align: right; color: var(--fg-dim); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
 .ps-text {

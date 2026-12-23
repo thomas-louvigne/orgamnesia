@@ -40,8 +40,10 @@ pub fn Column(right: bool) -> impl IntoView {
         // In the "preference" project, the frames about a project's pages are
         // hidden (kept mounted: they are as they were on coming back)
         <aside
-            class=move || format!("side-column {}{}", if right { "right" } else { "left" },
-                if ctx.project.preference.get() { " preference" } else { "" })
+            class=move || format!("side-column {}{}{}", if right { "right" } else { "left" },
+                if ctx.project.preference.get() { " preference" } else { "" },
+                // What is about a page, or about a project, has nothing to say without one
+                if ctx.project.vault_path.get().is_none() { " no-project" } else if ctx.work.active_tab_data().is_none() { " no-page" } else { "" })
             aria-label=move || t(if right { "layout_right" } else { "layout_left" }, ctx.lang.get())
         >
             <For each=move || frames.get() key=|f| *f let:frame>

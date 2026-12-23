@@ -117,6 +117,11 @@ pub fn SettingsPage() -> impl IntoView {
         baseline.with(|b| b.as_ref().is_some_and(|b| *b != snapshot()))
     };
 
+    // Closing the tab asks first, while there is something to apply
+    Effect::new(move |_| ctx.ui.settings_pending.set(has_changes()));
+    on_cleanup(move || ctx.ui.settings_pending.set(false));
+    let leave = move || actions::ask_close_special(ctx, crate::state::Special::Settings);
+
     // Load current settings
     spawn_local(async move {
         if let Ok(s) = invoke::get_settings().await {
@@ -180,7 +185,7 @@ pub fn SettingsPage() -> impl IntoView {
             preferences::open(ctx, file.clone(), None);
         };
         if has_changes() {
-            ctx.ask_confirm(t("pref_text_discard", ctx.lang.get_untracked()).to_string(), open);
+            ctx.ask_confirm_danger(t("pref_text_discard", ctx.lang.get_untracked()).to_string(), "discard", open);
         } else {
             open();
         }
@@ -195,13 +200,13 @@ pub fn SettingsPage() -> impl IntoView {
 
     view! {
         <div node_ref=page_ref class="main-panel" tabindex="-1"
-            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { crate::actions::close_special(ctx, crate::state::Special::Settings); }>
+            on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Escape" { leave(); }>
             <div class="modal-header">
                 <h2>{move || t("settings", lang())}</h2>
                 <button
                     class="btn-close"
                     aria-label=move || t("close", lang())
-                    on:click=move |_| crate::actions::close_special(ctx, crate::state::Special::Settings)
+                    on:click=move |_| leave()
                 >"×"</button>
             </div>
 

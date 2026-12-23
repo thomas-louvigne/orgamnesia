@@ -17,6 +17,7 @@ pub mod project_search;
 pub mod quick_open;
 pub mod settings;
 pub mod shortcuts_help;
+pub mod status_bar;
 pub mod tabs;
 pub mod terminal;
 pub mod update_modal;

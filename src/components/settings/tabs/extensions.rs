@@ -164,8 +164,8 @@ pub fn SpellingTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 label="spell_enabled" hint="spell_hint" />
             {move || found.with(|f| f.as_ref().is_some_and(Vec::is_empty)).then(|| view! { <SpellInstallHelp draft /> })}
             <div class="setting-row setting-sub">
-                <label>{move || t("spell_language", lang())}</label>
-                <select
+                <label for="set-spell-language">{move || t("spell_language", lang())}</label>
+                <select id="set-spell-language"
                     prop:disabled=off
                     prop:value=move || draft.with(|p| p.spell_lang.clone())
                     on:change=move |e| draft.update(|p| p.spell_lang = event_target_value(&e))

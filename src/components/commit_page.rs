@@ -39,7 +39,11 @@ pub fn CommitPage() -> impl IntoView {
                 crate::actions::close_special(ctx, crate::state::Special::Commit);
             }
             Ok(list) => {
-                let _ = message.try_set(git::proposed_message(ctx, &list));
+                // A message typed before and not committed is back
+                let project = ctx.project.vault_path.get_untracked().unwrap_or_default();
+                let draft = ctx.ui.commit_draft.get_value().filter(|(p, _)| *p == project).map(|(_, text)| text);
+                edited.try_update_value(|e| *e = draft.is_some());
+                let _ = message.try_set(draft.unwrap_or_else(|| git::proposed_message(ctx, &list)));
                 let _ = chosen.try_set(list.iter().map(|c| c.path.clone()).collect());
                 let _ = changes.try_set(Some(list));
             }
@@ -53,6 +57,7 @@ pub fn CommitPage() -> impl IntoView {
     Effect::new(move |_| {
         if changes.with(Option::is_some) && let Some(el) = area_ref.get() {
             let _ = el.focus();
+            if edited.get_value() { return; }
             let first = message.with_untracked(|m| m.lines().next().map_or(0, |l| l.encode_utf16().count()));
             let _ = el.set_selection_range(0, first as u32);
         }
@@ -77,6 +82,13 @@ pub fn CommitPage() -> impl IntoView {
         crate::components::diff::open(ctx, c.path.clone(), async move { invoke::git_diff(&c.path, c.old_path.as_deref()).await });
     };
 
+    // Kept until the commit is made, or given up with Cancel
+    let keep = move |text: String| ctx.ui.commit_draft.set_value(Some((ctx.project.vault_path.get_untracked().unwrap_or_default(), text)));
+    let give_up = move || {
+        ctx.ui.commit_draft.set_value(None);
+        close();
+    };
+
     let can_commit = move || chosen.with(|c| !c.is_empty()) && message.with(|m| !m.trim().is_empty());
     // The main button (and its keys) also pushes, when the settings say so
     let main_push = ctx.pref_untracked(|p| p.git_commit_push);
@@ -88,6 +100,7 @@ pub fn CommitPage() -> impl IntoView {
             .flat_map(|c| std::iter::once(c.path.clone()).chain(c.old_path.clone()))
             .collect::<Vec<_>>()));
         let message = message.get_untracked();
+        keep(message.clone());
         close();
         git::commit(ctx, message, files, and_push);
     };
@@ -103,7 +116,7 @@ pub fn CommitPage() -> impl IntoView {
             pending_c.set_value(false);
             match key.as_str() {
                 "c" if ctrl_only => { e.prevent_default(); do_commit(main_push); return; }
-                "k" if ctrl_only => { e.prevent_default(); close(); return; }
+                "k" if ctrl_only => { e.prevent_default(); give_up(); return; }
                 _ => {}
             }
         }
@@ -164,6 +177,7 @@ pub fn CommitPage() -> impl IntoView {
                     on:input=move |e| {
                         edited.set_value(true);
                         message.set(event_target_value(&e));
+                        keep(event_target_value(&e));
                     }
                 />
                 <span class="setting-hint">{move || format!("{} {}",
@@ -171,7 +185,7 @@ pub fn CommitPage() -> impl IntoView {
                     t("git_commit_all", lang()))}</span>
             </div>
             <div class="modal-footer">
-                <button class="btn-secondary" on:click=move |_| close()>{move || t("cancel", lang())}</button>
+                <button class="btn-secondary" on:click=move |_| give_up()>{move || t("cancel", lang())}</button>
                 <button class="btn-secondary" prop:disabled=move || !can_commit() on:click=move |_| do_commit(!main_push)>
                     {move || t(if main_push { "git_commit_only" } else { "git_commit_push" }, lang())}
                 </button>

@@ -308,9 +308,10 @@ text reads as rendered, and the markup comes back on the line of the cursor. It 
 its place: a =[[target][text]]= link leaves a blank before its text.
 
 ** Broken links
-A link that leads nowhere (a page that doesn't exist, a missing file or image) is
-drawn in red, with a ❌ in the margin of its line. On screen only: nothing is written
-to the file. Can be turned off.
+A link to a missing file or image is drawn in red, with a ❌ in the margin of its
+line. A link to a page not written yet is no error: it is drawn in the accent colour,
+as in "Pages to create". On screen only: nothing is written to the file. Can be
+turned off.
 
 ** Line numbers
 Optional, in the margin. They follow the lines of the file, even when a table is
@@ -936,7 +937,13 @@ GStreamer: its plugins for the format must be installed.
 ** Tabs
 Each pane has its own tabs. Click to activate, double click to rename the page,
 right click to make a new page, rename, export as PDF or HTML, or delete, =×= to
-close. Right click on the bar beside the tabs: a new page.
+close. Right click on the bar beside the tabs: a new page. Closing a tab not saved
+asks: save, discard the changes or cancel (with auto-save, the page is written instead). From the
+keyboard, ← and → go along the tabs, Enter shows one, Delete closes it.
+
+At the end of the bar, buttons: go to a page or a command, search the project,
+agenda, shortcuts. Their tooltips give the shortcuts. The agenda's shows only when a
+headline is dated in the week it opens on (the late ones too).
 
 ** Two panes
 Like Emacs windows: split the editor side by side or one above the other, move to
@@ -958,7 +965,7 @@ With no page open: a button to go to a page and the essential shortcuts.
 
 ** Status bar
 At the bottom of the window: messages (page saved, error, keys of a shortcut being
-typed…). After a deletion, it offers "Undo". =×= closes it.
+typed…). An error is on a red background. After a deletion, it offers "Undo". =×= closes it.
 
 ** Zen mode
 Only the page, full screen: no columns, tabs nor bars, to write without anything
@@ -1249,8 +1256,8 @@ track it.
 - *Commit* opens a window listing the files changed, each with a box: only the files
   ticked are committed. A click on a file shows what changed in it. The message
   proposed lists the files ticked, and follows them until you type in it.
-  Ctrl+Enter does what the main button does (=C-c C-c= in Emacs), Escape cancels
-  (=C-c C-k=). "Commit and push" pushes right after. With "Commit and push by
+  Ctrl+Enter does what the main button does (=C-c C-c= in Emacs), Escape closes the
+  screen and keeps the message for the next time, Cancel (=C-c C-k=) gives it up. "Commit and push" pushes right after. With "Commit and push by
   default", the main button is "Commit and push", the other "Commit only".
 - The message proposed can come from a template (Settings > Extensions):
   ={date}=, ={time}=, ={count}= and ={files}= are replaced, for example
@@ -1566,7 +1573,7 @@ a file; in the terminal the agenda, history, commit, branches, shortcuts,
 screens holding what is typed (settings, commit, search…) keep it while another tab
 is shown. "Apply" saves the changes
 without closing (a dot shows there are some), "Save" saves and closes the tab,
-"Cancel" or Escape closes it without saving.
+"Cancel" closes it without saving; Escape and =×= ask first when changes are not saved.
 The explanations under a setting are in italics.
 
 [[file:images/settings-editing.png]]

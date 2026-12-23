@@ -40,6 +40,7 @@ impl AppCtx {
                 other_path: RwSignal::new(None),
                 focus_second: RwSignal::new(false),
                 capture: RwSignal::new(None),
+                recent: StoredValue::new(vec![]),
                 goto: RwSignal::new(None),
                 kill_ring: RwSignal::new(String::new()),
                 history_back: RwSignal::new(vec![]),
@@ -86,6 +87,9 @@ impl AppCtx {
                 prompt: RwSignal::new(None),
                 status: RwSignal::new(None),
                 status_undo: RwSignal::new(None),
+                status_error: RwSignal::new(None),
+                settings_pending: RwSignal::new(false),
+                commit_draft: StoredValue::new(None),
                 key_toast: RwSignal::new(None),
                 drag: RwSignal::new(None),
                 dropped: RwSignal::new(None),
@@ -212,7 +216,13 @@ impl AppCtx {
 
     /// Ask the user to confirm; `on_yes` runs only if they accept.
     pub fn ask_confirm(&self, message: String, on_yes: impl Fn() + Send + Sync + 'static) {
-        self.ui.confirm.set(Some(ConfirmReq { message, on_yes: Callback::new(move |_| on_yes()), danger: None, info: false, choice: None }));
+        self.ui.confirm.set(Some(ConfirmReq { message, on_yes: Callback::new(move |_| on_yes()), danger: None, yes: None, info: false, choice: None, cancel: false }));
+    }
+
+    /// The same, the action done by the button `button` (label key).
+    pub fn ask_confirm_as(&self, message: String, button: &'static str, on_yes: impl Fn() + Send + Sync + 'static) {
+        self.ask_confirm(message, on_yes);
+        self.ui.confirm.update(|r| if let Some(r) = r { r.yes = Some(button) });
     }
 
     /// Ask a value (`value` typed already, `choices` offered); `on_ok` gets it, trimmed, when not empty.
@@ -222,12 +232,12 @@ impl AppCtx {
 
     /// Show a message in a dialog the user closes with OK.
     pub fn alert(&self, message: String) {
-        self.ui.confirm.set(Some(ConfirmReq { message, on_yes: Callback::new(|_| ()), danger: None, info: true, choice: None }));
+        self.ui.confirm.set(Some(ConfirmReq { message, on_yes: Callback::new(|_| ()), danger: None, yes: None, info: true, choice: None, cancel: false }));
     }
 
     /// Ask the user to confirm a destructive action, done by the button `button` (label key).
     pub fn ask_confirm_danger(&self, message: String, button: &'static str, on_yes: impl Fn() + Send + Sync + 'static) {
-        self.ui.confirm.set(Some(ConfirmReq { message, on_yes: Callback::new(move |_| on_yes()), danger: Some(button), info: false, choice: None }));
+        self.ui.confirm.set(Some(ConfirmReq { message, on_yes: Callback::new(move |_| on_yes()), danger: Some(button), yes: None, info: false, choice: None, cancel: false }));
     }
 
     /// Ask the user to choose between two actions: the buttons `no` (`on_no`) and
@@ -238,9 +248,19 @@ impl AppCtx {
         yes: &'static str, on_yes: impl Fn() + Send + Sync + 'static,
     ) {
         self.ui.confirm.set(Some(ConfirmReq {
-            message, on_yes: Callback::new(move |_| on_yes()), danger: None, info: false,
-            choice: Some((no, Callback::new(move |_| on_no()), yes)),
+            message, on_yes: Callback::new(move |_| on_yes()), danger: None, yes: None, info: false,
+            choice: Some((no, Callback::new(move |_| on_no()), yes)), cancel: false,
         }));
+    }
+
+    /// The same, with a Cancel button beside them: work is at stake.
+    pub fn ask_choice_or_cancel(
+        &self, message: String,
+        no: &'static str, on_no: impl Fn() + Send + Sync + 'static,
+        yes: &'static str, on_yes: impl Fn() + Send + Sync + 'static,
+    ) {
+        self.ask_choice(message, no, on_no, yes, on_yes);
+        self.ui.confirm.update(|r| if let Some(r) = r { r.cancel = true });
     }
 
     /// The shortcut of the action `id` in the active profile, shown ("Ctrl+W"), if it has one.
@@ -263,6 +283,13 @@ impl AppCtx {
         self.ui.status.set(Some(msg.into()));
     }
 
+    /// Show a failure in the status bar, told apart from the other messages.
+    pub fn notify_error(&self, msg: impl Into<String>) {
+        let msg = msg.into();
+        self.ui.status_error.set(Some(msg.clone()));
+        self.notify(msg);
+    }
+
     /// Show a message in the status bar with an "Undo" button running `undo`.
     pub fn notify_undo(&self, msg: impl Into<String>, undo: impl Fn() + Send + Sync + 'static) {
         let msg = msg.into();
@@ -278,7 +305,7 @@ impl AppCtx {
 
     /// Show the failure `key`, with the error message.
     pub fn error(&self, key: &'static str, err: &str) {
-        self.notify(format!("{} : {err}", t(key, self.lang.get_untracked())));
+        self.notify_error(format!("{} : {err}", t(key, self.lang.get_untracked())));
     }
 
     /// Show the keys of a chord in progress ("⌨ Ctrl+X …") in the status bar.
