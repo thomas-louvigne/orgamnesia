@@ -162,10 +162,10 @@ tags nor the search.
   type the search, then update the list.
 - *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
   it to the project's trash, after confirmation), a
-  field to create an empty one, and "Add the suggested templates": Meeting, Person,
-  Reading, Project, Tag, in org-mode or Markdown per the default format, in English,
+  field to create an empty one, and "Add the suggested templates": Meeting,
+  Reading, Project, in org-mode or Markdown per the default format, in English,
   French, German or Spanish per the language.
-- *Kept out of Orgzly* (beta): [[https://www.orgzlyrevived.com][Orgzly]] (Android) reads every =.org= file of the folder it
+- *Kept out of Orgzly*: [[https://www.orgzlyrevived.com][Orgzly]] (Android) reads every =.org= file of the folder it
   syncs, templates included, which would show as notebooks. On opening the project,
   Orgamnesia writes in =.orgzlyignore= (project's folder, the syntax of a
   =.gitignore=) the folder of the templates and the trash:
@@ -176,7 +176,7 @@ tags nor the search.
   #+end_example
   Only the missing lines are added, yours are kept; a templates folder renamed is
   added when the settings are saved. Settings > Templates > "Keep the templates out of
-  Orgzly (.orgzlyignore, beta)" (=orgzly_ignore= in =settings.yaml=), on by default; off,
+  Orgzly (.orgzlyignore)" (=orgzly_ignore= in =settings.yaml=), on by default; off,
   the file is no longer touched. Point Orgzly to the project's folder (not =pages/=)
   for the file to be read.
 
@@ -1089,10 +1089,10 @@ profile gets those of the actions it didn't know.
 *** Application
 | Action                      | Classic          | Emacs                     |
 |-----------------------------+------------------+---------------------------|
-| New page                    | Ctrl+N, Ctrl+T   | Ctrl+X Ctrl+F             |
+| New page                    | Ctrl+N, Ctrl+T   | —                         |
 | Save                        | Ctrl+S           | Ctrl+X Ctrl+S             |
 | Open settings               | Ctrl+,           | Ctrl+,                    |
-| Quick open                  | Ctrl+K           | Ctrl+X B, Alt+X           |
+| Quick open                  | Ctrl+K           | Ctrl+X Ctrl+F, Ctrl+X B, Alt+X |
 | Shortcuts cheat sheet       | F1               | F1, Ctrl+H B              |
 | Switch project              | Ctrl+Alt+P       | Ctrl+X P P, Ctrl+Alt+P    |
 | Open a file                 | Ctrl+O           | Ctrl+X Ctrl+V             |
@@ -1441,11 +1441,34 @@ as well for now.
   again.
 
 * Themes
-Settings > Themes chooses the colours of the app: *Automatic* (Day or Night, as
-the system is set to light or dark, and following it when it changes), *Night*
-(dark, the default look), *Day* (light), *Fjord* (a calm dark blue-grey, after the
-Nord palette) or *Paper* (a warm cream for long reading) or *Dracula* (the palette of
-[[https://draculatheme.com][draculatheme.com]]), and the user's themes.
+Settings > Themes chooses the colours of the app. Each theme is a card showing a
+small view of the app in its colours (side bar, a headline, a TODO, a tag, a link,
+the lines of a diff), with three buttons:
+
+- *☀ Light* and *☾ Dark*: this theme, always in that version;
+- *As the system*: its light version while the system is set to light, its dark one
+  while it is dark, switched as soon as it changes.
+
+A click on a button, or on the card (the light or dark mode is then kept), shows the
+theme at once in the whole app, to see it on your own pages; *Apply* or *Save* keep
+it, *Cancel* or closing the settings put back the former one. A theme that has one
+version only has no buttons: a click on its card chooses it.
+
+| Theme       | Light | Dark  | Colours                                      |
+|-------------+-------+-------+----------------------------------------------|
+| Orgamnesia  | Day   | Night | the default look, as the system               |
+| Catppuccin  | Latte | Mocha | [[https://catppuccin.com][catppuccin.com]]   |
+| Gruvbox     | yes   | yes   | [[https://github.com/morhetz/gruvbox][morhetz/gruvbox]] |
+| Rosé Pine   | Dawn  | Main  | [[https://rosepinetheme.com][rosepinetheme.com]] |
+| Solarized   | yes   | yes   | [[https://ethanschoonover.com/solarized][ethanschoonover.com/solarized]] |
+| Tokyo Night | Day   | Night | [[https://github.com/folke/tokyonight.nvim][folke/tokyonight.nvim]] |
+| Dracula     | no    | yes   | [[https://draculatheme.com][draculatheme.com]] |
+| Fjord       | no    | yes   | a calm blue-grey, after the Nord palette     |
+| Paper       | yes   | no    | a warm cream for long reading                |
+
+The user's themes come after them, light or dark as their =color-scheme= says. Each
+theme colours git too: the lines of a diff and the two sides of a conflict. In
+=settings.yaml=: =theme= (=auto=, =light= or =dark=), =theme_light= and =theme_dark=.
 
 Night is the look of the other screenshots. Day:
 
@@ -1505,6 +1528,9 @@ The colours are CSS variables of =:root=:
 | =--red= =--orange= =--yellow= =--green= =--cyan= =--purple= | headline levels, TODO states, tags, tables, errors, diffs |
 | =--h1= … =--h6=           | the headlines of each level, in the page (=--red=, =--accent2=, =--yellow=, =--cyan=, =--green=, =--orange=) |
 | =--ts-date= =--ts-day= =--ts-time= | the date, day name and time of a timestamp =<2026-11-24 Tue 14:05>= (=--orange=, =--purple=, =--green=) |
+| =--diff-add= =--diff-del= =--diff-hunk= | a git diff: the lines added, removed, and the place of a change =@@= (=--green=, =--red=, =--cyan=) |
+| =--diff-add-bg= =--diff-del-bg= | the background of those lines (their colour at 10 %) |
+| =--git-ours= =--git-theirs= =--git-conflict= | a git conflict in the page: my side, the other side, the markers (=--green=, =--link=, =--orange=) |
 
 Add =color-scheme: light;= or =color-scheme: dark;= in =:root= so that the native
 controls (checkboxes, lists, scroll bars) match. Secondary text should keep a
@@ -1589,7 +1615,7 @@ The explanations under a setting are in italics.
   (see [[#left-and-right-columns][Left and right columns]]).
 
 ** Themes
-- The theme: automatic, Night, Day, Fjord, Paper, Dracula or one of the user's; Edit, Duplicate, Open the
+- The theme, and for those with two versions: light, dark or as the system is; Edit, Duplicate, Open the
   folder, Reload (see [[#themes][Themes]]).
 
 ** Extensions

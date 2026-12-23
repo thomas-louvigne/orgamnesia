@@ -48,6 +48,9 @@ impl AppCtx {
             },
             ui: Ui {
                 show_projects: RwSignal::new(false),
+                themes_version: RwSignal::new(0),
+                theme_tried: RwSignal::new(None),
+                system_light: RwSignal::new(crate::theme::system_is_light()),
                 git_passphrase: RwSignal::new(None),
                 git_passphrase_sent: RwSignal::new(false),
                 show_new_page: RwSignal::new(false),

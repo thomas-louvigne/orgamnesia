@@ -107,6 +107,13 @@ fn templates_are_read_and_written_but_are_no_pages() {
     assert_eq!(p.files().len(), 1);
     assert!(p.backlinks(&path_of(&p, "a"), false).is_empty());
     assert!(p.refresh(Hashtags::Dashes.into()).unwrap().is_none());
+    // Renamed: still a template, in its folder
+    let quest = p.rename(&tpl.path, "Quête {{title}}", &Prefs::default()).unwrap();
+    assert!(quest.path.ends_with("templates/Quête {{title}}.org") && p.templates() == vec![quest.clone()] && p.files().len() == 1);
+    p.create_template("Autre", Format::Org, "").unwrap();
+    assert!(matches!(p.rename(&quest.path, "Autre", &Prefs::default()), Err(AppError::PageExists(_))));
+    let tpl = p.rename(&quest.path, "Réunion", &Prefs::default()).unwrap();
+    assert_eq!(p.read(&tpl.path).unwrap(), "* Ordre du jour [[a]]\n");
     // Another folder, as Obsidian's; a path leaving the project is not taken
     p.set_templates("_meta/Templates");
     assert!(p.templates().is_empty());

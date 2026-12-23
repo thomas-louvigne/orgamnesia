@@ -4,6 +4,19 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.7.1
+- Cinq thèmes de plus : Catppuccin, Gruvbox, Rosé Pine, Solarized et Tokyo Night, chacun avec une version claire et une sombre.
+- Paramètres › Thèmes montre les thèmes en vignettes dessinées dans leurs couleurs, chacune avec ses boutons : Clair, Sombre, Comme le système. Un clic affiche aussitôt le thème dans toute l'application ; Appliquer le garde, Annuler remet l'ancien. Jour et Nuit forment maintenant un seul thème, Orgamnesia.
+- Un thème peut donner à git ses propres couleurs (diffs, côtés d'un conflit) : --diff-add, --diff-del, --diff-hunk, --git-ours, --git-theirs, --git-conflict.
+- Un fichier de thème ajouté ou modifié dans le dossier des thèmes apparaît aussitôt dans les paramètres, sans Recharger.
+- Raccourcis Emacs : C-x C-f ouvre l'ouverture rapide, qui crée aussi la page quand le nom est nouveau. « Nouvelle page » n'a plus de raccourci Emacs ; on peut lui en donner un dans Paramètres › Raccourcis.
+- Un modèle renommé reste dans le dossier des modèles ; il partait dans les pages.
+- Appliquer un modèle vide le dit, au lieu de ne rien faire.
+- Les modèles Personne et Tag ne font plus partie des modèles proposés. Une nouvelle page qui porte le nom d'un tag se voit toujours proposer la liste des pages liées.
+- Paramètres : des titres plus grands, le nom de chaque extension au-dessus de ses réglages, et des images pour Git et Terminal.
+- Cacher les modèles à Orgzly sort de la bêta.
+- Windows : le chemin d'un fichier en conflit hors du projet s'écrit comme celui du projet.
+
 * 2.7.0
 - Les conflits git se résolvent sans terminal. Un pull dont les modifications heurtent les vôtres n'abandonne plus : il merge la branche distante, s'arrête sur les conflits et ouvre la première page en conflit, à résoudre avec sa barre ; tous résolus, Commit le termine.
 - Dans une page en conflit, chaque côté a sa couleur : votre texte (et son marqueur <<<<<<<) en vert, le leur (et >>>>>>>) en bleu, comme les boutons « Garder la mienne » et « Garder la leur ».

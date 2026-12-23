@@ -123,3 +123,10 @@ fn fill_missing_moves_shortcuts_the_preset_handed_over() {
     fill_missing(&mut app, &mut editor, "emacs");
     assert_eq!(editor["backward_paragraph"], vec!["shift+alt+{"]);
 }
+
+#[test]
+fn emacs_find_file_is_the_quick_open() {
+    let app = preset_app("emacs");
+    assert!(app["quick_open"].iter().any(|b| b == "ctrl+x ctrl+f"));
+    assert!(app["new_page"].is_empty());
+}

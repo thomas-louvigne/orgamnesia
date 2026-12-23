@@ -60,6 +60,8 @@ fn do_open(ctx: AppCtx, item: QuickItem) {
         QuickItem::Template { file, .. } => if let Some(tab) = ctx.work.active_tab_data() {
             spawn_local(async move {
                 match crate::invoke::read_file(&file.path).await {
+                    // Nothing to put in: said, rather than nothing happening
+                    Ok(text) if text.trim().is_empty() => ctx.notify_t("template_empty", &file.name),
                     Ok(text) => {
                         let now = js_sys::Date::new_0();
                         let now = orgamnesia_core::templates::Now {

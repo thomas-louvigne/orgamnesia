@@ -1,0 +1,37 @@
+/* Orgamnesia theme: Rosé Pine Dawn (light; the palette of https://rosepinetheme.com, MIT;
+   its colours darkened where text in them needs it to read, ≥ 4.5:1).
+   A theme is one CSS file, loaded after the app's own: it gives the colours
+   below, and may restyle anything else. See "Themes" in docs/features.org
+   (docs/fonctionnalites.org in French). */
+:root {
+    /* Native controls (checkboxes, selects, scrollbars) */
+    color-scheme: light;
+    /* Surfaces: the page (bg), the frames around it (bg2), the deepest wells (bg3) */
+    --bg:       #faf4ed;
+    --bg2:      #f2e9e1;
+    --bg3:      #e9dfd6;
+    --border:   #cecacd;
+    --fg:       #575279;
+    /* Secondary text */
+    --fg-dim:   #64607b;
+    /* Fills of actions and selection (white text on it)… */
+    --accent:   #286983;
+    /* …and interactive text, focus, the selected item */
+    --accent2:  #715a8c;
+    --link:     #467881;
+    --green:    #467881;
+    --yellow:   #9f6310;
+    --orange:   #c3443e;
+    --red:      #ad546d;
+    --purple:   #7e659b;
+    --cyan:     #467881;
+    /* Bold text */
+    --fg-strong: #26233a;
+    /* Git: lines added and removed, the place of a change, the sides of a conflict */
+    --diff-add:     #406e76;
+    --diff-del:     #9f4c63;
+    --diff-hunk:    #7e659b;
+    --git-ours:     #386168;
+    --git-theirs:   #804f0d;
+    --git-conflict: #ad3b36;
+}

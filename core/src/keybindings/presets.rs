@@ -144,12 +144,13 @@ pub(super) fn clash(a: &str, b: &str) -> bool {
 pub fn preset_app(preset: &str) -> Bindings {
     match preset {
         "emacs" => m(&[
-            ("new_page",      &["ctrl+x ctrl+f"]),
+            // find-file opens a page, or makes it when the name is new, as the quick open
+            ("new_page",      &[]),
             ("save",          &["ctrl+x ctrl+s"]),
             ("open_settings", &["ctrl+c ,"]),
             // describe-bindings
             ("show_shortcuts", &["F1", "ctrl+h b"]),
-            ("quick_open",    &["ctrl+x b", "alt+x"]),
+            ("quick_open",    &["ctrl+x ctrl+f", "ctrl+x b", "alt+x"]),
             // project.el: `C-x p g` (find regexp), `C-x p r` (query replace)
             ("project_search",  &["ctrl+x p g", "ctrl+shift+f"]),
             ("project_replace", &["ctrl+x p r", "ctrl+shift+h"]),
@@ -187,7 +188,7 @@ pub fn preset_app(preset: &str) -> Bindings {
             ("graph",            &["ctrl+c g"]),
             // project.el: `C-x p p` (project-switch-project)
             ("switch_project",   &["ctrl+x p p", "ctrl+alt+p"]),
-            // find-alternate-file's keys: `C-x C-f` makes a page
+            // find-alternate-file's keys: `C-x C-f` is the quick open
             ("open_file",        &["ctrl+x ctrl+v"]),
             // As org-journal's `C-c C-j`, without the second Ctrl
             ("journal",          &["ctrl+c j"]),

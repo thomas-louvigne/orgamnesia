@@ -29,12 +29,13 @@
 .tags  { color: var(--purple); }
 .tbl   { color: var(--cyan); }
 /* What git leaves around a conflict, to resolve */
-.conflict { color: var(--orange); font-weight: bold; background: color-mix(in srgb, var(--orange) 14%, transparent); }
-/* Each side in its colour: this branch's (mine, above =======) green, the other's blue */
-.conflict.conflict-ours   { color: var(--green); background: color-mix(in srgb, var(--green) 22%, transparent); }
-.conflict.conflict-theirs { color: var(--link);  background: color-mix(in srgb, var(--link) 22%, transparent); }
-.side-ours   { background: color-mix(in srgb, var(--green) 12%, transparent); box-shadow: inset 3px 0 0 var(--green); }
-.side-theirs { background: color-mix(in srgb, var(--link) 12%, transparent);  box-shadow: inset 3px 0 0 var(--link); }
+.conflict { color: var(--git-conflict); font-weight: bold; background: color-mix(in srgb, var(--git-conflict) 14%, transparent); }
+/* Each side in its colour: this branch's (mine, above =======) green, the other's blue,
+   unless the theme gives its own (--git-ours, --git-theirs) */
+.conflict.conflict-ours   { color: var(--git-ours); background: color-mix(in srgb, var(--git-ours) 22%, transparent); }
+.conflict.conflict-theirs { color: var(--git-theirs); background: color-mix(in srgb, var(--git-theirs) 22%, transparent); }
+.side-ours   { background: color-mix(in srgb, var(--git-ours) 12%, transparent); box-shadow: inset 3px 0 0 var(--git-ours); }
+.side-theirs { background: color-mix(in srgb, var(--git-theirs) 12%, transparent); box-shadow: inset 3px 0 0 var(--git-theirs); }
 .side-base   { background: color-mix(in srgb, var(--fg-dim) 10%, transparent); opacity: .75; }
 
 .em-b  { color: var(--fg-strong); font-weight: bold; }
@@ -341,9 +342,9 @@
 }
 pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .diff-line { padding: 0 10px; min-height: 1.5em; }
-.diff-add { color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
-.diff-del { color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
-.diff-hunk { color: var(--cyan); margin-top: 4px; }
+.diff-add { color: var(--diff-add); background: var(--diff-add-bg); }
+.diff-del { color: var(--diff-del); background: var(--diff-del-bg); }
+.diff-hunk { color: var(--diff-hunk); margin-top: 4px; }
 /* Side by side: the old text on the left, the new on the right */
 .diff-split { display: grid; grid-template-columns: 1fr 1fr; white-space: pre-wrap; overflow-wrap: anywhere; }
 .diff-split .diff-line:nth-child(odd of :not(.diff-span)) { border-right: 1px solid var(--border); }

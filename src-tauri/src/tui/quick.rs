@@ -110,6 +110,7 @@ impl App {
         match item {
             QuickItem::Template { path, edit: true, .. } => self.edit(&path),
             QuickItem::Template { path, name, .. } => match self.project.read(&path) {
+                Ok(text) if text.trim().is_empty() => self.status = format!("nothing to add: the template “{name}” is empty (“edit template” opens it)"),
                 Ok(text) => self.apply_template(&text, &name),
                 Err(e) => self.status = e.to_string(),
             },

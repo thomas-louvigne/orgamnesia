@@ -109,6 +109,11 @@ use super::*;
         // A Markdown page is offered none of the org-mode templates
         app.edit(&crate::slash(dir.join("pages/Notes.md")));
         assert!(app.quick_list("template").iter().all(|i| !matches!(i, quick::QuickItem::Template { edit: false, .. })));
+        // An empty template: said, the page left as it is
+        app.project.create_template("Vide", orgamnesia_core::Format::Org, "").unwrap();
+        app.edit(&crate::slash(dir.join("pages/Point.org")));
+        pick(&mut app, "template vide");
+        assert!(app.status.contains("is empty") && !matches!(app.mode, Mode::Prompt(_)), "{}", app.status);
         // A template edited like a page, and no page itself
         pick(&mut app, "edit template reunion");
         assert!(app.editor.as_ref().unwrap().path.ends_with("templates/Réunion.org"));

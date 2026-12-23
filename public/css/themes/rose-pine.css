@@ -1,0 +1,45 @@
+/* Orgamnesia theme: Rosé Pine (dark; the main palette of https://rosepinetheme.com, MIT).
+   A theme is one CSS file, loaded after the app's own: it gives the colours
+   below, and may restyle anything else. See "Themes" in docs/features.org
+   (docs/fonctionnalites.org in French). */
+:root {
+    /* Native controls (checkboxes, selects, scrollbars) */
+    color-scheme: dark;
+    /* Surfaces: Base (bg), darker for the frames and the wells */
+    --bg:       #191724;
+    --bg2:      #14121d;
+    --bg3:      #100e17;
+    /* Highlight High */
+    --border:   #403d52;
+    /* Text */
+    --fg:       #e0def4;
+    /* Subtle */
+    --fg-dim:   #908caa;
+    /* Fills of actions and selection: Pine, white text on it 5.2:1… */
+    --accent:   #31748f;
+    /* …and Iris: interactive text, focus, the selected item */
+    --accent2:  #c4a7e7;
+    /* Foam */
+    --link:     #9ccfd8;
+    /* Rosé Pine has no green: Foam */
+    --green:    #9ccfd8;
+    /* Gold */
+    --yellow:   #f6c177;
+    /* Rose */
+    --orange:   #ebbcba;
+    /* Love */
+    --red:      #eb6f92;
+    /* Iris: tags */
+    --purple:   #c4a7e7;
+    --cyan:     #9ccfd8;
+    /* Bold text */
+    --fg-strong: #ffffff;
+    /* Git, as Rosé Pine colours it: added Foam, removed Love, the place of a change Iris;
+       the sides of a conflict Foam and Gold, as the links are Foam too */
+    --diff-add:     #9ccfd8;
+    --diff-del:     #eb6f92;
+    --diff-hunk:    #c4a7e7;
+    --git-ours:     #9ccfd8;
+    --git-theirs:   #f6c177;
+    --git-conflict: #ebbcba;
+}

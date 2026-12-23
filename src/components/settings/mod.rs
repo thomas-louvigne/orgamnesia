@@ -6,6 +6,7 @@ pub mod fields;
 mod layout;
 mod shortcuts;
 mod tabs;
+mod theme_cards;
 mod theme_editor;
 
 use leptos::{html, prelude::*};
@@ -79,7 +80,7 @@ fn reset_tab(tab: Tab, p: &mut Prefs, d: Prefs) {
         Tab::Frames => take!(layout, show_brand, show_project, show_git, show_pages,
             show_backlinks, show_mentions, show_tags, show_broken_links, show_todos, show_org_bloom, show_graph, show_tips, show_quit_button,
             show_settings_button),
-        Tab::Themes => take!(theme),
+        Tab::Themes => take!(theme, theme_light, theme_dark),
         Tab::Shortcuts => take!(emacs_mark, webkit_emoji_shortcuts, shortcut_tips),
         Tab::Spelling => take!(spell, spell_lang, spell_dict_dir),
         Tab::Extensions => take!(org_bloom, org_bloom_path, org_bloom_zip, org_bloom_no_external_deps, git_ext,
@@ -101,6 +102,8 @@ pub fn SettingsPage() -> impl IntoView {
     let draft = RwSignal::new(ctx.prefs_untracked());
     let kb = KbDraft::new(ctx);
     let conflicts = kb.conflicts;
+    // The theme chosen shows at once; Cancel or closing without applying puts back the former
+    crate::theme::preview(ctx, draft);
 
 
     let page_ref = NodeRef::<html::Div>::new();

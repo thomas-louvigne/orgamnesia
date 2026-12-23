@@ -127,7 +127,7 @@ mod tests {
         let kb = Keybindings::with_profiles(Some("emacs"), vec![]);
         let mut c = Chord::default();
         assert_eq!(c.step(&kb, "ctrl+x".into()), Resolution::Pending("Ctrl+X".into()));
-        assert_eq!(c.step(&kb, "ctrl+f".into()), Resolution::Action("new_page".into()));
+        assert_eq!(c.step(&kb, "ctrl+f".into()), Resolution::Action("quick_open".into()));
         assert_eq!(c.step(&kb, "ctrl+c".into()), Resolution::Pending("Ctrl+C".into()));
         assert_eq!(c.step(&kb, "ctrl+o".into()), Resolution::Action("open_link".into()));
         assert_eq!(c.step(&kb, "ctrl+x".into()), Resolution::Pending("Ctrl+X".into()));

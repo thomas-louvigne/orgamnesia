@@ -308,16 +308,17 @@ tab_templates	Plantillas
 templates_hint	Esqueletos de páginas, un archivo cada uno en una carpeta del proyecto (sincronizada con tus notas), como en Obsidian. Aplica una desde la apertura rápida (escribe «template»): en una página vacía la reemplaza, si no se inserta en el cursor. Solo se ofrecen las del formato de la página. {{title}}, {{date}} y {{time}} se reemplazan, {{date:DD/MM/YYYY}} también.
 templates_folder	Carpeta de plantillas
 templates_folder_hint	En el proyecto: templates por defecto; la carpeta Templates de una bóveda de Obsidian funciona tal cual. Sus archivos no son páginas.
-orgzly_ignore	Ocultar las plantillas a Orgzly (.orgzlyignore, beta)
+orgzly_ignore	Ocultar las plantillas a Orgzly (.orgzlyignore)
 orgzly_ignore_hint	Al abrir el proyecto, la carpeta de las plantillas y la papelera (.trash/) se escriben en .orgzlyignore, en la carpeta del proyecto: Orgzly las deja de lado. Sus propias líneas se conservan.
 templates_none	Aún no hay plantillas en este proyecto.
 template_delete	Borrar la plantilla
 template_delete_confirm	¿Borrar la plantilla «{}»? Va a la papelera del proyecto.
 template_deleted	Plantilla borrada:
 templates_no_project	Abre un proyecto para ver sus plantillas.
-templates_defaults	Añadir las plantillas sugeridas (reunión, persona, lectura, proyecto)
+templates_defaults	Añadir las plantillas sugeridas (reunión, lectura, proyecto)
 template_name	Nombre de una nueva plantilla
 template_add	Crear
+template_empty	Nada que añadir, esta plantilla está vacía (Ajustes › Plantillas la abre):
 template_confirm	Esta página ya contiene texto: la plantilla «{}» se añadirá en el cursor, además de él. ¿Seguro?
 template_replace_ask	Esta página ya contiene la plantilla «{}». ¿Reemplazar la página por la plantilla «{}» (lo escrito en ella se pierde; Ctrl+Z lo recupera), o añadir la nueva en el cursor?
 template_replace	Reemplazar la página
@@ -327,12 +328,23 @@ tab_spelling	Ortografía
 tab_extensions	Extensiones
 tab_themes	Temas
 theme	Tema
-theme_auto	Automático (como el sistema)
-theme_dark	Noche (oscuro)
-theme_light	Día (claro)
-theme_fjord	Fjord (gris azulado oscuro)
-theme_paper	Papel (claro cálido)
-theme_dracula	Dracula (oscuro)
+theme_orgamnesia	Orgamnesia
+theme_fjord	Fjord
+theme_dracula	Dracula
+theme_catppuccin	Catppuccin
+theme_gruvbox	Gruvbox
+theme_tokyo_night	Tokyo Night
+theme_solarized	Solarized
+theme_rose_pine	Rosé Pine
+theme_paper	Papel
+theme_mode_light	☀ Claro
+theme_mode_dark	☾ Oscuro
+theme_mode_system	Como el sistema
+theme_mode_light_title	Este tema, siempre claro
+theme_mode_dark_title	Este tema, siempre oscuro
+theme_mode_system_title	Este tema, claro u oscuro según el sistema
+theme_only_light	Solo claro
+theme_only_dark	Solo oscuro
 theme_hint	Un tema es un archivo CSS en la carpeta themes de los ajustes. Para hacer uno, duplica un tema, cambia sus colores y luego Recargar.
 theme_duplicate	Duplicar
 theme_duplicate_title	Copiar el tema elegido en un nuevo archivo de la carpeta themes, elegido en su lugar
@@ -362,6 +374,12 @@ theme_color_orange	Naranja
 theme_color_red	Rojo (encabezados de nivel 1, errores)
 theme_color_purple	Violeta
 theme_color_cyan	Cian
+theme_color_diff_add	Diff de git: líneas añadidas
+theme_color_diff_del	Diff de git: líneas eliminadas
+theme_color_diff_hunk	Diff de git: lugar de un cambio (@@)
+theme_color_git_ours	Conflicto de git: mi lado
+theme_color_git_theirs	Conflicto de git: el otro lado
+theme_color_git_conflict	Conflicto de git: los marcadores
 theme_error	Tema
 tab_about	Acerca de
 about_version	Versión

@@ -27,4 +27,11 @@
     --cyan:     #8fbcbb;
     /* Bold text */
     --fg-strong: #eceff4;
+    /* Git: lines added and removed, the place of a change, the sides of a conflict */
+    --diff-add:     #a3be8c;
+    --diff-del:     #e08891;
+    --diff-hunk:    #8fbcbb;
+    --git-ours:     #a3be8c;
+    --git-theirs:   #81a1c1;
+    --git-conflict: #dc9a80;
 }

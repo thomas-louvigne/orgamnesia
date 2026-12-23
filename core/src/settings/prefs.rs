@@ -11,8 +11,11 @@ pub struct Prefs {
     pub org_bloom_path: String,
     /// Interface language code (`fr`, `en`).
     pub lang: String,
-    /// See `Config::theme`.
+    /// How the theme is chosen: `auto`, `light` or `dark` (see `Config::theme`).
     pub theme: String,
+    /// See `Config::theme_light` and `Config::theme_dark`.
+    pub theme_light: String,
+    pub theme_dark: String,
     /// See `Config::default_format`.
     pub default_format: Format,
     pub single_format: bool,
@@ -125,6 +128,26 @@ impl Default for Prefs {
     }
 }
 
+/// How `s` chooses the theme (`auto`, `light`, `dark`), and the theme it names
+/// when written by an older version (`theme: gruvbox`): then `light` or `dark`
+/// as that theme is (a user's file: `dark`).
+fn theme_mode(s: &Config) -> (&'static str, Option<&str>) {
+    match s.theme.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
+        None | Some("auto") => ("auto", None),
+        Some("light") => ("light", None),
+        Some("dark") => ("dark", None),
+        Some(one) if crate::theme::is_light_builtin(one) => ("light", Some(one)),
+        Some(one) => ("dark", Some(one)),
+    }
+}
+
+/// The theme of the mode `mode` (`light`, `dark`): the one an older `theme`
+/// named for it, else `set` unless blank (or a mode), else the built-in one of that name.
+fn theme_of(s: &Config, mode: &str, set: &Option<String>) -> String {
+    if let (m, Some(one)) = theme_mode(s) && m == mode { return one.to_string(); }
+    set.as_deref().map(str::trim).filter(|t| !t.is_empty() && *t != "auto").unwrap_or(mode).to_string()
+}
+
 impl Prefs {
     pub fn from_settings(settings: &Settings) -> Self {
         let s = &settings.config;
@@ -132,7 +155,9 @@ impl Prefs {
             vault: settings.vault_path.clone().unwrap_or_default(),
             org_bloom_path: s.org_bloom_path.clone().unwrap_or_default(),
             lang: s.language.clone().unwrap_or_else(|| "fr".to_string()),
-            theme: s.theme.clone().unwrap_or_else(|| "auto".to_string()),
+            theme: theme_mode(s).0.to_string(),
+            theme_light: theme_of(s, "light", &s.theme_light),
+            theme_dark: theme_of(s, "dark", &s.theme_dark),
             default_format: s.default_format.as_deref().and_then(Format::from_id).unwrap_or_default(),
             single_format: s.single_format.unwrap_or(false),
             ask_format: s.ask_format.unwrap_or(false),
@@ -288,6 +313,8 @@ impl Prefs {
             show_page_title: Some(self.show_page_title),
             show_page_nav: Some(self.show_page_nav),
             theme: Some(self.theme.clone()),
+            theme_light: Some(self.theme_light.clone()),
+            theme_dark: Some(self.theme_dark.clone()),
             show_quit_button: Some(self.show_quit_button),
             show_line_numbers: Some(self.show_line_numbers),
             show_extensions: Some(self.show_extensions),

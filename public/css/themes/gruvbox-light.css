@@ -1,0 +1,37 @@
+/* Orgamnesia theme: Gruvbox (light; the palette of https://github.com/morhetz/gruvbox, MIT;
+   its colours darkened where text in them needs it to read, ≥ 4.5:1).
+   A theme is one CSS file, loaded after the app's own: it gives the colours
+   below, and may restyle anything else. See "Themes" in docs/features.org
+   (docs/fonctionnalites.org in French). */
+:root {
+    /* Native controls (checkboxes, selects, scrollbars) */
+    color-scheme: light;
+    /* Surfaces: the page (bg), the frames around it (bg2), the deepest wells (bg3) */
+    --bg:       #fbf1c7;
+    --bg2:      #f2e5bc;
+    --bg3:      #ebdbb2;
+    --border:   #d5c4a1;
+    --fg:       #3c3836;
+    /* Secondary text */
+    --fg-dim:   #6a5f55;
+    /* Fills of actions and selection (white text on it)… */
+    --accent:   #af3a03;
+    /* …and interactive text, focus, the selected item */
+    --accent2:  #ad3903;
+    --link:     #076678;
+    --green:    #75700e;
+    --yellow:   #966211;
+    --orange:   #af3a03;
+    --red:      #9d0006;
+    --purple:   #8f3f71;
+    --cyan:     #417856;
+    /* Bold text */
+    --fg-strong: #1d2021;
+    /* Git: lines added and removed, the place of a change, the sides of a conflict */
+    --diff-add:     #6c670d;
+    --diff-del:     #9d0006;
+    --diff-hunk:    #076678;
+    --git-ours:     #5f5b0b;
+    --git-theirs:   #075f70;
+    --git-conflict: #ab3903;
+}

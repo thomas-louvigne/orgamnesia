@@ -53,9 +53,16 @@ pub struct Config {
     /// Command building the site (org-bloom extension); empty: `org-bloom`.
     pub org_bloom_path: Option<String>,
     pub language: Option<String>,
-    /// Theme: `auto` (light or dark as the system is), `dark`, `light`, or the
-    /// file name of one of the user's (`themes/<name>.css`).
+    /// How the theme is chosen: `auto` (follow the system: `theme_light` while
+    /// it is light, `theme_dark` while it is dark), `light` (always `theme_light`),
+    /// `dark` (always `theme_dark`). Written by older versions: the name of one
+    /// theme, read as `light` or `dark` with that theme (see `Prefs`).
     pub theme: Option<String>,
+    /// The light theme (`light`, Day, by default): a built-in one, or the file
+    /// name of one of the user's (`themes/<name>.css`)…
+    pub theme_light: Option<String>,
+    /// …and the dark one (`dark`, Night, by default).
+    pub theme_dark: Option<String>,
     /// Format of the new pages: `org` (`.org`) or `markdown` (`.md`); between two
     /// pages of the same name, the one `[[Name]]` leads to.
     pub default_format: Option<String>,

@@ -37,16 +37,28 @@ pub(super) fn whole(path: &str) -> Vec<String> {
     let Ok(root) = toplevel(path) else { return vec![] };
     // Where the project is in the repository (`notes/`, or empty)
     let prefix = run(git(path).args(["rev-parse", "--show-prefix"])).unwrap_or_default();
+    let prefix = prefix.trim();
+    // The root written as `path` is (git's own spelling differs on Windows:
+    // `C:/Users/runneradmin` for `C:\Users\RUNNER~1`), else as git gives it
+    let spelled = root_as_written(path, prefix).unwrap_or_else(|| root.trim_end_matches('/').to_string());
     unmerged(path).into_iter().filter_map(|(xy, f)| {
-        let inside = f.strip_prefix(prefix.trim());
+        let inside = f.strip_prefix(prefix);
         let page = inside.is_some_and(|r| orgamnesia_core::Format::of_path(r).is_some());
         let text = in_text(&xy) && std::fs::read_to_string(Path::new(&root).join(&f)).is_ok();
         if page && text { return None; }
         Some(match inside {
-            Some(r) => format!("{}/{r}", path.trim_end_matches('/')),
-            None => format!("{}/{f}", root.trim_end_matches('/')),
+            Some(r) => format!("{}/{r}", path.trim_end_matches(['/', '\\'])),
+            None => format!("{spelled}/{f}"),
         })
     }).collect()
+}
+
+/// The root of the repository from the project's `path`, as it is written: one
+/// folder up for each folder of `prefix` (where the project is in the repository).
+fn root_as_written(path: &str, prefix: &str) -> Option<String> {
+    let mut root = Path::new(path.trim_end_matches(['/', '\\']));
+    for _ in prefix.split('/').filter(|s| !s.is_empty()) { root = root.parent()?; }
+    Some(root.to_string_lossy().into_owned())
 }
 
 /// The files in conflict on both sides whose conflict markers are all gone,

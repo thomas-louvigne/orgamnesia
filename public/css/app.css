@@ -63,6 +63,13 @@
     --h4: var(--cyan); --h5: var(--green);    --h6: var(--orange);
     --ts-date: var(--orange);  --ts-day: var(--purple);  --ts-time: var(--green);
 
+    /* Git: the lines of a diff, and the two sides of a conflict, in the theme's
+       palette unless it gives them their own */
+    --diff-add:  var(--green);  --diff-del: var(--red);  --diff-hunk: var(--cyan);
+    --diff-add-bg: color-mix(in srgb, var(--diff-add) 10%, transparent);
+    --diff-del-bg: color-mix(in srgb, var(--diff-del) 10%, transparent);
+    --git-ours:  var(--green);  --git-theirs: var(--link);  --git-conflict: var(--orange);
+
     font-family: var(--font-ui);
     font-size: var(--fs-body);
     color: var(--fg);

@@ -7,7 +7,7 @@ use tauri::AppHandle;
 use super::{config_dir, Cmd};
 use crate::error::AppError;
 
-const THEMES_DIR: &str = "themes";
+pub const THEMES_DIR: &str = "themes";
 
 /// The file `name` of the themes folder of `dir`; a name holding a path is refused.
 fn theme_path(dir: &Path, name: &str) -> Cmd<PathBuf> {

@@ -1,0 +1,37 @@
+/* Orgamnesia theme: Catppuccin Latte (light; the palette of https://catppuccin.com, MIT;
+   its colours darkened where text in them needs it to read, ≥ 4.5:1).
+   A theme is one CSS file, loaded after the app's own: it gives the colours
+   below, and may restyle anything else. See "Themes" in docs/features.org
+   (docs/fonctionnalites.org in French). */
+:root {
+    /* Native controls (checkboxes, selects, scrollbars) */
+    color-scheme: light;
+    /* Surfaces: the page (bg), the frames around it (bg2), the deepest wells (bg3) */
+    --bg:       #eff1f5;
+    --bg2:      #e6e9ef;
+    --bg3:      #dce0e8;
+    --border:   #bcc0cc;
+    --fg:       #4c4f69;
+    /* Secondary text */
+    --fg-dim:   #5f6275;
+    /* Fills of actions and selection (white text on it)… */
+    --accent:   #8839ef;
+    /* …and interactive text, focus, the selected item */
+    --accent2:  #802cee;
+    --link:     #1862f5;
+    --green:    #327d21;
+    --yellow:   #996114;
+    --orange:   #bf4601;
+    --red:      #d20f39;
+    --purple:   #c71f9a;
+    --cyan:     #137a80;
+    /* Bold text */
+    --fg-strong: #1e1e2e;
+    /* Git: lines added and removed, the place of a change, the sides of a conflict */
+    --diff-add:     #2e731e;
+    --diff-del:     #c30e35;
+    --diff-hunk:    #187788;
+    --git-ours:     #28631a;
+    --git-theirs:   #094acb;
+    --git-conflict: #a73d01;
+}

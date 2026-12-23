@@ -15,6 +15,8 @@ use crate::{error::AppError, watch::Watcher, AppState};
 pub const CONFIG_CHANGED: &str = "config-changed";
 /// Event carrying the `Invalid` file, changed outside the app: the one before stays in effect.
 pub const CONFIG_INVALID: &str = "config-invalid";
+/// Event telling that a theme file of the user's was added, changed, renamed or removed.
+pub const THEMES_CHANGED: &str = "themes-changed";
 
 /// The configuration in effect: the settings, and the keybindings of the profile they name.
 pub fn in_effect(state: &AppState) -> InEffect {
@@ -60,6 +62,11 @@ pub fn watch(app: AppHandle, dir: PathBuf) -> Result<Watcher, AppError> {
     let folder = dir.clone();
     crate::watch::start(&dir, move |events| {
         let state = app.state::<AppState>();
+        // The themes: to list again, and to read again the one shown
+        let themes = folder.join(crate::commands::theme::THEMES_DIR);
+        if events.iter().any(|e| e.path.parent() == Some(themes.as_path()) && e.path.extension().is_some_and(|x| x == "css")) {
+            let _ = app.emit(THEMES_CHANGED, ());
+        }
         let mut files: Vec<File> = events.iter()
             .filter(|e| e.path.parent().is_some_and(|p| p == folder || p == folder.join(PROFILES_DIR)))
             .filter_map(|e| File::from_path(&e.path.to_string_lossy()))

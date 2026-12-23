@@ -1,6 +1,7 @@
 //! The tabs of the themes, the page templates and the app itself (About).
 
 use super::*;
+use orgamnesia_core::theme;
 
 const PROJECT_URL: &str = "https://github.com/thomas-louvigne/orgamnesia";
 const COMMIT_URL: &str = concat!("https://github.com/thomas-louvigne/orgamnesia/commit/", env!("GIT_COMMIT"));
@@ -27,21 +28,30 @@ fn AboutLink(url: &'static str) -> impl IntoView {
 pub fn ThemesTab(draft: RwSignal<Prefs>) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let files = RwSignal::new(Vec::<String>::new());
+    // The user's theme files, each with its CSS (to draw its card; empty if unreadable)
+    let files = RwSignal::new(Vec::<(String, String)>::new());
     let list = move || spawn_local(async move {
         match invoke::list_themes().await {
-            Ok(names) => files.set(names),
+            Ok(names) => {
+                let mut read = Vec::with_capacity(names.len());
+                for name in names {
+                    let css = invoke::read_theme(&name).await.unwrap_or_default();
+                    read.push((name, css));
+                }
+                files.set(read);
+            }
             Err(e) => ctx.error("theme_error", &e),
         }
     });
     list();
-    // The chosen theme as a new file of the user's, chosen in its place: its name and CSS
+    let shown = move || draft.with_untracked(|p| theme::shown(p, ctx.ui.system_light.get_untracked()).to_string());
+    // The theme shown as a new file of the user's, chosen in its place: its name and CSS
     let copy = move || async move {
-        let id = draft.with_untracked(|p| p.theme.clone());
-        let base = crate::theme::resolve(&id).trim_end_matches(".css").to_string();
+        let id = shown();
+        let base = id.trim_end_matches(".css").to_string();
         let css = crate::theme::css_of(&id).await?;
         let file = invoke::create_theme(&format!("{base}-copy"), &css).await?;
-        draft.update(|p| p.theme = file.clone());
+        draft.update(|p| theme::Theme::file(&file, &css).choose(p, None));
         list();
         Ok::<_, String>((file, css))
     };
@@ -53,8 +63,18 @@ pub fn ThemesTab(draft: RwSignal<Prefs>) -> impl IntoView {
     });
     // The theme file being edited and its CSS when opened; a built-in one is copied first
     let editing = RwSignal::new(None::<(String, String)>);
+    // A theme file added, renamed or changed outside (a text editor, the file manager):
+    // listed again; the one chosen, a file of the user's, shown as now written
+    Effect::new(move |prev: Option<u32>| {
+        let v = ctx.ui.themes_version.get();
+        if prev.is_some() {
+            list();
+            if crate::theme::builtin(&shown()).is_none() && editing.with_untracked(Option::is_none) { crate::theme::reload(ctx); }
+        }
+        v
+    });
     let edit = move |_| spawn_local(async move {
-        let id = draft.with_untracked(|p| p.theme.clone());
+        let id = shown();
         let opened = if crate::theme::builtin(&id).is_some() {
             copy().await
         } else {
@@ -77,29 +97,8 @@ pub fn ThemesTab(draft: RwSignal<Prefs>) -> impl IntoView {
         <div class="tab-content">
             <div class="setting-row">
                 <label>{move || t("theme", lang())}</label>
-                <select
-                    // Once its options are there too
-                    prop:value=move || { files.track(); draft.with(|p| p.theme.clone()) }
-                    on:change=move |e| draft.update(|p| p.theme = event_target_value(&e))
-                >
-                    <option value="auto">{move || t("theme_auto", lang())}</option>
-                    {crate::theme::BUILTINS.iter().map(|&(id, label, _)| {
-                        view! { <option value=id>{move || t(label, lang())}</option> }
-                    }).collect_view()}
-                    {move || files.get().into_iter().map(|f| {
-                        let name = f.trim_end_matches(".css").to_string();
-                        view! { <option value=f>{name}</option> }
-                    }).collect_view()}
-                    // A theme set by hand whose file is not there (any more)
-                    {move || draft.with(|p| {
-                        let id = p.theme.clone();
-                        (crate::theme::builtin(&id).is_none() && !files.with(|f| f.contains(&id)))
-                            .then(|| view! { <option value=id.clone()>{id.clone()}</option> })
-                    })}
-                </select>
-            </div>
-            <div class="setting-row">
                 <span class="setting-hint">{move || t("theme_hint", lang())}</span>
+                <super::super::theme_cards::ThemeCards draft files />
             </div>
             <div class="setting-row">
                 <button class="btn-secondary" title=move || t("theme_edit_button_title", lang()) on:click=edit>
@@ -114,7 +113,7 @@ pub fn ThemesTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 </button>
             </div>
             {move || editing.get().map(|(file, original)| view! {
-                <super::super::theme_editor::ThemeEditor file original on_close=Callback::new(move |_| editing.set(None)) />
+                <super::super::theme_editor::ThemeEditor file original on_close=Callback::new(move |_| { editing.set(None); list(); }) />
             })}
         </div>
     }

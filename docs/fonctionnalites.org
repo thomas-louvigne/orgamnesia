@@ -174,9 +174,9 @@ les liens, les tags ou la recherche.
 - *Paramètres > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
   × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
-  Personne, Lecture, Projet, Tag, en org-mode ou en Markdown selon le format par
+  Lecture, Projet, en org-mode ou en Markdown selon le format par
   défaut, en français, anglais, allemand ou espagnol selon la langue.
-- *Cachés à Orgzly* (bêta) : [[https://www.orgzlyrevived.com][Orgzly]] (Android) lit tous les fichiers =.org= du dossier qu'il
+- *Cachés à Orgzly* : [[https://www.orgzlyrevived.com][Orgzly]] (Android) lit tous les fichiers =.org= du dossier qu'il
   synchronise, modèles compris, qui apparaîtraient comme des carnets. À l'ouverture du
   projet, Orgamnesia écrit dans =.orgzlyignore= (dossier du projet, la syntaxe d'un
   =.gitignore=) le dossier des modèles et la corbeille :
@@ -187,7 +187,7 @@ les liens, les tags ou la recherche.
   #+end_example
   Seules les lignes qui manquent sont ajoutées, les vôtres sont gardées ; un dossier
   des modèles renommé est ajouté à l'enregistrement des réglages. Paramètres > Modèles >
-  « Cacher les modèles à Orgzly (.orgzlyignore, bêta) » (=orgzly_ignore= dans
+  « Cacher les modèles à Orgzly (.orgzlyignore) » (=orgzly_ignore= dans
   =settings.yaml=), activé par défaut ; désactivé, le fichier n'est plus touché.
   Indiquer à Orgzly le dossier du projet (pas =pages/=) pour que le fichier soit lu.
 
@@ -1158,10 +1158,10 @@ connaissait pas.
 *** Application
 | Action                      | Classique        | Emacs                     |
 |-----------------------------+------------------+---------------------------|
-| Nouvelle page               | Ctrl+N, Ctrl+T   | Ctrl+X Ctrl+F             |
+| Nouvelle page               | Ctrl+N, Ctrl+T   | —                         |
 | Sauvegarder                 | Ctrl+S           | Ctrl+X Ctrl+S             |
 | Ouvrir les paramètres       | Ctrl+,           | Ctrl+,                    |
-| Ouverture rapide            | Ctrl+K           | Ctrl+X B, Alt+X           |
+| Ouverture rapide            | Ctrl+K           | Ctrl+X Ctrl+F, Ctrl+X B, Alt+X |
 | Aide-mémoire des raccourcis | F1               | F1, Ctrl+H B              |
 | Changer de projet           | Ctrl+Alt+P       | Ctrl+X P P, Ctrl+Alt+P    |
 | Ouvrir un fichier           | Ctrl+O           | Ctrl+X Ctrl+V             |
@@ -1533,12 +1533,37 @@ gardez aussi vos notes sous git ou sauvegardées pour l'instant.
   la synchronisation suivante réessaie.
 
 * Thèmes
-Paramètres > Thèmes choisit les couleurs de l'application : *Automatique* (Jour ou
-Nuit selon que le système est en clair ou en sombre, en le suivant quand il
-change), *Nuit* (sombre, l'apparence par défaut), *Jour* (clair), *Fjord* (un
-gris-bleu sombre et calme, d'après la palette Nord) ou *Papier* (un crème chaud
-pour lire longtemps) ou *Dracula* (la palette de
-[[https://draculatheme.com][draculatheme.com]]), et les thèmes de l'utilisateur.
+Paramètres > Thèmes choisit les couleurs de l'application. Chaque thème est une
+vignette qui montre une petite vue de l'application dans ses couleurs (barre
+latérale, un titre, un TODO, un tag, un lien, les lignes d'un diff), avec trois
+boutons :
+
+- *☀ Clair* et *☾ Sombre* : ce thème, toujours dans cette version ;
+- *Comme le système* : sa version claire quand le système est en clair, la sombre
+  quand il est en sombre, changée dès qu'il change.
+
+Un clic sur un bouton, ou sur la vignette (le mode clair ou sombre est alors gardé),
+affiche aussitôt le thème dans toute l'application, pour le voir sur vos propres
+pages ; *Appliquer* ou *Enregistrer* le gardent, *Annuler* ou la fermeture des
+paramètres remettent l'ancien. Un thème qui n'a qu'une version n'a pas de boutons :
+un clic sur sa vignette le choisit.
+
+| Thème       | Clair | Sombre | Couleurs                                     |
+|-------------+-------+--------+----------------------------------------------|
+| Orgamnesia  | Jour  | Nuit   | l'apparence par défaut, comme le système      |
+| Catppuccin  | Latte | Mocha  | [[https://catppuccin.com][catppuccin.com]]   |
+| Gruvbox     | oui   | oui    | [[https://github.com/morhetz/gruvbox][morhetz/gruvbox]] |
+| Rosé Pine   | Dawn  | Main   | [[https://rosepinetheme.com][rosepinetheme.com]] |
+| Solarized   | oui   | oui    | [[https://ethanschoonover.com/solarized][ethanschoonover.com/solarized]] |
+| Tokyo Night | Day   | Night  | [[https://github.com/folke/tokyonight.nvim][folke/tokyonight.nvim]] |
+| Dracula     | non   | oui    | [[https://draculatheme.com][draculatheme.com]] |
+| Fjord       | non   | oui    | un gris-bleu calme, d'après la palette Nord  |
+| Papier      | oui   | non    | un crème chaud pour lire longtemps           |
+
+Les thèmes de l'utilisateur viennent ensuite, clairs ou sombres selon leur
+=color-scheme=. Chaque thème colore aussi git : les lignes d'un diff et les deux
+côtés d'un conflit. Dans =settings.yaml= : =theme= (=auto=, =light= ou =dark=),
+=theme_light= et =theme_dark=.
 
 Nuit est l'apparence des autres captures. Jour :
 
@@ -1603,6 +1628,9 @@ Les couleurs sont des variables CSS de =:root= :
 | =--red= =--orange= =--yellow= =--green= =--cyan= =--purple= | niveaux de titres, états TODO, tags, tableaux, erreurs, diffs |
 | =--h1= … =--h6=           | les titres de chaque niveau, dans la page (=--red=, =--accent2=, =--yellow=, =--cyan=, =--green=, =--orange=) |
 | =--ts-date= =--ts-day= =--ts-time= | la date, le jour et l'heure d'une date =<2026-11-24 Tue 14:05>= (=--orange=, =--purple=, =--green=) |
+| =--diff-add= =--diff-del= =--diff-hunk= | un diff git : les lignes ajoutées, supprimées, et l'endroit d'un changement =@@= (=--green=, =--red=, =--cyan=) |
+| =--diff-add-bg= =--diff-del-bg= | le fond de ces lignes (leur couleur à 10 %) |
+| =--git-ours= =--git-theirs= =--git-conflict= | un conflit git dans la page : mon côté, l'autre côté, les marqueurs (=--green=, =--link=, =--orange=) |
 
 Ajouter =color-scheme: light;= ou =color-scheme: dark;= dans =:root= pour que les
 contrôles natifs (cases, listes, barres de défilement) s'accordent. Le texte
@@ -1688,7 +1716,7 @@ l'onglet, « Annuler » ou Échap le ferme sans enregistrer.
   quel ordre (voir [[#colonnes-de-gauche-et-de-droite][Colonnes de gauche et de droite]]).
 
 ** Thèmes
-- Le thème : automatique, Nuit, Jour, Fjord, Papier, Dracula ou l'un de ceux de l'utilisateur ; Éditer, Dupliquer,
+- Le thème, et pour ceux qui ont deux versions : clair, sombre ou comme le système ; Éditer, Dupliquer,
   Ouvrir le dossier, Recharger (voir [[#thèmes][Thèmes]]).
 
 ** Extensions

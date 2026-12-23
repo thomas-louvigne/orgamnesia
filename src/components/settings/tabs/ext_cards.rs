@@ -13,6 +13,8 @@ enum Ext { Git, OrgBloom, Graph, Terminal, Journal, S3 }
 struct Card {
     ext: Ext,
     emoji: &'static str,
+    /// An image in place of the emoji: SVG markup (public/images/extensions/, see CREDITS.md).
+    image: Option<&'static str>,
     /// The name: a text key, or (`Err`) the same in every language (`Git`).
     name: Result<&'static str, &'static str>,
     desc: &'static str,
@@ -25,12 +27,12 @@ struct Card {
 }
 
 const CARDS: [Card; 6] = [
-    Card { ext: Ext::Git, emoji: "🌿", name: Err("Git"), desc: "ext_git_desc", get: |p| p.git_ext, set: |p, v| p.git_ext = v, hint: "git_ext_hint", shortcut: Some("git_commit") },
-    Card { ext: Ext::OrgBloom, emoji: "🌸", name: Err("org-bloom"), desc: "ext_org_bloom_desc", get: |p| p.org_bloom, set: |p, v| p.org_bloom = v, hint: "org_bloom_hint", shortcut: None },
-    Card { ext: Ext::Graph, emoji: "🕸️", name: Ok("ext_graph"), desc: "ext_graph_desc", get: |p| p.graph, set: |p, v| p.graph = v, hint: "graph_hint", shortcut: Some("graph") },
-    Card { ext: Ext::Terminal, emoji: "💻", name: Err("Terminal"), desc: "ext_terminal_desc", get: |p| p.terminal, set: |p, v| p.terminal = v, hint: "terminal_hint", shortcut: Some("terminal") },
-    Card { ext: Ext::Journal, emoji: "📅", name: Ok("ext_journal"), desc: "ext_journal_desc", get: |p| p.journal, set: |p, v| p.journal = v, hint: "journal_hint", shortcut: Some("journal") },
-    Card { ext: Ext::S3, emoji: "🪣", name: Err("S3"), desc: "ext_s3_desc", get: |p| p.s3.enabled, set: |p, v| p.s3.enabled = v, hint: "s3_hint", shortcut: Some("s3_sync") },
+    Card { ext: Ext::Git, emoji: "🌿", image: Some(include_str!("../../../../public/images/extensions/git.svg")), name: Err("Git"), desc: "ext_git_desc", get: |p| p.git_ext, set: |p, v| p.git_ext = v, hint: "git_ext_hint", shortcut: Some("git_commit") },
+    Card { ext: Ext::OrgBloom, emoji: "🌸", image: None, name: Err("org-bloom"), desc: "ext_org_bloom_desc", get: |p| p.org_bloom, set: |p, v| p.org_bloom = v, hint: "org_bloom_hint", shortcut: None },
+    Card { ext: Ext::Graph, emoji: "🕸️", image: None, name: Ok("ext_graph"), desc: "ext_graph_desc", get: |p| p.graph, set: |p, v| p.graph = v, hint: "graph_hint", shortcut: Some("graph") },
+    Card { ext: Ext::Terminal, emoji: "💻", image: Some(include_str!("../../../../public/images/extensions/terminal.svg")), name: Err("Terminal"), desc: "ext_terminal_desc", get: |p| p.terminal, set: |p, v| p.terminal = v, hint: "terminal_hint", shortcut: Some("terminal") },
+    Card { ext: Ext::Journal, emoji: "📅", image: None, name: Ok("ext_journal"), desc: "ext_journal_desc", get: |p| p.journal, set: |p, v| p.journal = v, hint: "journal_hint", shortcut: Some("journal") },
+    Card { ext: Ext::S3, emoji: "🪣", image: None, name: Err("S3"), desc: "ext_s3_desc", get: |p| p.s3.enabled, set: |p, v| p.s3.enabled = v, hint: "s3_hint", shortcut: Some("s3_sync") },
 ];
 
 /// The extensions, as cards.
@@ -68,7 +70,10 @@ fn ExtCard(draft: RwSignal<Prefs>, open: RwSignal<Option<Ext>>, card: &'static C
                 <button class="ext-open" aria-expanded=move || is_open().to_string() aria-controls=body_id.clone()
                     title=move || t("ext_configure", lang())
                     on:click=move |_| open.update(|o| *o = if *o == Some(ext) { None } else { Some(ext) })>
-                    <span class="ext-emoji" aria-hidden="true">{card.emoji}</span>
+                    {match card.image {
+                        Some(svg) => view! { <span class="ext-emoji ext-image" aria-hidden="true" inner_html=svg></span> }.into_any(),
+                        None => view! { <span class="ext-emoji" aria-hidden="true">{card.emoji}</span> }.into_any(),
+                    }}
                     <span class="ext-text">
                         <span class="ext-name">{name}</span>
                         <span class="ext-desc">{move || t(card.desc, lang())}</span>
@@ -87,7 +92,11 @@ fn ExtCard(draft: RwSignal<Prefs>, open: RwSignal<Option<Ext>>, card: &'static C
             </div>
             {move || is_open().then(|| view! {
                 <div class="ext-body" id=body_id.clone()>
-                    <p class="setting-hint">{hint}</p>
+                    // Its title and what it does, above its settings (as the themes' tab)
+                    <div class="setting-row ext-title">
+                        <label>{name}</label>
+                        <p class="setting-hint">{hint}</p>
+                    </div>
                     {match ext {
                         Ext::Git => view! { <GitConfig draft /> }.into_any(),
                         Ext::OrgBloom => view! { <BloomConfig draft /> }.into_any(),

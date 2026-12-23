@@ -196,6 +196,12 @@ pub struct Workspace {
 #[derive(Clone, Copy)]
 pub struct Ui {
     pub show_projects: RwSignal<bool>,
+    /// Counts the changes to the user's theme files on disk (to list them again).
+    pub themes_version: RwSignal<u32>,
+    /// The system is set to light (else dark), followed as it changes.
+    pub system_light: RwSignal<bool>,
+    /// The theme tried in the settings while they are open, before it is applied.
+    pub theme_tried: RwSignal<Option<String>>,
     /// The SSH passphrase is asked, to run this again; `true` when the last one was refused.
     pub git_passphrase: RwSignal<Option<(GitOp, bool)>>,
     /// The app holds a passphrase: a refusal now means it is not the right one.

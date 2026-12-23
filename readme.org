@@ -59,11 +59,12 @@ contribution.
 - *S3* (beta): the project synced both ways with a bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal*: a page for each day, named by its date (=2026-11-15=). A shortcut opens today's page, and creates it if it doesn't exist yet.
 - *Folders*: pages go in folders and subfolders, shown as a foldable tree (the journal apart). Right click or commands to create, move, rename, delete; links follow (=[[Games/Dragon]]=).
-- *Page templates*, as in Obsidian: a =templates/= folder, ={{title}}=, ={{date}}=, applied from quick open. Four suggested ones (meeting, person, reading, project).
+- *Page templates*, as in Obsidian: a =templates/= folder, ={{title}}=, ={{date}}=, applied from quick open. Three suggested ones (meeting, reading, project).
 - *Quick capture*: a shortcut opens, beside the page, the day's page (or =Inbox=) on a new note; the same one closes it.
 - *Zen mode*: =F11= leaves only the page, full screen; =F11= again brings everything back.
 - *Frames*: pages, backlinks, tags, to do, git, tips… placed where you want.
-- *Themes*: Night, Day, Fjord, Paper, Dracula, or your own in one CSS file.
+- *Themes*: Orgamnesia, Catppuccin, Gruvbox, Rosé Pine, Solarized, Tokyo Night (each light, dark or
+  as the system), Dracula, Fjord, Paper, or your own in one CSS file; each one colours the git diffs and conflicts.
 - *Export* of a page as PDF or HTML, *static site* with
   [[https://github.com/thomas-louvigne/org-bloom][org-bloom]].
 - *Spelling*: misspelled words underlined, suggestions on right click, the whole
@@ -161,6 +162,7 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [ ] Multiple cursors
 - [ ] Sync the files with Amazon S3 (or a compatible storage)
 - [ ] Chinese version of the app
+- [ ] Rename the template files from Settings > Templates
 
 * License
 

@@ -1,0 +1,41 @@
+/* Orgamnesia theme: Catppuccin (dark; the Mocha palette of https://catppuccin.com, MIT).
+   A theme is one CSS file, loaded after the app's own: it gives the colours
+   below, and may restyle anything else. See "Themes" in docs/features.org
+   (docs/fonctionnalites.org in French). */
+:root {
+    /* Native controls (checkboxes, selects, scrollbars) */
+    color-scheme: dark;
+    /* Surfaces: Base (bg), Mantle for the frames, Crust for the wells */
+    --bg:       #1e1e2e;
+    --bg2:      #181825;
+    --bg3:      #11111b;
+    /* Surface 1 */
+    --border:   #45475a;
+    --fg:       #cdd6f4;
+    /* Subtext 0 */
+    --fg-dim:   #a6adc8;
+    /* Fills of actions and selection: Mauve darkened so white text reads on it (4.9:1)… */
+    --accent:   #8657d4;
+    /* …and Mauve itself: interactive text, focus, the selected item */
+    --accent2:  #cba6f7;
+    /* Blue */
+    --link:     #89b4fa;
+    --green:    #a6e3a1;
+    --yellow:   #f9e2af;
+    /* Peach */
+    --orange:   #fab387;
+    --red:      #f38ba8;
+    /* Pink: tags */
+    --purple:   #f5c2e7;
+    /* Teal */
+    --cyan:     #94e2d5;
+    /* Bold text: Rosewater */
+    --fg-strong: #f5e0dc;
+    /* Git: lines added and removed, the place of a change (Sky), the sides of a conflict */
+    --diff-add:     #a6e3a1;
+    --diff-del:     #f38ba8;
+    --diff-hunk:    #89dceb;
+    --git-ours:     #a6e3a1;
+    --git-theirs:   #89b4fa;
+    --git-conflict: #fab387;
+}

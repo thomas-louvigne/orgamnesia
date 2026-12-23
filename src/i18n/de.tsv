@@ -308,16 +308,17 @@ tab_templates	Vorlagen
 templates_hint	Seitengerüste, je eine Datei in einem Ordner des Projekts (mit deinen Notizen synchronisiert), wie in Obsidian. Eine über die Schnellsuche anwenden („template“ tippen): Auf einer leeren Seite ersetzt sie diese, sonst wird sie am Cursor eingefügt. Nur die im Format der Seite werden angeboten. {{title}}, {{date}} und {{time}} werden ersetzt, {{date:DD/MM/YYYY}} auch.
 templates_folder	Vorlagenordner
 templates_folder_hint	Im Projekt: standardmäßig templates; der Ordner Templates eines Obsidian-Vaults funktioniert so, wie er ist. Seine Dateien sind keine Seiten.
-orgzly_ignore	Die Vorlagen vor Orgzly verbergen (.orgzlyignore, Beta)
+orgzly_ignore	Die Vorlagen vor Orgzly verbergen (.orgzlyignore)
 orgzly_ignore_hint	Beim Öffnen des Projekts werden der Vorlagenordner und der Papierkorb (.trash/) in .orgzlyignore im Projektordner eingetragen: Orgzly lässt sie beiseite. Eigene Zeilen bleiben erhalten.
 templates_none	Noch keine Vorlage in diesem Projekt.
 template_delete	Vorlage löschen
 template_delete_confirm	Die Vorlage „{}“ löschen? Sie kommt in den Papierkorb des Projekts.
 template_deleted	Vorlage gelöscht:
 templates_no_project	Ein Projekt öffnen, um seine Vorlagen zu sehen.
-templates_defaults	Die vorgeschlagenen Vorlagen hinzufügen (Besprechung, Person, Lektüre, Projekt)
+templates_defaults	Die vorgeschlagenen Vorlagen hinzufügen (Besprechung, Lektüre, Projekt)
 template_name	Name einer neuen Vorlage
 template_add	Erstellen
+template_empty	Nichts hinzuzufügen, diese Vorlage ist leer (Einstellungen › Vorlagen öffnet sie):
 template_confirm	Diese Seite enthält bereits Text: Die Vorlage „{}“ wird am Cursor hinzugefügt, zusätzlich. Bist du sicher?
 template_replace_ask	Diese Seite enthält bereits die Vorlage „{}“. Die Seite durch die Vorlage „{}“ ersetzen (was darin steht, geht verloren; Strg+Z holt es zurück), oder die neue am Cursor hinzufügen?
 template_replace	Seite ersetzen
@@ -327,12 +328,23 @@ tab_spelling	Rechtschreibung
 tab_extensions	Erweiterungen
 tab_themes	Designs
 theme	Design
-theme_auto	Automatisch (wie das System)
-theme_dark	Nacht (dunkel)
-theme_light	Tag (hell)
-theme_fjord	Fjord (dunkles Blaugrau)
-theme_paper	Papier (warmes Hell)
-theme_dracula	Dracula (dunkel)
+theme_orgamnesia	Orgamnesia
+theme_fjord	Fjord
+theme_dracula	Dracula
+theme_catppuccin	Catppuccin
+theme_gruvbox	Gruvbox
+theme_tokyo_night	Tokyo Night
+theme_solarized	Solarized
+theme_rose_pine	Rosé Pine
+theme_paper	Papier
+theme_mode_light	☀ Hell
+theme_mode_dark	☾ Dunkel
+theme_mode_system	Wie das System
+theme_mode_light_title	Dieses Design, immer hell
+theme_mode_dark_title	Dieses Design, immer dunkel
+theme_mode_system_title	Dieses Design, hell oder dunkel wie das System
+theme_only_light	Nur hell
+theme_only_dark	Nur dunkel
 theme_hint	Ein Design ist eine CSS-Datei im Ordner themes der Einstellungen. Um eines zu machen, ein Design duplizieren, seine Farben ändern, dann Neu laden.
 theme_duplicate	Duplizieren
 theme_duplicate_title	Das gewählte Design in eine neue Datei des Ordners themes kopieren, die an seiner Stelle gewählt wird
@@ -362,6 +374,12 @@ theme_color_orange	Orange
 theme_color_red	Rot (Überschriften der Ebene 1, Fehler)
 theme_color_purple	Violett
 theme_color_cyan	Cyan
+theme_color_diff_add	Git-Diff: hinzugefügte Zeilen
+theme_color_diff_del	Git-Diff: entfernte Zeilen
+theme_color_diff_hunk	Git-Diff: Stelle einer Änderung (@@)
+theme_color_git_ours	Git-Konflikt: meine Seite
+theme_color_git_theirs	Git-Konflikt: die andere Seite
+theme_color_git_conflict	Git-Konflikt: die Markierungen
 theme_error	Design
 tab_about	Über
 about_version	Version

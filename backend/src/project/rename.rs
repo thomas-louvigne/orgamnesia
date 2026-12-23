@@ -44,11 +44,23 @@ fn remove_empty(dir: &Path) {
     let _ = std::fs::remove_dir(dir);
 }
 
+/// Rename the page template `old_path`, in its folder: it stays a template (no
+/// page links to it).
+fn rename_template(old_path: &str, new_name: &str) -> Result<FileEntry, AppError> {
+    let name = super::valid_name(new_name)?;
+    let new_path = Path::new(old_path).with_file_name(format!("{name}.{}", Format::of_page(old_path).ext()));
+    let old_name = files::page_name(old_path);
+    if name != old_name && taken(&new_path, &old_name, &name) { return Err(AppError::PageExists(name)); }
+    std::fs::rename(old_path, &new_path)?;
+    Ok(FileEntry { name, path: crate::slash(&new_path), ..Default::default() })
+}
+
 impl Project {
     /// Rename a page; `Jeux/Dragon` moves it to the folder `Jeux` (made if needed).
     /// When the settings say so, the links to it in every page follow.
     pub fn rename(&mut self, old_path: &str, new_name: &str, prefs: &Prefs) -> Result<FileEntry, AppError> {
         self.check_page(old_path)?;
+        if self.is_template(old_path) { return rename_template(old_path, new_name); }
         let new_name = valid_path(new_name)?;
         let ext = Format::of_page(old_path).ext();
         let old_name = self.name_of(old_path);

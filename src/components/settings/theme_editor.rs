@@ -16,7 +16,9 @@ fn label_key(name: &str) -> Option<&'static str> {
         "fg-strong" => "theme_color_fg_strong", "accent" => "theme_color_accent", "accent2" => "theme_color_accent2",
         "link" => "theme_color_link", "green" => "theme_color_green", "yellow" => "theme_color_yellow",
         "orange" => "theme_color_orange", "red" => "theme_color_red", "purple" => "theme_color_purple",
-        "cyan" => "theme_color_cyan",
+        "cyan" => "theme_color_cyan", "diff-add" => "theme_color_diff_add", "diff-del" => "theme_color_diff_del",
+        "diff-hunk" => "theme_color_diff_hunk", "git-ours" => "theme_color_git_ours",
+        "git-theirs" => "theme_color_git_theirs", "git-conflict" => "theme_color_git_conflict",
         _ => return None,
     })
 }

@@ -33,6 +33,8 @@ pub const GIT_CHANGED: &str = "git-changed";
 /// Event sent by the backend when a configuration file changed outside the app is
 /// valid, and now in effect (`src-tauri/src/config_files.rs`).
 pub const CONFIG_CHANGED: &str = "config-changed";
+/// A theme file of the user's was added, changed, renamed or removed.
+pub const THEMES_CHANGED: &str = "themes-changed";
 /// Event sent by the backend when a configuration file changed outside the app is
 /// not valid: the one before stays in effect.
 pub const CONFIG_INVALID: &str = "config-invalid";

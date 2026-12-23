@@ -1,0 +1,61 @@
+/* The themes of the settings as cards (src/components/settings/theme_cards.rs).
+   Each card carries its theme's colours as CSS variables (inline style): inside
+   it, var(--bg), var(--accent)… are that theme's. The frame of the chosen card
+   is in the colours of the app, taken before the cards override them. */
+.theme-cards {
+    --picked: var(--accent2);
+    --picked-dim: var(--border);
+    --app-fg: var(--fg);
+    --app-fg-dim: var(--fg-dim);
+    --picked-fill: var(--accent); --on-picked: #fff;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px;
+}
+.theme-card {
+    /* What a theme file may leave out, from its own palette (not the app's) */
+    --diff-add: var(--green); --diff-del: var(--red);
+    --h1: var(--red);
+    display: flex; flex-direction: column; gap: 6px; padding: 6px; margin: 0;
+    border: 2px solid transparent; border-radius: 8px;
+}
+/* The card itself: a click makes it the theme that shows now */
+.theme-card-pick {
+    display: flex; flex-direction: column; gap: 6px;
+    margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer;
+    background: none; border: none; color: inherit;
+}
+.theme-card-pick:focus-visible { outline: 2px solid var(--picked); outline-offset: 4px; border-radius: 6px; }
+/* Light, dark, as the system: one of them on, on the chosen theme only */
+.theme-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.theme-mode {
+    margin: 0; padding: 3px 6px; font: inherit; font-size: var(--fs-meta); cursor: pointer;
+    color: var(--app-fg); background: none; border: 1px solid var(--picked-dim); border-radius: 4px;
+}
+.theme-mode:last-child { grid-column: 1 / -1; }
+.theme-mode:hover { border-color: var(--picked); }
+.theme-mode.on { color: var(--on-picked); background: var(--picked-fill); border-color: var(--picked-fill); font-weight: 600; }
+.theme-mode:focus-visible { outline: 2px solid var(--picked); outline-offset: 1px; }
+.theme-only { padding: 4px 2px; font-size: var(--fs-meta); color: var(--app-fg-dim); }
+.theme-card:hover { border-color: var(--picked-dim); }
+.theme-card.active { border-color: var(--picked); }
+.theme-card-name { font-size: var(--fs-ui); color: var(--app-fg); padding: 0 2px; }
+.theme-card.active .theme-card-name { color: var(--picked); font-weight: 600; }
+
+/* The small view: a sidebar and a page, in the theme's colours */
+.theme-card-view {
+    display: grid; grid-template-columns: 30% 1fr; height: 104px; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 5px; background: var(--bg);
+    color: var(--fg); font-family: var(--font-mono, monospace); font-size: 9px; line-height: 1.55;
+}
+.tc-side { display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; background: var(--bg2); border-right: 1px solid var(--border); }
+.tc-page { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; min-width: 0; white-space: nowrap; }
+.tc-bar { display: inline-block; height: 5px; width: 70%; border-radius: 3px; background: var(--fg-dim); opacity: .55; vertical-align: middle; }
+.tc-side .tc-chosen { background: var(--accent); opacity: 1; }
+.tc-text { width: 28px; background: var(--fg); opacity: .5; }
+.tc-h1 { color: var(--h1); font-weight: bold; }
+.tc-todo { color: var(--red); font-weight: bold; }
+.tc-tag { color: var(--purple); }
+.tc-link { color: var(--link); text-decoration: underline; }
+.tc-diff { margin: 0 -8px; padding: 0 8px; }
+.tc-diff .tc-bar { width: 50%; background: currentColor; opacity: .7; }
+.tc-add { color: var(--diff-add); background: color-mix(in srgb, var(--diff-add) 14%, transparent); }
+.tc-del { color: var(--diff-del); background: color-mix(in srgb, var(--diff-del) 14%, transparent); }

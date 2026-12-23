@@ -1,6 +1,86 @@
 //! The colours of a theme file (CSS custom properties `--name: value;`), read
 //! and changed for the theme editor of the settings.
 
+use crate::Prefs;
+
+/// A theme as the settings offer it: its light version, its dark one, or both
+/// (each the id of a built-in theme file, or a file of the user's).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Theme {
+    pub light: Option<String>,
+    pub dark: Option<String>,
+}
+
+/// The built-in themes, as listed: the key of their name, their light and dark versions.
+pub const BUILTINS: &[(&str, Option<&str>, Option<&str>)] = &[
+    ("theme_orgamnesia", Some("light"), Some("dark")),
+    ("theme_catppuccin", Some("catppuccin-latte"), Some("catppuccin")),
+    ("theme_gruvbox", Some("gruvbox-light"), Some("gruvbox")),
+    ("theme_rose_pine", Some("rose-pine-dawn"), Some("rose-pine")),
+    ("theme_solarized", Some("solarized"), Some("solarized-dark")),
+    ("theme_tokyo_night", Some("tokyo-day"), Some("tokyo-night")),
+    ("theme_dracula", None, Some("dracula")),
+    ("theme_fjord", None, Some("fjord")),
+    ("theme_paper", Some("paper"), None),
+];
+
+/// Whether `id` is a built-in light theme.
+pub fn is_light_builtin(id: &str) -> bool {
+    BUILTINS.iter().any(|(_, light, _)| *light == Some(id))
+}
+
+/// Whether the theme file `css` says it is light (`color-scheme: light`).
+pub fn is_light_css(css: &str) -> bool {
+    css.split("color-scheme:").nth(1).and_then(|r| r.split([';', '}']).next()).is_some_and(|v| v.trim() == "light")
+}
+
+/// Whether `p` shows a light theme, the system being light (`system_light`) or not.
+pub fn light_shown(p: &Prefs, system_light: bool) -> bool {
+    match p.theme.as_str() {
+        "light" => true,
+        "dark" => false,
+        _ => system_light,
+    }
+}
+
+/// The theme file `p` shows: the light or the dark one (see `light_shown`).
+pub fn shown(p: &Prefs, system_light: bool) -> &str {
+    if light_shown(p, system_light) { &p.theme_light } else { &p.theme_dark }
+}
+
+impl Theme {
+    /// The theme of one file of the user's, light or dark as its CSS says.
+    pub fn file(name: &str, css: &str) -> Self {
+        let name = Some(name.to_string());
+        if is_light_css(css) { Self { light: name, dark: None } } else { Self { light: None, dark: name } }
+    }
+
+    /// Its version for a light or dark mode: the only one when it has one.
+    pub fn version(&self, light: bool) -> &str {
+        let (wanted, other) = if light { (&self.light, &self.dark) } else { (&self.dark, &self.light) };
+        wanted.as_deref().or(other.as_deref()).unwrap_or_default()
+    }
+
+    /// Whether `p` shows it.
+    pub fn is_shown(&self, p: &Prefs, system_light: bool) -> bool {
+        let wanted = if light_shown(p, system_light) { &self.light } else { &self.dark };
+        wanted.as_deref() == Some(shown(p, system_light))
+    }
+
+    /// Show it in `p`, in the mode `mode` (`auto`, `light`, `dark`; `None`: the
+    /// present one). With one version only, that one always.
+    pub fn choose(&self, p: &mut Prefs, mode: Option<&str>) {
+        if let Some(light) = &self.light { p.theme_light = light.clone(); }
+        if let Some(dark) = &self.dark { p.theme_dark = dark.clone(); }
+        let mode = match (&self.light, &self.dark) {
+            (Some(_), None) => Some("light"),
+            (None, Some(_)) => Some("dark"),
+            _ => mode,
+        };
+        if let Some(mode) = mode { p.theme = mode.to_string(); }
+    }
+}
+
 /// The colours the theme sets, in the order of the file, each once (its first
 /// declaration): name without `--`, value as written.
 pub fn colors(css: &str) -> Vec<(String, String)> {
@@ -94,5 +174,33 @@ mod tests {
         assert_eq!(hex6(" #7650C4 ").as_deref(), Some("#7650c4"));
         assert_eq!(hex6("rgba(0,0,0,.4)"), None);
         assert_eq!(hex6("#12345"), None);
+    }
+
+    #[test]
+    fn a_theme_is_chosen_with_its_mode() {
+        let theme = |light: Option<&str>, dark: Option<&str>| Theme { light: light.map(Into::into), dark: dark.map(Into::into) };
+        let (gruvbox, dracula) = (theme(Some("gruvbox-light"), Some("gruvbox")), theme(None, Some("dracula")));
+        let mut p = Prefs::default();
+        assert_eq!((shown(&p, true), shown(&p, false)), ("light", "dark"));
+        // Its mode is kept, or changed: one theme shows, never two
+        gruvbox.choose(&mut p, None);
+        assert_eq!((p.theme.as_str(), shown(&p, true), shown(&p, false)), ("auto", "gruvbox-light", "gruvbox"));
+        gruvbox.choose(&mut p, Some("light"));
+        assert_eq!(shown(&p, false), "gruvbox-light");
+        gruvbox.choose(&mut p, Some("dark"));
+        assert_eq!(shown(&p, true), "gruvbox");
+        // One version only: that one, whatever the system
+        gruvbox.choose(&mut p, Some("auto"));
+        dracula.choose(&mut p, None);
+        assert_eq!((shown(&p, true), shown(&p, false)), ("dracula", "dracula"));
+        assert!(dracula.is_shown(&p, true) && !gruvbox.is_shown(&p, true));
+        assert_eq!((dracula.version(true), gruvbox.version(true)), ("dracula", "gruvbox-light"));
+    }
+
+    #[test]
+    fn a_theme_file_is_light_or_dark() {
+        assert!(is_light_css(":root {\n  color-scheme: light;\n}"));
+        assert!(!is_light_css(":root { color-scheme: dark }") && !is_light_css(":root { --bg: #fff; }"));
+        assert_eq!(Theme::file("a.css", "color-scheme:light;"), Theme { light: Some("a.css".into()), dark: None });
     }
 }

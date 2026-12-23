@@ -1,0 +1,40 @@
+/* Orgamnesia theme: Tokyo Night (dark; the palette of https://github.com/folke/tokyonight.nvim, Apache-2.0).
+   A theme is one CSS file, loaded after the app's own: it gives the colours
+   below, and may restyle anything else. See "Themes" in docs/features.org
+   (docs/fonctionnalites.org in French). */
+:root {
+    /* Native controls (checkboxes, selects, scrollbars) */
+    color-scheme: dark;
+    /* Surfaces: bg (bg), bg_dark for the frames, darker still for the wells */
+    --bg:       #1a1b26;
+    --bg2:      #16161e;
+    --bg3:      #111118;
+    /* terminal_black */
+    --border:   #414868;
+    --fg:       #c0caf5;
+    /* dark5, lightened: secondary text needs ≥ 4.5:1 */
+    --fg-dim:   #828bb8;
+    /* Fills of actions and selection: blue0, white text on it 6.7:1… */
+    --accent:   #3d59a1;
+    /* …and blue: interactive text, focus, the selected item */
+    --accent2:  #7aa2f7;
+    /* Cyan */
+    --link:     #7dcfff;
+    --green:    #9ece6a;
+    --yellow:   #e0af68;
+    --orange:   #ff9e64;
+    --red:      #f7768e;
+    /* Magenta: tags */
+    --purple:   #bb9af7;
+    /* green1 */
+    --cyan:     #73daca;
+    /* Bold text */
+    --fg-strong: #ffffff;
+    /* Git: lines added and removed, the place of a change, the sides of a conflict */
+    --diff-add:     #9ece6a;
+    --diff-del:     #f7768e;
+    --diff-hunk:    #7dcfff;
+    --git-ours:     #9ece6a;
+    --git-theirs:   #7aa2f7;
+    --git-conflict: #ff9e64;
+}

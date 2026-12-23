@@ -12,6 +12,12 @@ pub use marks::*;
 /// The templates offered to a project that has none, for pages of `format`,
 /// in the language `lang` (`fr`, `en`, `de`, `es`): their name and text.
 pub fn defaults(lang: &str, format: Format) -> Vec<(&'static str, &'static str)> {
+    // `Tag` is not one of them: it is only offered to a new page named like a tag
+    all(lang, format).into_iter().filter(|(name, _)| *name != TAG_TEMPLATE).collect()
+}
+
+/// Every template written here for pages of `format` in `lang`, `Tag` included.
+fn all(lang: &str, format: Format) -> Vec<(&'static str, &'static str)> {
     let list: &[(&str, Format, &str)] = match lang { "en" => EN, "de" => DE, "es" => ES, _ => FR };
     list.iter().filter(|(_, f, _)| *f == format).map(|(name, _, text)| (*name, *text)).collect()
 }
@@ -79,7 +85,7 @@ pub const TAG_TEMPLATE: &str = "Tag";
 /// The text of the template `Tag` suggested for pages of `format`, when the
 /// project has none of its own.
 pub fn tag_template(lang: &str, format: Format) -> &'static str {
-    defaults(lang, format).into_iter().find(|(name, _)| *name == TAG_TEMPLATE).map_or("", |(_, text)| text)
+    all(lang, format).into_iter().find(|(name, _)| *name == TAG_TEMPLATE).map_or("", |(_, text)| text)
 }
 
 /// `now` written as `format` says, with the tokens of Obsidian (moment.js) most
@@ -112,11 +118,9 @@ pub fn format_now(format: &str, now: Now) -> String {
 
 const FR: &[(&str, Format, &str)] = &[
     ("Réunion", Format::Org, "#+TITLE: {{title}}\n#+DATE: [{{date}}]\n#+FILETAGS: :reunion:\n\n* Participants\n- \n* Ordre du jour\n- \n* Notes\n\n* Décisions\n- \n* Actions\n** TODO \n"),
-    ("Personne", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :personne:\n\n* Contact\n- Courriel : \n- Téléphone : \n* Contexte\nRencontré le [{{date}}], \n* Notes\n\n* À suivre\n** TODO \n"),
     ("Lecture", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :lecture:\n\n* Fiche\n- Auteur : \n- Source : \n- Commencé le : [{{date}}]\n* Idées clés\n- \n* Citations\n#+BEGIN_QUOTE\n\n#+END_QUOTE\n* Ce que j'en retiens\n\n* Liens\n- \n"),
     ("Projet", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :projet:\n\n* Objectif\n\n* Contexte\n\n* Tâches\n** TODO \n* Ressources\n- \n* Journal\n** [{{date}}]\n"),
     ("Réunion", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [reunion]\n---\n\n# Participants\n- \n\n# Ordre du jour\n- \n\n# Notes\n\n# Décisions\n- \n\n# Actions\n- [ ] \n"),
-    ("Personne", Format::Markdown, "---\ntitle: {{title}}\ntags: [personne]\n---\n\n# Contact\n- Courriel : \n- Téléphone : \n\n# Contexte\nRencontré le {{date}}, \n\n# Notes\n\n# À suivre\n- [ ] \n"),
     ("Lecture", Format::Markdown, "---\ntitle: {{title}}\ntags: [lecture]\n---\n\n# Fiche\n- Auteur : \n- Source : \n- Commencé le : {{date}}\n\n# Idées clés\n- \n\n# Citations\n> \n\n# Ce que j'en retiens\n\n# Liens\n- \n"),
     ("Projet", Format::Markdown, "---\ntitle: {{title}}\ntags: [projet]\n---\n\n# Objectif\n\n# Contexte\n\n# Tâches\n- [ ] \n\n# Ressources\n- \n\n# Journal\n## {{date}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Pages liées\n{{liens}}\n"),
@@ -125,11 +129,9 @@ const FR: &[(&str, Format, &str)] = &[
 
 const EN: &[(&str, Format, &str)] = &[
     ("Meeting", Format::Org, "#+TITLE: {{title}}\n#+DATE: [{{date}}]\n#+FILETAGS: :meeting:\n\n* Attendees\n- \n* Agenda\n- \n* Notes\n\n* Decisions\n- \n* Actions\n** TODO \n"),
-    ("Person", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :person:\n\n* Contact\n- Email: \n- Phone: \n* Context\nMet on [{{date}}], \n* Notes\n\n* Follow-up\n** TODO \n"),
     ("Reading", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :reading:\n\n* Details\n- Author: \n- Source: \n- Started: [{{date}}]\n* Key ideas\n- \n* Quotes\n#+BEGIN_QUOTE\n\n#+END_QUOTE\n* Takeaways\n\n* Links\n- \n"),
     ("Project", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :project:\n\n* Goal\n\n* Context\n\n* Tasks\n** TODO \n* Resources\n- \n* Log\n** [{{date}}]\n"),
     ("Meeting", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [meeting]\n---\n\n# Attendees\n- \n\n# Agenda\n- \n\n# Notes\n\n# Decisions\n- \n\n# Actions\n- [ ] \n"),
-    ("Person", Format::Markdown, "---\ntitle: {{title}}\ntags: [person]\n---\n\n# Contact\n- Email: \n- Phone: \n\n# Context\nMet on {{date}}, \n\n# Notes\n\n# Follow-up\n- [ ] \n"),
     ("Reading", Format::Markdown, "---\ntitle: {{title}}\ntags: [reading]\n---\n\n# Details\n- Author: \n- Source: \n- Started: {{date}}\n\n# Key ideas\n- \n\n# Quotes\n> \n\n# Takeaways\n\n# Links\n- \n"),
     ("Project", Format::Markdown, "---\ntitle: {{title}}\ntags: [project]\n---\n\n# Goal\n\n# Context\n\n# Tasks\n- [ ] \n\n# Resources\n- \n\n# Log\n## {{date}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Linked pages\n{{links}}\n"),
@@ -138,11 +140,9 @@ const EN: &[(&str, Format, &str)] = &[
 
 const DE: &[(&str, Format, &str)] = &[
     ("Besprechung", Format::Org, "#+TITLE: {{title}}\n#+DATE: [{{date}}]\n#+FILETAGS: :besprechung:\n\n* Teilnehmer\n- \n* Tagesordnung\n- \n* Notizen\n\n* Entscheidungen\n- \n* Aufgaben\n** TODO \n"),
-    ("Person", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :person:\n\n* Kontakt\n- E-Mail: \n- Telefon: \n* Kontext\nGetroffen am [{{date}}], \n* Notizen\n\n* Nachverfolgen\n** TODO \n"),
     ("Lektüre", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :lektuere:\n\n* Angaben\n- Autor: \n- Quelle: \n- Begonnen: [{{date}}]\n* Kernideen\n- \n* Zitate\n#+BEGIN_QUOTE\n\n#+END_QUOTE\n* Was ich mitnehme\n\n* Links\n- \n"),
     ("Projekt", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :projekt:\n\n* Ziel\n\n* Kontext\n\n* Aufgaben\n** TODO \n* Ressourcen\n- \n* Journal\n** [{{date}}]\n"),
     ("Besprechung", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [besprechung]\n---\n\n# Teilnehmer\n- \n\n# Tagesordnung\n- \n\n# Notizen\n\n# Entscheidungen\n- \n\n# Aufgaben\n- [ ] \n"),
-    ("Person", Format::Markdown, "---\ntitle: {{title}}\ntags: [person]\n---\n\n# Kontakt\n- E-Mail: \n- Telefon: \n\n# Kontext\nGetroffen am {{date}}, \n\n# Notizen\n\n# Nachverfolgen\n- [ ] \n"),
     ("Lektüre", Format::Markdown, "---\ntitle: {{title}}\ntags: [lektuere]\n---\n\n# Angaben\n- Autor: \n- Quelle: \n- Begonnen: {{date}}\n\n# Kernideen\n- \n\n# Zitate\n> \n\n# Was ich mitnehme\n\n# Links\n- \n"),
     ("Projekt", Format::Markdown, "---\ntitle: {{title}}\ntags: [projekt]\n---\n\n# Ziel\n\n# Kontext\n\n# Aufgaben\n- [ ] \n\n# Ressourcen\n- \n\n# Journal\n## {{date}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Verlinkte Seiten\n{{links}}\n"),
@@ -151,11 +151,9 @@ const DE: &[(&str, Format, &str)] = &[
 
 const ES: &[(&str, Format, &str)] = &[
     ("Reunión", Format::Org, "#+TITLE: {{title}}\n#+DATE: [{{date}}]\n#+FILETAGS: :reunion:\n\n* Participantes\n- \n* Orden del día\n- \n* Notas\n\n* Decisiones\n- \n* Acciones\n** TODO \n"),
-    ("Persona", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :persona:\n\n* Contacto\n- Email: \n- Teléfono: \n* Contexto\nConocido el [{{date}}], \n* Notas\n\n* Seguimiento\n** TODO \n"),
     ("Lectura", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :lectura:\n\n* Ficha\n- Autor: \n- Fuente: \n- Empezado el: [{{date}}]\n* Ideas clave\n- \n* Citas\n#+BEGIN_QUOTE\n\n#+END_QUOTE\n* Lo que me llevo\n\n* Enlaces\n- \n"),
     ("Proyecto", Format::Org, "#+TITLE: {{title}}\n#+FILETAGS: :proyecto:\n\n* Objetivo\n\n* Contexto\n\n* Tareas\n** TODO \n* Recursos\n- \n* Diario\n** [{{date}}]\n"),
     ("Reunión", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [reunion]\n---\n\n# Participantes\n- \n\n# Orden del día\n- \n\n# Notas\n\n# Decisiones\n- \n\n# Acciones\n- [ ] \n"),
-    ("Persona", Format::Markdown, "---\ntitle: {{title}}\ntags: [persona]\n---\n\n# Contacto\n- Email: \n- Teléfono: \n\n# Contexto\nConocido el {{date}}, \n\n# Notas\n\n# Seguimiento\n- [ ] \n"),
     ("Lectura", Format::Markdown, "---\ntitle: {{title}}\ntags: [lectura]\n---\n\n# Ficha\n- Autor: \n- Fuente: \n- Empezado el: {{date}}\n\n# Ideas clave\n- \n\n# Citas\n> \n\n# Lo que me llevo\n\n# Enlaces\n- \n"),
     ("Proyecto", Format::Markdown, "---\ntitle: {{title}}\ntags: [proyecto]\n---\n\n# Objetivo\n\n# Contexto\n\n# Tareas\n- [ ] \n\n# Recursos\n- \n\n# Diario\n## {{date}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Páginas enlazadas\n{{links}}\n"),
@@ -200,7 +198,9 @@ mod tests {
     fn defaults_for_each_format_and_language() {
         for lang in ["fr", "en", "de", "es"] {
             for format in Format::ALL {
-                assert_eq!(defaults(lang, format).len(), 5);
+                let names: Vec<&str> = defaults(lang, format).into_iter().map(|(n, _)| n).collect();
+                assert_eq!(names.len(), 3, "{lang}");
+                assert!(!names.contains(&TAG_TEMPLATE), "{lang}");
             }
         }
         assert!(defaults("fr", Format::Org)[0].1.starts_with("#+TITLE: {{title}}"));

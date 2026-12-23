@@ -87,3 +87,29 @@ fn the_terminal_starts_in_the_project_unless_told_otherwise() {
     let c = Prefs::default().to_settings(vec![]).config;
     assert!(c.terminal_folder.is_none() && c.terminal_shell.is_none());
 }
+
+#[test]
+fn the_themes_of_the_system_have_defaults() {
+    let p = Settings::default().prefs();
+    assert_eq!((p.theme.as_str(), p.theme_light.as_str(), p.theme_dark.as_str()), ("auto", "light", "dark"));
+    // `auto` for one of them would follow itself: its default instead
+    let c: Config = serde_json::from_str(r#"{"theme": "light", "theme_light": "solarized", "theme_dark": "auto"}"#).unwrap();
+    let p = Settings { config: c, ..Settings::default() }.prefs();
+    assert_eq!((p.theme.as_str(), p.theme_light.as_str(), p.theme_dark.as_str()), ("light", "solarized", "dark"));
+}
+
+#[test]
+fn one_theme_of_an_older_version_is_kept() {
+    let prefs = |theme: &str| {
+        let c: Config = serde_json::from_str(&format!(r#"{{"theme": "{theme}"}}"#)).unwrap();
+        let p = Settings { config: c, ..Settings::default() }.prefs();
+        (p.theme, p.theme_light, p.theme_dark)
+    };
+    let s = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
+    assert_eq!(prefs("auto"), s("auto", "light", "dark"));
+    assert_eq!(prefs("dark"), s("dark", "light", "dark"));
+    assert_eq!(prefs("gruvbox"), s("dark", "light", "gruvbox"));
+    assert_eq!(prefs("paper"), s("light", "paper", "dark"));
+    // A file of the user's: taken as dark
+    assert_eq!(prefs("mine.css"), s("dark", "light", "mine.css"));
+}

@@ -1,0 +1,37 @@
+/* Orgamnesia theme: Solarized (dark; the palette of https://ethanschoonover.com/solarized, MIT;
+   its colours lightened where text in them needs it to read, ≥ 4.5:1).
+   A theme is one CSS file, loaded after the app's own: it gives the colours
+   below, and may restyle anything else. See "Themes" in docs/features.org
+   (docs/fonctionnalites.org in French). */
+:root {
+    /* Native controls (checkboxes, selects, scrollbars) */
+    color-scheme: dark;
+    /* Surfaces: the page (bg), the frames around it (bg2), the deepest wells (bg3) */
+    --bg:       #002b36;
+    --bg2:      #00232c;
+    --bg3:      #001b22;
+    --border:   #1c4d59;
+    --fg:       #93a1a1;
+    /* Secondary text */
+    --fg-dim:   #839496;
+    /* Fills of actions and selection (white text on it)… */
+    --accent:   #227bba;
+    /* …and interactive text, focus, the selected item */
+    --accent2:  #2f93d9;
+    --link:     #2f93d9;
+    --green:    #859900;
+    --yellow:   #b58900;
+    --orange:   #e96630;
+    --red:      #e56462;
+    --purple:   #dd629d;
+    --cyan:     #2aa198;
+    /* Bold text */
+    --fg-strong: #fdf6e3;
+    /* Git: lines added and removed, the place of a change, the sides of a conflict */
+    --diff-add:     #8ea300;
+    --diff-del:     #e77270;
+    --diff-hunk:    #8387cd;
+    --git-ours:     #a1ba00;
+    --git-theirs:   #78b9e6;
+    --git-conflict: #ec7a4c;
+}

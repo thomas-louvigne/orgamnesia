@@ -24,7 +24,7 @@ A notes app (org-mode and Markdown pages, links, agenda, git) in Rust: a window
   `state.rs` the shared state.
 - `public/css/`: styles of the window, loaded in the order of `index.html`
   (`app.css` base and columns, `editor.css`, `panels.css` with the highlight
-  classes, `dialogs.css`, `lists.css`).
+  classes, `dialogs.css`, `lists.css`, `theme-cards.css`).
 
 **Orient by the module docs**: every file starts with `//!` saying what it holds.
 `grep -m1 '^//!' -r core/src` (or another folder) maps a folder without reading it.

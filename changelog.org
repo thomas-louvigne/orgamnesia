@@ -4,6 +4,19 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.7.1
+- Five more themes: Catppuccin, Gruvbox, Rosé Pine, Solarized and Tokyo Night, each with a light and a dark version.
+- Settings › Themes shows the themes as cards drawn in their colours, each with its buttons: Light, Dark, As the system. A click shows the theme at once in the whole app; Apply keeps it, Cancel puts back the former one. Day and Night are now one theme, Orgamnesia.
+- A theme can give git its own colours (diffs, sides of a conflict): --diff-add, --diff-del, --diff-hunk, --git-ours, --git-theirs, --git-conflict.
+- A theme file added or changed in the themes folder shows at once in the settings, without Reload.
+- Emacs shortcuts: C-x C-f opens the quick open, which also creates a page when the name is new. “New page” has no Emacs shortcut any more; one can be given in Settings › Shortcuts.
+- A template renamed stays in the templates folder; it went to the pages.
+- Applying an empty template says so, instead of doing nothing.
+- The templates Person and Tag are no longer among the suggested ones. A new page named like a tag is still offered the list of the pages linked to it.
+- Settings: larger titles, the name of each extension above its settings, and images for Git and Terminal.
+- Keeping the templates out of Orgzly is out of beta.
+- Windows: the path of a file in conflict outside the project is written as the project's.
+
 * 2.7.0
 - Git conflicts are resolved without a terminal. A pull whose changes clash with yours no longer gives up: it merges the remote branch, stops on the conflicts and opens the first page in conflict, to resolve with its bar; once all are resolved, Commit concludes it.
 - In a page in conflict, each side has its colour: your text (and its <<<<<<< marker) green, theirs (and >>>>>>>) blue, as the buttons “Keep mine” and “Keep theirs”.
