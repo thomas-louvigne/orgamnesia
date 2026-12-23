@@ -8,7 +8,7 @@
 #   scripts/aur.sh src    orgamnesia      (built from the tag vX.Y.Z)
 #   scripts/aur.sh bin    orgamnesia-bin  (the .pkg.tar.zst attached to the release)
 #
-# The AUR clones are in ~/aur (AUR_DIR to change it).
+# The AUR clones are in ~/aur (AUR_DIR to change it), cloned there if missing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 what="${1:-all}"
@@ -22,6 +22,15 @@ echo "Unlocking the SSH key (GitHub, AUR)…"
 git ls-remote origin HEAD >/dev/null
 ssh -o BatchMode=no aur@aur.archlinux.org help >/dev/null 2>&1 \
     || { echo "The AUR refuses the SSH key." >&2; exit 1; }
+
+# The AUR clones, made now if missing (a new machine, a cleaned home), not after the wait
+case "$what" in src) pkgs=(orgamnesia) ;; bin) pkgs=(orgamnesia-bin) ;; *) pkgs=(orgamnesia orgamnesia-bin) ;; esac
+for p in "${pkgs[@]}"; do
+    [[ -d "$aur/$p/.git" ]] && continue
+    echo "Cloning $p from the AUR into $aur/$p…"
+    mkdir -p "$aur"
+    git clone -q "ssh://aur@aur.archlinux.org/$p.git" "$aur/$p"
+done
 
 # Each round uses the key (git ls-remote), so the agent keeps it unlocked:
 # its idle limit is 30 min, its total limit 2 h, hence the 110 min here.

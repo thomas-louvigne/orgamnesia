@@ -36,7 +36,7 @@ branch =master=.
 Right after pushing =main= with a new version, =scripts/aur.sh= asks the SSH
 key's passphrase, waits for the release on GitHub (it stops if a workflow,
 CI or Release, fails), then does all that follows for both packages: copy, commit and
-push to the AUR clones of =~/aur=, the checksum of =orgamnesia-bin= taken from
+push to the AUR clones of =~/aur= (cloned before the wait if missing), the checksum of =orgamnesia-bin= taken from
 the release's package, and pushes =main= for that checksum.
 
 By hand: =scripts/bump.sh X.Y.Z= already did the following with the version
