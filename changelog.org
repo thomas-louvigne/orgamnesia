@@ -4,6 +4,18 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.7.2
+- Closing a tab that is not saved asks first: save, discard the changes or cancel. The settings ask too when changes are not applied.
+- Commit: Escape closes the screen and keeps the message for the next time, in the terminal too; Cancel gives it up.
+- In a question, Enter on the Cancel button cancels; it used to confirm.
+- Errors show on a red background. A push without a connection says that your commits are safe and to try again once online.
+- Once the last conflict of a page is resolved, a bar offers what comes next: the next file, or the commit.
+- Buttons at the end of the tabs: go to a page or a command, search the project, agenda (when the week has something dated), shortcuts.
+- The frames of a column take the height of their content and the column scrolls; those about a page hide when none is open.
+- Context menus, tabs and quick open work from the keyboard. Fields and buttons have names for screen readers, and small buttons are easier to click.
+- A link to a page not written yet is no longer drawn as broken, in the terminal too. Red is kept for errors, deleting and TODO, and contrasts are better.
+- Replacing by nothing in the whole project says that it deletes the text.
+
 * 2.7.1
 - Five more themes: Catppuccin, Gruvbox, Rosé Pine, Solarized and Tokyo Night, each with a light and a dark version.
 - Settings › Themes shows the themes as cards drawn in their colours, each with its buttons: Light, Dark, As the system. A click shows the theme at once in the whole app; Apply keeps it, Cancel puts back the former one. Day and Night are now one theme, Orgamnesia.

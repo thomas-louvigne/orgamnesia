@@ -4,6 +4,18 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.7.2
+- Fermer un onglet non enregistré demande d'abord : enregistrer, abandonner les modifications ou annuler. Les paramètres demandent aussi quand des changements ne sont pas appliqués.
+- Commit : Échap ferme l'écran et garde le message pour la prochaine fois, dans le terminal aussi ; Annuler l'abandonne.
+- Dans une question, Entrée sur le bouton Annuler annule ; elle confirmait.
+- Les erreurs s'affichent sur fond rouge. Un push sans connexion dit que vos commits sont à l'abri et de réessayer une fois en ligne.
+- Une fois le dernier conflit d'une page résolu, une barre propose la suite : le fichier suivant, ou le commit.
+- Des boutons au bout des onglets : aller à une page ou une commande, chercher dans le projet, agenda (quand la semaine a quelque chose de daté), raccourcis.
+- Les cadres d'une colonne prennent la hauteur de leur contenu et la colonne défile ; ceux qui concernent une page se cachent quand aucune n'est ouverte.
+- Les menus contextuels, les onglets et l'ouverture rapide marchent au clavier. Les champs et les boutons ont un nom pour les lecteurs d'écran, et les petits boutons sont plus faciles à cliquer.
+- Un lien vers une page pas encore écrite n'est plus dessiné comme cassé, dans le terminal aussi. Le rouge est gardé pour les erreurs, les suppressions et TODO, et les contrastes sont meilleurs.
+- Remplacer par rien dans tout le projet dit que cela supprime le texte.
+
 * 2.7.1
 - Cinq thèmes de plus : Catppuccin, Gruvbox, Rosé Pine, Solarized et Tokyo Night, chacun avec une version claire et une sombre.
 - Paramètres › Thèmes montre les thèmes en vignettes dessinées dans leurs couleurs, chacune avec ses boutons : Clair, Sombre, Comme le système. Un clic affiche aussitôt le thème dans toute l'application ; Appliquer le garde, Annuler remet l'ancien. Jour et Nuit forment maintenant un seul thème, Orgamnesia.
