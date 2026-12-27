@@ -46,6 +46,8 @@
     background: none; border: none; border-radius: 4px; color: var(--fg-dim); cursor: pointer;
 }
 .tool-btn:hover { background: var(--bg3); color: var(--fg); }
+/* From the text of a page to its kanban board, and back */
+.tool-view { width: auto; gap: 6px; padding: 0 8px; font-family: var(--font-ui); font-size: var(--fs-ui); white-space: nowrap; }
 /* After the last tab: a new page */
 .tab-new {
     flex-shrink: 0; align-self: center; width: 26px; height: 26px; margin: 0 6px;

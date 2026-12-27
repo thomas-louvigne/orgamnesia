@@ -90,7 +90,7 @@ fn blocks(text: &str, format: Format) -> Vec<(usize, usize, Option<String>)> {
 
 /// The line starting a block of links: `Some(None)` without a tag search,
 /// `Some(Some(query))` with one.
-fn block_start(line: &str, format: Format) -> Option<Option<String>> {
+pub(crate) fn block_start(line: &str, format: Format) -> Option<Option<String>> {
     let line = line.trim();
     let rest = match format {
         Format::Org => {

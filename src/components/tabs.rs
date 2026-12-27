@@ -88,8 +88,25 @@ fn Tools() -> impl IntoView {
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=path /></svg>
         </button>
     };
+    // A page marked to open as a board: from its text to its board, and back
+    let board = Memo::new(move |_| ctx.work.active_tab_data().and_then(|tab| {
+        let format = orgamnesia_core::Format::of_page(&tab.path);
+        let shown = tab.kanban.get();
+        (shown || tab.content.with(|text| orgamnesia_core::kanban::mark(text, format).is_some())).then_some(shown)
+    }));
+    let switch = move || board.get().map(|shown| view! {
+        <button class="tool-btn tool-view" data-shortcut="kanban" title=move || ctx.with_shortcut("shortcut_kanban", "kanban")
+            on:click=move |_| crate::app::run_app_action(ctx, AppAction::Kanban)>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d=if shown { "M5 6h14M5 10h14M5 14h14M5 18h8" } else { "M4 5h4.5v14H4zM9.8 5h4.5v9H9.8zM15.5 5H20v11.5h-4.5z" } />
+            </svg>
+            {move || t(if shown { "kanban_text" } else { "kanban_view" }, ctx.lang.get())}
+        </button>
+    });
     view! {
         <div class="tab-tools" role="toolbar" aria-label=move || t("tools", ctx.lang.get())>
+            {switch}
             {tool(AppAction::QuickOpen, "quick_open", "tool_go_to", "M13 4H6v16h5M13 4l5 5v3M13 4v5h5M14 17h7M18 14l3 3-3 3")}
             {tool(AppAction::ProjectSearch, "project_search", "shortcut_project_search", "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16.2 16.2L20.5 20.5")}
             {move || events.get().then(|| tool(AppAction::Agenda, "agenda", "shortcut_agenda", "M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7"))}

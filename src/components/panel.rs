@@ -11,7 +11,7 @@ pub fn opened(root: NodeRef<html::Div>) {
         if let Some(root) = root.get() { let _ = root.focus(); }
     });
     on_cleanup(|| {
-        let editor = document().query_selector(".editor-area.focused textarea").ok().flatten();
+        let editor = document().query_selector(".editor-area.focused textarea, .editor-area.focused .kanban").ok().flatten();
         if let Some(editor) = editor.and_then(|el| el.dyn_into::<web_sys::HtmlElement>().ok()) {
             let _ = editor.focus();
         }

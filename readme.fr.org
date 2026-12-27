@@ -56,11 +56,12 @@ contribution.
 - *Navigation* : ouverture rapide, toutes les commandes avec =>= dedans, recherche et
   remplacement dans tout le projet (Ctrl+Maj+F), historique des pages, changement de
   projet au clavier.
+- *Kanban* : une page en tableau, ses colonnes étant les états TODO ou les titres ; le fichier reste du texte.
 - *Graphe* (bêta) : les pages et leurs liens en 3D.
 - *S3* (bêta) : le projet synchronisé dans les deux sens avec un bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal* : une page par jour, nommée par sa date (=2026-11-15=). Un raccourci ouvre celle d'aujourd'hui, et la crée si elle n'existe pas encore.
 - *Dossiers* : les pages se rangent dans des dossiers et sous-dossiers, montrés en arbre repliable (le journal à part). Clic droit ou commandes pour créer, déplacer, renommer, supprimer ; les liens suivent (=[[Jeux/Dragon]]=).
-- *Modèles de page*, comme dans Obsidian : un dossier =templates/=, ={{title}}=, ={{date}}=, appliqués depuis l'ouverture rapide. Trois modèles proposés (réunion, lecture, projet).
+- *Modèles de page*, comme dans Obsidian : un dossier =templates/=, ={{title}}=, ={{date}}=, appliqués depuis l'ouverture rapide. Quatre modèles proposés (réunion, lecture, projet, kanban).
 - *Capture rapide* : un raccourci ouvre, à côté de la page, celle du jour (ou =Inbox=) sur une nouvelle note ; le même la referme.
 - *Mode zen* : =F11= ne laisse que la page, en plein écran ; =F11= à nouveau ramène tout.
 - *Cadres* : pages, liens entrants, tags, à faire, git, astuces… placés où vous voulez.
@@ -167,6 +168,8 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
 - [ ] Version chinoise de l'application
 - [ ] Renommer les fichiers des modèles depuis Paramètres > Modèles
+- [ ] Support de plugins
+- [ ] Édition à plusieurs d'un même fichier, avec [[https://github.com/y-crdt/y-crdt][yrs]]
 
 * Licence
 

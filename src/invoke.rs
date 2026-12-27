@@ -120,6 +120,7 @@ fn error_text(err: &BackendError, lang: Lang) -> String {
         "not_a_folder" => "err_not_a_folder",
         "not_a_page" => "err_not_a_page",
         "not_a_page_file" => "err_not_a_page_file",
+        "other_format" => "err_other_format",
         "page_exists" => "err_page_exists",
         "changed_on_disk" => "err_changed_on_disk",
         "invalid_name" => "err_invalid_name",

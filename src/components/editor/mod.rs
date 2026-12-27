@@ -9,6 +9,7 @@ mod find;
 mod goto;
 mod images;
 mod insert;
+mod kanban;
 mod keys;
 mod pane;
 mod preview;
@@ -81,8 +82,8 @@ pub fn EditorArea(second: bool) -> impl IntoView {
         if ctx.work.split.get().is_none() || !has_focus { return; }
         crate::keybindings::after_ms(0, move || {
             let textarea = area_ref.try_get_untracked().flatten()
-                .and_then(|div| div.query_selector("textarea").ok().flatten())
-                .and_then(|el| el.dyn_into::<Textarea>().ok());
+                .and_then(|div| div.query_selector("textarea.edit-layer, .kanban").ok().flatten())
+                .and_then(|el| el.dyn_into::<web_sys::HtmlElement>().ok());
             if let Some(t) = textarea { let _ = t.focus(); }
         });
     });
@@ -131,6 +132,7 @@ pub fn EditorArea(second: bool) -> impl IntoView {
                 Some(p) => {
                     let tab = ctx.work.tabs.get_untracked().into_iter().find(|t| t.path == p);
                     match tab {
+                        Some(tab) if tab.kanban.get() => view! { <kanban::KanbanPage tab=tab second=second /> }.into_any(),
                         Some(tab) => view! { <Editor tab=tab second=second /> }.into_any(),
                         None => ().into_any(),
                     }

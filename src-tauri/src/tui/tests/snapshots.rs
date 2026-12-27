@@ -68,3 +68,11 @@ fn snapshot_of_a_split() {
     check(&mut app, "split");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn snapshot_of_a_kanban_board() {
+    let (dir, mut app) = garden("snap-kanban");
+    app.run_action("kanban");
+    check(&mut app, "kanban");
+    let _ = std::fs::remove_dir_all(dir);
+}

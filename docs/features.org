@@ -15,6 +15,7 @@ keybindings.
 - [[#links-and-tags][Links and tags]]
 - [[#markdown][Markdown]]
 - [[#states][TODO states]]
+- [[#kanban][Kanban]]
 - [[#tables][Tables]]
 - [[#images][Images]]
 - [[#window][Window]]
@@ -108,7 +109,8 @@ Pages go in folders and subfolders of =pages/= (=pages/Games/Quests/Dragon.org=)
   along; refused when the destination exists already.
 - *Deleting a folder* (after a confirmation): its pages go to the [[#trash][trash]], "Undo"
   brings them back, in their folder. What is no page stays.
-- Renaming a page with a path (=Games/Dragon=) moves it too.
+- Renaming a page with a path (=Games/Dragon=) moves it too; with an extension
+  (=Dragon.md=, =Dragon.org=), it takes that format (see [[#markdown][Markdown]]).
 - Not read as pages: hidden folders (=.git=…), =assets/=, the templates' and the
   journal's folders.
 - A tab too long keeps its last names (=…/Quests/Dragon=); the whole path shows on hover.
@@ -132,6 +134,8 @@ tags nor the search.
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[text]= as it is).
   ={{links}}= (or ={{liens}}=): the pages pointing to the page, one link per line, in
   a block that can be brought up to date (see below).
+  ={{states}}= (or ={{états}}=): a headline for each TODO state of the settings (or of the
+  template's =#+TODO:= line); ={{states:Task}}= gives them a title (=* TODO Task=…).
 - *Block of links*: ={{links}}= becomes
   #+begin_example
   ,#+BEGIN: links
@@ -163,7 +167,8 @@ tags nor the search.
 - *Settings > Templates*: the project's templates (a click opens one in the editor, × deletes
   it to the project's trash, after confirmation), a
   field to create an empty one, and "Add the suggested templates": Meeting,
-  Reading, Project, in org-mode or Markdown per the default format, in English,
+  Reading, Project, Kanban, in org-mode and in Markdown (in the only format of a project
+  that has one), in English,
   French, German or Spanish per the language.
 - *Kept out of Orgzly*: [[https://www.orgzlyrevived.com][Orgzly]] (Android) reads every =.org= file of the folder it
   syncs, templates included, which would show as notebooks. On opening the project,
@@ -798,6 +803,12 @@ formats mix in a project.
   offers =.org= or =.md= at each creation from a link (New page takes the default
   format); a name ending in =.md= or =.org= (a
   =[[Note.md]]= followed) already tells it.
+- *Changing format*: renaming a page with the other extension (=Note.md= for an
+  org-mode page, =Note.org= for a Markdown one) converts it: headlines, front matter,
+  bold and italic, lists, tables, blocks, links, images, footnotes. What only one of
+  the formats knows (drawers, =SCHEDULED:=, =#+TODO:=…) stays as written. The links to
+  the page follow, and the original goes to the [[#trash][trash]]. Templates are
+  converted the same way.
 - *One format only*: with "Only read the pages of this format", the pages of the
   other format are left aside, untouched on the disk.
 - *Links*: =[[Page]]=, =[[Page][text]]= and =[[Page::*Title]]= work in both formats.
@@ -831,7 +842,7 @@ As in org-mode, a keyword after the stars of a headline gives its state.
   Default shortcuts: Shift+→ and Shift+← in the Emacs profile, none in the Classic
   profile (set them in the settings). Off a headline, the shortcut does what it
   usually does (Shift+arrows select).
-- *Display*: states in progress in red, done states in green; a done headline is
+- *Display*: states in progress on red, done states on green, apart from the title; a done headline is
   dimmed.
 - *List of states*: in the settings, in the Emacs format =TODO DOING HANGUP | DONE=.
   The states after the =|= are the done ones; without =|=, only the last one is.
@@ -840,7 +851,61 @@ As in org-mode, a keyword after the stars of a headline gives its state.
   states. Several lines make several sequences: the cycle stays in the sequence of
   the current keyword.
 - *Overview*: the "To do" frame (right column by default).
-- The whole feature can be turned off in the settings.
+- The whole feature can be turned off in the settings (a page opened as a [[#kanban][kanban board]]
+  keeps its states).
+
+* Kanban
+A page shows as a kanban board in the place of its text, in the window and in the
+terminal: "Show the page as a kanban board, or as text" (Ctrl+Alt+B in Classic,
+Ctrl+C K in Emacs) goes from one to the other. The file stays an ordinary page:
+moving a card changes its text, and undo works as in the editor.
+
+- *Columns: TODO states*: a column for each state a headline of the page has, in the
+  order of its =#+TODO:= line (else of the settings), a card for each of these
+  headlines. The other states show up while a card is dragged, to drop it there;
+  Shift+→ goes there too. Changing column
+  changes the keyword as org-mode does: =CLOSED:= is added or taken away, a repeated
+  task goes to its next date and keeps its state.
+- *Columns: headlines*: a column for each headline of the highest level (one alone at
+  the top of the page is the page's title), a card for each sub-headline, or each item
+  of the list under the headline. Changing column moves the card in the file with all
+  it holds. The items of a list stay before the sub-headlines.
+- *Open straight as a board*: =#+VIEW: kanban= in org-mode, =view: kanban= in the
+  Markdown front matter; =kanban headings= takes the headlines as columns. The box
+  "Open this page as a board" (key =k=) writes it or takes it away. A search result or
+  a link to a headline still opens the text, at the right place.
+- *From text to board, and back*: the "Kanban view" / "Text view" button at the top right,
+  for a page with that line; a right click on any page of the list; or =>kanban= in
+  quick open (Ctrl+K). In the terminal, the button is on the top border of the page.
+- *Template*: "Kanban", among the suggested ones (see [[#page-templates][Page templates]]), makes the page a
+  board and shows it, with a card for each TODO state of the settings.
+- *Without that line*, the columns are the TODO states when the page has some, else the
+  headlines; the key =c= changes them.
+- *New column*: the "+ New column" button (key =N=). By headlines, it adds one at the
+  end of the page. By TODO states, it adds the state to the page's =#+TODO:= line
+  (written from the settings when there is none), before the done ones; its name
+  becomes a word in capitals ("to review" gives =TO-REVIEW=).
+- *Tasks and sub-tasks*: the checkboxes under a card (=- [ ] To buy=, =- [X] Done=) are
+  listed on it, those under others set in; the ones done are ticked and struck
+  through, =[-]= has a dash. A click on a box ticks it or unticks it in the page, as
+  do the keys =1= to =9= for the first ones of the card.
+- *Cards*: title, TODO state (columns by headlines), priority, =SCHEDULED= and =DEADLINE= dates, boxes and how many are ticked, tags, and
+  the headline they are under.
+- *Order*: that of the file. By TODO states, a card only changes places with those
+  under the same headline, so that it doesn't change project.
+
+| Key               | Action                                                |
+|-------------------+-------------------------------------------------------|
+| Arrows            | choose a card                                         |
+| Shift+← / Shift+→ | move it to the next column (or with the mouse)        |
+| Shift+↑ / Shift+↓ | move it up, down                                      |
+| Enter             | the text, at that card (double click in the window)   |
+| n / r             | new card / rename                                     |
+| N                 | new column                                            |
+| 1 … 9             | tick the first, second… box of the card               |
+| c                 | columns by TODO states or by headlines                |
+| k                 | open this page as a board, or no more                 |
+| u                 | undo                                                  |
 
 * Tables
 - An org table (=| a | b |=) is drawn as a real table while the cursor is not in it;
@@ -1122,6 +1187,7 @@ profile gets those of the actions it didn't know.
 | Terminal: show or hide      | F12              | F12                       |
 | Page of the day (journal)   | Ctrl+Shift+J     | Ctrl+C J                  |
 | Random page                 | Ctrl+Alt+R       | Ctrl+C R                  |
+| Page as a board or as text  | Ctrl+Alt+B       | Ctrl+C K                  |
 | Zen mode                    | F11, Ctrl+Alt+Z  | F11, Ctrl+C Z             |
 | Rename the page             | F2               | F2                        |
 | To do (TODO headlines)      | F4               | F4                        |

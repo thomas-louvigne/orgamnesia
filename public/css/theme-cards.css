@@ -52,7 +52,7 @@
 .tc-side .tc-chosen { background: var(--accent); opacity: 1; }
 .tc-text { width: 28px; background: var(--fg); opacity: .5; }
 .tc-h1 { color: var(--h1); font-weight: bold; }
-.tc-todo { color: var(--red); font-weight: bold; }
+.tc-todo { color: var(--bg); background: var(--red); border-radius: 3px; font-weight: bold; }
 .tc-tag { color: var(--purple); }
 .tc-link { color: var(--link); text-decoration: underline; }
 .tc-diff { margin: 0 -8px; padding: 0 8px; }

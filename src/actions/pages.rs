@@ -19,6 +19,17 @@ pub fn rename_page(ctx: AppCtx, old_path: String, new_name: String) {
         if !save_dirty_tabs(ctx).await { return; }
         match invoke::rename_page(&old_path, &new_name).await {
             Ok(nf) => {
+                // `Note.md`: converted. Its text read before its editor is made again
+                let format = orgamnesia_core::Format::of_page(&nf.path);
+                let converted = format != orgamnesia_core::Format::of_page(&old_path);
+                if converted
+                    && let Some(tab) = ctx.work.tabs.with_untracked(|tabs| tabs.iter().find(|t| t.path == old_path).cloned())
+                    && let Ok(content) = invoke::read_file(&nf.path).await
+                {
+                    // What was typed before can't be undone in the other format
+                    tab.history.set_value(Default::default());
+                    tab.content.set(content);
+                }
                 ctx.work.tabs.update(|tabs| {
                     if let Some(t) = tabs.iter_mut().find(|t| t.path == old_path) {
                         t.name = nf.name.clone();
@@ -34,7 +45,7 @@ pub fn rename_page(ctx: AppCtx, old_path: String, new_name: String) {
                 });
                 reload_clean_tabs(ctx).await;
                 ctx.bump_links();
-                ctx.notify_t("renamed", &nf.name);
+                if converted { ctx.notify_t("renamed", &format!("{}.{}", nf.name, format.ext())); } else { ctx.notify_t("renamed", &nf.name); }
                 ctx.warn_twin(&nf);
             }
             Err(e) => ctx.error("rename_error", &e),

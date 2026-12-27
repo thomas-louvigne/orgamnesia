@@ -1,0 +1,60 @@
+/* A page shown as a kanban board: its bar, its columns side by side, their cards. */
+.kanban { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; outline: none; font-family: var(--font-ui); font-size: var(--fs-ui); color: var(--fg); }
+.kanban-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 16px; }
+.kanban-bar .btn-secondary { padding: 4px 10px; }
+.kanban-bar label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.kanban-columns { flex: 1; min-height: 0; overflow: auto; display: flex; gap: 12px; padding: 4px 16px 16px; }
+.kanban-columns.dragging, .kanban-columns.dragging * { cursor: grabbing; }
+/* As high as the board, so that a card can be dropped anywhere under the others */
+.kanban-column { flex: 1 0 190px; max-width: 360px; min-height: 100%; height: max-content; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg2); }
+/* A TODO state no card has: only there while one is dragged */
+.kanban-column.unused { border-style: dashed; background: none; }
+.kanban-columns:not(.dragging) .kanban-column.unused { display: none; }
+.kanban-column.over { border-color: var(--accent); }
+.kanban-column header { display: flex; align-items: center; gap: 8px; padding: 0 2px 8px; }
+.kanban-column-title { font-weight: 600; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; }
+.kanban-count { color: var(--fg-dim); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+.kanban-add, .kanban-rename { background: none; border: none; border-radius: 4px; color: var(--fg-dim); cursor: pointer; min-width: 24px; min-height: 24px; }
+.kanban-add { margin-left: auto; font-size: var(--fs-heading); }
+.kanban-add:hover, .kanban-rename:hover { color: var(--fg); background: var(--bg3); }
+.kanban-add:focus-visible { outline: 2px solid var(--accent); }
+
+.kanban-card { position: relative; margin-bottom: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); cursor: grab; }
+.kanban-card.active { border-color: var(--fg-dim); }
+.kanban:focus .kanban-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.kanban-card.dragged { opacity: .4; }
+.kanban-title { overflow-wrap: anywhere; line-height: 1.4; }
+.kanban-state { margin-right: 6px; padding: 0 4px; font-size: var(--fs-meta); font-weight: 600; }
+.kanban-card.is-done .kanban-title { color: var(--fg-dim); }
+/* The checkboxes under a card: those done struck through */
+.kanban-tasks { list-style: none; margin: 6px 0 0; padding: 0; line-height: 1.4; }
+.kanban-tasks li { display: flex; gap: 6px; padding: 1px 0; overflow-wrap: anywhere; }
+.kanban-tasks li > span { min-width: 0; }
+.kanban-tasks .done-task > span { color: var(--fg-dim); text-decoration: line-through; }
+.kanban-tick { flex: none; position: relative; width: 16px; height: 16px; margin: 2px 0 0; padding: 0; border: 1.5px solid var(--fg-dim); border-radius: 4px; background: none; cursor: pointer; }
+/* Easier to click than it is large */
+.kanban-tick::before { content: ''; position: absolute; inset: -5px; }
+.kanban-tick:hover { border-color: var(--accent); }
+.kanban-tick.ticked { border-color: var(--green); background: var(--green); }
+.kanban-tick.ticked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.kanban-tick.partly::after { content: ''; position: absolute; left: 2px; right: 2px; top: 5.5px; height: 2px; background: var(--fg-dim); }
+.kanban-title .kanban-tick { margin: 0 6px 0 0; vertical-align: -3px; }
+.kanban-details { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+.kanban-details:not(:empty) { margin-top: 4px; }
+.kanban-priority { color: var(--red); font-weight: 600; }
+.kanban-scheduled { color: var(--cyan); }
+.kanban-deadline { color: var(--orange); }
+.kanban-checks { color: var(--green); }
+.kanban-parent { color: var(--fg-dim); }
+.kanban-rename { position: absolute; top: 4px; right: 4px; background: var(--bg); opacity: 0; }
+.kanban-card:hover .kanban-rename { opacity: 1; }
+.kanban-columns.dragging .kanban-rename { opacity: 0; }
+
+/* The card dragged, following the mouse (which sees what is under it) */
+.kanban-follower { position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none; }
+.kanban-follower .kanban-card { margin: 0; border-color: var(--accent); box-shadow: 0 8px 20px rgb(0 0 0 / .3); }
+
+/* Where the card dragged goes: a line above the card there, or after the last one */
+.kanban-end { position: relative; height: 24px; }
+.drop-before::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 3px; border-radius: 2px; background: var(--accent); }

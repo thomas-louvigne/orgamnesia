@@ -37,6 +37,30 @@ impl Sequence {
     }
 }
 
+/// The keywords written in `line` when it is a `#+TODO:` one.
+fn page_sequence(line: &str) -> Option<&str> {
+    let l = line.trim_start();
+    ["#+todo:", "#+seq_todo:", "#+typ_todo:"].iter().find_map(|k| {
+        l.get(..k.len()).filter(|p| p.eq_ignore_ascii_case(k)).map(|_| &l[k.len()..])
+    })
+}
+
+/// The `#+TODO:` line `line` with the state `name` more: the last of those in
+/// progress, or the done one of a sequence of a single state. The rest is kept as
+/// written (`TODO(t)`). `None` when `line` is not one, or has no keyword.
+pub fn with_state(line: &str, name: &str) -> Option<String> {
+    let value = page_sequence(line)?;
+    Sequence::parse(value)?;
+    let key = &line[..line.len() - value.len()];
+    let (todo, done) = value.split_once('|').unwrap_or((value, ""));
+    let mut todo: Vec<&str> = todo.split_whitespace().collect();
+    let mut done: Vec<&str> = done.split_whitespace().collect();
+    // Without done states, the last one is
+    if done.is_empty() { done.push(if todo.len() > 1 { todo.pop()? } else { name }); }
+    if done != [name] { todo.push(name); }
+    Some(format!("{key} {} | {}", todo.join(" "), done.join(" ")))
+}
+
 /// The keywords in effect: those of the settings, or those of the page's
 /// `#+TODO:` lines (one sequence each).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -62,12 +86,7 @@ impl TodoKeywords {
     /// `#+TYP_TODO:`, as in Emacs), else `default`.
     pub fn for_page(text: &str, default: &TodoKeywords) -> Self {
         let sequences: Vec<Sequence> = text.lines()
-            .filter_map(|l| {
-                let l = l.trim_start();
-                ["#+todo:", "#+seq_todo:", "#+typ_todo:"].iter().find_map(|k| {
-                    l.get(..k.len()).filter(|p| p.eq_ignore_ascii_case(k)).map(|_| &l[k.len()..])
-                })
-            })
+            .filter_map(page_sequence)
             .filter_map(Sequence::parse)
             .collect();
         if sequences.is_empty() { default.clone() } else { Self { sequences } }

@@ -80,7 +80,7 @@ use super::*;
             let item = app.quick_list(query).into_iter().next().expect(query);
             app.template_chosen(item);
         };
-        // The suggested ones, in the default format (org-mode), in French
+        // The suggested ones, in both formats, in French
         pick(&mut app, "add suggested templates");
         assert!(dir.join("templates/Réunion.org").is_file() && dir.join("templates/Projet.org").is_file());
         // A page holding only its title: the template takes its place, filled
@@ -108,14 +108,16 @@ use super::*;
         assert!(text.starts_with("#+TITLE: Point\n#+FILETAGS: :lecture:") && !text.contains(":projet:"), "{text}");
         // A Markdown page is offered none of the org-mode templates
         app.edit(&crate::slash(dir.join("pages/Notes.md")));
-        assert!(app.quick_list("template").iter().all(|i| !matches!(i, quick::QuickItem::Template { edit: false, .. })));
+        let offered: Vec<String> = app.quick_list("template").into_iter()
+            .filter_map(|i| match i { quick::QuickItem::Template { path, edit: false, .. } => Some(path), _ => None }).collect();
+        assert!(offered.len() == 4 && offered.iter().all(|p| p.ends_with(".md")), "{offered:?}");
         // An empty template: said, the page left as it is
         app.project.create_template("Vide", orgamnesia_core::Format::Org, "").unwrap();
         app.edit(&crate::slash(dir.join("pages/Point.org")));
         pick(&mut app, "template vide");
         assert!(app.status.contains("is empty") && !matches!(app.mode, Mode::Prompt(_)), "{}", app.status);
         // A template edited like a page, and no page itself
-        pick(&mut app, "edit template reunion");
+        pick(&mut app, "edit template reunion (org)");
         assert!(app.editor.as_ref().unwrap().path.ends_with("templates/Réunion.org"));
         assert!(app.project.files().iter().all(|f| !f.path.contains("templates/")));
         let _ = std::fs::remove_dir_all(dir);

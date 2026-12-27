@@ -315,7 +315,7 @@ template_delete	Borrar la plantilla
 template_delete_confirm	¿Borrar la plantilla «{}»? Va a la papelera del proyecto.
 template_deleted	Plantilla borrada:
 templates_no_project	Abre un proyecto para ver sus plantillas.
-templates_defaults	Añadir las plantillas sugeridas (reunión, lectura, proyecto)
+templates_defaults	Añadir las plantillas sugeridas (reunión, lectura, proyecto, kanban)
 template_name	Nombre de una nueva plantilla
 template_add	Crear
 template_empty	Nada que añadir, esta plantilla está vacía (Ajustes › Plantillas la abre):
@@ -948,6 +948,7 @@ err_vault_not_found	Carpeta del proyecto no encontrada:
 err_not_a_folder	No es una carpeta:
 err_not_a_page	No es una página del proyecto abierto:
 err_not_a_page_file	Solo se pueden abrir páginas .org y .md:
+err_other_format	El proyecto solo lee las páginas del otro formato (Ajustes):
 err_page_exists	Esta página ya existe:
 err_changed_on_disk	No guardado, la página cambió en el disco:
 err_invalid_name	Nombre de página no válido:
@@ -1038,3 +1039,18 @@ open_tabs	Pestañas abiertas
 tools	Herramientas
 tool_go_to	Ir a una página o un comando
 kb_clear	Borrar el atajo:
+shortcut_kanban	Mostrar la página como tablero kanban o como texto
+kanban_title	Tablero kanban
+kanban_by_states	Columnas: estados TODO
+kanban_by_headings	Columnas: títulos
+kanban_keep	Abrir esta página como tablero
+kanban_text	Vista de texto
+kanban_keys	Flechas: elegir · Mayús+flechas o arrastrar: mover · Intro: texto · n: nueva tarjeta · N: nueva columna · r: renombrar · 1–9: marcar · u: deshacer
+kanban_new	Nueva tarjeta
+kanban_new_in	Nueva tarjeta en «{}»
+kanban_rename	Renombrar la tarjeta
+kanban_empty	Aún no hay columnas: cada título de la página crea una.
+kanban_not_moved	No se ha movido: solo cambian de lugar las tarjetas bajo un mismo título.
+kanban_new_column	Nueva columna
+kanban_column_exists	Esta columna ya existe.
+kanban_view	Vista kanban

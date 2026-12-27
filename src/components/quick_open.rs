@@ -68,9 +68,10 @@ fn do_open(ctx: AppCtx, item: QuickItem) {
                             year: now.get_full_year() as i32, month: now.get_month() + 1, day: now.get_date(),
                             hour: now.get_hours(), minute: now.get_minutes(),
                         };
+                        let format = Format::of_page(&tab.path);
+                        let text = orgamnesia_core::templates::with_states(&text, &ctx.pref_untracked(|p| p.board_todo()), format);
                         let text = orgamnesia_core::templates::fill(&text, &tab.name, now);
                         // Its blocks of links (`#+BEGIN: links :tags …`) filled
-                        let format = Format::of_page(&tab.path);
                         let text = crate::actions::links_filled(ctx, &tab.path, &text, format).await.ok().flatten().unwrap_or(text);
                         let page = tab.content.get_untracked();
                         let path = tab.path.clone();

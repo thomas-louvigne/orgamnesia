@@ -1,0 +1,24 @@
+┌ Project ─────────────┐┌ Garden — kanban ──────────────────── [Text view] ┐┌ Linking to Garden ───┐
+│ demo                 ││┌ TODO (1) ─────────────┐┌ DONE (1) ─────────────┐││Seeds                 │
+└──────────────────────┘││Sow the tomatoes       ││Prune the apple tree   ││└──────────────────────┘
+┌ Git ─────────────────┐││                       ││                       ││┌ Unlinked mentions (0)┐
+│ not under git        │││                       ││                       │││(none)                │
+└──────────────────────┘││                       ││                       │││                      │
+┌ Pages ───────────────┐││                       ││                       ││└──────────────────────┘
+│  Garden              │││                       ││                       ││┌ Tags ────────────────┐
+│  Seeds               │││                       ││                       │││(none)                │
+│                      │││                       ││                       ││└──────────────────────┘
+│                      │││                       ││                       ││┌ To do ───────────────┐
+│                      │││                       ││                       │││· TODO Sow the tomatoe│
+│                      │││                       ││                       │││✓ DONE Prune the apple│
+│                      │││                       ││                       ││└──────────────────────┘
+│                      │││                       ││                       ││┌ Pages to create ─────┐
+│                      │││                       ││                       │││(none)                │
+│                      │││                       ││                       ││└──────────────────────┘
+│                      │││                       ││                       ││┌ Did you know? ───────┐
+│                      │││                       ││                       │││Type > in Ctrl+K:     │
+│                      │││                       ││                       │││every command, with   │
+│                      │││                       ││                       │││its shortcut.         │
+│                      ││└───────────────────────┘└───────────────────────┘││                      │
+└──────────────────────┘└ ←↑↓→ · S-arrows move · Enter text · n card · N co┘└──────────────────────┘
+Orgamnesia TUI  Esc pages  F1 shortcuts  Ctrl+S save  Ctrl+F search  Ctrl+Enter follow  Ctrl+Z undo

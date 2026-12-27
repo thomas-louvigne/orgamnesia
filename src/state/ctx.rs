@@ -313,9 +313,14 @@ impl AppCtx {
         self.notify(format!("{CHORD_MARK}{keys} …"));
     }
 
+    /// Whether the first keys of a shortcut (`C-c`…) wait for the next one.
+    pub fn chord_pending(&self) -> bool {
+        self.ui.status.with_untracked(|s| s.as_deref().is_some_and(|s| s.starts_with(CHORD_MARK)))
+    }
+
     /// Remove the chord-in-progress message, if that is what the status bar shows.
     pub fn clear_chord_status(&self) {
-        if self.ui.status.with_untracked(|s| s.as_deref().is_some_and(|s| s.starts_with(CHORD_MARK))) {
+        if self.chord_pending() {
             self.ui.status.set(None);
         }
     }

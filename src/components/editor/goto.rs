@@ -82,6 +82,14 @@ pub(super) fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images
                     dom::set_cursor(&el, end);
                     pane.track_caret(&el);
                 }
+                // A page made a board by its template: shown as one
+                if whole && orgamnesia_core::kanban::mark(&text, orgamnesia_core::Format::of_page(&tab.path)).is_some() {
+                    let (tab, goto) = (tab.clone(), ctx.work.goto);
+                    dom::after_tick(move || {
+                        tab.kanban.set(true);
+                        goto.set(Some((tab.path.clone(), Goto::Focus)));
+                    });
+                }
                 None
             }
         };

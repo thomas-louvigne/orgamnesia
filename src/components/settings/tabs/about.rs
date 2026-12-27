@@ -207,13 +207,15 @@ pub fn TemplatesTab(draft: RwSignal<Prefs>) -> impl IntoView {
             });
         });
     };
-    // In the format of the new pages; those already there (same name) are left as they are
+    // In each format of the project; those already there (same name) are left as they are
     let add_defaults = move |_| {
-        let f = draft.with_untracked(|p| p.page_format());
+        let formats = draft.with_untracked(|p| p.formats().all());
         spawn_local(async move {
-            for (n, text) in templates::defaults(ctx.lang.get_untracked().as_str(), f) {
-                if let Err(e) = invoke::create_template(n, f, text).await
-                    && !list.with_untracked(|l| l.iter().any(|t| t.name == n)) { ctx.error("error", &e); }
+            for f in formats {
+                for (n, text) in templates::defaults(ctx.lang.get_untracked().as_str(), f) {
+                    if let Err(e) = invoke::create_template(n, f, text).await
+                        && !list.with_untracked(|l| l.iter().any(|t| t.name == n)) { ctx.error("error", &e); }
+                }
             }
             reload();
         });

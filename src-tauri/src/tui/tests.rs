@@ -9,6 +9,7 @@ use ratatui::style::Modifier;
 
 mod editing;
 mod frames;
+mod kanban;
 mod merge;
 mod pages;
 mod screens;

@@ -98,7 +98,7 @@ impl App {
         let apply = templates.iter().filter(|t| Some(Format::of_page(&t.path)) == format)
             .map(|t| (format!("template {}", t.name), QuickItem::Template { name: t.name.clone(), path: t.path.clone(), edit: false }));
         let edit = templates.iter()
-            .map(|t| (format!("edit template {}", t.name), QuickItem::Template { name: t.name.clone(), path: t.path.clone(), edit: true }));
+            .map(|t| (format!("edit template {} ({})", t.name, Format::of_page(&t.path).ext()), QuickItem::Template { name: t.name.clone(), path: t.path.clone(), edit: true }));
         apply.chain(edit).chain([
             ("new template".to_string(), QuickItem::NewTemplate),
             ("add suggested templates".to_string(), QuickItem::SuggestedTemplates),
@@ -116,9 +116,10 @@ impl App {
             },
             QuickItem::NewTemplate => self.ask("New template name: ", "", Then::NewTemplate),
             QuickItem::SuggestedTemplates => {
-                let format = self.prefs.page_format();
-                let made = orgamnesia_core::templates::defaults(&self.prefs.lang, format).into_iter()
-                    .filter(|(name, text)| self.project.create_template(name, format, text).is_ok())
+                let lang = self.prefs.lang.clone();
+                let made = self.prefs.formats().all().into_iter()
+                    .flat_map(|f| orgamnesia_core::templates::defaults(&lang, f).into_iter().map(move |(name, text)| (name, f, text)))
+                    .filter(|(name, format, text)| self.project.create_template(name, *format, text).is_ok())
                     .count();
                 self.status = format!("{made} template(s) added to {}/", self.prefs.templates_folder);
             }
@@ -131,7 +132,8 @@ impl App {
     /// (over the region).
     pub(super) fn apply_template(&mut self, text: &str, name: &str) {
         let Some(e) = self.editor.as_ref() else { return };
-        let text = orgamnesia_core::templates::fill(text, &crate::project::files::page_name(&e.path), now());
+        let text = orgamnesia_core::templates::with_states(text, &self.prefs.board_todo(), e.format());
+        let text = orgamnesia_core::templates::fill(&text, &crate::project::files::page_name(&e.path), now());
         // Its blocks of links (`#+BEGIN: links :tags …`) filled
         let text = self.links_filled(&e.path, &text, e.format()).unwrap_or(text);
         let page = e.text();
@@ -159,7 +161,8 @@ impl App {
         let Some(e) = self.editor.as_mut() else { return };
         let page = e.text();
         // Over the whole page, the page remembers the template (`#+TEMPLATE:`)
-        let (a, b, text) = if whole || orgamnesia_core::templates::replaces(&page) {
+        let whole = whole || orgamnesia_core::templates::replaces(&page);
+        let (a, b, text) = if whole {
             (0, page.chars().count(), orgamnesia_core::templates::mark(text, name, e.format()))
         } else {
             let (a, b) = e.region().unwrap_or((e.cursor, e.cursor));
@@ -167,6 +170,8 @@ impl App {
         };
         e.put(a, b, &text);
         e.mark = None;
+        // A kanban one: its board
+        if whole { e.open_board(); }
     }
 
     /// After the command `id` chosen in the list, its first shortcut (of `keys`,

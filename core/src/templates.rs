@@ -2,9 +2,10 @@
 //! (`templates/` by default, see `Prefs::templates_folder`), applied from the
 //! quick open to a page of the same format. `{{title}}`, `{{date}}`, `{{time}}`
 //! and `{{date:YYYY-MM-DD}}` in them are replaced when applied; `{{links}}`
-//! (`{{liens}}`) too, in the template `Tag` offered to a new page named like a tag.
+//! (`{{liens}}`) too, in the template `Tag` offered to a new page named like a tag;
+//! `{{states}}` gives a headline for each TODO state.
 
-use crate::Format;
+use crate::{Format, TodoKeywords};
 
 mod marks;
 pub use marks::*;
@@ -79,6 +80,30 @@ pub fn fill(text: &str, title: &str, now: Now) -> String {
     out
 }
 
+/// `text` with `{{states}}` (`{{états}}`) replaced by a headline for each TODO state:
+/// those of its own `#+TODO:` line, else `todo` (the settings'); `{{states:Task}}`
+/// gives them a title.
+pub fn with_states(text: &str, todo: &TodoKeywords, format: Format) -> String {
+    let keywords = TodoKeywords::for_page(text, todo);
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find("{{") {
+        let Some(end) = rest[start..].find("}}").map(|e| start + e) else { break };
+        let inner = &rest[start + 2..end];
+        let (name, title) = inner.split_once(':').unwrap_or((inner, ""));
+        out.push_str(&rest[..start]);
+        if ["states", "états", "etats"].contains(&name.trim()) {
+            let lines: Vec<String> = keywords.sequences.iter().flat_map(|s| s.todo.iter().chain(&s.done))
+                .map(|state| format!("{} {state} {}", format.heading_mark(), title.trim())).collect();
+            out.push_str(&lines.join("\n"));
+        } else {
+            out.push_str(&rest[start..end + 2]);
+        }
+        rest = &rest[end + 2..];
+    }
+    out + rest
+}
+
 /// The template offered to a new page named like a tag.
 pub const TAG_TEMPLATE: &str = "Tag";
 
@@ -123,6 +148,8 @@ const FR: &[(&str, Format, &str)] = &[
     ("Réunion", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [reunion]\n---\n\n# Participants\n- \n\n# Ordre du jour\n- \n\n# Notes\n\n# Décisions\n- \n\n# Actions\n- [ ] \n"),
     ("Lecture", Format::Markdown, "---\ntitle: {{title}}\ntags: [lecture]\n---\n\n# Fiche\n- Auteur : \n- Source : \n- Commencé le : {{date}}\n\n# Idées clés\n- \n\n# Citations\n> \n\n# Ce que j'en retiens\n\n# Liens\n- \n"),
     ("Projet", Format::Markdown, "---\ntitle: {{title}}\ntags: [projet]\n---\n\n# Objectif\n\n# Contexte\n\n# Tâches\n- [ ] \n\n# Ressources\n- \n\n# Journal\n## {{date}}\n"),
+    ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{états:Tâche}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{états:Tâche}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Pages liées\n{{liens}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Pages liées\n{{liens}}\n"),
 ];
@@ -134,6 +161,8 @@ const EN: &[(&str, Format, &str)] = &[
     ("Meeting", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [meeting]\n---\n\n# Attendees\n- \n\n# Agenda\n- \n\n# Notes\n\n# Decisions\n- \n\n# Actions\n- [ ] \n"),
     ("Reading", Format::Markdown, "---\ntitle: {{title}}\ntags: [reading]\n---\n\n# Details\n- Author: \n- Source: \n- Started: {{date}}\n\n# Key ideas\n- \n\n# Quotes\n> \n\n# Takeaways\n\n# Links\n- \n"),
     ("Project", Format::Markdown, "---\ntitle: {{title}}\ntags: [project]\n---\n\n# Goal\n\n# Context\n\n# Tasks\n- [ ] \n\n# Resources\n- \n\n# Log\n## {{date}}\n"),
+    ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{states:Task}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{states:Task}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Linked pages\n{{links}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Linked pages\n{{links}}\n"),
 ];
@@ -145,6 +174,8 @@ const DE: &[(&str, Format, &str)] = &[
     ("Besprechung", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [besprechung]\n---\n\n# Teilnehmer\n- \n\n# Tagesordnung\n- \n\n# Notizen\n\n# Entscheidungen\n- \n\n# Aufgaben\n- [ ] \n"),
     ("Lektüre", Format::Markdown, "---\ntitle: {{title}}\ntags: [lektuere]\n---\n\n# Angaben\n- Autor: \n- Quelle: \n- Begonnen: {{date}}\n\n# Kernideen\n- \n\n# Zitate\n> \n\n# Was ich mitnehme\n\n# Links\n- \n"),
     ("Projekt", Format::Markdown, "---\ntitle: {{title}}\ntags: [projekt]\n---\n\n# Ziel\n\n# Kontext\n\n# Aufgaben\n- [ ] \n\n# Ressourcen\n- \n\n# Journal\n## {{date}}\n"),
+    ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{states:Aufgabe}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{states:Aufgabe}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Verlinkte Seiten\n{{links}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Verlinkte Seiten\n{{links}}\n"),
 ];
@@ -156,6 +187,8 @@ const ES: &[(&str, Format, &str)] = &[
     ("Reunión", Format::Markdown, "---\ntitle: {{title}}\ndate: {{date}}\ntags: [reunion]\n---\n\n# Participantes\n- \n\n# Orden del día\n- \n\n# Notas\n\n# Decisiones\n- \n\n# Acciones\n- [ ] \n"),
     ("Lectura", Format::Markdown, "---\ntitle: {{title}}\ntags: [lectura]\n---\n\n# Ficha\n- Autor: \n- Fuente: \n- Empezado el: {{date}}\n\n# Ideas clave\n- \n\n# Citas\n> \n\n# Lo que me llevo\n\n# Enlaces\n- \n"),
     ("Proyecto", Format::Markdown, "---\ntitle: {{title}}\ntags: [proyecto]\n---\n\n# Objetivo\n\n# Contexto\n\n# Tareas\n- [ ] \n\n# Recursos\n- \n\n# Diario\n## {{date}}\n"),
+    ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{states:Tarea}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{states:Tarea}}\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Páginas enlazadas\n{{links}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Páginas enlazadas\n{{links}}\n"),
 ];
@@ -199,12 +232,39 @@ mod tests {
         for lang in ["fr", "en", "de", "es"] {
             for format in Format::ALL {
                 let names: Vec<&str> = defaults(lang, format).into_iter().map(|(n, _)| n).collect();
-                assert_eq!(names.len(), 3, "{lang}");
+                assert_eq!(names.len(), 4, "{lang}");
                 assert!(!names.contains(&TAG_TEMPLATE), "{lang}");
             }
         }
         assert!(defaults("fr", Format::Org)[0].1.starts_with("#+TITLE: {{title}}"));
         assert!(defaults("en", Format::Markdown)[0].1.starts_with("---\ntitle: {{title}}"));
         assert_ne!(defaults("fr", Format::Org)[0].0, defaults("en", Format::Org)[0].0);
+    }
+
+    #[test]
+    fn the_kanban_template_is_a_board() {
+        use crate::kanban::{mark, Columns, View};
+        // The states of the settings, whatever they are
+        let todo = TodoKeywords::parse("A B C | D");
+        for lang in ["fr", "en", "de", "es"] {
+            for format in Format::ALL {
+                let text = defaults(lang, format).into_iter().find(|(n, _)| *n == "Kanban").unwrap().1;
+                // As once applied, its name written in the page
+                let text = super::mark(&with_states(text, &todo, format), "Kanban", format);
+                assert_eq!(mark(&text, format), Some(Columns::States), "{text}");
+                let board = View::of(&text, format, Some(&todo), None).board(&text);
+                let columns: Vec<_> = board.columns.iter().filter(|c| c.shown).map(|c| (c.title.as_str(), c.cards.len())).collect();
+                assert_eq!(columns, [("A", 1), ("B", 1), ("C", 1), ("D", 1)], "{text}");
+            }
+        }
+    }
+
+    #[test]
+    fn states_are_written_as_headlines() {
+        let todo = TodoKeywords::parse("A | B");
+        assert_eq!(with_states("{{title}}\n{{états:Tâche}}\nfin {{x", &todo, Format::Org), "{{title}}\n* A Tâche\n* B Tâche\nfin {{x");
+        assert_eq!(with_states("{{ states }}", &todo, Format::Markdown), "# A \n# B ");
+        // The template's own first
+        assert_eq!(with_states("#+TODO: X | Y\n{{etats:t}}", &todo, Format::Org), "#+TODO: X | Y\n* X t\n* Y t");
     }
 }

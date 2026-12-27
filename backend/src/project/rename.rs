@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use orgamnesia_core::{pages::Resolver, FileEntry, Format, Prefs};
+use orgamnesia_core::{format::split_ext, links::{ids, PageId}, pages::Resolver, FileEntry, Format, Prefs, TagSyntax};
 
 use super::{files, links, valid_path, Project};
 use crate::{error::AppError, tags};
@@ -44,26 +44,37 @@ fn remove_empty(dir: &Path) {
     let _ = std::fs::remove_dir(dir);
 }
 
-/// Rename the page template `old_path`, in its folder: it stays a template (no
-/// page links to it).
-fn rename_template(old_path: &str, new_name: &str) -> Result<FileEntry, AppError> {
-    let name = super::valid_name(new_name)?;
-    let new_path = Path::new(old_path).with_file_name(format!("{name}.{}", Format::of_page(old_path).ext()));
-    let old_name = files::page_name(old_path);
-    if name != old_name && taken(&new_path, &old_name, &name) { return Err(AppError::PageExists(name)); }
-    std::fs::rename(old_path, &new_path)?;
-    Ok(FileEntry { name, path: crate::slash(&new_path), ..Default::default() })
+/// The page at `path` written in another format at `new_path` (free): its text
+/// converted, the original in the trash of `project`.
+fn convert(project: &str, path: &str, new_path: &Path, tags: TagSyntax) -> Result<(), AppError> {
+    let text = std::fs::read_to_string(path)?;
+    let to = Format::of_page(&new_path.to_string_lossy());
+    crate::write_atomic(new_path, orgamnesia_core::convert::convert(&text, Format::of_page(path), to, tags))?;
+    if let Err(e) = files::to_trash(project, path) {
+        // Not two pages of the same name
+        let _ = std::fs::remove_file(new_path);
+        return Err(e.into());
+    }
+    Ok(())
 }
 
 impl Project {
     /// Rename a page; `Jeux/Dragon` moves it to the folder `Jeux` (made if needed).
-    /// When the settings say so, the links to it in every page follow.
+    /// When the settings say so, the links to it in every page follow. A name with
+    /// the extension of a format (`Dragon.md`) writes the page in it.
     pub fn rename(&mut self, old_path: &str, new_name: &str, prefs: &Prefs) -> Result<FileEntry, AppError> {
         self.check_page(old_path)?;
-        if self.is_template(old_path) { return rename_template(old_path, new_name); }
+        let template = self.is_template(old_path);
+        let old_name = if template { files::page_name(old_path) } else { self.name_of(old_path) };
+        let old_format = Format::of_page(old_path);
+        // Its own name kept (moved to a folder), a page may be called `Notes.md`
+        let (new_name, format) = split_ext(new_name.trim())
+            .filter(|_| super::leaf(new_name.trim()) != super::leaf(&old_name))
+            .unwrap_or((new_name, old_format));
+        if !self.formats.accepts(format) { return Err(AppError::OtherFormat(format!("{new_name}.{}", format.ext()))); }
+        if template { return self.rename_template(old_path, &old_name, new_name, format, prefs); }
         let new_name = valid_path(new_name)?;
-        let ext = Format::of_page(old_path).ext();
-        let old_name = self.name_of(old_path);
+        let ext = format.ext();
         // A day of the journal keeps its folder, unless sent to one of the pages
         let in_journal = Path::new(old_path).parent() == Some(files::journal_dir(&self.path, &self.journal).as_path())
             && !new_name.contains('/');
@@ -72,7 +83,7 @@ impl Project {
         } else {
             files::pages_dir(&self.path).join(format!("{new_name}.{ext}"))
         };
-        if new_name != old_name && taken(&new_path, &old_name, &new_name) {
+        if (new_name != old_name || format != old_format) && taken(&new_path, &old_name, &new_name) {
             return Err(AppError::PageExists(new_name));
         }
         // The links leading to the page, as they did before
@@ -83,10 +94,11 @@ impl Project {
         let by_name = leads_here(&old_name);
         // In the page's folder, as the interface knows it (not the canonical one)
         if let Some(dir) = new_path.parent() { std::fs::create_dir_all(dir)?; }
-        std::fs::rename(old_path, &new_path)?;
+        // The ids of its headlines, which only org-mode pages have
+        let ids = if format == Format::Markdown { ids(&std::fs::read_to_string(old_path)?, old_format) } else { vec![] };
+        if format == old_format { std::fs::rename(old_path, &new_path)?; } else { convert(&self.path, old_path, &new_path, prefs.tags())?; }
         let new_path = crate::slash(&new_path);
         // A page just made, only its title written (`* Sans titre`): the title follows the name
-        let format = Format::of_page(&new_path);
         if std::fs::read_to_string(&new_path).is_ok_and(|t| t == format.title_line(super::leaf(&old_name))) {
             crate::write_atomic(Path::new(&new_path), format.title_line(super::leaf(&new_name)))?;
         }
@@ -102,7 +114,7 @@ impl Project {
         self.store(&new_path, text, tags);
         self.remember(&new_path);
 
-        if prefs.update_links && old_name != new_name {
+        if prefs.update_links && (old_name != new_name || format != old_format) {
             // Only the pages linking to it (the index says which) or naming it in a
             // tag, not all of them: a folder renamed does this once per page
             let norm = |s: &str| orgamnesia_core::names::page_key(s, prefs.case_insensitive_links);
@@ -117,7 +129,7 @@ impl Project {
                 let Ok(text) = std::fs::read_to_string(&path) else { continue };
                 let rename = links::Rename { leads_here: &leads_here, old: &old_name, by_name, new: &new_name, new_path: &new_path };
                 let updated = links::rewrite_links(&text, &rename, prefs.case_insensitive_links, tags, &path);
-                if let Some(updated) = updated {
+                if let Some(updated) = updated.filter(|u| *u != text) {
                     // The page is renamed already: a page that can't be written keeps
                     // its old link (shown among the broken ones), the others follow
                     if let Err(e) = crate::write_atomic(&path, &updated) {
@@ -129,7 +141,45 @@ impl Project {
                 }
             }
         }
+        if prefs.update_links { self.name_ids(&ids, &new_name, prefs); }
         Ok(FileEntry { name: new_name, ..self.entry(&new_path) })
+    }
+
+    /// The links to `ids`, of the page `name` that keeps none (in Markdown now),
+    /// lead to it by its name: `[[id:…]]` → `[[name::*Titre]]`.
+    fn name_ids(&mut self, ids: &[PageId], name: &str, prefs: &Prefs) {
+        if ids.is_empty() { return; }
+        let (todo, tags) = (prefs.todo(), prefs.tags());
+        let named = |text: &str| ids.iter().fold(text.to_string(), |text, id| {
+            let target = id.heading.as_ref().map_or(name.to_string(), |h| {
+                // Its title as the page has it now
+                let line = orgamnesia_core::convert::convert(h, Format::Org, Format::Markdown, tags);
+                let title = orgamnesia_core::links::headline_title(&line, todo.as_ref(), Format::Markdown);
+                title.map_or(name.to_string(), |t| format!("{name}::*{t}"))
+            });
+            [']', '|'].iter().fold(text, |text, end| text.replace(&format!("[[id:{}{end}", id.id), &format!("[[{target}{end}")))
+        });
+        let changed: Vec<(String, String)> = self.pages.iter().map(|(p, text)| (p.clone(), named(text)))
+            .filter(|(p, new)| self.pages.get(p) != Some(new)).collect();
+        for (path, text) in changed {
+            if let Err(e) = crate::write_atomic(&path, &text) {
+                eprintln!("rename: links of {path} not updated: {e}");
+                continue;
+            }
+            self.store(&path, text, tags);
+            self.remember(&path);
+        }
+    }
+
+    /// Rename the page template `old_path`, in its folder: it stays a template (no
+    /// page links to it).
+    fn rename_template(&self, old_path: &str, old_name: &str, new_name: &str, format: Format, prefs: &Prefs) -> Result<FileEntry, AppError> {
+        let name = super::valid_name(new_name)?;
+        let new_path = Path::new(old_path).with_file_name(format!("{name}.{}", format.ext()));
+        let same_format = format == Format::of_page(old_path);
+        if (name != old_name || !same_format) && taken(&new_path, old_name, &name) { return Err(AppError::PageExists(name)); }
+        if same_format { std::fs::rename(old_path, &new_path)?; } else { convert(&self.path, old_path, &new_path, prefs.tags())?; }
+        Ok(FileEntry { name, path: crate::slash(&new_path), ..Default::default() })
     }
 
     /// Make the folder `name` of the pages (`Jeux/Quêtes`: a folder in a folder).

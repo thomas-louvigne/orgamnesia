@@ -483,6 +483,14 @@ impl Prefs {
 
     /// The TODO keywords of the settings; `None` when they are off.
     pub fn todo(&self) -> Option<TodoKeywords> {
-        self.todo_enabled.then(|| TodoKeywords::parse(&self.todo_keywords))
+        self.todo_enabled.then(|| self.board_todo())
+    }
+
+    /// Those of a kanban board, which is made of them: even when they are off.
+    pub fn board_todo(&self) -> TodoKeywords { TodoKeywords::parse(&self.todo_keywords) }
+
+    /// Those of the page `text`: when off, still there on a page marked as a board.
+    pub fn page_todo(&self, text: &str, format: Format) -> Option<TodoKeywords> {
+        self.todo().or_else(|| crate::kanban::mark(text, format).map(|_| self.board_todo()))
     }
 }

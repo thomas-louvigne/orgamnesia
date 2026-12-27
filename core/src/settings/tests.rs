@@ -113,3 +113,11 @@ fn one_theme_of_an_older_version_is_kept() {
     // A file of the user's: taken as dark
     assert_eq!(prefs("mine.css"), s("dark", "light", "mine.css"));
 }
+
+#[test]
+fn a_board_has_its_states_when_they_are_off() {
+    let p = Prefs { todo_enabled: false, ..Prefs::default() };
+    let on = |text| p.page_todo(text, Format::Org).is_some();
+    assert!(!on("* TODO a") && on("#+VIEW: kanban\n* TODO a"));
+    assert_eq!((p.todo(), p.board_todo()), (None, TodoKeywords::parse(DEFAULT_TODO_KEYWORDS)));
+}

@@ -21,9 +21,10 @@
 .live :is(.mk, .h-stars) { opacity: 0.12; }
 .live .cur .mk { opacity: 1; }
 .live .cur .h-stars { opacity: 0.5; }
-/* TODO keywords (org-mode): no padding, the text must stay on the textarea's columns */
-.todo  { color: var(--red);   background: color-mix(in srgb, var(--red) 16%, transparent);   border-radius: 3px; }
-.done  { color: var(--green); background: color-mix(in srgb, var(--green) 16%, transparent); border-radius: 3px; }
+/* TODO keywords (org-mode): filled, as each colour of the theme is also that of a level of
+   headlines. No padding, the text must stay on the textarea's columns */
+.todo  { color: var(--bg); background: var(--red);   border-radius: 3px; }
+.done  { color: var(--bg); background: var(--green); border-radius: 3px; }
 .h-done { color: var(--fg-dim); }
 
 .tags  { color: var(--purple); }

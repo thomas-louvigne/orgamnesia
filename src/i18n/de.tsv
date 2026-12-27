@@ -315,7 +315,7 @@ template_delete	Vorlage löschen
 template_delete_confirm	Die Vorlage „{}“ löschen? Sie kommt in den Papierkorb des Projekts.
 template_deleted	Vorlage gelöscht:
 templates_no_project	Ein Projekt öffnen, um seine Vorlagen zu sehen.
-templates_defaults	Die vorgeschlagenen Vorlagen hinzufügen (Besprechung, Lektüre, Projekt)
+templates_defaults	Die vorgeschlagenen Vorlagen hinzufügen (Besprechung, Lektüre, Projekt, Kanban)
 template_name	Name einer neuen Vorlage
 template_add	Erstellen
 template_empty	Nichts hinzuzufügen, diese Vorlage ist leer (Einstellungen › Vorlagen öffnet sie):
@@ -948,6 +948,7 @@ err_vault_not_found	Projektordner nicht gefunden:
 err_not_a_folder	Kein Ordner:
 err_not_a_page	Keine Seite des offenen Projekts:
 err_not_a_page_file	Nur .org- und .md-Seiten lassen sich öffnen:
+err_other_format	Das Projekt liest nur Seiten des anderen Formats (Einstellungen):
 err_page_exists	Diese Seite gibt es schon:
 err_changed_on_disk	Nicht gespeichert, die Seite wurde auf der Festplatte geändert:
 err_invalid_name	Ungültiger Seitenname:
@@ -1038,3 +1039,18 @@ open_tabs	Offene Reiter
 tools	Werkzeuge
 tool_go_to	Zu einer Seite oder einem Befehl
 kb_clear	Tastenkürzel löschen:
+shortcut_kanban	Seite als Kanban-Board oder als Text zeigen
+kanban_title	Kanban-Board
+kanban_by_states	Spalten: TODO-Status
+kanban_by_headings	Spalten: Überschriften
+kanban_keep	Diese Seite als Board öffnen
+kanban_text	Textansicht
+kanban_keys	Pfeile: wählen · Umschalt+Pfeile oder ziehen: verschieben · Enter: Text · n: neue Karte · N: neue Spalte · r: umbenennen · 1–9: abhaken · u: rückgängig
+kanban_new	Neue Karte
+kanban_new_in	Neue Karte in „{}“
+kanban_rename	Karte umbenennen
+kanban_empty	Noch keine Spalte: jede Überschrift der Seite ergibt eine.
+kanban_not_moved	Nicht verschoben: nur Karten unter derselben Überschrift tauschen die Plätze.
+kanban_new_column	Neue Spalte
+kanban_column_exists	Diese Spalte gibt es schon.
+kanban_view	Kanban-Ansicht

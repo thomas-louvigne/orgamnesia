@@ -10,17 +10,31 @@ fn push_tab(ctx: AppCtx, tab: Tab) {
         ctx.work.active_tab.set(Some(idx));
         return;
     }
+    // Marked so, it opens as a kanban board
+    let format = orgamnesia_core::Format::of_page(&tab.path);
+    tab.kanban.set(tab.content.with_untracked(|text| orgamnesia_core::kanban::mark(text, format).is_some()));
     ctx.work.tabs.update(|tabs| tabs.push(tab));
     ctx.work.active_tab.set(Some(ctx.work.tabs.with_untracked(|t| t.len()) - 1));
 }
 
 /// Open `file` in a tab (or activate its tab); with `goto`, also move the cursor there.
 pub fn open_file(ctx: AppCtx, file: FileEntry, goto: Option<Goto>) {
+    open_file_then(ctx, file, goto, |_| {});
+}
+
+/// The page opened (or shown again) as a kanban board, or as text, whatever its mark says.
+pub fn open_view(ctx: AppCtx, file: FileEntry, kanban: bool) {
+    open_file_then(ctx, file, Some(Goto::Focus), move |tab| tab.kanban.set(kanban));
+}
+
+/// The page opened, `then` run on its tab before going to `goto`.
+fn open_file_then(ctx: AppCtx, file: FileEntry, goto: Option<Goto>, then: impl FnOnce(&Tab) + 'static) {
     let go = move |path: String| {
         if let Some(g) = goto { ctx.work.goto.set(Some((path, g))); }
     };
     if let Some(idx) = ctx.work.tab_index(&file.path) {
         ctx.work.active_tab.set(Some(idx));
+        if let Some(tab) = ctx.work.tabs.with_untracked(|tabs| tabs.get(idx).cloned()) { then(&tab); }
         go(file.path);
         return;
     }
@@ -30,7 +44,8 @@ pub fn open_file(ctx: AppCtx, file: FileEntry, goto: Option<Goto>) {
         match read_page(&file.path).await {
             Ok(content) => {
                 tab.content.set(content);
-                push_tab(ctx, tab);
+                push_tab(ctx, tab.clone());
+                then(&tab);
                 go(file.path);
             }
             Err(e) => ctx.error("error", &e),
@@ -190,6 +205,7 @@ fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::F
     // Signals are created here, in the reactive owner, not after the await
     let content = RwSignal::new(String::new());
     let dirty = RwSignal::new(true);
+    let kanban = RwSignal::new(false);
     spawn_local(async move {
         match invoke::create_page(&name, format).await {
             Ok(file) => {
@@ -203,7 +219,7 @@ fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::F
                 ctx.warn_twin(&file);
                 let path = file.path.clone();
                 offer_tag_template(ctx, &file, content, dirty);
-                push_tab(ctx, Tab { path: file.path, name: file.name, content, dirty, history: StoredValue::new(Default::default()) });
+                push_tab(ctx, Tab { path: file.path, name: file.name, content, dirty, kanban, history: StoredValue::new(Default::default()) });
                 // The caret in the new page, to write in it straight away
                 match goto {
                     Some(goto) => ctx.work.goto.set(Some((path, goto))),

@@ -56,6 +56,8 @@ pub struct Tab {
     pub dirty: RwSignal<bool>,
     /// The page's undo history, kept by the editor (see `history`).
     pub history: StoredValue<crate::history::History>,
+    /// Shown as a kanban board, in the place of its text.
+    pub kanban: RwSignal<bool>,
 }
 
 impl Tab {
@@ -65,6 +67,7 @@ impl Tab {
         Self {
             path: file.path.clone(),
             name: file.name.clone(),
+            kanban: RwSignal::new(orgamnesia_core::kanban::mark(&content, orgamnesia_core::Format::of_page(&file.path)).is_some()),
             content: RwSignal::new(content),
             dirty: RwSignal::new(dirty),
             history: StoredValue::new(Default::default()),

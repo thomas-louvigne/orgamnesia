@@ -15,6 +15,7 @@ raccourcis Emacs et l'interface en anglais.
 - [[#liens-et-tags][Liens et tags]]
 - [[#markdown][Markdown]]
 - [[#états-todo][États TODO]]
+- [[#kanban][Kanban]]
 - [[#tableaux][Tableaux]]
 - [[#images][Images]]
 - [[#fenêtre][Fenêtre]]
@@ -116,7 +117,8 @@ Les pages se rangent dans des dossiers et des sous-dossiers de =pages/=
   autres fichiers ; c'est refusé si la destination existe déjà.
 - *Supprimer un dossier* (après confirmation) : ses pages vont à la [[#corbeille][corbeille]],
   « Annuler » les ramène, dans leur dossier. Ce qui n'est pas une page reste en place.
-- Renommer une page avec un chemin (=Jeux/Dragon=) la déplace aussi.
+- Renommer une page avec un chemin (=Jeux/Dragon=) la déplace aussi ; avec une extension
+  (=Dragon.md=, =Dragon.org=), elle passe dans ce format (voir [[#markdown][Markdown]]).
 - Ne sont pas lus comme des pages : les dossiers cachés (=.git=…), =assets/=, le dossier
   des modèles et celui du journal.
 - Un onglet trop long ne garde que ses derniers noms (=…/Quêtes/Dragon=) ; le chemin
@@ -141,6 +143,8 @@ les liens, les tags ou la recherche.
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[texte]= tel quel).
   ={{liens}}= (ou ={{links}}=) : les pages qui pointent vers la page, un lien par
   ligne, dans un bloc qu'on peut mettre à jour (voir plus bas).
+  ={{états}}= (ou ={{states}}=) : un titre par état TODO des paramètres (ou de la ligne
+  =#+TODO:= du modèle) ; ={{états:Tâche}}= leur donne un titre (=* TODO Tâche=…).
 - *Bloc de liens* : ={{liens}}= devient
   #+begin_example
   ,#+BEGIN: links
@@ -174,8 +178,8 @@ les liens, les tags ou la recherche.
 - *Paramètres > Modèles* : la liste des modèles du projet (un clic l'ouvre dans l'éditeur,
   × le supprime dans la corbeille du projet, après confirmation),
   un champ pour en créer un vide, et « Ajouter les modèles proposés » : Réunion,
-  Lecture, Projet, en org-mode ou en Markdown selon le format par
-  défaut, en français, anglais, allemand ou espagnol selon la langue.
+  Lecture, Projet, Kanban, en org-mode et en Markdown (dans le seul format du projet
+  s'il n'en a qu'un), en français, anglais, allemand ou espagnol selon la langue.
 - *Cachés à Orgzly* : [[https://www.orgzlyrevived.com][Orgzly]] (Android) lit tous les fichiers =.org= du dossier qu'il
   synchronise, modèles compris, qui apparaîtraient comme des carnets. À l'ouverture du
   projet, Orgamnesia écrit dans =.orgzlyignore= (dossier du projet, la syntaxe d'un
@@ -846,6 +850,12 @@ deux formats se mélangent dans un même projet.
   chaque nouvelle page » fait choisir =.org= ou =.md= à chaque création par un lien (Nouvelle
   page prend le format par défaut) ; un nom qui
   finit par =.md= ou =.org= (=[[Note.md]]= suivi) le dit déjà.
+- *Changer de format* : renommer une page avec l'autre extension (=Note.md= pour une page
+  org-mode, =Note.org= pour une page Markdown) la convertit : titres, en-tête, gras et
+  italique, listes, tableaux, blocs, liens, images, notes de bas de page. Ce que
+  seul un des deux formats connaît (tiroirs, =SCHEDULED:=, =#+TODO:=…) reste écrit tel
+  quel. Les liens vers la page suivent, et l'original va dans la [[#corbeille][corbeille]].
+  Les modèles se convertissent de même.
 - *Un seul format* : avec « Ne lire que les pages de ce format », les pages de
   l'autre format sont laissées de côté, sans être touchées sur le disque.
 - *Liens* : =[[Page]]=, =[[Page][texte]]= et =[[Page::*Titre]]= marchent dans les
@@ -884,7 +894,7 @@ Comme org-mode : un mot-clé après les étoiles d'un titre donne son état.
   HANGUP → DONE → (rien). Raccourcis par défaut : Maj+→ et Maj+← dans le profil
   Emacs, aucun dans le profil Classique (à attribuer dans les paramètres). Hors
   d'un titre, le raccourci fait ce qu'il fait d'habitude (Maj+flèches sélectionne).
-- *Affichage* : les états en cours en rouge, les états terminés en vert ; un titre
+- *Affichage* : les états en cours sur fond rouge, les états terminés sur fond vert ; un titre
   terminé est atténué.
 - *Liste des états* : dans les paramètres, au format Emacs =TODO DOING HANGUP | DONE=.
   Les états après le =|= sont les états terminés ; sans =|=, seul le dernier l'est.
@@ -893,9 +903,64 @@ Comme org-mode : un mot-clé après les étoiles d'un titre donne son état.
   ses propres états. Plusieurs lignes font plusieurs suites : le cycle reste dans
   la suite du mot-clé en cours.
 - *Vue d'ensemble* : le cadre « À faire » (colonne de droite par défaut).
-- Toute la fonction se désactive dans les paramètres.
+- Toute la fonction se désactive dans les paramètres (une page ouverte en [[#kanban][kanban]] garde
+  ses états).
 
 [[file:images/todo-states.png]]
+
+* Kanban
+Une page s'affiche en tableau kanban à la place de son texte, dans la fenêtre comme
+dans le terminal : « Afficher la page en kanban » (Ctrl+Alt+B en Classique, Ctrl+C K
+en Emacs) passe de l'un à l'autre. Le fichier reste une page ordinaire : déplacer une
+carte modifie son texte, et l'annulation marche comme dans l'éditeur.
+
+- *Colonnes : états TODO* : une colonne par état présent dans la page, dans l'ordre de sa
+  ligne =#+TODO:= (sinon de celui des paramètres), une carte par titre qui en a un.
+  Les autres états apparaissent pendant qu'on fait glisser une carte, pour l'y
+  déposer ; Maj+→ y va aussi. Changer de colonne change le
+  mot-clé, comme org-mode : =CLOSED:= est ajouté ou retiré, une tâche répétée passe à
+  sa date suivante et garde son état.
+- *Colonnes : titres* : une colonne par titre du plus haut niveau (un titre seul en
+  haut de la page est celui de la page), une carte par sous-titre ou par élément de
+  la liste placée sous le titre. Changer de colonne déplace la carte dans le fichier
+  avec tout ce qu'elle contient. Les éléments de liste restent avant les sous-titres.
+- *Ouvrir directement en kanban* : =#+VIEW: kanban= en org-mode, =view: kanban= dans
+  l'en-tête Markdown ; =kanban headings= prend les titres comme colonnes. La case
+  « Ouvrir cette page en kanban » (touche =k=) l'écrit ou l'enlève. Un résultat de
+  recherche ou un lien vers un titre ouvre quand même le texte, au bon endroit.
+- *Passer du texte au kanban et inversement* : le bouton « Vue kanban » / « Vue texte »
+  en haut à droite, pour une page qui a cette ligne ; un clic droit sur n'importe
+  quelle page de la liste ; ou =>kanban= dans l'ouverture rapide (Ctrl+K). Dans le
+  terminal, le bouton est sur la bordure du haut de la page.
+- *Modèle* : « Kanban », parmi les modèles proposés (voir [[#modèles-de-page][Modèles de page]]), fait de
+  la page un kanban et l'affiche, avec une carte par état TODO des paramètres.
+- *Sans cette ligne*, les colonnes sont les états TODO s'il y en a dans la page,
+  sinon les titres ; la touche =c= change.
+- *Nouvelle colonne* : le bouton « + Nouvelle colonne » (touche =N=). Par titres, il en
+  ajoute un à la fin de la page. Par états TODO, il ajoute l'état à la ligne =#+TODO:=
+  de la page (écrite d'après les paramètres si elle n'en a pas), avant les états
+  terminés ; son nom devient un mot en majuscules (« à relire » donne =À-RELIRE=).
+- *Tâches et sous-tâches* : les cases sous une carte (=- [ ] Acheter=, =- [X] Fait=) y
+  sont listées, celles sous une autre en retrait ; les faites sont cochées et
+  barrées, =[-]= a un tiret. Un clic sur une case la coche ou la décoche dans la page,
+  comme les touches =1= à =9= pour les premières de la carte.
+- *Cartes* : titre, état TODO (colonnes par titres), priorité, dates =SCHEDULED= et =DEADLINE=, cases cochées, tags, et
+  le titre sous lequel elles sont.
+- *Ordre* : celui du fichier. Par états TODO, une carte ne change de place qu'avec
+  celles du même titre parent, pour ne pas changer de projet.
+
+| Touche           | Action                                               |
+|------------------+------------------------------------------------------|
+| Flèches          | choisir une carte                                    |
+| Maj+← / Maj+→    | la déplacer dans la colonne voisine (ou à la souris) |
+| Maj+↑ / Maj+↓    | la monter, la descendre                              |
+| Entrée           | le texte, à cette carte (double clic dans la fenêtre) |
+| n / r            | nouvelle carte / renommer                            |
+| N                | nouvelle colonne                                     |
+| 1 … 9            | cocher la première, la deuxième… case de la carte    |
+| c                | colonnes par états TODO ou par titres                |
+| k                | ouvrir ou non cette page en kanban                   |
+| u                | annuler                                              |
 
 * Tableaux
 - Un tableau org (=| a | b |=) est dessiné comme un vrai tableau tant que le curseur
@@ -1194,6 +1259,7 @@ connaissait pas.
 | Terminal : afficher/cacher  | F12              | F12                       |
 | Page du jour (journal)      | Ctrl+Maj+J       | Ctrl+C J                  |
 | Page au hasard              | Ctrl+Alt+R       | Ctrl+C R                  |
+| Page en kanban ou en texte  | Ctrl+Alt+B       | Ctrl+C K                  |
 | Mode zen                    | F11, Ctrl+Alt+Z  | F11, Ctrl+C Z             |
 | Renommer la page            | F2               | F2                        |
 | À faire (titres TODO)       | F4               | F4                        |

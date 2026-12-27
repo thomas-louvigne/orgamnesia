@@ -83,6 +83,8 @@ pub struct Editor {
     /// What the last action says (a fold cycled, nothing to yank…).
     pub message: Option<String>,
     pub prefs: EditPrefs,
+    /// The page shown as a kanban board, in the place of its text.
+    pub board: Option<Box<super::kanban::BoardView>>,
 }
 
 /// A search as one types: the text searched, where it started, the match the
@@ -102,7 +104,7 @@ impl Editor {
             path, page, text: text.chars().collect(), cursor: 0, mark: None, goal: None, dirty: false,
             undo: vec![], redo: vec![], last: None, ring: vec![], yanked: None, clipboard: None, folds: vec![],
             top: 0, left: 0, search: None, last_query: String::new(), zap: false, message: None,
-            prefs: EditPrefs::from(&Prefs::default()),
+            prefs: EditPrefs::from(&Prefs::default()), board: None,
         }
     }
 
@@ -297,6 +299,7 @@ impl Editor {
 
     /// Text pasted from the terminal (or given back by `yank`) at the cursor.
     pub fn paste(&mut self, text: &str) {
+        if self.board.is_some() { return; }
         let at = self.cursor;
         self.replace(at, at, text, at + text.chars().count(), Change::Yank);
     }
@@ -351,6 +354,7 @@ impl Editor {
     /// The view moved `n` lines down (up when negative), as the mouse wheel does;
     /// the cursor follows only when it would leave the `height` lines shown.
     pub fn scroll(&mut self, n: isize, height: usize) {
+        if let Some(b) = &mut self.board { b.at.1 = b.at.1.saturating_add_signed(n.signum()); return; }
         let rows = self.lines_shown().iter().filter(|(hidden, _)| !hidden).count();
         self.top = (self.top as isize + n).clamp(0, rows.saturating_sub(1) as isize) as usize;
         let row = self.row();
@@ -375,8 +379,9 @@ impl Editor {
         }
     }
 
-    /// The cursor at the char `at`, shown (out of any fold).
+    /// The cursor at the char `at` of the text, shown (out of any fold).
     pub fn goto(&mut self, at: usize) {
+        self.board = None;
         self.cursor = at.min(self.text.len());
         let c = self.cursor;
         self.folds.retain(|&(a, b)| !(a < c && c <= b));

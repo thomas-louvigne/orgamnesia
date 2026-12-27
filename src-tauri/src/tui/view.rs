@@ -66,7 +66,8 @@ impl App {
         let resolver = self.resolver();
         let mark_broken = self.prefs.mark_broken_links;
         let broken = |t: &str| mark_broken && links::is_page_target(t) && resolver.resolve(links::split(t).0).is_none();
-        let todo = self.prefs.todo();
+        // The TODO states, when they are on or the page is a board
+        let (todo, todo_on) = (self.prefs.board_todo(), self.prefs.todo_enabled);
         // The other window: on the same page, the text of the active one
         if let (Some(a), Some(o)) = (&self.editor, &mut self.other) && a.path == o.path { o.sync_from(a); }
         let (active, other) = match self.split_dir {
@@ -83,23 +84,24 @@ impl App {
         let tags = self.prefs.tags();
         let (hide_stars, text_first, live) = (self.prefs.hide_leading_stars, self.prefs.link_text_first, self.prefs.live_preview);
         // Live preview: the markup shown on the line of the cursor only (`usize::MAX`: on none)
-        let draw_of = |path: &str, cursor_line: usize| Draw {
-            format: orgamnesia_core::Format::of_page(path), tags, todo: todo.as_ref(), broken: &broken, hide_stars,
+        let draw_of = |path: &str, cursor_line: usize, board: bool| Draw {
+            format: orgamnesia_core::Format::of_page(path), tags, todo: (todo_on || board).then_some(&todo), broken: &broken, hide_stars,
             live: live.then_some(cursor_line), text_first,
         };
         if let Some(o) = &mut self.other {
-            let d = draw_of(&o.path, o.line_col().0);
+            let d = draw_of(&o.path, o.line_col().0, o.switch_label().is_some());
             draw_editor(f, o, other, &d, false);
         }
         let path = self.current_path();
         match (&mut self.editor, path) {
             (Some(e), Some(_)) => {
-                let d = draw_of(&e.path, e.line_col().0);
+                let d = draw_of(&e.path, e.line_col().0, e.switch_label().is_some());
                 draw_editor(f, e, active, &d, !screen);
             }
             (None, Some(path)) => {
-                let d = draw_of(&path, usize::MAX);
                 let text = self.project.read(&path).unwrap_or_else(|e| e.to_string());
+                let board = orgamnesia_core::kanban::mark(&text, orgamnesia_core::Format::of_page(&path)).is_some();
+                let d = draw_of(&path, usize::MAX, board);
                 let chosen = self.link.and_then(|i| highlight::links(&text, &d).into_iter().nth(i));
                 let name = title_of(&path, &text);
                 let mut lines = highlight::render(&text, &d, chosen.as_ref(), &Default::default());
@@ -194,7 +196,7 @@ impl App {
                 quick::QuickItem::Create(name) => ListItem::new(format!("+ create “{name}”")).style(Style::new().fg(Color::Green)),
                 quick::QuickItem::Command { id, keys } => ListItem::new(format!("› {:<28} {keys}", id.replace('_', " "))).style(Style::new().fg(Color::Cyan)),
                 quick::QuickItem::Template { name, edit: false, .. } => ListItem::new(format!("▤ template: {name}")).style(Style::new().fg(Color::Cyan)),
-                quick::QuickItem::Template { name, .. } => ListItem::new(format!("✎ edit template: {name}")).style(Style::new().fg(Color::Cyan)),
+                quick::QuickItem::Template { name, path, .. } => ListItem::new(format!("✎ edit template: {name} ({})", orgamnesia_core::Format::of_page(path).ext())).style(Style::new().fg(Color::Cyan)),
                 quick::QuickItem::NewTemplate => ListItem::new("› new template").style(Style::new().fg(Color::Cyan)),
                 quick::QuickItem::SuggestedTemplates => ListItem::new("› add suggested templates").style(Style::new().fg(Color::Cyan)),
             }).collect();
@@ -397,6 +399,7 @@ pub(super) fn title_of(path: &str, text: &str) -> String {
 /// The editor `e` in `area`, with the cursor when it is the active window. A
 /// file of the settings is drawn as YAML.
 pub(super) fn draw_editor(f: &mut ratatui::Frame, e: &mut Editor, area: Rect, d: &Draw, active: bool) {
+    if e.board.is_some() { return super::kanban::draw(f, e, area, d.todo, active); }
     let gutter = e.gutter();
     let (height, width) = (area.height.saturating_sub(2) as usize, (area.width.saturating_sub(2) as usize).saturating_sub(gutter));
     e.follow_cursor(height, width);
@@ -421,7 +424,7 @@ pub(super) fn draw_editor(f: &mut ratatui::Frame, e: &mut Editor, area: Rect, d:
     let name = if e.page { title_of(&e.path, &text) } else { crate::project::files::page_name(&e.path) };
     let title = format!(" {name}{} ", if e.dirty { " ●" } else { "" });
     let border = if active { Style::new() } else { Style::new().fg(ratatui::style::Color::DarkGray) };
-    f.render_widget(Paragraph::new(lines).scroll((e.top as u16, e.left as u16)).block(Block::bordered().title(title).border_style(border)), area);
+    f.render_widget(Paragraph::new(lines).scroll((e.top as u16, e.left as u16)).block(Block::bordered().title(title).title(Line::from(e.switch_label().unwrap_or_default()).right_aligned()).border_style(border)), area);
     scrollbar(f, area, total, e.top);
 }
 

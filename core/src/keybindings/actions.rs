@@ -43,6 +43,8 @@ pub enum AppAction {
     DeletePage,
     /// The agenda of the week (org-mode's `C-c a a`).
     Agenda,
+    /// The page shown as a kanban board, or as text again (see `kanban`).
+    Kanban,
     /// The page of the journal before or after the day shown (today, on
     /// another page), as org-journal's `C-c C-b` / `C-c C-f`.
     JournalPrevious, JournalNext,
@@ -112,6 +114,7 @@ pub fn aliases(id: &str) -> &'static [&'static str] {
         "split_vertical" | "split_horizontal" => &["split screen", "split view", "écran partagé", "écran scindé", "diviser"],
         "close_split" | "single_window" => &["unsplit", "close split screen", "fermer le split"],
         "other_window" => &["switch split", "autre volet"],
+        "kanban" => &["board", "columns", "tableau", "colonnes"],
         "link_mentions" => &["unlinked mentions", "mentions non liées", "lier"],
         "convert_links" => &["org-mode", "orgzly", "bloom", "file:", "wiki"],
         _ => &[],
@@ -187,6 +190,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::BacklinksPanel, id: "panel_backlinks", label_key: "shortcut_panel_backlinks" },
     ActionDef { action: AppAction::BrokenPanel, id: "panel_broken", label_key: "shortcut_panel_broken" },
     ActionDef { action: AppAction::Agenda, id: "agenda", label_key: "shortcut_agenda" },
+    ActionDef { action: AppAction::Kanban, id: "kanban", label_key: "shortcut_kanban" },
     ActionDef { action: AppAction::JournalPrevious, id: "journal_previous", label_key: "shortcut_journal_previous" },
     ActionDef { action: AppAction::JournalNext, id: "journal_next", label_key: "shortcut_journal_next" },
     ActionDef { action: AppAction::PagesPanel, id: "panel_pages", label_key: "shortcut_panel_pages" },

@@ -3,6 +3,29 @@
 use super::*;
 
     #[test]
+    fn a_page_renamed_with_an_extension_is_converted() {
+        let dir = std::env::temp_dir().join(format!("orgamnesia-tui-format-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("pages")).unwrap();
+        std::fs::write(dir.join("pages/Note.org"), "* Un\ndu *gras*\n").unwrap();
+        let prefs = settings::Settings::default().prefs();
+        let project = Project::open(&crate::slash(&dir), prefs.tags(), prefs.formats(), &prefs.journal_folder, &prefs.templates_folder).unwrap();
+        let mut app = App::new(project, prefs, Keybindings::with_profiles(None, vec![]));
+        let old = app.project.files()[0].path.clone();
+        app.edit(&old);
+        app.rename(&old, "Note.md");
+        assert_eq!(app.status, "converted to Note.md");
+        // The page open follows, in its new format; saved, it is the only one
+        let e = app.editor.as_ref().unwrap();
+        assert_eq!((e.format(), e.text().as_str()), (orgamnesia_core::Format::Markdown, "# Un\ndu **gras**\n"));
+        press(&mut app, KeyCode::Char('x'), KeyModifiers::NONE);
+        assert!(app.save());
+        assert!(!std::path::Path::new(&old).exists());
+        assert_eq!(app.project.files().len(), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn a_page_changed_on_disk_while_edited() {
         let dir = std::env::temp_dir().join(format!("orgamnesia-tui-disk-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

@@ -204,6 +204,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("err_not_a_page",       Lang::Fr) => "Pas une page du projet ouvert :",
         ("err_not_a_page_file",  Lang::En) => "Only .org and .md pages can be opened:",
         ("err_not_a_page_file",  Lang::Fr) => "Seules les pages .org et .md peuvent s'ouvrir :",
+        ("err_other_format",     Lang::En) => "The project only reads the pages of the other format (Settings):",
+        ("err_other_format",     Lang::Fr) => "Le projet ne lit que les pages de l'autre format (Paramètres) :",
         ("err_page_exists",      Lang::En) => "This page already exists:",
         ("err_page_exists",      Lang::Fr) => "Cette page existe déjà :",
         ("err_changed_on_disk",  Lang::En) => "Not saved, the page changed on disk:",

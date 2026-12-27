@@ -14,6 +14,7 @@ mod git;
 mod merge;
 mod conflicts;
 mod input;
+mod kanban;
 mod view;
 #[cfg(test)]
 mod tests;

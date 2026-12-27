@@ -1,6 +1,8 @@
 use super::*;
 use orgamnesia_core::{Hashtags, OrgTags, Prefs, TagCount, TodoKeywords};
 
+mod formats;
+
 /// A fresh project folder holding the given pages.
 pub(super) fn project(test: &str, pages: &[(&str, &str)]) -> (PathBuf, Project) {
     let dir = crate::testing::folder(&format!("project-{test}"));

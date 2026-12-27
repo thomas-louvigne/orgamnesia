@@ -51,6 +51,8 @@ pub fn default_app() -> Bindings {
         ("delete_page",      &["Delete"]),
         ("capture",          &["ctrl+alt+c"]),
         ("agenda",           &["ctrl+alt+a"]),
+        // As a board
+        ("kanban",           &["ctrl+alt+b"]),
         ("journal_previous", &["ctrl+alt+PageUp"]),
         ("journal_next",     &["ctrl+alt+PageDown"]),
         ("zen_mode",         &["F11", "ctrl+alt+z"]),
@@ -198,6 +200,7 @@ pub fn preset_app(preset: &str) -> Bindings {
             ("capture",          &["ctrl+c c"]),
             // org-agenda
             ("agenda",           &["ctrl+c a"]),
+            ("kanban",           &["ctrl+c k"]),
             // org-journal's `C-c C-b` / `C-c C-f` are org-mode's headline moves here
             ("journal_previous", &["ctrl+c ArrowLeft"]),
             ("journal_next",     &["ctrl+c ArrowRight"]),

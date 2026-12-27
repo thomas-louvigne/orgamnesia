@@ -107,7 +107,7 @@ impl App {
                 let mut e = Editor::new(path.to_string(), &text, true);
                 e.prefs = editor::EditPrefs::from(&self.prefs);
                 // Opened from a search of the project: on its first match
-                if let Some(q) = query { e.search_for(&q); }
+                if let Some(q) = query { e.search_for(&q); } else { e.open_board(); }
                 self.editor = Some(e);
                 if !self.tabs.iter().any(|t| t == path) { self.tabs.push(path.to_string()); }
             }
@@ -139,6 +139,7 @@ impl App {
         if let Ok(text) = self.project.read(&beside) {
             let mut e = Editor::new(beside, &text, true);
             e.prefs = editor::EditPrefs::from(&self.prefs);
+            e.open_board();
             self.other = Some(e);
             self.split_dir = Some(match split {
                 orgamnesia_core::SplitKind::Vertical => Direction::Horizontal,

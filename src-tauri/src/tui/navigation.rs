@@ -189,6 +189,7 @@ impl App {
         }
         self.edit(&page.path);
         if let Some(e) = self.editor.as_mut().filter(|e| e.path == page.path) {
+            e.board = None;
             let text = e.text();
             let end = text.chars().count();
             e.put(end, end, &orgamnesia_core::capture::entry(&text, now));

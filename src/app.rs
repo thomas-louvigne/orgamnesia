@@ -108,6 +108,13 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
             actions::toggle_special(ctx, Special::Graph);
         },
         AppAction::Agenda => actions::toggle_special(ctx, Special::Agenda),
+        AppAction::Kanban => match ctx.work.active_tab_data().filter(|t| crate::preferences::config_file(&t.path).is_none()) {
+            Some(tab) => {
+                tab.kanban.update(|k| *k = !*k);
+                ctx.work.goto.set(Some((tab.path, crate::state::Goto::Focus)));
+            }
+            None => ctx.notify_t("export_no_page", ""),
+        },
         // The title of the page opens its field to rename it
         AppAction::RenamePage => if ctx.work.active_tab_data().is_none() {
             ctx.notify_t("export_no_page", "");

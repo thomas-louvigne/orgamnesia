@@ -155,6 +155,11 @@ impl Formats {
         !self.single || format == self.default
     }
 
+    /// Those read.
+    pub fn all(self) -> Vec<Format> {
+        Format::ALL.into_iter().filter(|f| self.accepts(*f)).collect()
+    }
+
     /// Whether the file `path` is a page.
     pub fn accepts_path(self, path: &str) -> bool {
         Format::of_path(path).is_some_and(|f| self.accepts(f))

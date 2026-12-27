@@ -319,6 +319,18 @@ pub fn PagesFrame() -> impl IntoView {
                                 {move || t("move_page_menu", ctx.lang.get())}
                             </button>
                         })}
+                        // As a board, as text: the view it is not in already
+                        {target.clone().map(|f| {
+                            let shown = ctx.work.tabs.with_untracked(|tabs| tabs.iter().find(|t| t.path == f.path).map(|t| t.kanban.get_untracked()));
+                            [(true, "kanban_view"), (false, "kanban_text")].into_iter().filter(|(kanban, _)| shown != Some(*kanban)).map(|(kanban, label)| {
+                                let f = f.clone();
+                                view! {
+                                    <button class="ctx-menu-item" on:click=move |_| { close(); actions::open_view(ctx, f.clone(), kanban); }>
+                                        {move || t(label, ctx.lang.get())}
+                                    </button>
+                                }
+                            }).collect_view()
+                        })}
                         {folder.clone().map(|f| {
                             let (f1, f2, f3) = (f.clone(), f.clone(), f.clone());
                             view! {

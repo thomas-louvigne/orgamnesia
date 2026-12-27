@@ -111,9 +111,24 @@ pub fn plan(text: &str, line: usize, changes: &[(&'static str, Option<Stamp>)]) 
 /// neither (or there are no keywords).
 pub fn cycle_todo(text: &str, line: usize, keywords: &TodoKeywords, format: Format, forward: bool, now: &Stamp) -> Option<Vec<Edit>> {
     let keywords = TodoKeywords::for_page(text, keywords);
+    let chars: Vec<char> = text.split('\n').nth(line)?.chars().collect();
+    let change = keywords.cycle(&chars, forward, format)?;
+    state_edits(text, line, &keywords, format, change, now)
+}
+
+/// The same, to the state `to` of a headline that has one already.
+pub fn set_todo(text: &str, line: usize, keywords: &TodoKeywords, format: Format, to: &str, now: &Stamp) -> Option<Vec<Edit>> {
+    let keywords = TodoKeywords::for_page(text, keywords);
+    let chars: Vec<char> = text.split('\n').nth(line)?.chars().collect();
+    let k = keywords.keyword(&chars, format)?;
+    state_edits(text, line, &keywords, format, (k.start, k.end, to.to_string()), now)
+}
+
+/// The edits of a state changed by `a..b` of the line `line` becoming `with`:
+/// with what org-mode does of the dates (see `cycle_todo`).
+fn state_edits(text: &str, line: usize, keywords: &TodoKeywords, format: Format, (a, b, with): (usize, usize, String), now: &Stamp) -> Option<Vec<Edit>> {
     let (ls, _) = *line_ranges(text).get(line)?;
     let chars: Vec<char> = text.split('\n').nth(line)?.chars().collect();
-    let (a, b, with) = keywords.cycle(&chars, forward, format)?;
     let mut edits = vec![Edit { a: ls + a, b: ls + b, text: with.clone() }];
     if format.heading_level(&chars).is_none() { return Some(edits); }
     let was = keywords.keyword(&chars, format);
@@ -123,7 +138,7 @@ pub fn cycle_todo(text: &str, line: usize, keywords: &TodoKeywords, format: Form
     let done = keywords.keyword(&after, format).is_some_and(|k| k.done);
     let was_done = was.is_some_and(|k| k.done);
     let today = now.day_number();
-    let entry = entries(text, Some(&keywords), format).into_iter().find(|e| e.line == line);
+    let entry = entries(text, Some(keywords), format).into_iter().find(|e| e.line == line);
     let repeated: Vec<(&'static str, Stamp)> = entry.iter().flat_map(|e| [(SCHEDULED, &e.scheduled), (DEADLINE, &e.deadline)])
         .filter_map(|(k, s)| {
             let s = s.as_ref()?;

@@ -19,9 +19,9 @@ impl App {
         let Ok(text) = self.project.read(path) else { return };
         for e in [&mut self.editor, &mut self.other].into_iter().flatten() {
             if e.path != path || !e.page || (e.dirty && !even_dirty) { continue; }
-            let (cursor, prefs) = (e.cursor, e.prefs);
+            let (cursor, prefs, board) = (e.cursor, e.prefs, e.board.take());
             *e = Editor::new(path.to_string(), &text, true);
-            (e.cursor, e.prefs) = (cursor.min(text.chars().count()), prefs);
+            (e.cursor, e.prefs, e.board) = (cursor.min(text.chars().count()), prefs, board);
         }
     }
 
@@ -167,7 +167,8 @@ impl App {
         };
         self.follow_paths(|p| (p == old).then(|| new.clone()));
         self.select_path(&new);
-        self.status = format!("renamed {}", self.project.name_of(&new));
+        let (name, format) = (self.project.name_of(&new), Format::of_page(&new));
+        self.status = if format == Format::of_page(old) { format!("renamed {name}") } else { format!("converted to {name}.{}", format.ext()) };
     }
 
     /// Pages moved (`to` gives the new path of an old one): the tabs, the history
@@ -177,11 +178,12 @@ impl App {
         self.tabs.iter_mut().for_each(follow);
         self.back.iter_mut().chain(self.forward.iter_mut()).for_each(follow);
         for e in [&mut self.editor, &mut self.other].into_iter().flatten() {
+            let was = e.format();
             if let Some(new) = to(&e.path) { e.path = new; }
-            if let Ok(text) = self.project.read(&e.path) && text != e.text() {
-                let (cursor, prefs) = (e.cursor, e.prefs);
+            if let Ok(text) = self.project.read(&e.path) && (text != e.text() || was != e.format()) {
+                let (cursor, prefs, board) = (e.cursor, e.prefs, e.board.take());
                 *e = Editor::new(e.path.clone(), &text, true);
-                (e.cursor, e.prefs) = (cursor.min(text.chars().count()), prefs);
+                (e.cursor, e.prefs, e.board) = (cursor.min(text.chars().count()), prefs, board);
             }
         }
     }

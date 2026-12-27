@@ -101,7 +101,11 @@ pub fn rewrite_links(content: &str, rename: &Rename, ignore_case: bool, tags: Ta
                 (Some((a, b, _)), Some(name)) if !file && (rename.leads_here)(&name) => {
                     // `Old.md` stays `New.md`
                     let mut to = match split_ext(&name).filter(|(stem, _)| norm(stem.trim()) == old) {
-                        Some((stem, _)) => format!("{new}{}", &name[stem.len()..]),
+                        // …or takes the extension the page has now
+                        Some((stem, was)) => match orgamnesia_core::Format::of_path(rename.new_path).filter(|f| *f != was) {
+                            Some(f) => format!("{new}.{}", f.ext()),
+                            None => format!("{new}{}", &name[stem.len()..]),
+                        },
                         None => new.to_string(),
                     };
                     let angle = a > 0 && chars[a - 1] == '<';

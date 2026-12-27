@@ -62,12 +62,14 @@ impl Pane {
             Some(content) => content.get_untracked(),
             None => crate::actions::read_page(&file.path).await.ok()?,
         };
-        let keywords = ctx.pref_untracked(|p| p.todo()).map(|d| TodoKeywords::for_page(&text, &d));
-        Some((text, keywords, orgamnesia_core::Format::of_page(&file.path)))
+        let format = orgamnesia_core::Format::of_page(&file.path);
+        let keywords = ctx.pref_untracked(|p| p.page_todo(&text, format)).map(|d| TodoKeywords::for_page(&text, &d));
+        Some((text, keywords, format))
     }
 
     pub fn new(ctx: AppCtx, tab: &Tab) -> Self {
         let content = tab.content;
+        let format = orgamnesia_core::Format::of_page(&tab.path);
         Self {
             ctx,
             area: NodeRef::new(),
@@ -82,7 +84,7 @@ impl Pane {
             mark: RwSignal::new(None),
             point: RwSignal::new(0),
             todo_keywords: Memo::new(move |_| {
-                ctx.pref(|p| p.todo()).map(|d| content.with(|c| TodoKeywords::for_page(c, &d)))
+                content.with(|c| ctx.pref(|p| p.page_todo(c, format)).map(|d| TodoKeywords::for_page(c, &d)))
             }),
             misspelled: RwSignal::new(Vec::new()),
             checking: RwSignal::new(None),

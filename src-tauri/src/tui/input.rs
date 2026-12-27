@@ -66,6 +66,7 @@ impl App {
     /// Do the shortcut `id` (a key or the quick open's `>`): `None` when nothing
     /// does it here, else whether to quit.
     pub(super) fn run_action(&mut self, id: &str) -> Option<bool> {
+        if let Some(quit) = self.board_action(id) { return Some(quit); }
         if id == "find" || id == "find_previous" {
             // Among the pages, a search in the page chosen
             if self.editor.is_none() && let Some(p) = self.selected() { self.edit(&p.path); }
@@ -80,7 +81,7 @@ impl App {
         if let Some(quit) = self.action(id) { return Some(quit); }
         if self.command(id).is_some() { return Some(false); }
         let page = self.height as usize;
-        let todo = self.prefs.todo();
+        let todo = self.editor.as_ref().and_then(|e| self.prefs.page_todo(&e.text(), e.format()));
         if let Some(e) = &mut self.editor && e.action(id, page, todo.as_ref()) { return Some(false); }
         None
     }
@@ -189,6 +190,7 @@ impl App {
     pub(super) fn edit_key(&mut self, key: KeyEvent) -> bool {
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
         let page = self.height as usize;
+        if self.board_key(key) { return false; }
         // `[` on the region: a link to the page it names
         if key.code == KeyCode::Char('[') && !ctrl && self.link_region() { return false; }
         let Some(e) = &mut self.editor else { return false };
@@ -333,6 +335,7 @@ impl App {
             MouseEventKind::Down(_) if matches!(self.mode, Mode::Commit(_)) => self.commit_click(m),
             MouseEventKind::Down(MouseButton::Left) if self.popup().is_some_and(|p| !p.targets.is_empty()) => self.click_popup(m.row),
             MouseEventKind::Down(MouseButton::Left) if self.shell.as_ref().is_some_and(|s| s.shown && s.area.contains(ratatui::layout::Position::new(m.column, m.row))) => self.mode = Mode::Shell,
+            MouseEventKind::Down(MouseButton::Left) if self.click_switch(m.column, m.row) => {}
             MouseEventKind::Down(MouseButton::Left) if self.click_frame(m.column, m.row, None) => {}
             MouseEventKind::Down(MouseButton::Left) => {
                 if matches!(self.mode, Mode::Frame(_) | Mode::Shell) { self.mode = Mode::Normal; }
@@ -344,12 +347,13 @@ impl App {
                 }
             }
             MouseEventKind::Down(MouseButton::Right) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.mode = Mode::Popup(frames::Popup::pick("Tabs".into(), vec![(" New page".into(), frames::Target::Action("new_page"))])),
-            MouseEventKind::Down(MouseButton::Right) => self.format_menu(m.column, m.row),
+            MouseEventKind::Down(MouseButton::Right) => if !self.page_menu(m.column, m.row) { self.format_menu(m.column, m.row) },
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(false) => self.split = Some(m.column + 1),
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(true) => self.right_split = Some(self.total.saturating_sub(m.column)),
             MouseEventKind::ScrollDown => self.wheel(m.column, m.row, 3),
             MouseEventKind::ScrollUp => self.wheel(m.column, m.row, -3),
-            MouseEventKind::Up(_) => self.dragging = None,
+            MouseEventKind::Drag(MouseButton::Left) => self.board_drag(m.column, m.row),
+            MouseEventKind::Up(_) => { self.dragging = None; self.board_drop(); }
             _ => {}
         }
     }
@@ -470,6 +474,7 @@ impl App {
         if !inside(a) { return false; }
         if self.editor.is_none() && let Some(p) = self.selected() { self.edit(&p.path); }
         let Some(e) = &mut self.editor else { return false };
+        if e.board.is_some() { self.board_press(column, row); return false; }
         e.end_search(true);
         let (row, col) = (e.top + (row - a.y - 1) as usize, (e.left + (column - a.x - 1) as usize).saturating_sub(e.gutter()));
         e.click(row, col);

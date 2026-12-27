@@ -54,6 +54,8 @@ pub enum Target {
     BranchChange { branch: String, file: String, old: Option<String> },
     /// The page's name written in another without a link: opened there, or made a link (`l`).
     Unlinked(orgamnesia_core::MentionHit),
+    /// A page opened as a kanban board (else as text), whatever its mark says.
+    View(String, bool),
     /// Nothing (a title, a blank line).
     None,
 }
@@ -217,6 +219,7 @@ impl App {
                 self.run_action(id);
                 return;
             }
+            Target::View(path, board) => return self.open_view(&path, board),
             Target::None => return,
         };
         self.mode = Mode::Normal;
