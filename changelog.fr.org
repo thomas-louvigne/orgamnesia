@@ -4,6 +4,10 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.8.1
+- Linux : Orgamnesia est proposée dans « Ouvrir avec » pour les fichiers .org et .md, dans tous les paquets, et se trouve dans le menu avec plus de mots (markdown, agenda, kanban…).
+- L'AppImage indique son nom, son architecture, son site et son adresse de mise à jour aux gestionnaires d'AppImage.
+
 * 2.8.0
 - Coller une image : une capture d'écran ou une image copiée ailleurs se colle dans la page avec Ctrl+V (Ctrl+Y en Emacs). Elle est enregistrée dans assets/ et son lien ajouté. Dans le terminal, « insert image » avec un chemin vide colle celle du presse-papiers.
 - Modèles de page : {{date+7}} donne la date dans sept jours (ou {{date-1}}, celle d'hier) et {{curseur}} dit où placer le curseur.

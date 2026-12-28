@@ -4,6 +4,10 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.8.1
+- Linux: Orgamnesia is offered in "Open with" for .org and .md files, in every package, and is found in the menu by more words (markdown, agenda, kanban…).
+- The AppImage says its name, architecture, home page and update address to the AppImage managers.
+
 * 2.8.0
 - Pasting an image: a screenshot or an image copied elsewhere is pasted in the page with Ctrl+V (Ctrl+Y in Emacs). It is saved in assets/ and its link added. In the terminal, "insert image" with an empty path pastes the clipboard's.
 - Page templates: {{date+7}} gives the date in seven days (or {{date-1}}, yesterday's) and {{cursor}} says where the cursor goes.

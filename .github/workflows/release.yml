@@ -83,7 +83,9 @@ jobs:
       - env:
           TAG: ${{ needs.version.outputs.tag }}
           LDAI_UPDATE_INFORMATION: gh-releases-zsync|thomas-louvigne|orgamnesia|latest|Orgamnesia_*_amd64.AppImage.zsync
-        run: VERSION="${TAG#v}" cargo tauri build --bundles deb,appimage --config src-tauri/tauri.updater.conf.json
+        run: |
+          VERSION="${TAG#v}" cargo tauri build --bundles deb,appimage --config src-tauri/tauri.updater.conf.json \
+            --config "$(packaging/release/appimage-desktop.sh)"
 
       # zsyncmake writes in the directory it runs in: beside the AppImage, or the job fails
       - name: The .zsync beside the AppImage

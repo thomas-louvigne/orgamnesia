@@ -1,10 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=Orgamnesia
-Comment=Lightweight Obsidian: second brain and personal wiki in Rust. Markdown and/or Emacs Org-mode notes.
-Comment[fr]=Un wiki perso à la sauce org-mode : l'essentiel d'Obsidian en plus léger.
-Exec=orgamnesia
+GenericName=Personal Wiki
+GenericName[fr]=Wiki personnel
+Comment=Your personal wiki, in org-mode or Markdown
+Comment[fr]=Votre wiki perso, en org-mode ou en Markdown
+Exec=orgamnesia %f
 Icon=orgamnesia
-Categories=Office;Utility;TextEditor;
-Keywords=wiki;org;org-mode;notes;
+StartupWMClass=orgamnesia
+Categories=Office;
+Keywords=wiki;notes;org;org-mode;markdown;agenda;todo;kanban;
+Keywords[fr]=wiki;notes;org;org-mode;markdown;agenda;tâches;kanban;
+MimeType=text/org;text/markdown;
 Terminal=false
