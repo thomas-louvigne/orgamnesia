@@ -67,7 +67,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev \
-            libayatana-appindicator3-dev librsvg2-dev libssl-dev file
+            libayatana-appindicator3-dev librsvg2-dev libssl-dev file zsync
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -77,8 +77,20 @@ jobs:
         with:
           tool: trunk,tauri-cli
 
-      # With their signatures for the updater (tauri.updater.conf.json)
-      - run: cargo tauri build --bundles deb,appimage --config src-tauri/tauri.updater.conf.json
+      # With their signatures for the updater (tauri.updater.conf.json). The variables
+      # reach linuxdeploy's AppImage plugin: update information and a .zsync for
+      # AppImage managers (AppImageUpdate, AppManager), X-AppImage-Version in the .desktop
+      - env:
+          TAG: ${{ needs.version.outputs.tag }}
+          LDAI_UPDATE_INFORMATION: gh-releases-zsync|thomas-louvigne|orgamnesia|latest|Orgamnesia_*_amd64.AppImage.zsync
+        run: VERSION="${TAG#v}" cargo tauri build --bundles deb,appimage --config src-tauri/tauri.updater.conf.json
+
+      # zsyncmake writes in the directory it runs in: beside the AppImage, or the job fails
+      - name: The .zsync beside the AppImage
+        run: |
+          dir=target/release/bundle/appimage
+          find . -name '*.AppImage.zsync' -not -path "./$dir/*" -exec mv {} "$dir/" \;
+          ls "$dir"/*.AppImage.zsync
 
       - name: Release notes, from the changelogs
         env:
@@ -97,6 +109,7 @@ jobs:
             target/release/bundle/deb/*.deb.sig
             target/release/bundle/appimage/*.AppImage
             target/release/bundle/appimage/*.AppImage.sig
+            target/release/bundle/appimage/*.AppImage.zsync
 
   macos:
     name: macOS disk image (.dmg)
