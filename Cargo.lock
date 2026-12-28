@@ -3884,7 +3884,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia"
-version = "2.7.2"
+version = "2.7.3"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -3914,7 +3914,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-backend"
-version = "2.7.2"
+version = "2.7.3"
 dependencies = [
  "dirs",
  "futures-util",
@@ -3934,7 +3934,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-core"
-version = "2.7.2"
+version = "2.7.3"
 dependencies = [
  "jiff",
  "percent-encoding",
@@ -3947,7 +3947,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-ui"
-version = "2.7.2"
+version = "2.7.3"
 dependencies = [
  "base64 0.22.1",
  "console_error_panic_hook",

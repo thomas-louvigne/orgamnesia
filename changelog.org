@@ -4,6 +4,16 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.7.3
+- Kanban (beta): a page shows as a board in the place of its text, with a button, a right click on the page or Ctrl+Alt+B. In org-mode the columns are the TODO states; in Markdown the board is written as Obsidian's Kanban plugin does, so the same file opens in both. The terminal shows the board, to look at only.
+- On the board, cards are moved with the mouse or the keyboard. A double click edits a card in place: title, description, end date (typed or picked in a calendar) and people. Sub-tasks are ticked, added and renamed there too.
+- Tasks can be given to people, by writing @name after the title (or, in org-mode, in the :ASSIGNEE: property: see Settings, Editing). The board, the agenda and the To do panel can show the tasks of one person only.
+- A "Kanban" page template, in org-mode and in Markdown.
+- Renaming a page with the other extension (Note.md, Note.org) converts it between org-mode and Markdown. The links to it follow, and the original goes to the trash. A board converted this way has to be arranged again by hand.
+- TODO states are drawn as filled badges.
+- The AppImage can be updated by AppImageUpdate and the AppImage managers, downloading only what changed.
+- Search and links that ignore accents now do so in every language, not only the Latin letters of Europe.
+
 * 2.7.2
 - Closing a tab that is not saved asks first: save, discard the changes or cancel. The settings ask too when changes are not applied.
 - Commit: Escape closes the screen and keeps the message for the next time, in the terminal too; Cancel gives it up.
