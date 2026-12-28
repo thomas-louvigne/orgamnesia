@@ -45,22 +45,6 @@ fn page_sequence(line: &str) -> Option<&str> {
     })
 }
 
-/// The `#+TODO:` line `line` with the state `name` more: the last of those in
-/// progress, or the done one of a sequence of a single state. The rest is kept as
-/// written (`TODO(t)`). `None` when `line` is not one, or has no keyword.
-pub fn with_state(line: &str, name: &str) -> Option<String> {
-    let value = page_sequence(line)?;
-    Sequence::parse(value)?;
-    let key = &line[..line.len() - value.len()];
-    let (todo, done) = value.split_once('|').unwrap_or((value, ""));
-    let mut todo: Vec<&str> = todo.split_whitespace().collect();
-    let mut done: Vec<&str> = done.split_whitespace().collect();
-    // Without done states, the last one is
-    if done.is_empty() { done.push(if todo.len() > 1 { todo.pop()? } else { name }); }
-    if done != [name] { todo.push(name); }
-    Some(format!("{key} {} | {}", todo.join(" "), done.join(" ")))
-}
-
 /// The keywords in effect: those of the settings, or those of the page's
 /// `#+TODO:` lines (one sequence each).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -191,9 +175,11 @@ pub fn checkbox(line: &[char]) -> Option<(usize, bool)> {
 /// The headlines of the page `text`, of `format`, that carry one of its keywords
 /// (its `#+TODO:` lines, else `default`); in Markdown, also its checkboxes
 /// (`- [ ] tâche`, keyword `[ ]`, and `- [x] fait`, keyword `[x]`), level 0.
+/// On a page opened as a board, its cards in the state of their column, not the columns.
 pub fn headlines(text: &str, default: &TodoKeywords, format: crate::Format) -> Vec<TodoHeadline> {
     let keywords = TodoKeywords::for_page(text, default);
     let code = format.code_lines(text);
+    let board = crate::kanban::in_columns(text, default, format);
     text.lines().enumerate().filter(|(line, _)| !code.contains(line)).filter_map(|(line, l)| {
         let chars: Vec<char> = l.chars().collect();
         if format == crate::Format::Markdown && let Some((at, done)) = checkbox(&chars) {
@@ -205,8 +191,14 @@ pub fn headlines(text: &str, default: &TodoKeywords, format: crate::Format) -> V
                 title: chars[(at + 2).min(chars.len())..].iter().collect::<String>().trim().to_string(),
             });
         }
-        let k = keywords.keyword(&chars, format)?;
-        let mut title: String = chars[k.end..].iter().collect::<String>().trim().to_string();
+        let own = keywords.keyword(&chars, format);
+        let (keyword, done) = match (board.get(&line), own) {
+            (Some(None), _) => return None,
+            (Some(Some(state)), None) => state.clone(),
+            (_, own) => own.map(|k| (chars[k.start..k.end].iter().collect(), k.done))?,
+        };
+        let from = own.map_or(title_start(&chars, format)?, |k| k.end);
+        let mut title: String = chars[from..].iter().collect::<String>().trim().to_string();
         // `Titre :a:b:`: the tags go
         if let Some((before, last)) = title.rsplit_once(' ').or(Some(("", title.as_str())))
             && last.len() > 1 && last.starts_with(':') && last.ends_with(':') && !last.contains(char::is_whitespace)
@@ -216,8 +208,8 @@ pub fn headlines(text: &str, default: &TodoKeywords, format: crate::Format) -> V
         Some(TodoHeadline {
             line,
             level: format.heading_level(&chars).unwrap_or(0),
-            keyword: chars[k.start..k.end].iter().collect(),
-            done: k.done,
+            keyword,
+            done,
             title,
         })
     }).collect()

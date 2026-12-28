@@ -3,7 +3,7 @@
 //! quick open to a page of the same format. `{{title}}`, `{{date}}`, `{{time}}`
 //! and `{{date:YYYY-MM-DD}}` in them are replaced when applied; `{{links}}`
 //! (`{{liens}}`) too, in the template `Tag` offered to a new page named like a tag;
-//! `{{states}}` gives a headline for each TODO state.
+//! `{{states}}` gives a headline for each TODO state: the columns of a kanban board.
 
 use crate::{Format, TodoKeywords};
 
@@ -82,7 +82,7 @@ pub fn fill(text: &str, title: &str, now: Now) -> String {
 
 /// `text` with `{{states}}` (`{{états}}`) replaced by a headline for each TODO state:
 /// those of its own `#+TODO:` line, else `todo` (the settings'); `{{states:Task}}`
-/// gives them a title.
+/// puts a headline `Task` under the first.
 pub fn with_states(text: &str, todo: &TodoKeywords, format: Format) -> String {
     let keywords = TodoKeywords::for_page(text, todo);
     let mut out = String::with_capacity(text.len());
@@ -94,7 +94,11 @@ pub fn with_states(text: &str, todo: &TodoKeywords, format: Format) -> String {
         out.push_str(&rest[..start]);
         if ["states", "états", "etats"].contains(&name.trim()) {
             let lines: Vec<String> = keywords.sequences.iter().flat_map(|s| s.todo.iter().chain(&s.done))
-                .map(|state| format!("{} {state} {}", format.heading_mark(), title.trim())).collect();
+                .enumerate().map(|(n, state)| {
+                    let mark = format.heading_mark();
+                    let task = if n == 0 && !title.trim().is_empty() { format!("\n{mark}{mark} {}", title.trim()) } else { String::new() };
+                    format!("{mark} {state}{task}")
+                }).collect();
             out.push_str(&lines.join("\n"));
         } else {
             out.push_str(&rest[start..end + 2]);
@@ -253,9 +257,9 @@ mod tests {
                 let text = super::mark(&with_states(text, &todo, format), "Kanban", format);
                 assert!(mark(&text, format), "{text}");
                 let board = View::of(format, Some(&todo)).board(&text);
-                let columns: Vec<_> = board.columns.iter().filter(|c| c.shown).map(|c| c.cards.len()).collect();
+                let columns: Vec<_> = board.columns.iter().map(|c| c.cards.len()).collect();
                 // Org-mode: a column for each state; Markdown: three lists, as Obsidian's
-                let expected: &[usize] = if format == Format::Org { &[1, 1, 1, 1] } else { &[1, 0, 0] };
+                let expected: &[usize] = if format == Format::Org { &[1, 0, 0, 0] } else { &[1, 0, 0] };
                 assert_eq!(columns, expected, "{text}");
             }
         }
@@ -264,9 +268,9 @@ mod tests {
     #[test]
     fn states_are_written_as_headlines() {
         let todo = TodoKeywords::parse("A | B");
-        assert_eq!(with_states("{{title}}\n{{états:Tâche}}\nfin {{x", &todo, Format::Org), "{{title}}\n* A Tâche\n* B Tâche\nfin {{x");
-        assert_eq!(with_states("{{ states }}", &todo, Format::Markdown), "# A \n# B ");
+        assert_eq!(with_states("{{title}}\n{{états:Tâche}}\nfin {{x", &todo, Format::Org), "{{title}}\n* A\n** Tâche\n* B\nfin {{x");
+        assert_eq!(with_states("{{ states }}", &todo, Format::Markdown), "# A\n# B");
         // The template's own first
-        assert_eq!(with_states("#+TODO: X | Y\n{{etats:t}}", &todo, Format::Org), "#+TODO: X | Y\n* X t\n* Y t");
+        assert_eq!(with_states("#+TODO: X | Y\n{{etats:t}}", &todo, Format::Org), "#+TODO: X | Y\n* X\n** t\n* Y");
     }
 }

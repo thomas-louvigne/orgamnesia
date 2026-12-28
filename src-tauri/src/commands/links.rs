@@ -53,6 +53,12 @@ pub async fn list_tags(state: State<'_, AppState>) -> Cmd<Vec<TagCount>> {
     state.with_project(|p| Ok(p.tags(org)))
 }
 
+/// The people the tasks of the project are given to.
+#[tauri::command]
+pub async fn list_people(state: State<'_, AppState>) -> Cmd<Vec<String>> {
+    state.with_project(|p| Ok(p.people()))
+}
+
 #[tauri::command]
 pub async fn search_tags(state: State<'_, AppState>, query: String) -> Cmd<Vec<TagHit>> {
     let org = state.prefs().tags().org;

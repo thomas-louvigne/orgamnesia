@@ -866,11 +866,21 @@ In the terminal the board is to look at only, kept simple: the arrows (or a clic
 choose a card, Enter opens the text at it to edit it. What follows about editing is
 the window's.
 
-- *Columns, in org-mode*: a column for each TODO state a headline of the page has, in the order of
-  its =#+TODO:= line (else of the settings), a card for each of these headlines. The
-  other states show up while a card is dragged, to drop it there; Shift+→ goes there
-  too. Changing column changes the keyword as org-mode does: =CLOSED:= is added or
-  taken away, a repeated task goes to its next date and keeps its state.
+- *Columns, in org-mode*: a column is a headline of level 1, with a TODO state
+  or not, in the order of the page; a card is a headline right under it, in the state
+  of its column when it has one. Moving a card puts it,
+  with all it holds, under the headline of the other column. The agenda and the To do
+  list see the cards in the state of their column. A state written on a card
+  (=** DONE Prune=) wins, until it goes to another column with one.
+  #+begin_src org
+#+VIEW: kanban
+
+,* TODO Things to do
+,** My task 1 @alice
+,** My task 2
+,* DOING In progress
+,* DONE Finished
+  #+end_src
 - *Columns, in Markdown*: as Obsidian's Kanban plugin writes a board, so that the same
   file opens as one there too. A column is a =##= title, a card an item of the list
   under it; it is done when its box is ticked, whatever its column. What is indented
@@ -897,11 +907,13 @@ kanban-plugin: board
 - [x] German translation
   #+end_src
 - *People*: a card is given to people, =@alice @bob= after its title. In Markdown
-  always; in org-mode too by default (=* TODO Write the doc @alice=), or in its
+  always; in org-mode too by default (=** Write the doc @alice=), or in its
   =:ASSIGNEE: alice bob= property, as org-mode writes a property of several values,
   when "People of a task in the :ASSIGNEE: property" is on (settings, Editing). Both
   are read. Their names show on the card; in its editor, the field "People" with the
-  names already used, a click adding one.
+  names already used, a click adding one. They are completed as you type (arrows, Enter
+  or Tab, Escape): in that field, and after an =@= in the title of a card or in the text of a page, in the
+  window and in the terminal. The names are those of the tasks of the whole project.
 - *Only someone's tasks*: the menu "Everyone / Unassigned / @alice…" at the top of
   the board, of the agenda and of the To do panel; a click on a name shown sets it.
 - *Open straight as a board*: =#+VIEW: kanban= in org-mode, =kanban-plugin: board= in the
@@ -912,12 +924,11 @@ kanban-plugin: board
   for a page with that line; a right click on any page of the list; or =>kanban= in
   quick open (Ctrl+K). In the terminal, the button is on the top border of the page.
 - *Template*: "Kanban", among the suggested ones (see [[#page-templates][Page templates]]), makes the page a
-  board and shows it: in org-mode a card for each TODO state of the settings, in
+  board and shows it: in org-mode a column for each TODO state of the settings, in
   Markdown three lists (To do, Doing, Done).
 - *New column*: the "+ New column" button after the last column (key =N=). In Markdown
-  a =##= title at the end of the board. In org-mode it adds the state to the page's
-  =#+TODO:= line (written from the settings when there is none), before the done ones;
-  its name becomes a word in capitals ("to review" gives =TO-REVIEW=).
+  a =##= title. In org-mode a headline of level 1, as typed: =Ideas=, or =DONE
+  Finished= with a state.
 - *A card edited on the board*: a double click on it (key =r=, the ✎ button) opens its
   title, its description (the text under it), its end date and its people in its place; Save
   (Enter, Ctrl+Enter in the description) writes them in the page as one change, Cancel

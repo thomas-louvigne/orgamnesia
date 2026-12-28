@@ -103,12 +103,13 @@ fn card_lines(card: &Card, width: usize, read: (Format, TagSyntax)) -> Vec<Line<
     }
     let mut details = vec![];
     let mut add = |text: String, color: Color| details.push((text, color));
+    // A keyword of its own, not its column's
+    if let Some(k) = &card.keyword { add(k.clone(), if card.done { Color::Green } else { Color::Red }); }
     if let Some(p) = card.priority { add(format!("[#{p}]"), Color::Red); }
     if let Some(d) = &card.scheduled { add(format!("⏲ {}", d.date_field()), Color::Cyan); }
     if let Some(d) = &card.deadline { add(format!("! {}", d.date_field()), Color::Yellow); }
     if !card.tags.is_empty() { add(format!(":{}:", card.tags.join(":")), Color::Magenta); }
     for p in &card.people { add(format!("@{p}"), Color::Blue); }
-    if let Some((_, p)) = &card.parent { add(format!("‹ {p}"), Color::DarkGray); }
     let mut line: Vec<Span> = vec![];
     let mut used = 0;
     for (text, color) in details {
@@ -139,23 +140,23 @@ pub(in super::super) fn draw(f: &mut ratatui::Frame, e: &mut Editor, area: Rect,
     b.column_areas.clear();
     b.card_areas.clear();
     if board.columns.is_empty() {
-        f.render_widget(Paragraph::new("No column: no TODO state in the settings."), inner);
+        f.render_widget(Paragraph::new("No column yet: `* Title` in org-mode, `## Title` in Markdown."), inner);
         return;
     }
     // As many columns as fit, the one chosen among them
-    let all: Vec<usize> = (0..board.columns.len()).filter(|c| board.columns[*c].shown).collect();
-    let shown = ((inner.width / NARROW).max(1) as usize).min(all.len());
-    let first = all.iter().position(|c| *c == b.at.0).unwrap_or(0).saturating_sub(shown - 1);
+    let all = board.columns.len();
+    let shown = ((inner.width / NARROW).max(1) as usize).min(all);
+    let first = b.at.0.saturating_sub(shown - 1);
     let areas = Layout::horizontal(vec![Constraint::Fill(1); shown]).split(inner);
-    for (i, area) in (first..first + shown).zip(areas.iter()) {
-        let c = all[i];
+    for (c, area) in (first..first + shown).zip(areas.iter()) {
         let column = &board.columns[c];
         let color = if column.done { Color::Green } else { Color::Red };
-        let more = match (i == first && first > 0, i + 1 == first + shown && i + 1 < all.len()) {
+        let more = match (c == first && first > 0, c + 1 == first + shown && c + 1 < all) {
             (true, true) => " ‹›", (true, _) => " ‹", (_, true) => " ›", _ => "",
         };
         let style = Style::new().fg(Color::DarkGray);
-        let title = Line::from(format!(" {} ({}){more} ", column.title, column.cards.len())).style(Style::new().fg(color).add_modifier(Modifier::BOLD));
+        let name = [column.state.as_deref().unwrap_or_default(), &column.title].join(" ");
+        let title = Line::from(format!(" {} ({}){more} ", name.trim(), column.cards.len())).style(Style::new().fg(color).add_modifier(Modifier::BOLD));
         let block = Block::bordered().title(title).border_style(style);
         let inside = block.inner(*area);
         f.render_widget(block, *area);

@@ -355,6 +355,11 @@ pub async fn list_tags() -> Result<Vec<TagCount>, String> {
     call("list_tags", serde_json::json!({})).await
 }
 
+/// The people the tasks of the project are given to.
+pub async fn list_people() -> Result<Vec<String>, String> {
+    call("list_people", serde_json::json!({})).await
+}
+
 pub async fn search_tags(query: &str) -> Result<Vec<TagHit>, String> {
     call("search_tags", serde_json::json!({ "query": query })).await
 }

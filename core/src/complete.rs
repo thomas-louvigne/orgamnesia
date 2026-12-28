@@ -67,6 +67,8 @@ pub enum Kind {
     /// The file of a page in a Markdown link `[texte](Pa`, written `%`-encoded:
     /// accepting also closes the link with `)`.
     MdLink,
+    /// A person after an `@` (see `people`).
+    Person,
 }
 
 impl Kind {
@@ -76,7 +78,7 @@ impl Kind {
             Kind::Link | Kind::Place | Kind::HashPlace => "]]",
             Kind::MdLink => ")",
             Kind::OrgTag => ":",
-            Kind::Hashtag | Kind::QueryTag => "",
+            Kind::Hashtag | Kind::QueryTag | Kind::Person => "",
         }
     }
 
@@ -90,6 +92,7 @@ impl Kind {
             Kind::Place => "::",
             Kind::HashPlace => "#",
             Kind::MdLink => "](",
+            Kind::Person => "@",
         }
     }
 }
@@ -106,6 +109,7 @@ pub fn being_typed(chars: &[char], caret: usize, tags: crate::TagSyntax, format:
         .or_else(|| crate::templates::query_tag_prefix(chars, caret, tags.org).map(|(start, p)| (start, p, Kind::QueryTag)))
         .or_else(|| crate::tags::org_tag_prefix(chars, caret, tags.org).map(|(start, p)| (start, p, Kind::OrgTag)))
         .or_else(|| crate::tags::hashtag_prefix(chars, caret, tags.hashtags).map(|(hash, p)| (hash + 1, p, Kind::Hashtag)))
+        .or_else(|| crate::people::at_prefix(chars, caret).map(|(start, p)| (start, p, Kind::Person)))
 }
 
 /// The target of a Markdown link being typed at `caret` (`[texte](Pa`): where it

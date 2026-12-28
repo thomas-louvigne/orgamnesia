@@ -107,6 +107,7 @@ made for it.", env!("CARGO_PKG_VERSION"));
             commands::links::get_broken_links,
             commands::links::get_graph,
             commands::links::list_tags,
+            commands::links::list_people,
             commands::links::search_tags,
             commands::links::list_todos,
             commands::links::get_agenda,

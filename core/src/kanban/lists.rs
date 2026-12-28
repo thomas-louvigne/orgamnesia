@@ -74,7 +74,7 @@ impl Page<'_> {
                     None => n += 1,
                 }
             }
-            Column { title: self.heading_title(h), done: false, shown: true, cards }
+            Column { state: None, title: self.heading_title(h), done: false, cards }
         }).collect()
     }
 
@@ -96,7 +96,6 @@ impl Page<'_> {
             description: under.join("\n"),
             summary,
             tasks: self.tasks(n + 1, end),
-            parent: None,
             people,
         }
     }

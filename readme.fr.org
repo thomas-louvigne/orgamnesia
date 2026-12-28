@@ -56,7 +56,7 @@ contribution.
 - *Navigation* : ouverture rapide, toutes les commandes avec =>= dedans, recherche et
   remplacement dans tout le projet (Ctrl+Maj+F), historique des pages, changement de
   projet au clavier.
-- *Kanban* : une page en tableau, ses colonnes étant les états TODO ou les titres ; le fichier reste du texte.
+- *Kanban* : une page en tableau, ses colonnes étant les titres ; le fichier reste du texte.
 - *Graphe* (bêta) : les pages et leurs liens en 3D.
 - *S3* (bêta) : le projet synchronisé dans les deux sens avec un bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal* : une page par jour, nommée par sa date (=2026-11-15=). Un raccourci ouvre celle d'aujourd'hui, et la crée si elle n'existe pas encore.

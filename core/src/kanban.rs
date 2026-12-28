@@ -1,5 +1,6 @@
-//! A page shown as a kanban board. In org-mode its columns are its TODO states,
-//! a card is a headline having one; in Markdown, as Obsidian's Kanban plugin
+//! A page shown as a kanban board. In org-mode a column is a headline of level 1
+//! (`* Choses à faire`), a card a headline right under it (`** Ma tâche @alice`), in
+//! the TODO state of its column when it has one (see `states`); in Markdown, as Obsidian's Kanban plugin
 //! writes it, a column is a `##` title and a card an item of its list (see
 //! `lists`). The page stays the only data: a card moved, added or renamed is a
 //! change of its text (see `edits`).
@@ -16,10 +17,12 @@ mod due;
 mod edits;
 mod lists;
 mod mark;
+mod states;
 mod tasks;
 pub use due::CardEdit;
 pub use edits::Moved;
 pub use mark::{mark, set_mark};
+pub use states::in_columns;
 pub use tasks::{Task, Tick};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -32,7 +35,7 @@ pub struct Card {
     /// As written, without its keyword, priority, `:tags:`, people (and in Markdown its date).
     pub title: String,
     pub keyword: Option<String>,
-    /// In a done state (Markdown: ticked).
+    /// Its own keyword, when it has one, is a done one, else its column's (Markdown: ticked).
     pub done: bool,
     /// Its own checkbox (Markdown).
     pub tick: Option<Tick>,
@@ -47,8 +50,6 @@ pub struct Card {
     pub summary: String,
     /// The checkboxes under it.
     pub tasks: Vec<Task>,
-    /// The headline it is under (its line, its title).
-    pub parent: Option<(usize, String)>,
     /// The people it is given to (see `people`).
     pub people: Vec<String>,
 }
@@ -71,11 +72,12 @@ impl Card {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Column {
+    /// Its TODO state, if any (org-mode).
+    pub state: Option<String>,
+    /// Without its state: may be empty.
     pub title: String,
     /// A done state.
     pub done: bool,
-    /// Not a state without any card, only shown to move one there.
-    pub shown: bool,
     pub cards: Vec<Card>,
 }
 
@@ -107,26 +109,16 @@ impl Board {
         for c in &mut self.columns { c.cards.retain(|k| who.map_or(k.people.is_empty(), |w| k.people.iter().any(|p| p == w))); }
     }
 
-    /// The states `names` shown too, without any card.
-    pub fn keep(&mut self, names: &[String]) {
-        for c in &mut self.columns { c.shown |= names.contains(&c.title); }
-    }
-
-    /// `at` brought back on the board: a column shown (the last before it, else the
-    /// first), its last card.
+    /// `at` brought back on the board: its last column, its last card.
     pub fn within(&self, (c, r): (usize, usize)) -> (usize, usize) {
-        let shown = |c: &usize| self.columns[*c].shown;
-        let c = (0..self.columns.len().min(c.saturating_add(1))).rev().find(shown).or_else(|| (0..self.columns.len()).find(shown)).unwrap_or(0);
+        let c = c.min(self.columns.len().saturating_sub(1));
         (c, r.min(self.columns.get(c).map_or(0, |col| col.cards.len().saturating_sub(1))))
     }
 
     /// The place `columns` to the right of `at` and `rows` below it, on the board.
     pub fn step(&self, at: (usize, usize), columns: isize, rows: isize) -> (usize, usize) {
-        let at = self.within(at);
-        let shown: Vec<usize> = (0..self.columns.len()).filter(|c| self.columns[*c].shown).collect();
-        let here = shown.iter().position(|c| *c == at.0).unwrap_or(0).saturating_add_signed(columns);
-        let column = shown.get(here).or(shown.last()).copied().unwrap_or(0);
-        self.within((column, at.1.saturating_add_signed(rows)))
+        let (c, r) = self.within(at);
+        self.within((c.saturating_add_signed(columns), r.saturating_add_signed(rows)))
     }
 }
 
@@ -149,7 +141,7 @@ impl<'a> View<'a> {
     /// The board of the page `text`.
     pub fn board(self, text: &str) -> Board {
         let page = Page::read(text, self);
-        Board { columns: match self.format { Format::Org => page.states(), Format::Markdown => page.lists() } }
+        Board { columns: match self.format { Format::Org => page.states().into_iter().map(|c| c.1).collect(), Format::Markdown => page.lists() } }
     }
 }
 
@@ -190,15 +182,7 @@ impl<'t> Page<'t> {
         let lines: Vec<&str> = text.split('\n').collect();
         let mut code = view.format.code_lines(text);
         let levels = lines.iter().enumerate().map(|(n, l)| view.format.heading_level_of(l).filter(|_| !code.contains(&n))).collect();
-        if view.format == Format::Org {
-            let mut inside = false;
-            for (n, l) in lines.iter().enumerate() {
-                let l = l.trim_start().to_ascii_lowercase();
-                if l.starts_with("#+begin") { inside = true; }
-                if inside { code.insert(n); }
-                if l.starts_with("#+end") { inside = false; }
-            }
-        }
+        if view.format == Format::Org { code.extend(crate::org::block_lines(text)); }
         Self { format: view.format, lines, levels, code, keywords: view.todo.map(|k| TodoKeywords::for_page(text, k)) }
     }
 
@@ -288,29 +272,7 @@ impl<'t> Page<'t> {
             description: { let (a, b) = self.body(n); self.lines[a..b].join("\n") },
             summary: self.summary(n),
             tasks: self.tasks(n + 1, end),
-            parent: None,
         }
-    }
-
-    fn states(&self) -> Vec<Column> {
-        let mut columns: Vec<Column> = vec![];
-        for s in self.keywords.iter().flat_map(|k| &k.sequences) {
-            for (title, done) in s.todo.iter().map(|t| (t, false)).chain(s.done.iter().map(|t| (t, true))) {
-                if columns.iter().any(|c| c.title == *title) { continue; }
-                columns.push(Column { title: title.clone(), done, shown: false, cards: vec![] });
-            }
-        }
-        for n in 0..self.lines.len() {
-            let Some(level) = self.levels[n] else { continue };
-            let mut card = self.heading_card(n);
-            let Some(column) = columns.iter_mut().find(|c| Some(&c.title) == card.keyword.as_ref()) else { continue };
-            card.parent = (0..n).rev().find(|&m| self.levels[m].is_some_and(|l| l < level)).map(|m| (m, self.heading_title(m)));
-            column.cards.push(card);
-        }
-        // All of them on a page without any card, to add the first one
-        let blank = columns.iter().all(|c| c.cards.is_empty());
-        for c in &mut columns { c.shown = blank || !c.cards.is_empty(); }
-        columns
     }
 
     /// The text under the headline `n` on one line, but its checkboxes and drawers.

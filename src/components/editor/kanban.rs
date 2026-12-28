@@ -12,7 +12,9 @@ use super::pane::{autosave, Pane};
 use crate::{components::who::{PersonChip, WhoFilter}, i18n::t, state::{AppCtx, Goto, Tab}};
 
 mod board;
+mod names;
 use board::{place_at, Editing, Held, Kanban, Place, DRAG_FROM};
+use names::Names;
 
 /// The page of `tab` as a board, in the pane `second`.
 #[component]
@@ -22,7 +24,6 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
     autosave(ctx, tab.clone());
     let pane = Pane::new(ctx, &tab);
     let (format, content, shown) = (Format::of_page(&tab.path), tab.content, tab.kanban);
-    let kept = RwSignal::new(vec![]);
     let who = RwSignal::new(None::<Option<String>>);
     let whole = Memo::new(move |_| {
         let (todo, by_property) = ctx.pref(|p| (p.board_todo(), p.assignee_property));
@@ -30,22 +31,16 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
     });
     let board = Memo::new(move |_| {
         let mut b = whole.get();
-        kept.with(|names| b.keep(names));
         if let Some(w) = who.get() { b.only(w.as_deref()); }
         b
     });
-    // The names to suggest: those of the board, and of the tasks of the project
-    let known = RwSignal::new(Vec::<String>::new());
-    leptos::task::spawn_local(async move {
-        let found = crate::invoke::list_todos("").await.unwrap_or_default();
-        known.set(found.into_iter().flat_map(|h| h.people).collect());
-    });
+    // The names to suggest: those of the board, and of the project
     let people = Memo::new(move |_| {
         let mut all = whole.with(|b| b.people());
-        known.with(|k| all.extend(k.iter().cloned()));
+        ctx.project.people.with(|k| all.extend(k.iter().cloned()));
         crate::components::who::names([&all])
     });
-    let k = Kanban { ctx, pane, format, board, kept, at: RwSignal::new((0, 0)), dragged: RwSignal::new(None), root: NodeRef::new(),
+    let k = Kanban { ctx, pane, format, board, at: RwSignal::new((0, 0)), dragged: RwSignal::new(None), root: NodeRef::new(),
         editing: RwSignal::new(None), busy: StoredValue::new(false), who };
 
     // Sent somewhere in the page (a line, a match, an editing action): in its text
@@ -106,12 +101,18 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
     // A field in the place of what it changes: Enter writes it, Escape leaves it as it was
     let field = move |what: Editing, value: String, hint: &'static str| {
         let input = |e: &web_sys::Event| e.target().and_then(|t| t.dyn_into::<web_sys::HtmlInputElement>().ok());
+        // The people of a new card, after an `@`
+        let node = NodeRef::<leptos::html::Input>::new();
+        let names = Names::new(people, None, node);
         view! {
-            <input class="kanban-input" type="text" prop:value=value placeholder=move || t(hint, lang())
+            <div class="kanban-names">
+            <input node_ref=node class="kanban-input" type="text" prop:value=value placeholder=move || t(hint, lang())
                 on:mousedown=|e: web_sys::MouseEvent| e.stop_propagation()
                 on:dblclick=|e: web_sys::MouseEvent| e.stop_propagation()
+                on:input=move |_| if matches!(what, Editing::NewCard(_)) { names.on_input() }
                 on:keydown=move |e: web_sys::KeyboardEvent| {
                     e.stop_propagation();
+                    if names.on_keydown(&e) { return; }
                     let Some(el) = input(&e) else { return };
                     match e.key().as_str() {
                         "Enter" => { e.prevent_default(); let typed = el.value(); el.set_value(""); k.commit(what, typed, true); }
@@ -127,6 +128,8 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                     el.set_value("");
                     k.commit(what, typed, false);
                 } />
+            {names.popup()}
+            </div>
         }
     };
     // A card edited on the board: its title, its description, its end date, its people, saved at once
@@ -134,7 +137,9 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
         let (title, description) = (card.title.clone(), card.description.clone());
         let due = card.deadline.as_ref().map(|d| d.date_field()).unwrap_or_default();
         let (title_field, text_field, due_field) = (NodeRef::<leptos::html::Input>::new(), NodeRef::<leptos::html::Textarea>::new(), NodeRef::<leptos::html::Input>::new());
-        let named = RwSignal::new(card.people.iter().map(|p| format!("@{p}")).collect::<Vec<_>>().join(" "));
+        let named = RwSignal::new(card.people.iter().map(|p| orgamnesia_core::people::in_field(p)).collect::<Vec<_>>().join(" "));
+        let people_field = NodeRef::<leptos::html::Input>::new();
+        let (in_title, in_people) = (Names::new(people, None, title_field), Names::new(people, Some(named), people_field));
         let save = move || {
             let (Some(a), Some(b), Some(d)) = (title_field.get_untracked(), text_field.get_untracked(), due_field.get_untracked()) else { return };
             k.save_card(line, a.value(), b.value(), d.value(), named.get_untracked());
@@ -143,7 +148,7 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
         let suggested = move || {
             let typed = orgamnesia_core::people::typed(&named.get());
             people.get().into_iter().filter(|p| !typed.contains(p)).map(|p| view! {
-                <button class="kanban-person" tabindex="-1" on:click=move |_| named.update(|n| { if !n.trim().is_empty() { n.push(' '); } n.push_str(&format!("@{p}")); })>{format!("+ @{p}")}</button>
+                <button class="kanban-person" tabindex="-1" on:click=move |_| named.update(|n| { if !n.trim().is_empty() { n.push(' '); } n.push_str(&orgamnesia_core::people::in_field(&p)); })>{format!("+ @{p}")}</button>
             }).collect_view()
         };
         let cancel = move || { k.editing.set(None); k.focus(); };
@@ -159,7 +164,11 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                         _ => {}
                     }
                 }>
-                <input node_ref=title_field class="kanban-input" type="text" prop:value=title aria-label=move || t("kanban_card_title", lang()) placeholder=move || t("kanban_card_title", lang()) />
+                <div class="kanban-names">
+                    <input node_ref=title_field class="kanban-input" type="text" prop:value=title aria-label=move || t("kanban_card_title", lang()) placeholder=move || t("kanban_card_title", lang())
+                        on:input=move |_| in_title.on_input() on:keydown=move |e| { in_title.on_keydown(&e); } on:blur=move |_| in_title.close() />
+                    {in_title.popup()}
+                </div>
                 <textarea node_ref=text_field class="kanban-input kanban-description" rows="4" prop:value=description
                     aria-label=move || t("kanban_description", lang()) placeholder=move || t("kanban_description", lang())></textarea>
                 <div class="kanban-due-row">
@@ -172,8 +181,13 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                             if let Some(d) = due_field.get_untracked() { d.set_value(&picked); let _ = d.focus(); }
                         } />
                 </div>
-                <input class="kanban-input kanban-people" type="text" prop:value=move || named.get() on:input=move |e| named.set(event_target_value(&e))
-                    aria-label=move || t("kanban_people", lang()) placeholder=move || t("kanban_people", lang()) />
+                <div class="kanban-names">
+                    <input node_ref=people_field class="kanban-input kanban-people" type="text" prop:value=move || named.get()
+                        aria-label=move || t("kanban_people", lang()) placeholder=move || t("kanban_people", lang())
+                        on:input=move |e| { named.set(event_target_value(&e)); in_people.on_input(); }
+                        on:keydown=move |e| { in_people.on_keydown(&e); } on:blur=move |_| in_people.close() />
+                    {in_people.popup()}
+                </div>
                 <div class="kanban-suggested">{suggested}</div>
                 <div class="kanban-edit-buttons">
                     <button class="btn-secondary" on:click=move |_| cancel()>{move || t("cancel", lang())}</button>
@@ -237,7 +251,10 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                     menu.set(Some((e.client_x(), e.client_y(), c, true)));
                 }
             >
-                <div class="kanban-title">{own_tick}{title}
+                <div class="kanban-title">{own_tick}
+                    // A keyword of its own, not its column's
+                    {card.keyword.map(|s| view! { <span class=if card.done { "kanban-state done" } else { "kanban-state todo" }>{s}</span> })}
+                    {title}
                     {(checks.1 > 0).then(|| view! { <span class="kanban-checks">{format!("☑ {}/{}", checks.0, checks.1)}</span> })}
                 </div>
                 {summary}
@@ -248,7 +265,6 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                     {date("agenda_scheduled", "kanban-scheduled", card.scheduled)}
                     {date("agenda_deadline", "kanban-deadline", card.deadline)}
                     {card.tags.iter().map(|tag| view! { <span class="tags">{format!("#{tag}")}</span> }).collect_view()}
-                    {card.parent.map(|(_, p)| view! { <span class="kanban-parent">{format!("‹ {p}")}</span> })}
                     // A name: only that person's cards
                     {card.people.iter().map(|p| view! { <PersonChip name=p.clone() who /> }).collect_view()}
                 </div>
@@ -265,17 +281,16 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
         if b.columns.is_empty() { return view! { <p class="setting-hint">{t("kanban_empty", lang())}</p> }.into_any(); }
         b.columns.into_iter().enumerate().map(|(c, column)| {
             let n = column.cards.len();
-            let kind = if column.done { "done" } else { "todo" };
-            let title = column.title.clone();
+            let label = [column.state.clone().unwrap_or_default(), column.title.clone()].join(" ").trim().to_string();
             view! {
-                <section class=move || format!("kanban-column{}{}",
-                        if column.shown { "" } else { " unused" },
+                <section class=move || format!("kanban-column{}",
                         if k.dragged.get().is_some_and(|(_, over)| over.is_some_and(|o| o.0 == c)) { " over" } else { "" })
-                    data-column=c.to_string() role="listbox" aria-label=title
+                    data-column=c.to_string() role="listbox" aria-label=label
                     on:mousedown=move |_| { k.at.set((c, k.at.get_untracked().1)); k.focus(); }
                     on:contextmenu=move |e: web_sys::MouseEvent| { e.prevent_default(); menu.set(Some((e.client_x(), e.client_y(), c, false))); }>
                     <header>
-                        <span class=format!("kanban-column-title {kind}")>{column.title}</span>
+                        {column.state.map(|s| view! { <span class=if column.done { "kanban-state done" } else { "kanban-state todo" }>{s}</span> })}
+                        <span class="kanban-column-title">{column.title}</span>
                         <span class="kanban-count">{n}</span>
                         <button class="kanban-add" aria-label=move || t("kanban_new", lang()) title=move || format!("{} (n)", t("kanban_new", lang()))
                             on:mousedown=|e: web_sys::MouseEvent| e.stop_propagation()

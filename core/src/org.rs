@@ -87,6 +87,17 @@ pub fn add_filetag(content: &str, tag: &str) -> Option<String> {
     Some(lines.join("\n"))
 }
 
+/// The lines of the blocks of `text` (`#+BEGIN_SRC`… `#+END_SRC`), those marks included.
+pub fn block_lines(text: &str) -> std::collections::HashSet<usize> {
+    let mut inside = false;
+    text.lines().enumerate().filter(|(_, l)| {
+        let l = l.trim_start().to_ascii_lowercase();
+        let own = inside || l.starts_with("#+begin");
+        inside = own && !l.starts_with("#+end");
+        own
+    }).map(|(n, _)| n).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

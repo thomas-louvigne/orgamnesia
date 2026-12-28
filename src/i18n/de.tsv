@@ -171,7 +171,7 @@ plan_scheduled	Geplant (2026-12-01, +3d, fri, tomorrow 14:30; - entfernt es)
 plan_deadline	Frist (2026-12-01, +3d, fri, tomorrow 14:30; - entfernt sie)
 plan_no_headline	Der Cursor steht unter keiner Überschrift.
 not_a_date	Kein Datum:
-no_todos	Keine Überschrift in diesem Zustand. Eine mit * TODO Titel hinzufügen.
+no_todos	Keine Überschrift in diesem Zustand. Eine mit * Titel hinzufügen.
 hashtag_links	#Tags sind Links auf Seiten
 hashtag_dashes	Bindestriche in #Tags erlauben (#mein-tag)
 hashtag_dashes_hint	Nicht kompatibel mit Emacs / org-mode: org-Tags erlauben nur Buchstaben, Ziffern, _ @ # %. Nicht angekreuzt wird #mein-tag als #mein gelesen.
@@ -1056,8 +1056,7 @@ kanban_card_title	Titel
 kanban_description	Beschreibung (Enter: neue Zeile, Strg+Enter: speichern)
 kanban_subtask	Neue Unteraufgabe
 kanban_due	Enddatum (2027-01-15, +3d, fri; - entfernt es)
-kanban_empty	Keine Spalte: kein TODO-Status in den Einstellungen.
-kanban_not_moved	Nicht verschoben: nur Karten unter derselben Überschrift tauschen die Plätze.
+kanban_empty	Noch keine Spalte: fügen Sie eine hinzu, oder schreiben Sie „* Titel“ (Org-Mode) oder „## Titel“ (Markdown) in den Text.
 kanban_new_column	Neue Spalte
 kanban_column_exists	Diese Spalte gibt es schon.
 kanban_view	Kanban-Ansicht

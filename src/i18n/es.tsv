@@ -171,7 +171,7 @@ plan_scheduled	Planificado (2026-12-01, +3d, fri, tomorrow 14:30; - lo quita)
 plan_deadline	Fecha límite (2026-12-01, +3d, fri, tomorrow 14:30; - la quita)
 plan_no_headline	El cursor no está bajo ningún encabezado.
 not_a_date	No es una fecha:
-no_todos	Ningún encabezado en este estado. Añade uno con * TODO Título.
+no_todos	Ningún encabezado en este estado. Añade uno con * Título.
 hashtag_links	Las #etiquetas son enlaces a páginas
 hashtag_dashes	Permitir guiones en las #etiquetas (#mi-etiqueta)
 hashtag_dashes_hint	No compatible con Emacs / org-mode: las etiquetas org solo admiten letras, cifras, _ @ # %. Sin marcar, #mi-etiqueta se lee como #mi.
@@ -1056,8 +1056,7 @@ kanban_card_title	Título
 kanban_description	Descripción (Intro: nueva línea, Ctrl+Intro: guardar)
 kanban_subtask	Nueva subtarea
 kanban_due	Fecha de fin (2027-01-15, +3d, fri; - la quita)
-kanban_empty	Sin columnas: ningún estado TODO en los ajustes.
-kanban_not_moved	No se ha movido: solo cambian de lugar las tarjetas bajo un mismo título.
+kanban_empty	Aún no hay columnas: añada una, o escriba «* Título» (org-mode) o «## Título» (Markdown) en el texto.
 kanban_new_column	Nueva columna
 kanban_column_exists	Esta columna ya existe.
 kanban_view	Vista kanban

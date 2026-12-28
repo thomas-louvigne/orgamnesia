@@ -72,6 +72,9 @@ fn snapshot_of_a_split() {
 #[test]
 fn snapshot_of_a_kanban_board() {
     let (dir, mut app) = garden("snap-kanban");
+    let e = app.editor.as_mut().unwrap();
+    let end = e.text().chars().count();
+    e.put(0, end, "* TODO Things to do\n** Sow the tomatoes @alice\n  See [[Seeds]] for the varieties.\n** Water\n* DONE\n** Prune the apple tree\n");
     app.run_action("kanban");
     check(&mut app, "kanban");
     let _ = std::fs::remove_dir_all(dir);

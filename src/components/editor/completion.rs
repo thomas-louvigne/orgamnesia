@@ -1,4 +1,4 @@
-//! Completion of page names (`#tag` and `[[link]]`) and org-mode `:tags:`
+//! Completion of page names (`#tag` and `[[link]]`), org-mode `:tags:` and `@people`
 //! while they are typed: a popup under the caret.
 
 use leptos::prelude::*;
@@ -83,6 +83,8 @@ impl Completion {
                 let names: Vec<String> = ctx.project.tags.get_untracked().into_iter().map(|t| t.name).collect();
                 links::complete_page(&names, &prefix, None, MAX_SUGGESTIONS)
             }
+            Kind::Person => ctx.project.people.with_untracked(|known|
+                orgamnesia_core::people::complete_in_text(known, &el.value(), self.pane.fmt(), &prefix, MAX_SUGGESTIONS)),
             _ => {
                 let names: Vec<String> = ctx.link_names();
                 let tag = (kind == Kind::Hashtag).then(|| ctx.tags_untracked().hashtags);

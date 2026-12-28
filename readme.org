@@ -55,7 +55,7 @@ contribution.
 - *Tags*: =#keywords= and =:tags:=, with combined search.
 - *Navigation*: quick open, every command with =>= in it, project-wide search and
   replace (Ctrl+Shift+F), page history, switching project from the keyboard.
-- *Kanban*: a page as a board, its columns the TODO states or the headlines; the file stays plain text.
+- *Kanban*: a page as a board, its columns the headlines; the file stays plain text.
 - *Graph* (beta): the pages and their links in 3D.
 - *S3* (beta): the project synced both ways with a bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal*: a page for each day, named by its date (=2026-11-15=). A shortcut opens today's page, and creates it if it doesn't exist yet.

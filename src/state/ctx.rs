@@ -22,6 +22,7 @@ impl AppCtx {
                     orgamnesia_core::pages::Resolver::new(files.get(), loose, default)
                 }),
                 tags: RwSignal::new(vec![]),
+                people: RwSignal::new(vec![]),
                 tag_query: RwSignal::new(String::new()),
                 git: RwSignal::new(None),
                 git_busy: RwSignal::new(None),

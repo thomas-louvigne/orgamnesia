@@ -1,6 +1,6 @@
 //! Completion in the terminal, as in the window's editor (the same
 //! `orgamnesia_core::complete`): the names completing a `[[link`, a `#tag`, an
-//! org-mode `:tag`, the file of a Markdown link or a headline (`[[Page::*Ti`),
+//! org-mode `:tag`, a person `@al`, the file of a Markdown link or a headline (`[[Page::*Ti`),
 //! under the cursor; and in the lines typed at the bottom (a tag, a link), Tab.
 
 use orgamnesia_core::complete::{accepted_page, being_typed, complete_page, place_prefix, Kind};
@@ -73,6 +73,7 @@ impl App {
             }
             Kind::OrgTag | Kind::QueryTag => complete_page(&self.tag_names(), &prefix, None, MAX),
             Kind::Hashtag => complete_page(&self.link_names(), &prefix, Some(tags.hashtags), MAX),
+            Kind::Person => orgamnesia_core::people::complete_in_text(&self.project.people(), &e.text(), format, &prefix, MAX),
             _ => complete_page(&self.link_names(), &prefix, None, MAX),
         };
         (!items.is_empty()).then_some(Suggest { start, caret, kind, items, selected: 0 })

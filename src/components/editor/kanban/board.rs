@@ -39,8 +39,6 @@ pub(super) struct Kanban {
     pub(super) pane: Pane,
     pub(super) format: Format,
     pub(super) board: Memo<Board>,
-    /// The states added here, shown without any card yet.
-    pub(super) kept: RwSignal<Vec<String>>,
     /// The card chosen.
     pub(super) at: RwSignal<Place>,
     /// The card the mouse drags, and the place it is over.
@@ -142,7 +140,7 @@ impl Kanban {
 
     pub(super) fn move_card(self, line: usize, column: usize, index: Option<usize>) {
         let index = index.map(|i| self.index_in_all(line, column, i));
-        if !self.change(|v, text| v.move_card(text, line, column, index, &actions::now())) { self.ctx.notify_t("kanban_not_moved", ""); }
+        self.change(|v, text| v.move_card(text, line, column, index, &actions::now()));
     }
 
     /// The place `index` among the cards shown of `column` (the one at `line` aside),
@@ -178,18 +176,9 @@ impl Kanban {
         let ctx = self.ctx;
         ctx.ask_text(t("kanban_new_column", ctx.lang.get_untracked()).to_string(), String::new(), vec![], move |title| {
             let text = self.pane.content.get_untracked();
-            let added = self.view(|v| {
-                let (new, column) = v.add_column(&text, &title)?;
-                let name = v.board(&new).columns.get(column)?.title.clone();
-                Some((new, column, name))
-            });
-            let Some((new, column, name)) = added else { return };
-            if new != text {
-                self.set_text(new, 0);
-            } else if self.board.with_untracked(|b| b.columns.get(column).is_some_and(|c| c.shown)) {
-                return ctx.notify_t("kanban_column_exists", "");
-            }
-            self.kept.update(|k| k.push(name));
+            let Some((new, column)) = self.view(|v| v.add_column(&text, &title)) else { return };
+            if new == text { return ctx.notify_t("kanban_column_exists", ""); }
+            self.set_text(new, 0);
             self.at.set((column, 0));
             self.focus();
             after_tick(move || {

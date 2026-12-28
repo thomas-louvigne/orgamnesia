@@ -5,9 +5,9 @@ notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
 * 2.7.3
-- Kanban (bêta) : une page s'affiche en tableau à la place de son texte, par un bouton, un clic droit sur la page ou Ctrl+Alt+B. En org-mode, les colonnes sont les états TODO ; en Markdown, le tableau est écrit comme le fait le plugin Kanban d'Obsidian, le même fichier s'ouvre donc dans les deux. Le terminal montre le tableau, en lecture seule.
+- Kanban (bêta) : une page s'affiche en tableau à la place de son texte, par un bouton, un clic droit sur la page ou Ctrl+Alt+B. En org-mode, une colonne est un titre de niveau 1 (avec un état TODO ou non) et ses cartes les titres sous lui ; en Markdown, le tableau est écrit comme le fait le plugin Kanban d'Obsidian, le même fichier s'ouvre donc dans les deux. Le terminal montre le tableau, en lecture seule.
 - Sur le tableau, les cartes se déplacent à la souris ou au clavier. Un double clic modifie une carte sur place : titre, description, date de fin (tapée ou choisie dans un calendrier) et personnes. Les sous-tâches s'y cochent, s'ajoutent et se renomment aussi.
-- Une tâche peut être assignée à des personnes, en écrivant @nom après le titre (ou, en org-mode, dans la propriété :ASSIGNEE: : voir Paramètres, Édition). Le tableau, l'agenda et le panneau « À faire » peuvent ne montrer que les tâches d'une personne.
+- Une tâche peut être assignée à des personnes, en écrivant @nom après le titre (ou, en org-mode, dans la propriété :ASSIGNEE: : voir Paramètres, Édition). Le tableau, l'agenda et le panneau « À faire » peuvent ne montrer que les tâches d'une personne. Les noms déjà utilisés se complètent pendant la frappe, sur le tableau et après un @ dans le texte.
 - Un modèle de page « Kanban », en org-mode et en Markdown.
 - Renommer une page avec l'autre extension (Note.md, Note.org) la convertit entre org-mode et Markdown. Les liens vers elle suivent, et l'original va à la corbeille. Un tableau converti ainsi est à réorganiser à la main.
 - Les états TODO sont dessinés en pastilles pleines.

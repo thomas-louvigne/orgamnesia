@@ -920,11 +920,21 @@ Dans le terminal, le kanban se regarde seulement, en version simple : les flèch
 un clic) choisissent une carte, Entrée ouvre le texte à cette carte pour la modifier.
 Ce qui suit sur l'édition vaut pour la fenêtre.
 
-- *Colonnes, en org-mode* : une colonne par état TODO qu'a un titre de la page, dans l'ordre de sa
-  ligne =#+TODO:= (sinon des paramètres), une carte par titre. Les autres états
-  apparaissent pendant qu'on glisse une carte, pour l'y déposer ; Maj+→ y va aussi.
-  Changer de colonne change le mot-clé comme org-mode : =CLOSED:= est ajouté ou
-  enlevé, une tâche répétée passe à sa date suivante et garde son état.
+- *Colonnes, en org-mode* : une colonne est un titre de niveau 1, avec ou sans
+  état TODO, dans l'ordre de la page ; une carte est un titre juste sous elle, et a
+  l'état de sa colonne quand elle en a un. Déplacer une
+  carte la met, avec tout ce qu'elle contient, sous le titre de l'autre colonne.
+  L'agenda et « À faire » y voient les cartes dans l'état de leur colonne. Un état écrit
+  sur une carte (=** DONE Tailler=) l'emporte, jusqu'à ce qu'elle aille dans une autre colonne qui en a un.
+  #+begin_src org
+#+VIEW: kanban
+
+,* TODO Choses à faire
+,** Ma tâche 1 @alice
+,** Ma tâche 2
+,* DOING En cours
+,* DONE Fini
+  #+end_src
 - *Colonnes, en Markdown* : comme le plugin Kanban d'Obsidian écrit un tableau, pour
   que le même fichier s'y ouvre aussi en kanban. Une colonne est un titre =##=, une
   carte un élément de la liste sous lui ; elle est faite quand sa case est cochée,
@@ -952,12 +962,14 @@ kanban-plugin: board
 - [x] Traduction allemande
   #+end_src
 - *Personnes* : une carte est assignée à des personnes, =@alice @bob= après son titre.
-  En Markdown toujours ; en org-mode aussi par défaut (=* TODO Écrire la doc @alice=),
+  En Markdown toujours ; en org-mode aussi par défaut (=** Écrire la doc @alice=),
   ou dans sa propriété =:ASSIGNEE: alice bob=, comme org-mode écrit une propriété à
   plusieurs valeurs, quand « Personnes d'une tâche dans la propriété :ASSIGNEE: » est
   coché (paramètres, Édition). Les deux sont lues. Leurs noms s'affichent sur la carte ;
   dans son éditeur, le champ « Personnes » avec les noms déjà utilisés, un clic en
-  ajoutant un.
+  ajoutant un. Ils se complètent pendant la frappe (flèches, Entrée ou Tab, Échap) : dans
+  ce champ, et après un =@= dans le titre d'une carte ou dans le texte d'une page, dans
+  la fenêtre comme dans le terminal. Les noms sont ceux des tâches de tout le projet.
 - *Seulement les tâches de quelqu'un* : le menu « Tout le monde / Non assignées /
   @alice… » en haut du kanban, de l'agenda et du panneau « À faire » ; un clic sur un
   nom affiché le règle.
@@ -970,13 +982,11 @@ kanban-plugin: board
   quelle page de la liste ; ou =>kanban= dans l'ouverture rapide (Ctrl+K). Dans le
   terminal, le bouton est sur le bord du haut de la page.
 - *Modèle* : « Kanban », parmi les modèles proposés (voir [[#modèles-de-page][Modèles de page]]), fait de
-  la page un kanban et l'affiche : en org-mode une carte par état TODO des paramètres,
+  la page un kanban et l'affiche : en org-mode une colonne par état TODO des paramètres,
   en Markdown trois listes (À faire, En cours, Fait).
 - *Nouvelle colonne* : le bouton « + Nouvelle colonne » après la dernière colonne (touche =N=).
-  En Markdown, un titre =##= à la fin du tableau. En org-mode, il ajoute l'état à la
-  ligne =#+TODO:= de la page (écrite d'après les paramètres si elle n'en a pas), avant
-  les états terminés ; son nom devient un mot en majuscules (« à relire » donne
-  =À-RELIRE=).
+  En Markdown, un titre =##=. En org-mode, un titre de niveau 1, tel que tapé :
+  =Idées=, ou =DONE Fini= avec un état.
 - *Modifier une carte sur le kanban* : un double clic dessus (touche =r=, le bouton ✎)
   ouvre à sa place son titre, sa description (le texte sous elle), sa date de fin et
   ses personnes ;

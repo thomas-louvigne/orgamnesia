@@ -11,7 +11,7 @@ fn org_value(line: &str) -> Option<&str> {
 
 /// The line where a `#+KEYWORD:` is added: after those at the top of the page (its
 /// title…), or its front matter.
-pub(super) fn keyword_place(text: &str, format: Format) -> usize {
+fn keyword_place(text: &str, format: Format) -> usize {
     let top = match format {
         Format::Org => crate::org::drawer_lines(text),
         Format::Markdown => frontmatter::lines(text).map_or(0, |(_, after)| after),

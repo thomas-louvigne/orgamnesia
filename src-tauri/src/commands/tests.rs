@@ -66,7 +66,7 @@ fn links_tags_and_todos() {
     let s = || app.state::<AppState>();
     let path = open_project(&s(), "cmd-links", &[
         ("Une", "* TODO Écrire :projet:\nvers [[Deux]] et [[Nulle part]]\n"),
-        ("Deux", "* Deux\n"),
+        ("Deux", "* Deux @alice\n"),
     ]);
     // The path as the backend lists it (`/` on Windows too, by `crate::slash`): the interface only sends those back
     let deux = crate::slash(Path::new(&path).join("pages").join("Deux.org"));
@@ -77,6 +77,7 @@ fn links_tags_and_todos() {
     // `:tags:` are links too, by default
     assert_eq!(broken.iter().map(|b| b.target.as_str()).collect::<Vec<_>>(), vec!["Nulle part", "projet"]);
     assert_eq!(block_on(links::list_tags(s())).unwrap()[0].name, "projet");
+    assert_eq!(block_on(links::list_people(s())).unwrap(), ["alice"]);
     assert_eq!(block_on(links::search_tags(s(), "projet".into())).unwrap().len(), 1);
     assert_eq!(block_on(links::list_todos(s(), None)).unwrap()[0].keyword, "TODO");
     // TODO keywords off: none

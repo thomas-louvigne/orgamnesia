@@ -1,11 +1,11 @@
-┌ Project ─────────────┐┌ Garden — kanban (beta) ───────────── [Text view] ┐┌ Linking to Garden ───┐
-│ demo                 ││┌ TODO (1) ─────────────┐┌ DONE (1) ─────────────┐││Seeds                 │
+┌ Project ─────────────┐┌ Garden ● — kanban (beta) ─────────── [Text view] ┐┌ Linking to Garden ───┐
+│ demo                 ││┌ TODO Things to do (2) ┐┌ DONE (1) ─────────────┐││Seeds                 │
 └──────────────────────┘││Sow the tomatoes       ││Prune the apple tree   ││└──────────────────────┘
 ┌ Git ─────────────────┐││See Seeds for the      ││                       ││┌ Unlinked mentions (0)┐
 │ not under git        │││varieties.             ││                       │││(none)                │
-└──────────────────────┘││                       ││                       │││                      │
+└──────────────────────┘││@alice                 ││                       │││                      │
 ┌ Pages ───────────────┐││                       ││                       ││└──────────────────────┘
-│  Garden              │││                       ││                       ││┌ Tags ────────────────┐
+│  Garden              │││Water                  ││                       ││┌ Tags ────────────────┐
 │  Seeds               │││                       ││                       │││(none)                │
 │                      │││                       ││                       ││└──────────────────────┘
 │                      │││                       ││                       ││┌ To do ───────────────┐

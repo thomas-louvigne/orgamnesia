@@ -149,6 +149,8 @@ pub struct ProjectState {
     pub resolver: Memo<orgamnesia_core::pages::Resolver<'static>>,
     /// Org-mode tags of the project (refreshed when pages change).
     pub tags: RwSignal<Vec<TagCount>>,
+    /// People its tasks are given to, to complete their names (refreshed with the tags).
+    pub people: RwSignal<Vec<String>>,
     /// Tag search shown in the tags panel (`projet+urgent-perso`).
     pub tag_query: RwSignal<String>,
     /// Last git state read for the project; `None` until read or when git is missing.

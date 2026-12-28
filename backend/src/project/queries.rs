@@ -138,6 +138,14 @@ impl Project {
         list
     }
 
+    /// The people the tasks of the project are given to (see `people::of_page`).
+    pub fn people(&self) -> Vec<String> {
+        let mut all: Vec<String> = self.pages.iter().flat_map(|(path, text)| orgamnesia_core::people::of_page(text, Format::of_page(path))).collect();
+        all.sort_by_cached_key(|n| (n.to_lowercase(), n.clone()));
+        all.dedup();
+        all
+    }
+
     /// Pages and headlines matching an org-mode tag search (`projet+urgent-perso|idée`).
     pub fn search_tags(&self, query: &str, org: OrgTags) -> Vec<TagHit> {
         let Some(query) = tags::Query::parse(query, org) else { return vec![] };

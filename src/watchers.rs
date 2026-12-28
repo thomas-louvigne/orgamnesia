@@ -148,8 +148,8 @@ fn reset_search(ctx: AppCtx) {
     });
 }
 
-/// Org-mode tags of the project, for the tags frame and the completion of
-/// `:tags:`. Refreshed (debounced) when the project, its pages or their links change.
+/// Org-mode tags and people of the project, for the tags frame and the completion of
+/// `:tags:` and `@names`. Refreshed (debounced) when the project, its pages or their links change.
 fn watch_tags(ctx: AppCtx) {
     let seq = StoredValue::new(0u32);
     Effect::new(move |_| {
@@ -157,6 +157,7 @@ fn watch_tags(ctx: AppCtx) {
         ctx.project.links_version.track();
         if ctx.project.vault_path.get().is_none() {
             ctx.project.tags.set(vec![]);
+            ctx.project.people.set(vec![]);
             return;
         }
         let n = seq.get_value() + 1;
@@ -166,6 +167,8 @@ fn watch_tags(ctx: AppCtx) {
             spawn_local(async move {
                 if let Ok(list) = invoke::list_tags().await
                     && ctx.project.tags.get_untracked() != list { ctx.project.tags.set(list); }
+                if let Ok(list) = invoke::list_people().await
+                    && ctx.project.people.get_untracked() != list { ctx.project.people.set(list); }
             });
         });
     });

@@ -236,7 +236,9 @@ fn item_text(line: &[char]) -> Option<String> {
 /// `#+TODO:` lines, else `keywords`; none when `None`). A list item with an
 /// active timestamp (a note of the quick capture), and a line with one before
 /// the first headline, are entries of their own: their text is their title.
+/// A card of a page opened as a board is in the state of its column.
 pub fn entries(text: &str, keywords: Option<&TodoKeywords>, format: Format) -> Vec<Entry> {
+    let mut board = keywords.map(|k| crate::kanban::in_columns(text, k, format)).unwrap_or_default();
     let keywords = keywords.map(|k| TodoKeywords::for_page(text, k));
     let lines: Vec<Vec<char>> = text.split('\n').map(|l| l.chars().collect()).collect();
     let written: Vec<&str> = text.split('\n').collect();
@@ -257,11 +259,12 @@ pub fn entries(text: &str, keywords: Option<&TodoKeywords>, format: Format) -> V
             }
             let plan = lines.get(n + 1).and_then(|l| planning(l)).unwrap_or_default();
             let date = |key: &str| plan.iter().find(|p| p.0 == key).map(|p| p.3.clone());
+            let state = kw.map(|k| (line[k.start..k.end].iter().collect(), k.done)).or_else(|| board.remove(&n).flatten());
             out.push(Entry {
                 line: n,
                 level,
-                keyword: kw.map(|k| line[k.start..k.end].iter().collect()),
-                done: kw.is_some_and(|k| k.done),
+                done: state.as_ref().is_some_and(|s| s.1),
+                keyword: state.map(|s| s.0),
                 people: crate::people::of_headline(&written, n, &title),
                 title: crate::people::without_names(&title),
                 scheduled: date(SCHEDULED),

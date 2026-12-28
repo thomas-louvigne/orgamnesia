@@ -2,7 +2,7 @@
 
 use super::*;
 
-const PAGE: &str = "#+TITLE: Board\n#+VIEW: kanban\n\n* TODO [#A] Sow the tomatoes  :garden:\n- [x] seeds\n- [ ] soil\n* TODO Water\n* DONE Prune\n";
+const PAGE: &str = "#+TITLE: Board\n#+VIEW: kanban\n\n* TODO To do\n** [#A] Sow the tomatoes  :garden:\n- [x] seeds\n- [ ] soil\n** Water\n* DONE Done\n** Prune\n";
 
 fn draw(app: &mut App) {
     let mut t = ratatui::Terminal::new(ratatui::backend::TestBackend::new(140, 30)).unwrap();
@@ -28,9 +28,8 @@ fn a_board_is_only_looked_at() {
     draw(&mut app);
     press(&mut app, KeyCode::Down, KeyModifiers::NONE);
     assert_eq!(at(&app), (0, 1));
-    // To the next column shown: DONE, the empty states out of sight
     press(&mut app, KeyCode::Right, KeyModifiers::NONE);
-    assert_eq!(at(&app), (3, 0));
+    assert_eq!(at(&app), (1, 0));
     // Nothing changes the page: it is edited in its text
     let before = text(&app);
     press(&mut app, KeyCode::Left, KeyModifiers::SHIFT);
@@ -50,7 +49,7 @@ fn a_board_is_only_looked_at() {
     press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
     let e = app.editor.as_ref().unwrap();
     assert!(e.board.is_none());
-    assert_eq!(e.text().lines().nth(e.line()), Some("* TODO Water"));
+    assert_eq!(e.text().lines().nth(e.line()), Some("** Water"));
     app.run_action("kanban");
     assert_eq!(at(&app), (0, 1));
     let _ = std::fs::remove_dir_all(dir);
@@ -100,26 +99,26 @@ fn the_kanban_template_opens_its_board() {
     let made = orgamnesia_core::templates::defaults("en", orgamnesia_core::Format::Org);
     app.apply_template(made.iter().find(|(n, _)| *n == "Kanban").unwrap().1, "Kanban");
     assert!(app.editor.as_ref().unwrap().board.is_some());
-    assert!(text(&app).contains("#+TITLE: New\n") && text(&app).contains("* IDEA Task\n* WIP Task\n* OK Task\n"), "{}", text(&app));
+    assert!(text(&app).contains("#+TITLE: New\n") && text(&app).contains("* IDEA\n** Task\n* WIP\n* OK\n"), "{}", text(&app));
     let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
-fn only_the_states_of_the_page_are_drawn() {
-    let (dir, mut app) = app_on("kanban-shown", &[("Two", "#+VIEW: kanban\n#+TODO: TODO DOING | DONE\n\n* TODO One\n* DOING Two\n")]);
+fn the_columns_of_the_page_are_drawn() {
+    let (dir, mut app) = app_on("kanban-shown", &[("Two", "#+VIEW: kanban\n#+TODO: TODO DOING | DONE\n\n* TODO Things\n** One\n* DOING\n** Two\n")]);
     app.prefs.autosave = false;
     app.edit(&crate::slash(dir.join("pages/Two.org")));
     app.zen = true;
     let mut t = ratatui::Terminal::new(ratatui::backend::TestBackend::new(140, 30)).unwrap();
     t.draw(|f| app.draw(f)).unwrap();
     let seen: String = t.backend().buffer().content().iter().map(|c| c.symbol()).collect();
-    assert!(seen.contains("TODO (1)") && seen.contains("DOING (1)") && !seen.contains("DONE"), "{seen}");
+    assert!(seen.contains("TODO Things (1)") && seen.contains("DOING (1)") && !seen.contains("DONE"), "{seen}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
 fn a_card_shows_its_boxes_its_date_and_its_emphasis() {
-    let page = "#+VIEW: kanban\n\n* TODO Sow *now* @alice\nDEADLINE: <2027-01-15 Fri>\n- [x] seeds\n- [ ] /soil/\n";
+    let page = "#+VIEW: kanban\n\n* TODO\n** Sow *now* @alice\nDEADLINE: <2027-01-15 Fri>\n- [x] seeds\n- [ ] /soil/\n";
     let (dir, mut app) = app_on("kanban-card", &[("Board", page)]);
     app.prefs.autosave = false;
     app.edit(&crate::slash(dir.join("pages/Board.org")));
@@ -140,5 +139,18 @@ fn a_card_shows_its_boxes_its_date_and_its_emphasis() {
     // A title is bold all through
     assert!(cells[sow + 4].modifier.contains(Modifier::BOLD) && cells[sow].modifier.contains(Modifier::BOLD));
     assert!(cells[soil].modifier.contains(Modifier::ITALIC));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn people_are_completed_in_the_text() {
+    let (dir, mut app) = app_on("people", &[("Board", "#+VIEW: kanban\n* TODO Things\n** One @alice\n"), ("Note", "* TODO Two ")]);
+    app.prefs.autosave = false;
+    app.edit(&crate::slash(dir.join("pages/Note.org")));
+    app.run_action("end_of_buffer");
+    for c in "@al".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
+    assert_eq!(app.suggest().map(|s| s.items.clone()), Some(vec!["alice".to_string()]));
+    press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+    assert_eq!(text(&app), "* TODO Two @alice");
     let _ = std::fs::remove_dir_all(dir);
 }
