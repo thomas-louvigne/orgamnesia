@@ -305,7 +305,7 @@ move_page_menu	In einen Ordner verschieben…
 journal_folder_label	Journal
 no_page_open	Keine Seite offen.
 tab_templates	Vorlagen
-templates_hint	Seitengerüste, je eine Datei in einem Ordner des Projekts (mit deinen Notizen synchronisiert), wie in Obsidian. Eine über die Schnellsuche anwenden („template“ tippen): Auf einer leeren Seite ersetzt sie diese, sonst wird sie am Cursor eingefügt. Nur die im Format der Seite werden angeboten. {{title}}, {{date}} und {{time}} werden ersetzt, {{date:DD/MM/YYYY}} auch.
+templates_hint	Seitengerüste, je eine Datei in einem Ordner des Projekts (mit deinen Notizen synchronisiert), wie in Obsidian. Eine über die Schnellsuche anwenden („template“ tippen): Auf einer leeren Seite ersetzt sie diese, sonst wird sie am Cursor eingefügt. Nur die im Format der Seite werden angeboten. {{title}}, {{date}} und {{time}} werden ersetzt, {{date:DD/MM/YYYY}} auch; {{date+7}} zählt ab heute und {{cursor}} setzt den Cursor.
 templates_folder	Vorlagenordner
 templates_folder_hint	Im Projekt: standardmäßig templates; der Ordner Templates eines Obsidian-Vaults funktioniert so, wie er ist. Seine Dateien sind keine Seiten.
 orgzly_ignore	Die Vorlagen vor Orgzly verbergen (.orgzlyignore)
@@ -533,6 +533,11 @@ shortcut_random_page	Zufällige Seite
 shortcut_link_mentions	Die unverlinkten Erwähnungen der Seite verlinken
 mentions_linked	Zu Links gemachte Erwähnungen:
 shortcut_convert_links	Die Links des Projekts umwandeln (org-mode- oder Wiki-Stil, Beta)
+shortcut_prepare_for_ai	Das Projekt für eine KI vorbereiten (CLAUDE.md, AGENTS.md)
+ai_file_ask	Eine Datei, die KI-Assistenten erklärt, wie diese Notizen geschrieben sind (Links, Tags, TODO-Status), wird im Hauptordner des Projekts angelegt. Welche? Claude Code liest CLAUDE.md, die anderen Assistenten AGENTS.md.
+ai_file_claude	CLAUDE.md
+ai_file_agents	AGENTS.md
+ai_file_written	Im Hauptordner des Projekts angelegt, an deine Notizen anzupassen:
 convert_links_to_id	Die Links zu Seiten aller org-Seiten als [[id:…][Seite]] schreiben (org-mode, Orgzly, Bloom)? Die Seiten und Überschriften, zu denen sie führen, erhalten eine Eigenschaft :ID:.
 convert_links_to_file	Die Links zu Seiten aller org-Seiten als [[file:Seite.org][Seite]] schreiben (org-mode)?
 convert_links_to_wiki	Die Links zu Seiten aller org-Seiten als [[Seite]] schreiben (Wiki-Stil)?
@@ -952,6 +957,7 @@ err_not_a_page	Keine Seite des offenen Projekts:
 err_not_a_page_file	Nur .org- und .md-Seiten lassen sich öffnen:
 err_other_format	Das Projekt liest nur Seiten des anderen Formats (Einstellungen):
 err_page_exists	Diese Seite gibt es schon:
+err_file_exists	Diese Datei gibt es schon:
 err_changed_on_disk	Nicht gespeichert, die Seite wurde auf der Festplatte geändert:
 err_invalid_name	Ungültiger Seitenname:
 err_org_bloom_not_found	org-bloom nicht gefunden (installieren, oder seinen Pfad in den Einstellungen setzen):

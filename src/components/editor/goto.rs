@@ -78,8 +78,9 @@ pub(super) fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images
                     } else {
                         dom::get_pos(&el)
                     };
+                    let (text, at) = orgamnesia_core::templates::take_cursor(&text);
                     let end = dom::splice(&el, from, to, &text);
-                    dom::set_cursor(&el, end);
+                    dom::set_cursor(&el, at.map_or(end, |at| from + at));
                     pane.track_caret(&el);
                 }
                 // A page made a board by its template: shown as one

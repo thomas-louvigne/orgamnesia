@@ -191,6 +191,18 @@ fn restore_page(ctx: AppCtx, trashed: String, reopen: bool) {
     });
 }
 
+/// The file for AI assistants written at the root of the project, under the name chosen.
+pub fn prepare_for_ai(ctx: AppCtx) {
+    let write = move |name: &'static str| move || spawn_local(async move {
+        match invoke::prepare_for_ai(name).await {
+            Ok(()) => ctx.notify_t("ai_file_written", name),
+            Err(e) => ctx.error("error", &e),
+        }
+    });
+    let [claude, agents] = orgamnesia_core::ai::FILES;
+    ctx.ask_choice(t("ai_file_ask", ctx.lang.get_untracked()).to_string(), "ai_file_agents", write(agents), "ai_file_claude", write(claude));
+}
+
 /// The links to pages of every org-mode page of the project written in the style
 /// of the settings (see `links::restyle`), once confirmed: `[[id:…][Dragon]]` or
 /// `[[file:Dragon.org][Dragon]]` with `org_compatible`, else `[[Dragon]]`. The pages edited are saved first, then read again.

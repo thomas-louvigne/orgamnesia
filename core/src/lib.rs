@@ -3,6 +3,7 @@
 //! read (`#tags`, `:tags:`), the TODO keywords and the shortcut registry. Plain Rust, no I/O.
 
 pub mod agenda;
+pub mod ai;
 pub mod aliases;
 pub mod assets;
 pub mod capture;

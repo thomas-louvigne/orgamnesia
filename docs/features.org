@@ -132,6 +132,8 @@ tags nor the search.
 - *Variables*: ={{title}}= (the page's name), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), and Obsidian-like formats: ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[text]= as it is).
+  ={{date+7}}=, ={{date-1:DD/MM}}=: that many days from today. ={{cursor}}= (or
+  ={{curseur}}=): where the cursor goes once the template is applied. No code is run.
   ={{links}}= (or ={{liens}}=): the pages pointing to the page, one link per line, in
   a block that can be brought up to date (see below).
   ={{states}}= (or ={{états}}=): a headline for each TODO state of the settings (or of the
@@ -862,6 +864,8 @@ terminal: "Show the page as a kanban board, or as text" (Ctrl+Alt+B in Classic,
 Ctrl+C K in Emacs) goes from one to the other. The file stays an ordinary page:
 moving a card changes its text, and undo works as in the editor.
 
+[[file:images/kanban.png]]
+
 In the terminal the board is to look at only, kept simple: the arrows (or a click)
 choose a card, Enter opens the text at it to edit it. What follows about editing is
 the window's.
@@ -989,6 +993,11 @@ kanban-plugin: board
   file's path), or dropping a file on the page, copies the image into the
   project's =assets/= folder, named as Logseq names them
   (=photo_1759520598218_0.png=), and adds its link on a line of its own.
+- An image copied in another application (a screenshot, an image of a web page) is
+  pasted with Ctrl+V (Ctrl+Y in Emacs): saved in =assets/= too, as a PNG, and linked.
+  When the clipboard holds text as well, the text is pasted. In the terminal, "insert
+  image" with an empty path does it, as does pasting when nothing was copied there
+  yet; on Linux it needs =wl-paste= (package wl-clipboard) or =xclip=.
 - "Import a file…" in the right-click menu (or dropping it on the page) does the
   same with any file (PDF, document…), linked by its name:
   =[[../assets/report_1759520598218_0.pdf][report.pdf]]=. Ctrl+click on the link
@@ -1917,3 +1926,8 @@ older version of the app.
   =history/= (the previous valid versions of the configuration files) and
   =dictionary.txt= (the words added to the dictionary).
 - Trash: =<project>/.trash/=.
+- For AI assistants: "Prepare the project for an AI" (quick open, =>=, in the terminal
+  too) writes [[file:CLAUDE.template.md][a file]] at the root of the project telling them how the notes are written
+  (folders, links, tags, TODO states): =CLAUDE.md= for Claude Code, =AGENTS.md= for the
+  others. A file already there is never replaced. Adapt it to your notes; there, it is
+  not listed among the pages.

@@ -116,9 +116,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aeb9553e62312c8756a5979254fc6d7da8bbeb5986a1e17037fab932f7037917"
 dependencies = [
  "clipboard-win",
+ "image",
  "log",
  "objc2",
  "objc2-app-kit",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
  "objc2-foundation",
  "parking_lot",
  "percent-encoding",
@@ -3884,7 +3887,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia"
-version = "2.7.3"
+version = "2.8.0"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -3914,7 +3917,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-backend"
-version = "2.7.3"
+version = "2.8.0"
 dependencies = [
  "dirs",
  "futures-util",
@@ -3934,7 +3937,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-core"
-version = "2.7.3"
+version = "2.8.0"
 dependencies = [
  "jiff",
  "percent-encoding",
@@ -3947,7 +3950,7 @@ dependencies = [
 
 [[package]]
 name = "orgamnesia-ui"
-version = "2.7.3"
+version = "2.8.0"
 dependencies = [
  "base64 0.22.1",
  "console_error_panic_hook",

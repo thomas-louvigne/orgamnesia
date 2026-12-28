@@ -250,6 +250,8 @@ fn offer_tag_template(ctx: AppCtx, file: &FileEntry, content: RwSignal<String>, 
         let links = ctx.with_link_writer(&path, |w| w.targets(&names));
         let text = templates::with_links(&templates::fill(&text, &title, now()), &links, format);
         let text = super::links_filled(ctx, &path, &text, format).await.ok().flatten().unwrap_or(text);
+        // shortcut: its cursor is not placed, the page is filled without the editor
+        let text = templates::take_cursor(&text).0;
         let message = t("tag_page_template", lang).replace("{n}", &names.len().to_string());
         // Like typing in the page: marked unsaved, then auto-saved if enabled
         ctx.ask_confirm(message, move || {

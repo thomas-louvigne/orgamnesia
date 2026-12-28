@@ -11,6 +11,7 @@ use orgamnesia_core::{
 use crate::error::AppError;
 use backlinks::BacklinkIndex;
 
+mod ai;
 pub mod backlinks;
 pub mod files;
 pub mod graph;
@@ -246,11 +247,24 @@ impl Project {
         if !src.is_file() {
             return Err(AppError::Io(std::io::Error::new(std::io::ErrorKind::NotFound, format!("not a file: {source}"))));
         }
+        self.add_asset(page, name, |to| std::fs::copy(src, to).map(|_| ()))
+    }
+
+    /// Save the image `png` (the clipboard's) in the project's `assets/`; returns the
+    /// link to it from the page `page`.
+    pub fn paste_image(&self, page: &str, png: &[u8]) -> Result<String, AppError> {
+        self.check_page(page)?;
+        self.add_asset(page, "image.png", |to| std::fs::write(to, png))
+    }
+
+    /// A file of `assets/` written by `write`, named after `name`; returns the link
+    /// to it from the page `page`.
+    fn add_asset(&self, page: &str, name: &str, write: impl FnOnce(&Path) -> std::io::Result<()>) -> Result<String, AppError> {
         let dir = Path::new(&self.path).join("assets");
         std::fs::create_dir_all(&dir)?;
         let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
         let file = orgamnesia_core::assets::asset_name(name, millis);
-        std::fs::copy(src, dir.join(&file))?;
+        write(&dir.join(&file))?;
         // The page is in `pages/` or `journals/` (Logseq), or right in the project's folder
         let folder = Path::new(page).parent().map(std::fs::canonicalize).transpose()?;
         let up = folder != Some(std::fs::canonicalize(&self.path)?);

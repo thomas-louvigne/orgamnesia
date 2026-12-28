@@ -61,7 +61,7 @@ contribution.
 - *S3* (bêta) : le projet synchronisé dans les deux sens avec un bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal* : une page par jour, nommée par sa date (=2026-11-15=). Un raccourci ouvre celle d'aujourd'hui, et la crée si elle n'existe pas encore.
 - *Dossiers* : les pages se rangent dans des dossiers et sous-dossiers, montrés en arbre repliable (le journal à part). Clic droit ou commandes pour créer, déplacer, renommer, supprimer ; les liens suivent (=[[Jeux/Dragon]]=).
-- *Modèles de page*, comme dans Obsidian : un dossier =templates/=, ={{title}}=, ={{date}}=, appliqués depuis l'ouverture rapide. Quatre modèles proposés (réunion, lecture, projet, kanban).
+- *Modèles de page*, comme dans Obsidian : un dossier =templates/=, ={{title}}=, ={{date}}=, ={{date+7}}=, ={{curseur}}=, appliqués depuis l'ouverture rapide. Quatre modèles proposés (réunion, lecture, projet, kanban).
 - *Capture rapide* : un raccourci ouvre, à côté de la page, celle du jour (ou =Inbox=) sur une nouvelle note ; le même la referme.
 - *Mode zen* : =F11= ne laisse que la page, en plein écran ; =F11= à nouveau ramène tout.
 - *Cadres* : pages, liens entrants, tags, à faire, git, astuces… placés où vous voulez.
@@ -85,6 +85,10 @@ contribution.
 *Votre shell sous la page* : =F12= l'affiche et le cache, dans le dossier du projet.
 
 [[file:docs/images/terminal.png]]
+
+*Une page en tableau kanban* : colonnes, personnes, dates et sous-tâches, dans un fichier qui reste du texte.
+
+[[file:docs/images/kanban.png]]
 
 Le détail, avec tous les raccourcis : [[file:docs/fonctionnalites.org][docs/fonctionnalites.org]].
 
@@ -157,19 +161,29 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 
 * À venir
 
+- [ ] Propriétés de page (tiroirs =:PROPERTIES:= en org-mode, en-tête YAML en Markdown) et vues pour les interroger : les pages en tableau à filtrer et trier (livres notés 4 ou plus, personnages d'une ville…)
 - [ ] Tester la version Windows
-- [ ] Paquet dans les dépôts Debian
-- [ ] Raccourcis clavier vi
+- [ ] Support de plugins
+- [ ] Ligne de commande sans ouvrir l'application : =orgamnesia search=, =capture=, =sync= (git, S3)
+- [ ] Web clipper : une extension de navigateur (Firefox, Chrome) qui enregistre une page web, ou sa sélection, en page org-mode ou Markdown : le texte de l'article sans menus ni publicités, son titre, son adresse et la date, ses images dans =assets/=
+- [ ] Modèles qui posent des questions : ={{question:Auteur}}= demande une valeur ; aucun code n'est exécuté
+- [ ] Favoris : des pages épinglées en haut de la liste des pages
+- [ ] Bouts de CSS : les fichiers d'un dossier =snippets/= des réglages, activables un par un, chargés par-dessus le thème choisi
 - [ ] Serveur MCP : chercher, lire, liens entrants, tags, TODO et créer des pages depuis Claude Desktop, Claude Code ou un autre client
+- [ ] Recherche dans le projet classée par pertinence : noms des pages et titres d'abord, fautes de frappe tolérées
+- [ ] Captures personnalisées, comme org-capture : chacune avec sa page d'arrivée, son modèle et son raccourci
+- [ ] Formules LaTeX dessinées dans la page (=$…$=, =$$…$$=, =\(…\)=, =\[…\]=)
+- [ ] Édition à plusieurs d'un même fichier, avec [[https://github.com/y-crdt/y-crdt][yrs]]
+- [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
+- [ ] D'autres thèmes, d'après les plus utilisés d'Obsidian, chacun clair et sombre : Minimal, AnuPpuccin, Things, Border, Blue Topaz, Primary, ITS
+- [ ] Raccourcis clavier vi
 - [ ] Revue de la semaine (pages modifiées, TODO ouverts)
-- [ ] Extension Todoist : importer les tâches dans une page (dates, labels en tags, priorité), renvoyer les DONE et les nouvelles tâches, reliées par une propriété =:TODOIST_ID:=
 - [ ] Faire remonter les notes : les pages orphelines (sans aucun lien), ce qui était écrit il y a un an
 - [ ] Curseurs multiples
-- [ ] Synchroniser les fichiers avec Amazon S3 (ou un stockage compatible)
-- [ ] Version chinoise de l'application
+- [ ] Paquet dans les dépôts Debian
+- [ ] Extension Todoist : importer les tâches dans une page (dates, labels en tags, priorité), renvoyer les DONE et les nouvelles tâches, reliées par une propriété =:TODOIST_ID:=
 - [ ] Renommer les fichiers des modèles depuis Paramètres > Modèles
-- [ ] Support de plugins
-- [ ] Édition à plusieurs d'un même fichier, avec [[https://github.com/y-crdt/y-crdt][yrs]]
+- [ ] Version chinoise de l'application
 
 * Licence
 

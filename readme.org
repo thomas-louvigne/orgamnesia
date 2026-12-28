@@ -60,7 +60,7 @@ contribution.
 - *S3* (beta): the project synced both ways with a bucket (Amazon S3, MinIO, R2, Scaleway…).
 - *Journal*: a page for each day, named by its date (=2026-11-15=). A shortcut opens today's page, and creates it if it doesn't exist yet.
 - *Folders*: pages go in folders and subfolders, shown as a foldable tree (the journal apart). Right click or commands to create, move, rename, delete; links follow (=[[Games/Dragon]]=).
-- *Page templates*, as in Obsidian: a =templates/= folder, ={{title}}=, ={{date}}=, applied from quick open. Four suggested ones (meeting, reading, project, kanban).
+- *Page templates*, as in Obsidian: a =templates/= folder, ={{title}}=, ={{date}}=, ={{date+7}}=, ={{cursor}}=, applied from quick open. Four suggested ones (meeting, reading, project, kanban).
 - *Quick capture*: a shortcut opens, beside the page, the day's page (or =Inbox=) on a new note; the same one closes it.
 - *Zen mode*: =F11= leaves only the page, full screen; =F11= again brings everything back.
 - *Frames*: pages, backlinks, tags, to do, git, tips… placed where you want.
@@ -83,6 +83,10 @@ contribution.
 *Your shell under the page*: =F12= shows and hides it, in the project's folder.
 
 [[file:docs/images/terminal.png]]
+
+*A page as a kanban board*: columns, people, dates and sub-tasks, in a file that stays plain text.
+
+[[file:docs/images/kanban.png]]
 
 Every detail, with all the shortcuts: [[file:docs/features.org][docs/features.org]].
 
@@ -153,19 +157,29 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 
 * Coming next
 
+- [ ] Page properties (org-mode =:PROPERTIES:= drawers, Markdown front matter) and views on them: the pages as a table to filter and sort (books rated 4 or more, characters of a town…)
 - [ ] Test on Windows
-- [ ] Package in the Debian repositories
-- [ ] Vi keybindings
+- [ ] Plugin support
+- [ ] Command line without opening the app: =orgamnesia search=, =capture=, =sync= (git, S3)
+- [ ] Web clipper: a browser extension (Firefox, Chrome) saving a web page, or its selection, as a page in org-mode or Markdown: the text of the article without menus or ads, its title, address and date, its images in =assets/=
+- [ ] Templates that ask: ={{question:Author}}= asks for a value; no code is run
+- [ ] Bookmarks: pages pinned at the top of the page list
+- [ ] CSS snippets: the files of a =snippets/= folder of the settings, each switched on or off, loaded over the chosen theme
 - [ ] MCP server: search, read, backlinks, tags, TODOs and page creation from Claude Desktop, Claude Code or another client
+- [ ] Project search sorted by relevance: page names and headlines first, typos tolerated
+- [ ] Custom captures, as org-capture: each with its target page, its template and its shortcut
+- [ ] LaTeX formulas drawn in the page (=$…$=, =$$…$$=, =\(…\)=, =\[…\]=)
+- [ ] Several people editing the same file at once, with [[https://github.com/y-crdt/y-crdt][yrs]]
+- [ ] Sync the files with Amazon S3 (or a compatible storage)
+- [ ] More themes, after the most used ones of Obsidian, each light and dark: Minimal, AnuPpuccin, Things, Border, Blue Topaz, Primary, ITS
+- [ ] Vi keybindings
 - [ ] Weekly review (pages changed, open TODOs)
-- [ ] Todoist extension: import the tasks into a page (dates, labels as tags, priority), send back the DONE and the new tasks, keyed by a =:TODOIST_ID:= property
 - [ ] Bring notes back: orphan pages (no link at all), what was written a year ago
 - [ ] Multiple cursors
-- [ ] Sync the files with Amazon S3 (or a compatible storage)
-- [ ] Chinese version of the app
+- [ ] Package in the Debian repositories
+- [ ] Todoist extension: import the tasks into a page (dates, labels as tags, priority), send back the DONE and the new tasks, keyed by a =:TODOIST_ID:= property
 - [ ] Rename the template files from Settings > Templates
-- [ ] Plugin support
-- [ ] Several people editing the same file at once, with [[https://github.com/y-crdt/y-crdt][yrs]]
+- [ ] Chinese version of the app
 
 * License
 

@@ -305,7 +305,7 @@ move_page_menu	Mover a una carpeta…
 journal_folder_label	Diario
 no_page_open	Ninguna página abierta.
 tab_templates	Plantillas
-templates_hint	Esqueletos de páginas, un archivo cada uno en una carpeta del proyecto (sincronizada con tus notas), como en Obsidian. Aplica una desde la apertura rápida (escribe «template»): en una página vacía la reemplaza, si no se inserta en el cursor. Solo se ofrecen las del formato de la página. {{title}}, {{date}} y {{time}} se reemplazan, {{date:DD/MM/YYYY}} también.
+templates_hint	Esqueletos de páginas, un archivo cada uno en una carpeta del proyecto (sincronizada con tus notas), como en Obsidian. Aplica una desde la apertura rápida (escribe «template»): en una página vacía la reemplaza, si no se inserta en el cursor. Solo se ofrecen las del formato de la página. {{title}}, {{date}} y {{time}} se reemplazan, {{date:DD/MM/YYYY}} también; {{date+7}} cuenta desde hoy y {{cursor}} coloca el cursor.
 templates_folder	Carpeta de plantillas
 templates_folder_hint	En el proyecto: templates por defecto; la carpeta Templates de una bóveda de Obsidian funciona tal cual. Sus archivos no son páginas.
 orgzly_ignore	Ocultar las plantillas a Orgzly (.orgzlyignore)
@@ -533,6 +533,11 @@ shortcut_random_page	Página al azar
 shortcut_link_mentions	Enlazar las menciones sin enlazar de la página
 mentions_linked	Menciones convertidas en enlaces:
 shortcut_convert_links	Convertir los enlaces del proyecto (estilo org-mode o wiki, beta)
+shortcut_prepare_for_ai	Preparar el proyecto para una IA (CLAUDE.md, AGENTS.md)
+ai_file_ask	Se añadirá en la raíz del proyecto un archivo que explica a los asistentes de IA cómo están escritas estas notas (enlaces, etiquetas, estados TODO). ¿Cuál? Claude Code lee CLAUDE.md, los demás asistentes AGENTS.md.
+ai_file_claude	CLAUDE.md
+ai_file_agents	AGENTS.md
+ai_file_written	Escrito en la raíz del proyecto, para adaptar a tus notas:
 convert_links_to_id	¿Escribir los enlaces a páginas de todas las páginas org como [[id:…][Página]] (org-mode, Orgzly, Bloom)? Las páginas y los títulos a los que llevan reciben una propiedad :ID:.
 convert_links_to_file	¿Escribir los enlaces a páginas de todas las páginas org como [[file:Página.org][Página]] (org-mode)?
 convert_links_to_wiki	¿Escribir los enlaces a páginas de todas las páginas org como [[Página]] (estilo wiki)?
@@ -952,6 +957,7 @@ err_not_a_page	No es una página del proyecto abierto:
 err_not_a_page_file	Solo se pueden abrir páginas .org y .md:
 err_other_format	El proyecto solo lee las páginas del otro formato (Ajustes):
 err_page_exists	Esta página ya existe:
+err_file_exists	Este archivo ya existe:
 err_changed_on_disk	No guardado, la página cambió en el disco:
 err_invalid_name	Nombre de página no válido:
 err_org_bloom_not_found	org-bloom no encontrado (instálalo, o indica su ruta en los ajustes):

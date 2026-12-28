@@ -1,6 +1,6 @@
 [package]
 name = "orgamnesia"
-version = "2.7.3"
+version = "2.8.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -42,8 +42,8 @@ vt100 = "0.18.1"
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk                = "0.18"
 
-[target.'cfg(target_os = "macos")'.dependencies]
-arboard            = { version = "3", default-features = false }
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+arboard            = { version = "3", default-features = false, features = ["image-data"] }
 
 [features]
 default = ["custom-protocol"]

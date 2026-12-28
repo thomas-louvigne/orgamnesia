@@ -168,7 +168,9 @@ impl App {
             let (a, b) = e.region().unwrap_or((e.cursor, e.cursor));
             (a, b, text.to_string())
         };
+        let (text, at) = orgamnesia_core::templates::take_cursor(&text);
         e.put(a, b, &text);
+        if let Some(at) = at { e.cursor = a + at; }
         e.mark = None;
         // A kanban one: its board
         if whole { e.open_board(); }

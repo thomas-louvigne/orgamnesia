@@ -42,6 +42,9 @@ A page is named by its file name without the extension: `Garden.org` is the page
 - Headlines carry a state: `* TODO Title` (org-mode), `## TODO Title` (Markdown).
   States, in order: TODO → DOING → HANGUP → DONE. A page may define its own with a
   `#+TODO:` line.
+- `@name` after the title gives the task to someone: `* TODO Call the garage @alice`.
+- A page with `#+VIEW: kanban` (org-mode) is shown as a board: each level 1 headline
+  is a column, the headlines under it its cards. Keep that shape.
 - Checkboxes: `- [ ] task`, `- [x] done`.
 - `SCHEDULED: <2026-11-15>` and `DEADLINE: <2026-11-15>` under a headline date it.
 

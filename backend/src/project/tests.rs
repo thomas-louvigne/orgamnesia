@@ -26,6 +26,10 @@ fn images_are_copied_to_the_assets() {
     let text = dir.join("notes.txt");
     std::fs::write(&text, b"x").unwrap();
     assert!(matches!(p.import_image(&path_of(&p, "a"), text.to_str().unwrap()), Err(AppError::NotAnImage(_))));
+    let link = p.paste_image(&path_of(&p, "a"), b"pasted").unwrap();
+    assert!(link.starts_with("../assets/image_") && link.ends_with("_0.png"), "{link}");
+    assert_eq!(std::fs::read(dir.join("pages").join(link)).unwrap(), b"pasted");
+    assert!(matches!(p.paste_image("/tmp/x.org", b"pasted"), Err(AppError::NotAPage(_))));
     let _ = std::fs::remove_dir_all(dir);
 }
 

@@ -4,6 +4,11 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.8.0
+- Pasting an image: a screenshot or an image copied elsewhere is pasted in the page with Ctrl+V (Ctrl+Y in Emacs). It is saved in assets/ and its link added. In the terminal, "insert image" with an empty path pastes the clipboard's.
+- Page templates: {{date+7}} gives the date in seven days (or {{date-1}}, yesterday's) and {{cursor}} says where the cursor goes.
+- A command "Prepare the project for an AI" writes a CLAUDE.md or AGENTS.md file at the root of the notes, telling assistants how your pages are written. A file already there is never replaced.
+
 * 2.7.3
 - Kanban (beta): a page shows as a board in the place of its text, with a button, a right click on the page or Ctrl+Alt+B. In org-mode a column is a headline of level 1 (with a TODO state or not) and its cards the headlines under it; in Markdown the board is written as Obsidian's Kanban plugin does, so the same file opens in both. The terminal shows the board, to look at only.
 - On the board, cards are moved with the mouse or the keyboard. A double click edits a card in place: title, description, end date (typed or picked in a calendar) and people. Sub-tasks are ticked, added and renamed there too.

@@ -215,11 +215,28 @@ impl Images {
                     Err(e) => ctx.error("image_error", &e),
                 }
             }
-            let Some(el) = self.pane.area.try_get_untracked().flatten() else { return };
-            if links.is_empty() { return; }
-            let _ = el.focus();
-            self.insert_links(&el, &links);
+            self.put(links);
         });
+    }
+
+    /// The links put in the page, which takes the focus.
+    fn put(self, links: Vec<String>) {
+        let Some(el) = self.pane.area.try_get_untracked().flatten() else { return };
+        if links.is_empty() { return; }
+        let _ = el.focus();
+        self.insert_links(&el, &links);
+    }
+
+    /// Paste the image of the clipboard: saved in the project, linked from the page.
+    /// False when the clipboard holds none.
+    pub async fn paste(self) -> bool {
+        let ctx = self.pane.ctx;
+        match invoke::paste_image(&self.page.get_value()).await {
+            Ok(Some(link)) => self.put(vec![ctx.pref_untracked(|p| images::SizeStyle::of(self.pane.fmt(), p.image_size())).image_link(self.pane.fmt(), &link)]),
+            Ok(None) => return false,
+            Err(e) => ctx.error("image_error", &e),
+        }
+        true
     }
 
     /// Copy other files into the project and link them from the page, by their name.
@@ -235,10 +252,7 @@ impl Images {
                     Err(e) => ctx.error("file_import_error", &e),
                 }
             }
-            let Some(el) = self.pane.area.try_get_untracked().flatten() else { return };
-            if links.is_empty() { return; }
-            let _ = el.focus();
-            self.insert_links(&el, &links);
+            self.put(links);
         });
     }
 

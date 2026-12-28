@@ -57,6 +57,8 @@ pub enum AppAction {
     /// The links to pages of the project written in the style of the settings
     /// (`org_compatible`: `[[file:Dragon.org][Dragon]]`, else `[[Dragon]]`).
     ConvertLinks,
+    /// The file for AI assistants written at the root of the project (see `ai`).
+    PrepareForAi,
 }
 
 /// Editor actions.
@@ -198,6 +200,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::S3Sync, id: "s3_sync", label_key: "shortcut_s3_sync" },
     ActionDef { action: AppAction::LinkMentions, id: "link_mentions", label_key: "shortcut_link_mentions" },
     ActionDef { action: AppAction::ConvertLinks, id: "convert_links", label_key: "shortcut_convert_links" },
+    ActionDef { action: AppAction::PrepareForAi, id: "prepare_for_ai", label_key: "shortcut_prepare_for_ai" },
 ];
 
 /// Every editor action, whatever the profile: a profile simply leaves the ones

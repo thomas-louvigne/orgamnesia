@@ -14,6 +14,8 @@ mod terminal;
 pub use terminal::*;
 mod s3;
 pub use s3::*;
+mod assets;
+pub use assets::*;
 
 #[wasm_bindgen]
 extern "C" {
@@ -122,6 +124,7 @@ fn error_text(err: &BackendError, lang: Lang) -> String {
         "not_a_page_file" => "err_not_a_page_file",
         "other_format" => "err_other_format",
         "page_exists" => "err_page_exists",
+        "file_exists" => "err_file_exists",
         "changed_on_disk" => "err_changed_on_disk",
         "invalid_name" => "err_invalid_name",
         "org_bloom_not_found" => "err_org_bloom_not_found",
@@ -432,23 +435,6 @@ pub async fn pick_file(start: Option<&str>) -> Result<Option<String>, String> {
 /// A file picker of the pages (`.org`, `.md`) opening in `start`.
 pub async fn pick_page(start: Option<&str>) -> Result<Option<String>, String> {
     call("pick_file", serde_json::json!({ "start": start, "pages": true })).await
-}
-
-/// A file picker for images.
-pub async fn pick_image() -> Result<Option<String>, String> {
-    call("pick_image", serde_json::json!({})).await
-}
-
-/// Copy the image `source` into the project's assets; returns the link to it from
-/// the page `page` (`../assets/photo_1759520598218_0.png`).
-pub async fn import_image(page: &str, source: &str) -> Result<String, String> {
-    call("import_image", serde_json::json!({ "page": page, "source": source })).await
-}
-
-/// Copy the file `source` into the project's assets; returns the link to it from
-/// the page `page`.
-pub async fn import_file(page: &str, source: &str) -> Result<String, String> {
-    call("import_file", serde_json::json!({ "page": page, "source": source })).await
 }
 
 /// Open the file at `path` with the system's application for it.

@@ -141,6 +141,9 @@ les liens, les tags ou la recherche.
 - *Variables* : ={{title}}= (le nom de la page), ={{date}}= (=2026-11-23=), ={{time}}=
   (=14:05=), et des formats à la Obsidian : ={{date:DD/MM/YYYY}}=, ={{time:H[h]mm}}=
   (=YYYY=, =YY=, =MM=, =M=, =DD=, =D=, =HH=, =H=, =mm=, =[texte]= tel quel).
+  ={{date+7}}=, ={{date-1:DD/MM}}= : autant de jours à partir d'aujourd'hui. ={{curseur}}=
+  (ou ={{cursor}}=) : là où va le curseur une fois le modèle appliqué. Aucun code n'est
+  exécuté.
   ={{liens}}= (ou ={{links}}=) : les pages qui pointent vers la page, un lien par
   ligne, dans un bloc qu'on peut mettre à jour (voir plus bas).
   ={{états}}= (ou ={{states}}=) : un titre par état TODO des paramètres (ou de la ligne
@@ -916,6 +919,8 @@ dans le terminal : « Afficher la page en kanban » (Ctrl+Alt+B en Classique, Ct
 en Emacs) passe de l'un à l'autre. Le fichier reste une page ordinaire : déplacer une
 carte modifie son texte, et l'annulation marche comme dans l'éditeur.
 
+[[file:images/kanban.png]]
+
 Dans le terminal, le kanban se regarde seulement, en version simple : les flèches (ou
 un clic) choisissent une carte, Entrée ouvre le texte à cette carte pour la modifier.
 Ce qui suit sur l'édition vaut pour la fenêtre.
@@ -1050,6 +1055,11 @@ kanban-plugin: board
   le chemin du fichier), ou le dépôt d'un fichier sur la page, copie l'image dans le dossier
   =assets/= du projet, nommée comme le fait Logseq (=photo_1759520598218_0.png=),
   et ajoute son lien sur une ligne à part.
+- Une image copiée dans une autre application (une capture d'écran, une image d'une page
+  web) se colle avec Ctrl+V (Ctrl+Y en Emacs) : enregistrée dans =assets/= aussi, en PNG,
+  et liée. Quand le presse-papiers contient aussi du texte, c'est le texte qui est collé.
+  Dans le terminal, « insert image » avec un chemin vide le fait, comme coller quand rien
+  n'y a encore été copié ; sous Linux il faut =wl-paste= (paquet wl-clipboard) ou =xclip=.
 - « Importer un fichier… » dans le menu du clic droit (ou son dépôt sur la page)
   fait de même avec n'importe quel fichier (PDF, document…), lié par son nom :
   =[[../assets/rapport_1759520598218_0.pdf][rapport.pdf]]=. Ctrl+clic sur le lien
@@ -2038,3 +2048,8 @@ fois, et laissés tels quels pour une version plus ancienne de l'application.
   à la fermeture), =history/= (les versions valides précédentes des fichiers de
   configuration) et =dictionary.txt= (les mots ajoutés au dictionnaire).
 - Corbeille : =<projet>/.trash/=.
+- Pour les assistants IA : « Préparer le projet pour une IA » (ouverture rapide, =>=, dans
+  le terminal aussi) écrit à la racine du projet [[file:CLAUDE.template.md][un fichier]] qui leur explique comment les
+  notes sont écrites (dossiers, liens, tags, états TODO) : =CLAUDE.md= pour Claude Code,
+  =AGENTS.md= pour les autres. Un fichier déjà là n'est jamais remplacé. À adapter à vos
+  notes ; à cet endroit, il n'est pas listé parmi les pages.

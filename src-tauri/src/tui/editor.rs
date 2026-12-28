@@ -64,7 +64,7 @@ pub struct Editor {
     redo: Vec<(Vec<char>, usize)>,
     last: Option<Change>,
     /// What the kills took, the last one last; `yank` gives it back.
-    ring: Vec<String>,
+    pub(super) ring: Vec<String>,
     /// The text the last yank inserted (its range) and its entry of the ring.
     yanked: Option<(usize, usize, usize)>,
     /// What was copied or killed, to put on the system's clipboard.

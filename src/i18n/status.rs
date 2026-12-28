@@ -208,6 +208,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("err_other_format",     Lang::Fr) => "Le projet ne lit que les pages de l'autre format (Paramètres) :",
         ("err_page_exists",      Lang::En) => "This page already exists:",
         ("err_page_exists",      Lang::Fr) => "Cette page existe déjà :",
+        ("err_file_exists", Lang::En) => "This file already exists:",
+        ("err_file_exists", Lang::Fr) => "Ce fichier existe déjà :",
         ("err_changed_on_disk",  Lang::En) => "Not saved, the page changed on disk:",
         ("err_changed_on_disk",  Lang::Fr) => "Non enregistrée, la page a changé sur le disque :",
         ("err_invalid_name",     Lang::En) => "Invalid page name:",

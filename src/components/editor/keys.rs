@@ -197,6 +197,8 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
                     let cursor = splice(&el, start, end, &pasted);
                     set_cursor(&el, cursor);
                     pane.commit(&el);
+                } else {
+                    images.paste().await;
                 }
             });
         }
@@ -285,13 +287,17 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         }
         EditorAction::Yank => {
             let el = el.clone();
-            crate::kill_ring::yank(ctx, move |text| {
-                let (start, end) = get_pos(&el);
-                let at = pane.page_pos(&el, start);
-                let cursor = splice(&el, start, end, &text);
-                set_cursor(&el, cursor);
-                pane.commit(&el);
-                crate::kill_ring::yanked(&el, at, text);
+            spawn_local(async move {
+                // An image copied in another application since the last kill
+                if crate::kill_ring::read_clipboard().await.is_none_or(|t| t.is_empty()) && images.paste().await { return; }
+                crate::kill_ring::yank(ctx, move |text| {
+                    let (start, end) = get_pos(&el);
+                    let at = pane.page_pos(&el, start);
+                    let cursor = splice(&el, start, end, &text);
+                    set_cursor(&el, cursor);
+                    pane.commit(&el);
+                    crate::kill_ring::yanked(&el, at, text);
+                });
             });
         }
         EditorAction::YankPop => {

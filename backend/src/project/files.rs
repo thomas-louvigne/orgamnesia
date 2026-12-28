@@ -130,6 +130,8 @@ pub fn list_pages(vault_path: &str, formats: Formats, journal: &str, templates: 
     let mut files: Vec<FileEntry> = walk(vault_path, journal, templates).1.into_iter()
         .chain(days.into_iter().flatten().filter_map(|e| e.ok()).map(|e| e.path()))
         .filter(|p| page_format(p).is_some_and(|f| formats.accepts(f)))
+        // The file for AI assistants, beside the pages of a folder without `pages/`
+        .filter(|p| !orgamnesia_core::ai::FILES.iter().any(|n| *p == Path::new(vault_path).join(n)))
         .map(|p| {
             let path = crate::slash(&p);
             FileEntry { name: name_in(vault_path, journal, &path), path, ..Default::default() }

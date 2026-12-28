@@ -1,7 +1,8 @@
 //! Page templates, as Obsidian has them: the files of a folder of the project
 //! (`templates/` by default, see `Prefs::templates_folder`), applied from the
 //! quick open to a page of the same format. `{{title}}`, `{{date}}`, `{{time}}`
-//! and `{{date:YYYY-MM-DD}}` in them are replaced when applied; `{{links}}`
+//! and `{{date:YYYY-MM-DD}}` in them are replaced when applied, `{{date+7}}` counts
+//! from the day and `{{cursor}}` (`{{curseur}}`) places the cursor; `{{links}}`
 //! (`{{liens}}`) too, in the template `Tag` offered to a new page named like a tag;
 //! `{{states}}` gives a headline for each TODO state: the columns of a kanban board.
 
@@ -56,9 +57,17 @@ fn is_heading(line: &str) -> bool {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Now { pub year: i32, pub month: u32, pub day: u32, pub hour: u32, pub minute: u32 }
 
+impl Now {
+    /// The same time, `days` later (before when negative).
+    fn plus(self, days: i32) -> Self {
+        let (year, month, day) = crate::agenda::date_of(crate::agenda::day_of(self.year, self.month, self.day) + i64::from(days));
+        Now { year, month, day, ..self }
+    }
+}
+
 /// `text` with Obsidian's variables replaced: `{{title}}`; `{{date}}` (`2026-11-23`)
 /// and `{{time}}` (`14:05`), or written as `{{date:DD/MM/YYYY}}`, `{{time:HH[h]mm}}`
-/// (see `format_now`). A variable it does not know is left as it is.
+/// (see `format_now`); `{{date+7}}`, `{{date-1:DD/MM}}`: that many days from today. A variable it does not know is left as it is.
 pub fn fill(text: &str, title: &str, now: Now) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
@@ -72,12 +81,28 @@ pub fn fill(text: &str, title: &str, now: Now) -> String {
             ("title", None) => out.push_str(title),
             ("date", f) => out.push_str(&format_now(f.unwrap_or("YYYY-MM-DD"), now)),
             ("time", f) => out.push_str(&format_now(f.unwrap_or("HH:mm"), now)),
-            _ => out.push_str(&rest[start..start + 2 + end + 2]),
+            (n, f) => match days_from(n) {
+                Some(days) => out.push_str(&format_now(f.unwrap_or("YYYY-MM-DD"), now.plus(days))),
+                None => out.push_str(&rest[start..start + 2 + end + 2]),
+            },
         }
         rest = &after[end + 2..];
     }
     out.push_str(rest);
     out
+}
+
+/// The days of `date+7`, `date-1`.
+fn days_from(name: &str) -> Option<i32> {
+    name.strip_prefix("date").filter(|n| n.starts_with(['+', '-']))?.parse().ok()
+}
+
+/// The filled template `text` without its `{{cursor}}` (`{{curseur}}`), and where the
+/// first one was, in characters: the cursor goes there.
+pub fn take_cursor(text: &str) -> (String, Option<usize>) {
+    let text = text.replace("{{curseur}}", "{{cursor}}");
+    let at = text.find("{{cursor}}").map(|i| text[..i].chars().count());
+    (text.replace("{{cursor}}", ""), at)
 }
 
 /// `text` with `{{states}}` (`{{états}}`) replaced by a headline for each TODO state:
@@ -208,6 +233,21 @@ mod tests {
         assert_eq!(fill("{{date:DD/MM/YY}} {{time:H[h]mm}} {{date:D M YYYY}}", "", now), "07/03/26 9h05 7 3 2026");
         // Unknown or unclosed: left as written
         assert_eq!(fill("{{autre}} {x} {{title", "Note", now), "{{autre}} {x} {{title");
+    }
+
+    #[test]
+    fn dates_count_from_the_day() {
+        let now = Now { year: 2026, month: 12, day: 28, hour: 9, minute: 5 };
+        assert_eq!(fill("{{date+7}} {{date-28}} {{date+1:DD/MM}}", "", now), "2027-01-04 2026-11-30 29/12");
+        for text in ["{{date7}}", "{{date+}}", "{{date+x}}", "{{date+99999999999}}"] { assert_eq!(fill(text, "", now), text); }
+    }
+
+    #[test]
+    fn the_cursor_is_taken_out() {
+        // Left by `fill` until the text is put in the page
+        let now = Now { year: 2026, month: 3, day: 7, hour: 9, minute: 5 };
+        assert_eq!(take_cursor(&fill("é {{curseur}}b{{cursor}}", "", now)), ("é b".into(), Some(2)));
+        assert_eq!(take_cursor("a"), ("a".into(), None));
     }
 
     #[test]

@@ -410,6 +410,34 @@ use super::*;
         let text = app.editor.as_ref().unwrap().text();
         assert!(text.starts_with("alpha\n[[../assets/pic_") && text.ends_with(".png]]\n"), "{text}");
         assert!(dir.join("assets").read_dir().unwrap().count() == 1);
+        // The clipboard's, once read
+        let link = app.project.paste_image(&app.editor.as_ref().unwrap().path, b"png");
+        app.put_image(link);
+        assert!(app.editor.as_ref().unwrap().text().contains("[[../assets/image_"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_template_places_the_cursor() {
+        let (dir, mut app) = app_on("template-cursor", &[("Alpha", "")]);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        app.apply_template("#+TITLE: {{title}}\n* Fait {{curseur}}\nfin", "T");
+        press(&mut app, KeyCode::Char('x'), KeyModifiers::NONE);
+        let text = app.editor.as_ref().unwrap().text();
+        assert!(text.ends_with("* Fait x\nfin"), "{text}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn writes_the_file_for_the_ai() {
+        let (dir, mut app) = app_on("prepare-ai", &[("Alpha", "")]);
+        for status in ["AGENTS.md written", "file_exists: AGENTS.md"] {
+            app.run_action("prepare_for_ai");
+            answer(&mut app, "a");
+            assert!(app.status.starts_with(status), "{}", app.status);
+        }
+        assert!(dir.join("AGENTS.md").is_file() && !dir.join("CLAUDE.md").exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

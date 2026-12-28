@@ -87,6 +87,12 @@ pub async fn import_file(state: State<'_, AppState>, page: String, source: Strin
     state.with_project(|p| p.import_file(&page, &source))
 }
 
+/// Write the file for AI assistants, `CLAUDE.md` or `AGENTS.md`, at the root of the project.
+#[tauri::command]
+pub async fn prepare_for_ai(state: State<'_, AppState>, name: String) -> Cmd<()> {
+    state.with_project(|p| p.prepare_for_ai(&name))
+}
+
 /// Open the file a link points to (`~/`: the home folder) with the system's
 /// application for it. Programs and launchers are refused: a link in a note
 /// (maybe one cloned from elsewhere) must never run anything.

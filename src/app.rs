@@ -167,6 +167,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
             }
         }
         AppAction::ConvertLinks => actions::convert_links(ctx),
+        AppAction::PrepareForAi => actions::prepare_for_ai(ctx),
         AppAction::LinkMentions => if let Some(page) = ctx.work.active_tab_data().map(|t| t.path) {
             spawn_local(async move {
                 let hits = match invoke::get_unlinked_mentions(&page).await { Ok(h) => h, Err(e) => return ctx.error("error", &e) };

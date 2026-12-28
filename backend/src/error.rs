@@ -19,6 +19,8 @@ pub enum AppError {
     OtherFormat(String),
     /// A page with this name already exists.
     PageExists(String),
+    /// A file with this name already exists.
+    FileExists(String),
     /// The page changed on disk since the app last read or wrote it.
     ChangedOnDisk(String),
     /// A page name must be non-empty and hold no `/` or `\`.
@@ -86,6 +88,7 @@ impl AppError {
             Self::NotAPageFile(p)  => ("not_a_page_file", some(p), None),
             Self::OtherFormat(p)   => ("other_format", some(p), None),
             Self::PageExists(n)    => ("page_exists", some(n), None),
+            Self::FileExists(n)    => ("file_exists", some(n), None),
             Self::ChangedOnDisk(p) => ("changed_on_disk", some(p), None),
             Self::InvalidName(n)   => ("invalid_name", some(n), None),
             Self::OrgBloom(e)      => ("tool_output", some(e), None),
@@ -126,7 +129,7 @@ mod tests {
     fn every_error_has_a_code_and_a_text() {
         let all = [
             AppError::Io(std::io::Error::other("disk")), AppError::NoProject, AppError::VaultNotFound("v".into()),
-            AppError::NotAFolder("f".into()), AppError::NotAPage("p".into()), AppError::NotAPageFile("x.pdf".into()), AppError::OtherFormat("a.md".into()), AppError::PageExists("e".into()),
+            AppError::NotAFolder("f".into()), AppError::NotAPage("p".into()), AppError::NotAPageFile("x.pdf".into()), AppError::OtherFormat("a.md".into()), AppError::PageExists("e".into()), AppError::FileExists("f".into()),
             AppError::ChangedOnDisk("d".into()),            AppError::InvalidName("n".into()), AppError::OrgBloom("o".into()), AppError::OrgBloomNotFound("b".into()),
             AppError::CannotRun { program: "x".into(), error: "y".into() }, AppError::FolderNotFound("d".into()),
             AppError::Settings("s".into()), AppError::ConfigInvalid("c".into()), AppError::Dialog,
