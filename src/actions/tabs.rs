@@ -12,7 +12,7 @@ fn push_tab(ctx: AppCtx, tab: Tab) {
     }
     // Marked so, it opens as a kanban board
     let format = orgamnesia_core::Format::of_page(&tab.path);
-    tab.kanban.set(tab.content.with_untracked(|text| orgamnesia_core::kanban::mark(text, format).is_some()));
+    tab.kanban.set(tab.content.with_untracked(|text| orgamnesia_core::kanban::mark(text, format)));
     ctx.work.tabs.update(|tabs| tabs.push(tab));
     ctx.work.active_tab.set(Some(ctx.work.tabs.with_untracked(|t| t.len()) - 1));
 }

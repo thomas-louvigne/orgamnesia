@@ -100,7 +100,7 @@ impl App {
             }
             (None, Some(path)) => {
                 let text = self.project.read(&path).unwrap_or_else(|e| e.to_string());
-                let board = orgamnesia_core::kanban::mark(&text, orgamnesia_core::Format::of_page(&path)).is_some();
+                let board = orgamnesia_core::kanban::mark(&text, orgamnesia_core::Format::of_page(&path));
                 let d = draw_of(&path, usize::MAX, board);
                 let chosen = self.link.and_then(|i| highlight::links(&text, &d).into_iter().nth(i));
                 let name = title_of(&path, &text);
@@ -399,7 +399,7 @@ pub(super) fn title_of(path: &str, text: &str) -> String {
 /// The editor `e` in `area`, with the cursor when it is the active window. A
 /// file of the settings is drawn as YAML.
 pub(super) fn draw_editor(f: &mut ratatui::Frame, e: &mut Editor, area: Rect, d: &Draw, active: bool) {
-    if e.board.is_some() { return super::kanban::draw(f, e, area, d.todo, active); }
+    if e.board.is_some() { return super::kanban::draw(f, e, area, d.todo, d.tags, active); }
     let gutter = e.gutter();
     let (height, width) = (area.height.saturating_sub(2) as usize, (area.width.saturating_sub(2) as usize).saturating_sub(gutter));
     e.follow_cursor(height, width);

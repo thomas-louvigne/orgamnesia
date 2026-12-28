@@ -92,7 +92,7 @@ fn Tools() -> impl IntoView {
     let board = Memo::new(move |_| ctx.work.active_tab_data().and_then(|tab| {
         let format = orgamnesia_core::Format::of_page(&tab.path);
         let shown = tab.kanban.get();
-        (shown || tab.content.with(|text| orgamnesia_core::kanban::mark(text, format).is_some())).then_some(shown)
+        (shown || tab.content.with(|text| orgamnesia_core::kanban::mark(text, format))).then_some(shown)
     }));
     let switch = move || board.get().map(|shown| view! {
         <button class="tool-btn tool-view" data-shortcut="kanban" title=move || ctx.with_shortcut("shortcut_kanban", "kanban")

@@ -115,6 +115,8 @@ pub struct Config {
     pub todo_enabled: Option<bool>,
     /// The TODO keywords, as in Emacs: `TODO DOING | DONE`.
     pub todo_keywords: Option<String>,
+    /// The people of a task written in its `:ASSIGNEE:` property (org-mode), not as `@name`.
+    pub assignee_property: Option<bool>,
     /// A mark in the margin of the lines holding a link that leads nowhere (a page
     /// that doesn't exist, a missing file).
     pub mark_broken_links: Option<bool>,

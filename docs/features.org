@@ -855,55 +855,103 @@ As in org-mode, a keyword after the stars of a headline gives its state.
   keeps its states).
 
 * Kanban
+/In beta: it may still change, and may have rough edges./
+
 A page shows as a kanban board in the place of its text, in the window and in the
 terminal: "Show the page as a kanban board, or as text" (Ctrl+Alt+B in Classic,
 Ctrl+C K in Emacs) goes from one to the other. The file stays an ordinary page:
 moving a card changes its text, and undo works as in the editor.
 
-- *Columns: TODO states*: a column for each state a headline of the page has, in the
-  order of its =#+TODO:= line (else of the settings), a card for each of these
-  headlines. The other states show up while a card is dragged, to drop it there;
-  Shift+→ goes there too. Changing column
-  changes the keyword as org-mode does: =CLOSED:= is added or taken away, a repeated
-  task goes to its next date and keeps its state.
-- *Columns: headlines*: a column for each headline of the highest level (one alone at
-  the top of the page is the page's title), a card for each sub-headline, or each item
-  of the list under the headline. Changing column moves the card in the file with all
-  it holds. The items of a list stay before the sub-headlines.
-- *Open straight as a board*: =#+VIEW: kanban= in org-mode, =view: kanban= in the
-  Markdown front matter; =kanban headings= takes the headlines as columns. The box
-  "Open this page as a board" (key =k=) writes it or takes it away. A search result or
-  a link to a headline still opens the text, at the right place.
+In the terminal the board is to look at only, kept simple: the arrows (or a click)
+choose a card, Enter opens the text at it to edit it. What follows about editing is
+the window's.
+
+- *Columns, in org-mode*: a column for each TODO state a headline of the page has, in the order of
+  its =#+TODO:= line (else of the settings), a card for each of these headlines. The
+  other states show up while a card is dragged, to drop it there; Shift+→ goes there
+  too. Changing column changes the keyword as org-mode does: =CLOSED:= is added or
+  taken away, a repeated task goes to its next date and keeps its state.
+- *Columns, in Markdown*: as Obsidian's Kanban plugin writes a board, so that the same
+  file opens as one there too. A column is a =##= title, a card an item of the list
+  under it; it is done when its box is ticked, whatever its column. What is indented
+  under it is its description and its sub-tasks; what follows a =***= line (the
+  plugin's archive) is not on the board.
+  #+begin_src markdown
+---
+kanban-plugin: board
+---
+
+## To do
+
+- [ ] Write the doc #docs @alice
+- [ ] Fix the bug @{2026-12-30}
+  It crashes at start.
+  - [ ] find why
+
+## Doing
+
+- [ ] New theme
+
+## Done
+
+- [x] German translation
+  #+end_src
+- *People*: a card is given to people, =@alice @bob= after its title. In Markdown
+  always; in org-mode too by default (=* TODO Write the doc @alice=), or in its
+  =:ASSIGNEE: alice bob= property, as org-mode writes a property of several values,
+  when "People of a task in the :ASSIGNEE: property" is on (settings, Editing). Both
+  are read. Their names show on the card; in its editor, the field "People" with the
+  names already used, a click adding one.
+- *Only someone's tasks*: the menu "Everyone / Unassigned / @alice…" at the top of
+  the board, of the agenda and of the To do panel; a click on a name shown sets it.
+- *Open straight as a board*: =#+VIEW: kanban= in org-mode, =kanban-plugin: board= in the
+  Markdown front matter (=view: kanban= still read). The key =k= writes it or
+  takes it away. A search result or a link to a headline still opens the text, at the
+  right place.
 - *From text to board, and back*: the "Kanban view" / "Text view" button at the top right,
   for a page with that line; a right click on any page of the list; or =>kanban= in
   quick open (Ctrl+K). In the terminal, the button is on the top border of the page.
 - *Template*: "Kanban", among the suggested ones (see [[#page-templates][Page templates]]), makes the page a
-  board and shows it, with a card for each TODO state of the settings.
-- *Without that line*, the columns are the TODO states when the page has some, else the
-  headlines; the key =c= changes them.
-- *New column*: the "+ New column" button (key =N=). By headlines, it adds one at the
-  end of the page. By TODO states, it adds the state to the page's =#+TODO:= line
-  (written from the settings when there is none), before the done ones; its name
-  becomes a word in capitals ("to review" gives =TO-REVIEW=).
+  board and shows it: in org-mode a card for each TODO state of the settings, in
+  Markdown three lists (To do, Doing, Done).
+- *New column*: the "+ New column" button after the last column (key =N=). In Markdown
+  a =##= title at the end of the board. In org-mode it adds the state to the page's
+  =#+TODO:= line (written from the settings when there is none), before the done ones;
+  its name becomes a word in capitals ("to review" gives =TO-REVIEW=).
+- *A card edited on the board*: a double click on it (key =r=, the ✎ button) opens its
+  title, its description (the text under it), its end date and its people in its place; Save
+  (Enter, Ctrl+Enter in the description) writes them in the page as one change, Cancel
+  (Escape) leaves it as it was.
+- *End date* (key =d=): typed as in the agenda (=2027-01-15=, =+3d=, =fri=), or picked in
+  the calendar beside it (a day clicked fills the field); empty, there is none. It is the card's =DEADLINE:=, as
+  org-mode writes it; in Markdown =@{2027-01-15}= after its title (a time =@@{14:30}=),
+  as Obsidian writes it.
 - *Tasks and sub-tasks*: the checkboxes under a card (=- [ ] To buy=, =- [X] Done=) are
   listed on it, those under others set in; the ones done are ticked and struck
   through, =[-]= has a dash. A click on a box ticks it or unticks it in the page, as
-  do the keys =1= to =9= for the first ones of the card.
-- *Cards*: title, TODO state (columns by headlines), priority, =SCHEDULED= and =DEADLINE= dates, boxes and how many are ticked, tags, and
-  the headline they are under.
-- *Order*: that of the file. By TODO states, a card only changes places with those
-  under the same headline, so that it doesn't change project.
+  do the keys =1= to =9= for the first ones of the card. A double click on a sub-task
+  edits it in place. A new sub-task (key =s=) is a box after the others, as they are
+  written, else under the card.
+- *New card* (key =n=, the =+= of a column): typed at the end of the column. Enter
+  opens a field for the next one, Enter on an empty field stops.
+- *Right click*: in a column, a new card; on a card, a new sub-task, its end date, edit it.
+- *Cards*: title in bold (italic, underlined… as in the text), the start of its
+  description (three lines at most in the window, two in the terminal), priority, =SCHEDULED=
+  and =DEADLINE= dates, boxes and how many are ticked, tags, and the headline they are
+  under.
+- *Order*: that of the file. A card only changes places with those under the same
+  headline, so that it doesn't change project.
 
 | Key               | Action                                                |
 |-------------------+-------------------------------------------------------|
 | Arrows            | choose a card                                         |
 | Shift+← / Shift+→ | move it to the next column (or with the mouse)        |
 | Shift+↑ / Shift+↓ | move it up, down                                      |
-| Enter             | the text, at that card (double click in the window)   |
-| n / r             | new card / rename                                     |
+| Enter             | the text, at that card                                |
+| n / r             | new card / edit the card (or double click)            |
+| s / d             | new sub-task / end date                               |
 | N                 | new column                                            |
 | 1 … 9             | tick the first, second… box of the card               |
-| c                 | columns by TODO states or by headlines                |
 | k                 | open this page as a board, or no more                 |
 | u                 | undo                                                  |
 

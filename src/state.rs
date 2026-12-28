@@ -67,7 +67,7 @@ impl Tab {
         Self {
             path: file.path.clone(),
             name: file.name.clone(),
-            kanban: RwSignal::new(orgamnesia_core::kanban::mark(&content, orgamnesia_core::Format::of_page(&file.path)).is_some()),
+            kanban: RwSignal::new(orgamnesia_core::kanban::mark(&content, orgamnesia_core::Format::of_page(&file.path))),
             content: RwSignal::new(content),
             dirty: RwSignal::new(dirty),
             history: StoredValue::new(Default::default()),

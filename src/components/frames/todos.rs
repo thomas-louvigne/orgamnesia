@@ -1,5 +1,6 @@
 //! The TODO headlines of the project.
 
+use crate::components::who::{keeps, names, PersonChip, WhoFilter};
 use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
@@ -50,6 +51,10 @@ pub fn TodosFrame() -> impl IntoView {
         seen
     };
 
+    // Whose tasks are shown
+    let who = RwSignal::new(None::<Option<String>>);
+    let people = Signal::derive(move || todos.with(|list| names(list.iter().map(|h| &h.people))));
+
     let open_page = move |name: String, target: Option<Goto>| open_page(ctx, name, target);
 
     view! {
@@ -78,6 +83,7 @@ pub fn TodosFrame() -> impl IntoView {
                 prop:value=move || tag_query.get()
                 on:change=move |e| tag_query.set(event_target_value(&e))
                 on:keydown=|e: web_sys::KeyboardEvent| e.stop_propagation() />
+            {move || (!people.with(Vec::is_empty) || who.with(Option::is_some)).then(|| view! { <WhoFilter who people /> })}
             <div class="panel-body">
                 {move || {
                     let filter = todo_filter.get();
@@ -88,7 +94,7 @@ pub fn TodosFrame() -> impl IntoView {
                         "dated" => !h.done && h.dated,
                         "undated" => !h.done && !h.dated,
                         k => h.keyword == k,
-                    }).collect();
+                    } && keeps(&who.get(), &h.people)).collect();
                     if list.is_empty() {
                         return view! { <p class="no-backlinks">{t("no_todos", ctx.lang.get())}</p> }.into_any();
                     }
@@ -110,6 +116,7 @@ pub fn TodosFrame() -> impl IntoView {
                             >
                                 <span class=if h.done { "done" } else { "todo" }>{h.keyword.clone()}</span>
                                 <span class="todo-item-title">{h.title.clone()}</span>
+                                {h.people.iter().map(|p| view! { <PersonChip name=p.clone() who /> }).collect_view()}
                             </div>
                         }
                     }).collect_view().into_any()

@@ -1,8 +1,6 @@
 /* A page shown as a kanban board: its bar, its columns side by side, their cards. */
 .kanban { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; outline: none; font-family: var(--font-ui); font-size: var(--fs-ui); color: var(--fg); }
 .kanban-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 16px; }
-.kanban-bar .btn-secondary { padding: 4px 10px; }
-.kanban-bar label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
 .kanban-columns { flex: 1; min-height: 0; overflow: auto; display: flex; gap: 12px; padding: 4px 16px 16px; }
 .kanban-columns.dragging, .kanban-columns.dragging * { cursor: grabbing; }
@@ -24,7 +22,14 @@
 .kanban-card.active { border-color: var(--fg-dim); }
 .kanban:focus .kanban-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .kanban-card.dragged { opacity: .4; }
-.kanban-title { overflow-wrap: anywhere; line-height: 1.4; }
+.kanban-title { overflow-wrap: anywhere; line-height: 1.4; font-weight: 600; }
+.kanban-title .kanban-checks { font-weight: normal; }
+/* Its description, three lines at most */
+.kanban-summary { margin: 4px 0 0; color: var(--fg-dim); font-size: var(--fs-meta); line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+/* After the last column: the next one */
+.kanban-new-column { flex: none; align-self: flex-start; padding: 8px 12px; border: 1px dashed var(--border); border-radius: 6px; background: none; color: var(--fg-dim); font: inherit; cursor: pointer; white-space: nowrap; }
+.kanban-new-column:hover { color: var(--fg); border-color: var(--fg-dim); }
+.kanban-new-column:focus-visible { outline: 2px solid var(--accent); }
 .kanban-state { margin-right: 6px; padding: 0 4px; font-size: var(--fs-meta); font-weight: 600; }
 .kanban-card.is-done .kanban-title { color: var(--fg-dim); }
 /* The checkboxes under a card: those done struck through */
@@ -45,7 +50,7 @@
 .kanban-priority { color: var(--red); font-weight: 600; }
 .kanban-scheduled { color: var(--cyan); }
 .kanban-deadline { color: var(--orange); }
-.kanban-checks { color: var(--green); }
+.kanban-checks { color: var(--green); margin-left: 6px; font-size: var(--fs-meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kanban-parent { color: var(--fg-dim); }
 .kanban-rename { position: absolute; top: 4px; right: 4px; background: var(--bg); opacity: 0; }
 .kanban-card:hover .kanban-rename { opacity: 1; }
@@ -58,3 +63,28 @@
 /* Where the card dragged goes: a line above the card there, or after the last one */
 .kanban-end { position: relative; height: 24px; }
 .drop-before::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 3px; border-radius: 2px; background: var(--accent); }
+/* Typed in place: a title, a sub-task, a new card */
+.kanban-input { width: 100%; box-sizing: border-box; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; outline: none; }
+.kanban-title .kanban-input { margin: 2px 0; }
+.kanban-new-task { margin-top: 6px; }
+.kanban-new-card { cursor: default; }
+.kanban-tasks li > span { cursor: text; }
+/* A card edited on the board: title, description, end date */
+.kanban-card.editing { cursor: default; border-color: var(--accent); }
+.kanban-card.editing > :not(.kanban-card-edit) { display: none; }
+.kanban-card-edit { display: flex; flex-direction: column; gap: 6px; }
+.kanban-description { resize: vertical; min-height: 4em; line-height: 1.4; }
+.kanban-due-row { display: flex; gap: 6px; align-items: center; }
+.kanban-due-row .kanban-due { flex: 1; min-width: 0; }
+.kanban-date { flex: none; padding: 2px 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; color-scheme: light dark; }
+.kanban-date:focus { border-color: var(--accent); outline: none; }
+.kanban-edit-buttons { display: flex; justify-content: flex-end; gap: 6px; }
+.kanban-edit-buttons button { padding: 4px 10px; }
+/* People: on a card, in a list of tasks; a click keeps only theirs */
+.kanban-person { padding: 0 6px; border: 1px solid var(--border); border-radius: 9px; background: none; color: var(--accent); font: inherit; font-size: var(--fs-meta); line-height: 1.5; cursor: pointer; }
+.kanban-person:hover { border-color: var(--accent); }
+.todo-item .kanban-person, .agenda-item .kanban-person { margin-left: 6px; }
+.kanban-suggested { display: flex; flex-wrap: wrap; gap: 4px; }
+.kanban-suggested:empty { display: none; }
+.who-filter { padding: 2px 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; font-size: var(--fs-meta); }
+.frame .who-filter { margin: 0 8px 6px; }

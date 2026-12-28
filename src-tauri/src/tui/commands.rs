@@ -110,10 +110,6 @@ pub(super) enum Then {
     WholeConflict(String),
     /// The changes left in the stash thrown away (`y`).
     StashDrop,
-    /// A card added in this column of the board; the one at this line renamed.
-    NewCard(usize),
-    RenameCard(usize),
-    NewColumn,
 }
 
 /// The actions of the shortcuts the terminal does not do.
@@ -286,9 +282,6 @@ impl App {
             Then::MergeAbort => if yes(&input) { self.merge_abort() },
             Then::WholeConflict(path) => self.whole_typed(path, &input),
             Then::StashDrop => if yes(&input) { self.stash_drop() },
-            Then::NewCard(column) => { self.change_board(|v, text| v.add_card(text, column, &input)); }
-            Then::NewColumn => self.add_column(&input),
-            Then::RenameCard(line) => { self.change_board(|v, text| v.rename_card(text, line, &input)); }
             Then::MakeProject => if yes(&input) { self.ask_project_folder() },
             Then::ProjectFolder if !input.is_empty() => self.ask_move_pages(input),
             Then::OpenFile if !input.is_empty() => self.open_file(&input),

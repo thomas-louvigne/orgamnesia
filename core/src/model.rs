@@ -223,6 +223,9 @@ pub struct TodoHit {
     /// It has a `SCHEDULED:` or `DEADLINE:` date.
     #[serde(default)]
     pub dated: bool,
+    /// The people it is given to (its title is without their `@name`).
+    #[serde(default)]
+    pub people: Vec<String>,
 }
 
 /// A page's name, or one of its aliases, written in another page without a link.
@@ -262,6 +265,9 @@ pub struct AgendaHit {
     pub title: String,
     /// For a timestamp: which of the headline's.
     pub stamp: usize,
+    /// The people it is given to.
+    #[serde(default)]
+    pub people: Vec<String>,
 }
 
 /// Pages changed on disk by another program since the last look.

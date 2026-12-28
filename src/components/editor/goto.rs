@@ -83,7 +83,7 @@ pub(super) fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images
                     pane.track_caret(&el);
                 }
                 // A page made a board by its template: shown as one
-                if whole && orgamnesia_core::kanban::mark(&text, orgamnesia_core::Format::of_page(&tab.path)).is_some() {
+                if whole && orgamnesia_core::kanban::mark(&text, orgamnesia_core::Format::of_page(&tab.path)) {
                     let (tab, goto) = (tab.clone(), ctx.work.goto);
                     dom::after_tick(move || {
                         tab.kanban.set(true);

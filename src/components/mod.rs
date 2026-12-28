@@ -23,3 +23,4 @@ pub mod terminal;
 pub mod update_modal;
 pub mod video_player;
 pub mod welcome;
+pub mod who;

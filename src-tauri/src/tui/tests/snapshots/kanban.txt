@@ -1,8 +1,8 @@
-┌ Project ─────────────┐┌ Garden — kanban ──────────────────── [Text view] ┐┌ Linking to Garden ───┐
+┌ Project ─────────────┐┌ Garden — kanban (beta) ───────────── [Text view] ┐┌ Linking to Garden ───┐
 │ demo                 ││┌ TODO (1) ─────────────┐┌ DONE (1) ─────────────┐││Seeds                 │
 └──────────────────────┘││Sow the tomatoes       ││Prune the apple tree   ││└──────────────────────┘
-┌ Git ─────────────────┐││                       ││                       ││┌ Unlinked mentions (0)┐
-│ not under git        │││                       ││                       │││(none)                │
+┌ Git ─────────────────┐││See Seeds for the      ││                       ││┌ Unlinked mentions (0)┐
+│ not under git        │││varieties.             ││                       │││(none)                │
 └──────────────────────┘││                       ││                       │││                      │
 ┌ Pages ───────────────┐││                       ││                       ││└──────────────────────┘
 │  Garden              │││                       ││                       ││┌ Tags ────────────────┐
@@ -20,5 +20,5 @@
 │                      │││                       ││                       │││every command, with   │
 │                      │││                       ││                       │││its shortcut.         │
 │                      ││└───────────────────────┘└───────────────────────┘││                      │
-└──────────────────────┘└ ←↑↓→ · S-arrows move · Enter text · n card · N co┘└──────────────────────┘
+└──────────────────────┘└ ←↑↓→ choose · Enter edit in the text ────────────┘└──────────────────────┘
 Orgamnesia TUI  Esc pages  F1 shortcuts  Ctrl+S save  Ctrl+F search  Ctrl+Enter follow  Ctrl+Z undo

@@ -27,6 +27,7 @@ pub mod mentions;
 pub mod model;
 pub mod motion;
 pub mod names;
+pub mod people;
 pub mod pages;
 pub mod org;
 pub mod orgzly;

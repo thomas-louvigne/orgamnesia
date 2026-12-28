@@ -192,6 +192,8 @@ pub fn EditingTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 />
                 <span class="setting-hint">{move || t("todo_keywords_hint", lang())}</span>
             </div>
+            <Check draft get=|p| p.assignee_property set=|p, v| p.assignee_property = v
+                label="assignee_property" hint="assignee_property_hint" />
             <Check draft get=|p| p.delete_empty set=|p, v| p.delete_empty = v label="delete_empty_pages" />
             <Check draft get=|p| p.delete_title_only set=|p, v| p.delete_title_only = v label="delete_title_only_pages" />
             <TrashSettings draft />

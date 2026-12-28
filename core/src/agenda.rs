@@ -202,8 +202,10 @@ pub struct Entry {
     pub level: usize,
     pub keyword: Option<String>,
     pub done: bool,
-    /// Its title, without its keyword and its `:tags:`.
+    /// Its title, without its keyword, its `:tags:` and its `@name`s.
     pub title: String,
+    /// The people it is given to (see `people`).
+    pub people: Vec<String>,
     pub scheduled: Option<Stamp>,
     pub deadline: Option<Stamp>,
     /// The active timestamps of the headline and its text (the planning line
@@ -239,6 +241,7 @@ fn item_text(line: &[char]) -> Option<String> {
 pub fn entries(text: &str, keywords: Option<&TodoKeywords>, format: Format) -> Vec<Entry> {
     let keywords = keywords.map(|k| TodoKeywords::for_page(text, k));
     let lines: Vec<Vec<char>> = text.split('\n').map(|l| l.chars().collect()).collect();
+    let written: Vec<&str> = text.split('\n').collect();
     let mut out: Vec<Entry> = vec![];
     let mut own: Vec<Entry> = vec![];
     let code = format.code_lines(text);
@@ -261,7 +264,8 @@ pub fn entries(text: &str, keywords: Option<&TodoKeywords>, format: Format) -> V
                 level,
                 keyword: kw.map(|k| line[k.start..k.end].iter().collect()),
                 done: kw.is_some_and(|k| k.done),
-                title,
+                people: crate::people::of_headline(&written, n, &title),
+                title: crate::people::without_names(&title),
                 scheduled: date(SCHEDULED),
                 deadline: date(DEADLINE),
                 stamps: vec![],
@@ -281,7 +285,8 @@ pub fn entries(text: &str, keywords: Option<&TodoKeywords>, format: Format) -> V
                     t.extend(&line[at..]);
                     t.split_whitespace().collect::<Vec<_>>().join(" ")
                 });
-                own.push(Entry { line: n, level: 0, keyword: None, done: false, title, scheduled: None, deadline: None, stamps: found });
+                let people = crate::people::at_names(&title).into_iter().map(|n| n.2).collect();
+                own.push(Entry { line: n, level: 0, keyword: None, done: false, title: crate::people::without_names(&title), people, scheduled: None, deadline: None, stamps: found });
             }
         }
     }

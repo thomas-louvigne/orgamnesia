@@ -149,7 +149,7 @@ const FR: &[(&str, Format, &str)] = &[
     ("Lecture", Format::Markdown, "---\ntitle: {{title}}\ntags: [lecture]\n---\n\n# Fiche\n- Auteur : \n- Source : \n- Commencé le : {{date}}\n\n# Idées clés\n- \n\n# Citations\n> \n\n# Ce que j'en retiens\n\n# Liens\n- \n"),
     ("Projet", Format::Markdown, "---\ntitle: {{title}}\ntags: [projet]\n---\n\n# Objectif\n\n# Contexte\n\n# Tâches\n- [ ] \n\n# Ressources\n- \n\n# Journal\n## {{date}}\n"),
     ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{états:Tâche}}\n"),
-    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{états:Tâche}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nkanban-plugin: board\n---\n\n## À faire\n\n- [ ] Première tâche\n\n## En cours\n\n## Fait\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Pages liées\n{{liens}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Pages liées\n{{liens}}\n"),
 ];
@@ -162,7 +162,7 @@ const EN: &[(&str, Format, &str)] = &[
     ("Reading", Format::Markdown, "---\ntitle: {{title}}\ntags: [reading]\n---\n\n# Details\n- Author: \n- Source: \n- Started: {{date}}\n\n# Key ideas\n- \n\n# Quotes\n> \n\n# Takeaways\n\n# Links\n- \n"),
     ("Project", Format::Markdown, "---\ntitle: {{title}}\ntags: [project]\n---\n\n# Goal\n\n# Context\n\n# Tasks\n- [ ] \n\n# Resources\n- \n\n# Log\n## {{date}}\n"),
     ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{states:Task}}\n"),
-    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{states:Task}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nkanban-plugin: board\n---\n\n## To do\n\n- [ ] First task\n\n## Doing\n\n## Done\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Linked pages\n{{links}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Linked pages\n{{links}}\n"),
 ];
@@ -175,7 +175,7 @@ const DE: &[(&str, Format, &str)] = &[
     ("Lektüre", Format::Markdown, "---\ntitle: {{title}}\ntags: [lektuere]\n---\n\n# Angaben\n- Autor: \n- Quelle: \n- Begonnen: {{date}}\n\n# Kernideen\n- \n\n# Zitate\n> \n\n# Was ich mitnehme\n\n# Links\n- \n"),
     ("Projekt", Format::Markdown, "---\ntitle: {{title}}\ntags: [projekt]\n---\n\n# Ziel\n\n# Kontext\n\n# Aufgaben\n- [ ] \n\n# Ressourcen\n- \n\n# Journal\n## {{date}}\n"),
     ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{states:Aufgabe}}\n"),
-    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{states:Aufgabe}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nkanban-plugin: board\n---\n\n## Zu erledigen\n\n- [ ] Erste Aufgabe\n\n## In Arbeit\n\n## Erledigt\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Verlinkte Seiten\n{{links}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Verlinkte Seiten\n{{links}}\n"),
 ];
@@ -188,7 +188,7 @@ const ES: &[(&str, Format, &str)] = &[
     ("Lectura", Format::Markdown, "---\ntitle: {{title}}\ntags: [lectura]\n---\n\n# Ficha\n- Autor: \n- Fuente: \n- Empezado el: {{date}}\n\n# Ideas clave\n- \n\n# Citas\n> \n\n# Lo que me llevo\n\n# Enlaces\n- \n"),
     ("Proyecto", Format::Markdown, "---\ntitle: {{title}}\ntags: [proyecto]\n---\n\n# Objetivo\n\n# Contexto\n\n# Tareas\n- [ ] \n\n# Recursos\n- \n\n# Diario\n## {{date}}\n"),
     ("Kanban", Format::Org, "#+TITLE: {{title}}\n#+VIEW: kanban\n\n{{states:Tarea}}\n"),
-    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nview: kanban\n---\n\n{{states:Tarea}}\n"),
+    ("Kanban", Format::Markdown, "---\ntitle: {{title}}\nkanban-plugin: board\n---\n\n## Por hacer\n\n- [ ] Primera tarea\n\n## En curso\n\n## Hecho\n"),
     ("Tag", Format::Org, "#+TITLE: {{title}}\n\n* Páginas enlazadas\n{{links}}\n"),
     ("Tag", Format::Markdown, "---\ntitle: {{title}}\n---\n\n# Páginas enlazadas\n{{links}}\n"),
 ];
@@ -243,7 +243,7 @@ mod tests {
 
     #[test]
     fn the_kanban_template_is_a_board() {
-        use crate::kanban::{mark, Columns, View};
+        use crate::kanban::{mark, View};
         // The states of the settings, whatever they are
         let todo = TodoKeywords::parse("A B C | D");
         for lang in ["fr", "en", "de", "es"] {
@@ -251,10 +251,12 @@ mod tests {
                 let text = defaults(lang, format).into_iter().find(|(n, _)| *n == "Kanban").unwrap().1;
                 // As once applied, its name written in the page
                 let text = super::mark(&with_states(text, &todo, format), "Kanban", format);
-                assert_eq!(mark(&text, format), Some(Columns::States), "{text}");
-                let board = View::of(&text, format, Some(&todo), None).board(&text);
-                let columns: Vec<_> = board.columns.iter().filter(|c| c.shown).map(|c| (c.title.as_str(), c.cards.len())).collect();
-                assert_eq!(columns, [("A", 1), ("B", 1), ("C", 1), ("D", 1)], "{text}");
+                assert!(mark(&text, format), "{text}");
+                let board = View::of(format, Some(&todo)).board(&text);
+                let columns: Vec<_> = board.columns.iter().filter(|c| c.shown).map(|c| c.cards.len()).collect();
+                // Org-mode: a column for each state; Markdown: three lists, as Obsidian's
+                let expected: &[usize] = if format == Format::Org { &[1, 1, 1, 1] } else { &[1, 0, 0] };
+                assert_eq!(columns, expected, "{text}");
             }
         }
     }

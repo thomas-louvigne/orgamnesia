@@ -11,7 +11,7 @@ use orgamnesia_core::AgendaHit;
 use wasm_bindgen_futures::spawn_local;
 
 use super::panel;
-use crate::{actions, i18n::{t, Lang}, invoke, state::{AppCtx, Goto}};
+use crate::{actions, components::who::{keeps, names, PersonChip, WhoFilter}, i18n::{t, Lang}, invoke, state::{AppCtx, Goto}};
 
 /// The name of the day `d` (`lundi 24 novembre`), in the words of `lang`.
 fn day_name(d: agenda::Day, lang: Lang) -> String {
@@ -119,8 +119,13 @@ pub fn AgendaPage() -> impl IntoView {
     let today = actions::today();
     let from = RwSignal::new(agenda::week_start(today));
     // None while read
-    let hits = RwSignal::new(None::<Vec<AgendaHit>>);
+    let all = RwSignal::new(None::<Vec<AgendaHit>>);
+    // Only the tasks of a person, when one is chosen
+    let who = RwSignal::new(None::<Option<String>>);
+    let people = Signal::derive(move || all.with(|l| l.as_ref().map(|l| names(l.iter().map(|h| &h.people))).unwrap_or_default()));
+    let hits = Memo::new(move |_| all.get().map(|l| who.with(|w| l.into_iter().filter(|h| keeps(w, &h.people)).collect::<Vec<_>>())));
     let selected = RwSignal::new(0usize);
+    Effect::new(move |_| { who.track(); selected.set(0); });
     let seq = StoredValue::new(0u32);
     // Read from the pages as written: those with unsaved changes are saved first
     let load = move || {
@@ -133,7 +138,7 @@ pub fn AgendaPage() -> impl IntoView {
                 Ok(list) if seq.try_get_value() == Some(n) => {
                     let last = list.len().saturating_sub(1);
                     selected.update(|s| *s = (*s).min(last));
-                    hits.try_set(Some(list));
+                    all.try_set(Some(list));
                 }
                 Ok(_) => {}
                 Err(e) => ctx.error("error", &e),
@@ -230,6 +235,7 @@ pub fn AgendaPage() -> impl IntoView {
                     <button class="btn-secondary" on:click=move |_| plan(When::Deadline)>{move || t("agenda_due", lang())}</button>
                     <button class="btn-secondary" on:click=move |_| shift(-1)>{move || t("agenda_earlier", lang())}</button>
                     <button class="btn-secondary" on:click=move |_| shift(1)>{move || t("agenda_later", lang())}</button>
+                    <WhoFilter who people />
                     <span class="setting-hint">{move || t("agenda_keys", lang())}</span>
                 </div>
                 {move || match hits.get() {
@@ -260,6 +266,7 @@ pub fn AgendaPage() -> impl IntoView {
                                                 <span class="agenda-when">{label}</span>
                                                 {h.keyword.clone().map(|k| view! { <span class=if h.done { "done" } else { "todo" }>{k}</span> })}
                                                 <span class="todo-item-title">{h.title.clone()}</span>
+                                                {h.people.iter().map(|p| view! { <PersonChip name=p.clone() who /> }).collect_view()}
                                             </li>
                                         }
                                     }).collect_view()}

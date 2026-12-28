@@ -74,7 +74,7 @@ fn reset_tab(tab: Tab, p: &mut Prefs, d: Prefs) {
         Tab::Links => take!(org_compatible, org_id_links, org_links, md_links, case_insensitive_links, update_links, click_follows_links, hashtag_links,
             hashtag_dashes, org_tag_links, org_tag_dashes, mark_broken_links, link_preview, link_preview_trigger, video_files),
         Tab::Editing => take!(autosave, electric_mode, electric_emphasis, find_match_case, indent_headings, tab_folds, todo_enabled,
-            todo_keywords, delete_empty, delete_title_only, trash_auto_empty, trash_keep_days, trash_max_bytes),
+            todo_keywords, assignee_property, delete_empty, delete_title_only, trash_auto_empty, trash_keep_days, trash_max_bytes),
         Tab::Display => take!(show_page_title, show_page_nav, show_line_numbers, show_extensions, show_images, image_size_format, show_excalidraw,
             show_video_thumbnails, hide_leading_stars, live_preview, ligatures, link_text_first),
         Tab::Frames => take!(layout, show_brand, show_project, show_git, show_pages,

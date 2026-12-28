@@ -486,6 +486,8 @@ shortcut_keyboard_quit	Marke aufheben
 mark_section	Auswahlmarke
 todo_section	TODO-Zustände
 todo_enabled	TODO-Zustände auf Überschriften
+assignee_property	Personen einer Aufgabe in der Eigenschaft :ASSIGNEE: (org-mode)
+assignee_property_hint	Aus: als @name nach dem Titel geschrieben, wie in Markdown. An: in der Schublade :PROPERTIES: der Überschrift, `:ASSIGNEE: alice bob`, wie org-mode eine Eigenschaft mit mehreren Werten schreibt. Beides wird gelesen.
 todo_enabled_hint	Wie im org-mode von Emacs: TODO, DONE… nach den Sternen einer Überschrift werden hervorgehoben, und ein Kürzel wechselt zum nächsten Zustand. Nur auf einer Überschrift: anderswo tut das Kürzel, was es sonst tut.
 todo_keywords	Zustände
 todo_keywords_hint	Durch Leerzeichen getrennt, in Reihenfolge; die erledigten Zustände nach dem |. Eine Zeile #+TODO: in einer Seite legt ihre eigenen Zustände fest.
@@ -1041,15 +1043,20 @@ tool_go_to	Zu einer Seite oder einem Befehl
 kb_clear	Tastenkürzel löschen:
 shortcut_kanban	Seite als Kanban-Board oder als Text zeigen
 kanban_title	Kanban-Board
-kanban_by_states	Spalten: TODO-Status
-kanban_by_headings	Spalten: Überschriften
-kanban_keep	Diese Seite als Board öffnen
 kanban_text	Textansicht
-kanban_keys	Pfeile: wählen · Umschalt+Pfeile oder ziehen: verschieben · Enter: Text · n: neue Karte · N: neue Spalte · r: umbenennen · 1–9: abhaken · u: rückgängig
+kanban_keys	Pfeile: wählen · Umschalt+Pfeile oder ziehen: verschieben · Enter: Text · Doppelklick: Karte bearbeiten · n: neue Karte · N: neue Spalte · r: bearbeiten · s: Unteraufgabe · d: Enddatum · 1–9: abhaken · u: rückgängig
 kanban_new	Neue Karte
-kanban_new_in	Neue Karte in „{}“
-kanban_rename	Karte umbenennen
-kanban_empty	Noch keine Spalte: jede Überschrift der Seite ergibt eine.
+kanban_rename	Karte bearbeiten
+kanban_people	Personen: @alice @bob
+kanban_only	Nur ihre Aufgaben
+who_filter	Wessen Aufgaben
+who_everyone	Alle
+who_nobody	Nicht zugewiesen
+kanban_card_title	Titel
+kanban_description	Beschreibung (Enter: neue Zeile, Strg+Enter: speichern)
+kanban_subtask	Neue Unteraufgabe
+kanban_due	Enddatum (2027-01-15, +3d, fri; - entfernt es)
+kanban_empty	Keine Spalte: kein TODO-Status in den Einstellungen.
 kanban_not_moved	Nicht verschoben: nur Karten unter derselben Überschrift tauschen die Plätze.
 kanban_new_column	Neue Spalte
 kanban_column_exists	Diese Spalte gibt es schon.

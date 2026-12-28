@@ -352,8 +352,7 @@ impl App {
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(true) => self.right_split = Some(self.total.saturating_sub(m.column)),
             MouseEventKind::ScrollDown => self.wheel(m.column, m.row, 3),
             MouseEventKind::ScrollUp => self.wheel(m.column, m.row, -3),
-            MouseEventKind::Drag(MouseButton::Left) => self.board_drag(m.column, m.row),
-            MouseEventKind::Up(_) => { self.dragging = None; self.board_drop(); }
+            MouseEventKind::Up(_) => self.dragging = None,
             _ => {}
         }
     }

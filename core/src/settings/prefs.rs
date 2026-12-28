@@ -105,6 +105,7 @@ pub struct Prefs {
     pub tab_folds: bool,
     pub todo_enabled: bool,
     pub todo_keywords: String,
+    pub assignee_property: bool,
     pub show_images: bool,
     pub show_video_thumbnails: bool,
     pub embed_videos: bool,
@@ -244,6 +245,7 @@ impl Prefs {
             todo_enabled: s.todo_enabled.unwrap_or(true),
             todo_keywords: s.todo_keywords.clone().filter(|k| !k.trim().is_empty())
                 .unwrap_or_else(|| DEFAULT_TODO_KEYWORDS.to_string()),
+            assignee_property: s.assignee_property.unwrap_or(false),
             show_images: s.show_images.unwrap_or(true),
             show_video_thumbnails: s.show_video_thumbnails.unwrap_or(true),
             embed_videos: s.embed_videos.unwrap_or(true),
@@ -289,6 +291,7 @@ impl Prefs {
             tab_folds: Some(self.tab_folds),
             todo_enabled: Some(self.todo_enabled),
             todo_keywords: Some(self.todo_keywords.clone()),
+            assignee_property: Some(self.assignee_property),
             show_images: Some(self.show_images),
             show_video_thumbnails: Some(self.show_video_thumbnails),
             embed_videos: Some(self.embed_videos),
@@ -491,6 +494,6 @@ impl Prefs {
 
     /// Those of the page `text`: when off, still there on a page marked as a board.
     pub fn page_todo(&self, text: &str, format: Format) -> Option<TodoKeywords> {
-        self.todo().or_else(|| crate::kanban::mark(text, format).map(|_| self.board_todo()))
+        self.todo().or_else(|| crate::kanban::mark(text, format).then(|| self.board_todo()))
     }
 }

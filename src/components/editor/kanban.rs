@@ -1,258 +1,18 @@
 //! A page shown as a kanban board in the place of its text (see
 //! `orgamnesia_core::kanban`): the cards moved with the mouse or Shift+arrows,
-//! added, renamed. Each change is one of the page's text, undone as the others.
+//! added, renamed and their sub-tasks edited in place. Each change is one of the
+//! page's text, undone as the others.
 
 use leptos::prelude::*;
-use orgamnesia_core::kanban::{self, Board, Card, Columns, Moved, Tick, View};
+use orgamnesia_core::kanban::{self, Card, Tick, View};
 use orgamnesia_core::Format;
 use wasm_bindgen::JsCast;
 
-use super::{dom::after_tick, pane::{autosave, Pane}};
-use crate::{actions, edit, i18n::t, state::{AppCtx, Goto, Tab}};
+use super::pane::{autosave, Pane};
+use crate::{components::who::{PersonChip, WhoFilter}, i18n::t, state::{AppCtx, Goto, Tab}};
 
-/// Pixels the mouse goes, pressed, before it drags the card.
-const DRAG_FROM: i32 = 5;
-
-/// A column, a row.
-type Place = (usize, usize);
-
-/// The card under the mouse as it is pressed, drawn again to follow it.
-#[derive(Clone, Default)]
-struct Held {
-    html: String,
-    width: f64,
-    /// Where the mouse holds it, from its corner.
-    grip: (f64, f64),
-}
-
-impl Held {
-    fn of(card: &web_sys::Element, x: i32, y: i32) -> Self {
-        let r = card.get_bounding_client_rect();
-        Self { html: card.outer_html(), width: r.width(), grip: (x as f64 - r.left(), y as f64 - r.top()) }
-    }
-}
-
-/// The board of a page, `Copy` for its event handlers.
-#[derive(Clone, Copy)]
-struct Kanban {
-    ctx: AppCtx,
-    pane: Pane,
-    format: Format,
-    /// What the columns are, when chosen here (else as the page says).
-    by: RwSignal<Option<Columns>>,
-    board: Memo<Board>,
-    /// The states added here, shown without any card yet.
-    kept: RwSignal<Vec<String>>,
-    /// The card chosen.
-    at: RwSignal<Place>,
-    /// The card the mouse drags, and the place it is over.
-    dragged: RwSignal<Option<(Place, Option<Place>)>>,
-    root: NodeRef<leptos::html::Div>,
-}
-
-/// The place under the mouse: its column, and the row there among its cards.
-fn place_at(x: i32, y: i32) -> Option<Place> {
-    let column = document().element_from_point(x as f32, y as f32)?.closest(".kanban-column").ok()??;
-    let c = column.get_attribute("data-column")?.parse().ok()?;
-    let cards = column.query_selector_all(".kanban-card").ok()?;
-    let above = (0..cards.length()).filter_map(|i| cards.item(i)?.dyn_into::<web_sys::Element>().ok()).filter(|el| {
-        let r = el.get_bounding_client_rect();
-        r.top() + r.height() / 2.0 < y as f64
-    }).count();
-    Some((c, above))
-}
-
-impl Kanban {
-    /// `f` given how the page `text` is read as a board.
-    fn view<T>(self, text: &str, by: Option<Columns>, f: impl FnOnce(View) -> T) -> T {
-        let todo = self.ctx.pref_untracked(|p| p.board_todo());
-        f(View::of(text, self.format, Some(&todo), by))
-    }
-
-    fn focus(self) {
-        after_tick(move || if let Some(el) = self.root.try_get_untracked().flatten() { let _ = el.focus(); });
-    }
-
-    /// The page changed by `f`, its card chosen. False when nothing changes.
-    fn change(self, f: impl FnOnce(View, &str) -> Option<Moved>) -> bool {
-        let text = self.pane.content.get_untracked();
-        let done = self.view(&text, self.by.get_untracked(), |v| {
-            let m = f(v, &text)?;
-            let place = v.board(&m.text).find(m.line);
-            Some((m, v.by, place))
-        });
-        let Some((m, by, place)) = done else { return false };
-        // The columns stay what they are, whatever the page now holds
-        self.by.set(Some(by));
-        self.set_text(m.text, m.line);
-        if let Some(place) = place { self.at.set(place); }
-        self.focus();
-        true
-    }
-
-    fn set_text(self, text: String, line: usize) {
-        let caret = edit::nth_line_start(&text.chars().collect::<Vec<_>>(), line);
-        self.pane.set_page(text, caret);
-    }
-
-    fn chosen(self) -> Option<Card> {
-        self.board.with_untracked(|b| b.card(b.within(self.at.get_untracked())).cloned())
-    }
-
-    fn step(self, across: isize, down: isize) {
-        self.at.update(|at| *at = self.board.with_untracked(|b| b.step(*at, across, down)));
-        after_tick(move || {
-            let Some(root) = self.root.try_get_untracked().flatten() else { return };
-            if let Ok(Some(card)) = root.query_selector(".kanban-card.active") { card.scroll_into_view_with_bool(false); }
-        });
-    }
-
-    /// The card chosen to the next column (`across`), or among those of its own (`down`).
-    fn shift(self, across: isize, down: isize) {
-        let Some(card) = self.chosen() else { return };
-        let target = self.board.with_untracked(|b| {
-            let (c, r) = b.find(card.line)?;
-            let column = c.checked_add_signed(across).filter(|c| *c < b.columns.len())?;
-            let row = r.checked_add_signed(down).filter(|r| down == 0 || *r < b.columns[c].cards.len())?;
-            Some((column, (down != 0).then_some(row)))
-        });
-        if let Some((column, index)) = target { self.move_card(card.line, column, index); }
-    }
-
-    fn move_card(self, line: usize, column: usize, index: Option<usize>) {
-        if !self.change(|v, text| v.move_card(text, line, column, index, &actions::now())) { self.ctx.notify_t("kanban_not_moved", ""); }
-    }
-
-    /// The card dragged let go.
-    fn drop(self) {
-        let Some((from, over)) = self.dragged.get_untracked() else { return };
-        self.dragged.set(None);
-        let Some((column, row)) = over else { return };
-        // Its place is counted among the others
-        let row = if column == from.0 && row > from.1 { row - 1 } else { row };
-        if (column, row) == from { return; }
-        if let Some(line) = self.board.with_untracked(|b| b.card(from).map(|c| c.line)) { self.move_card(line, column, Some(row)); }
-    }
-
-    fn add(self, column: usize) {
-        let ctx = self.ctx;
-        let Some(name) = self.board.with_untracked(|b| b.columns.get(column).map(|c| c.title.clone())) else { return };
-        let label = t("kanban_new_in", ctx.lang.get_untracked()).replace("{}", &name);
-        ctx.ask_text(label, String::new(), vec![], move |title| { self.change(|v, text| v.add_card(text, column, &title)); });
-    }
-
-    fn add_column(self) {
-        let ctx = self.ctx;
-        ctx.ask_text(t("kanban_new_column", ctx.lang.get_untracked()).to_string(), String::new(), vec![], move |title| {
-            let text = self.pane.content.get_untracked();
-            let added = self.view(&text, self.by.get_untracked(), |v| {
-                let (new, column) = v.add_column(&text, &title)?;
-                let name = v.board(&new).columns.get(column)?.title.clone();
-                Some((new, column, name, v.by))
-            });
-            let Some((new, column, name, by)) = added else { return };
-            if new != text {
-                self.by.set(Some(by));
-                self.set_text(new, 0);
-            } else if self.board.with_untracked(|b| b.columns.get(column).is_some_and(|c| c.shown)) {
-                return ctx.notify_t("kanban_column_exists", "");
-            }
-            if by == Columns::States { self.kept.update(|k| k.push(name)); }
-            self.at.set((column, 0));
-            self.focus();
-            after_tick(move || {
-                let Some(root) = self.root.try_get_untracked().flatten() else { return };
-                if let Ok(Some(el)) = root.query_selector(&format!("[data-column='{column}']")) { el.scroll_into_view_with_bool(false); }
-            });
-        });
-    }
-
-    fn rename(self) {
-        let Some(card) = self.chosen() else { return };
-        let label = t("kanban_rename", self.ctx.lang.get_untracked()).to_string();
-        self.ctx.ask_text(label, card.title, vec![], move |title| { self.change(|v, text| v.rename_card(text, card.line, &title)); });
-    }
-
-    /// The checkbox of the line `line`, on the card at `at`, ticked or unticked.
-    fn tick(self, at: Place, line: usize) {
-        self.at.set(at);
-        self.change(|v, text| v.tick(text, line));
-    }
-
-    /// The checkbox `n` of the card chosen (its own first, when it has one).
-    fn tick_nth(self, n: usize) {
-        let Some(card) = self.chosen() else { return };
-        let at = self.board.with_untracked(|b| b.within(self.at.get_untracked()));
-        if let Some(line) = card.boxes().nth(n) { self.tick(at, line); }
-    }
-
-    /// The columns by TODO states, or by headlines; written in the mark of the page, when it has one.
-    fn other_columns(self) {
-        let by = self.board.with_untracked(|b| b.by.other());
-        self.by.set(Some(by));
-        self.at.set((0, 0));
-        let text = self.pane.content.get_untracked();
-        if kanban::mark(&text, self.format).is_some() { self.set_text(kanban::set_mark(&text, self.format, Some(by)), 0); }
-        self.focus();
-    }
-
-    /// The page marked to open as a board, or no more.
-    fn keep(self) {
-        let text = self.pane.content.get_untracked();
-        let by = self.board.with_untracked(|b| b.by);
-        self.by.set(Some(by));
-        let marked = kanban::mark(&text, self.format).is_some();
-        self.set_text(kanban::set_mark(&text, self.format, (!marked).then_some(by)), 0);
-        self.focus();
-    }
-
-    fn undo(self, redo: bool) {
-        self.pane.undo(redo);
-        self.at.update(|at| *at = self.board.with_untracked(|b| b.within(*at)));
-    }
-
-    /// The text of the page, at the card chosen.
-    fn open_text(self, shown: RwSignal<bool>) {
-        let goto = self.chosen().map_or(Goto::Focus, |c| Goto::Line(c.line));
-        // Its editor is built first, then finds where to go
-        shown.set(false);
-        self.ctx.work.goto.set(Some((self.pane.path.get_value(), goto)));
-    }
-
-    /// A key on the board; false when it is not one of its own.
-    fn key(self, e: &web_sys::KeyboardEvent, shown: RwSignal<bool>) -> bool {
-        let bound = |id: &str| self.ctx.keybindings.with_untracked(|kb| kb.editor.get(id).is_some_and(|b| b.iter().any(|b| crate::keybindings::key_matches(e, b))));
-        // In the middle of a chord (C-c k), the key is not the board's
-        if self.ctx.chord_pending() { return false; }
-        if bound("undo") { self.undo(false); return true; }
-        if bound("redo") { self.undo(true); return true; }
-        if e.ctrl_key() || e.alt_key() || e.meta_key() { return false; }
-        let on_button = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()).is_some_and(|el| el.closest("button").ok().flatten().is_some());
-        // By the place of the key: a digit wants Shift on some keyboards
-        let code = e.code();
-        let digit = code.strip_prefix("Digit").or_else(|| code.strip_prefix("Numpad")).and_then(|d| d.parse::<usize>().ok());
-        if let Some(n) = digit.and_then(|d| d.checked_sub(1)) { self.tick_nth(n); return true; }
-        match (e.key().as_str(), e.shift_key()) {
-            ("ArrowLeft", false) => self.step(-1, 0),
-            ("ArrowRight", false) => self.step(1, 0),
-            ("ArrowUp", false) => self.step(0, -1),
-            ("ArrowDown", false) => self.step(0, 1),
-            ("ArrowLeft", true) => self.shift(-1, 0),
-            ("ArrowRight", true) => self.shift(1, 0),
-            ("ArrowUp", true) => self.shift(0, -1),
-            ("ArrowDown", true) => self.shift(0, 1),
-            ("Enter", _) if !on_button => self.open_text(shown),
-            ("n", _) => self.add(self.board.with_untracked(|b| b.within(self.at.get_untracked())).0),
-            ("N", _) => self.add_column(),
-            ("r", _) => self.rename(),
-            ("c", _) => self.other_columns(),
-            ("k", _) => self.keep(),
-            ("u", _) => self.undo(false),
-            _ => return false,
-        }
-        true
-    }
-}
+mod board;
+use board::{place_at, Editing, Held, Kanban, Place, DRAG_FROM};
 
 /// The page of `tab` as a board, in the pane `second`.
 #[component]
@@ -262,16 +22,31 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
     autosave(ctx, tab.clone());
     let pane = Pane::new(ctx, &tab);
     let (format, content, shown) = (Format::of_page(&tab.path), tab.content, tab.kanban);
-    let by = RwSignal::new(None::<Columns>);
     let kept = RwSignal::new(vec![]);
+    let who = RwSignal::new(None::<Option<String>>);
+    let whole = Memo::new(move |_| {
+        let (todo, by_property) = ctx.pref(|p| (p.board_todo(), p.assignee_property));
+        content.with(|text| View::of(format, Some(&todo)).by_property(by_property).board(text))
+    });
     let board = Memo::new(move |_| {
-        let todo = ctx.pref(|p| p.board_todo());
-        let mut b = content.with(|text| View::of(text, format, Some(&todo), by.get()).board(text));
+        let mut b = whole.get();
         kept.with(|names| b.keep(names));
+        if let Some(w) = who.get() { b.only(w.as_deref()); }
         b
     });
-    let k = Kanban { ctx, pane, format, by, board, kept, at: RwSignal::new((0, 0)), dragged: RwSignal::new(None), root: NodeRef::new() };
-    let marked = Memo::new(move |_| content.with(|text| kanban::mark(text, format).is_some()));
+    // The names to suggest: those of the board, and of the tasks of the project
+    let known = RwSignal::new(Vec::<String>::new());
+    leptos::task::spawn_local(async move {
+        let found = crate::invoke::list_todos("").await.unwrap_or_default();
+        known.set(found.into_iter().flat_map(|h| h.people).collect());
+    });
+    let people = Memo::new(move |_| {
+        let mut all = whole.with(|b| b.people());
+        known.with(|k| all.extend(k.iter().cloned()));
+        crate::components::who::names([&all])
+    });
+    let k = Kanban { ctx, pane, format, board, kept, at: RwSignal::new((0, 0)), dragged: RwSignal::new(None), root: NodeRef::new(),
+        editing: RwSignal::new(None), busy: StoredValue::new(false), who };
 
     // Sent somewhere in the page (a line, a match, an editing action): in its text
     let path = tab.path.clone();
@@ -307,12 +82,111 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
     let ups = window_event_listener(leptos::ev::mouseup, move |_| { pressed.set_value(None); k.drop(); });
     on_cleanup(move || { moves.remove(); ups.remove(); });
 
+    // The right-click menu: where, its column, and whether on a card (the one chosen)
+    let menu = RwSignal::new(None::<(i32, i32, usize, bool)>);
+    let menu_view = move || menu.get().map(|(x, y, c, on_card)| {
+        let item = move |key: &'static str, letter: &'static str, f: Box<dyn Fn()>| view! {
+            <button class="ctx-menu-item" role="menuitem" on:click=move |_| { menu.set(None); f(); }>
+                {move || t(key, lang())}<span class="ctx-menu-key">{letter}</span>
+            </button>
+        };
+        view! {
+            <div class="ctx-overlay" on:click=move |_| menu.set(None)
+                on:contextmenu=move |e: web_sys::MouseEvent| { e.prevent_default(); e.stop_propagation(); menu.set(None); } />
+            <div class="ctx-menu" role="menu" style=format!("left:{x}px;top:{y}px")>
+                {item("kanban_new", "n", Box::new(move || k.add(c)))}
+                {on_card.then(|| view! {
+                    {item("kanban_subtask", "s", Box::new(move || k.add_task()))}
+                    {item("kanban_due", "d", Box::new(move || k.due()))}
+                    {item("kanban_rename", "r", Box::new(move || k.rename()))}
+                })}
+            </div>
+        }
+    });
+    // A field in the place of what it changes: Enter writes it, Escape leaves it as it was
+    let field = move |what: Editing, value: String, hint: &'static str| {
+        let input = |e: &web_sys::Event| e.target().and_then(|t| t.dyn_into::<web_sys::HtmlInputElement>().ok());
+        view! {
+            <input class="kanban-input" type="text" prop:value=value placeholder=move || t(hint, lang())
+                on:mousedown=|e: web_sys::MouseEvent| e.stop_propagation()
+                on:dblclick=|e: web_sys::MouseEvent| e.stop_propagation()
+                on:keydown=move |e: web_sys::KeyboardEvent| {
+                    e.stop_propagation();
+                    let Some(el) = input(&e) else { return };
+                    match e.key().as_str() {
+                        "Enter" => { e.prevent_default(); let typed = el.value(); el.set_value(""); k.commit(what, typed, true); }
+                        "Escape" => { e.prevent_default(); k.editing.set(None); k.focus(); }
+                        _ => {}
+                    }
+                }
+                on:blur=move |e: web_sys::FocusEvent| {
+                    // Gone with the board drawn again, or after Enter: nothing more to write
+                    let Some(el) = input(&e) else { return };
+                    if k.busy.get_value() || !el.is_connected() || k.editing.get_untracked() != Some(what) { return; }
+                    let typed = el.value();
+                    el.set_value("");
+                    k.commit(what, typed, false);
+                } />
+        }
+    };
+    // A card edited on the board: its title, its description, its end date, its people, saved at once
+    let card_edit = move |line: usize, card: &Card| {
+        let (title, description) = (card.title.clone(), card.description.clone());
+        let due = card.deadline.as_ref().map(|d| d.date_field()).unwrap_or_default();
+        let (title_field, text_field, due_field) = (NodeRef::<leptos::html::Input>::new(), NodeRef::<leptos::html::Textarea>::new(), NodeRef::<leptos::html::Input>::new());
+        let named = RwSignal::new(card.people.iter().map(|p| format!("@{p}")).collect::<Vec<_>>().join(" "));
+        let save = move || {
+            let (Some(a), Some(b), Some(d)) = (title_field.get_untracked(), text_field.get_untracked(), due_field.get_untracked()) else { return };
+            k.save_card(line, a.value(), b.value(), d.value(), named.get_untracked());
+        };
+        // A name suggested, added to those typed
+        let suggested = move || {
+            let typed = orgamnesia_core::people::typed(&named.get());
+            people.get().into_iter().filter(|p| !typed.contains(p)).map(|p| view! {
+                <button class="kanban-person" tabindex="-1" on:click=move |_| named.update(|n| { if !n.trim().is_empty() { n.push(' '); } n.push_str(&format!("@{p}")); })>{format!("+ @{p}")}</button>
+            }).collect_view()
+        };
+        let cancel = move || { k.editing.set(None); k.focus(); };
+        view! {
+            <div class="kanban-card-edit" on:mousedown=|e: web_sys::MouseEvent| e.stop_propagation() on:dblclick=|e: web_sys::MouseEvent| e.stop_propagation()
+                on:keydown=move |e: web_sys::KeyboardEvent| {
+                    e.stop_propagation();
+                    let in_text = e.target().and_then(|t| t.dyn_into::<web_sys::HtmlTextAreaElement>().ok()).is_some();
+                    match e.key().as_str() {
+                        "Escape" => { e.prevent_default(); cancel(); }
+                        // A new line in the description; Ctrl+Enter saves there too
+                        "Enter" if !in_text || e.ctrl_key() || e.meta_key() => { e.prevent_default(); save(); }
+                        _ => {}
+                    }
+                }>
+                <input node_ref=title_field class="kanban-input" type="text" prop:value=title aria-label=move || t("kanban_card_title", lang()) placeholder=move || t("kanban_card_title", lang()) />
+                <textarea node_ref=text_field class="kanban-input kanban-description" rows="4" prop:value=description
+                    aria-label=move || t("kanban_description", lang()) placeholder=move || t("kanban_description", lang())></textarea>
+                <div class="kanban-due-row">
+                    <input node_ref=due_field class="kanban-input kanban-due" type="text" prop:value=due.clone() aria-label=move || t("kanban_due", lang()) placeholder=move || t("kanban_due", lang()) />
+                    <input class="kanban-date" type="date" prop:value=due aria-label=move || t("kanban_due", lang())
+                        on:change=move |e| {
+                            // A day clicked: in the field, the card still edited (saved with Save)
+                            let picked = event_target_value(&e);
+                            if picked.is_empty() { return; }
+                            if let Some(d) = due_field.get_untracked() { d.set_value(&picked); let _ = d.focus(); }
+                        } />
+                </div>
+                <input class="kanban-input kanban-people" type="text" prop:value=move || named.get() on:input=move |e| named.set(event_target_value(&e))
+                    aria-label=move || t("kanban_people", lang()) placeholder=move || t("kanban_people", lang()) />
+                <div class="kanban-suggested">{suggested}</div>
+                <div class="kanban-edit-buttons">
+                    <button class="btn-secondary" on:click=move |_| cancel()>{move || t("cancel", lang())}</button>
+                    <button class="btn-primary" on:click=move |_| save()>{move || t("save", lang())}</button>
+                </div>
+            </div>
+        }
+    };
     let card = move |c: usize, r: usize, card: Card| {
-        let label = card.label();
-        // Its state, when its column does not say it
-        let state = card.keyword.clone().filter(|_| board.with_untracked(|b| b.by) == Columns::Headings)
-            .map(|s| view! { <span class=if card.done { "kanban-state done" } else { "kanban-state todo" }>{s}</span> });
-        let class = move || format!("kanban-card{}{}{}{}",
+        let line = card.line;
+        let whole = card.clone();
+        let class = move || format!("kanban-card{}{}{}{}{}",
+            if k.editing.get() == Some(Editing::Card(line)) { " editing" } else { "" },
             if card.done { " is-done" } else { "" },
             if board.with(|b| b.within(k.at.get())) == (c, r) { " active" } else { "" },
             if k.dragged.get().is_some_and(|(from, _)| from == (c, r)) { " dragged" } else { "" },
@@ -328,10 +202,18 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                 on:dblclick=|e: web_sys::MouseEvent| e.stop_propagation()
                 on:click=move |_| k.tick((c, r), line)></button>
         };
-        let own = card.tick.map(|tick| tick_box(card.line, tick, label.clone()));
+        let rich = move |text: &str| kanban::styled(text, format, ctx.pref_untracked(|p| p.tags())).into_iter()
+            .map(|(s, classes)| view! { <span class=classes.join(" ")>{s}</span> }).collect_view();
+        let title = rich(&card.title);
+        // Its own box (Markdown): done once ticked
+        let own_tick = card.tick.map(|tick| tick_box(line, tick, card.label()));
+        let summary = (!card.summary.is_empty()).then(|| view! { <p class="kanban-summary">{rich(&card.summary)}</p> });
         let tasks = card.tasks.into_iter().map(|t| view! {
             <li class=if t.tick == Tick::Done { "done-task" } else { "" } style:margin-left=format!("{}px", t.depth * 18)>
-                {tick_box(t.line, t.tick, t.label.clone())}<span>{t.label}</span>
+                {tick_box(t.line, t.tick, t.label.clone())}
+                {let (at, text) = (t.line, t.text.clone()); move || if k.editing.get() == Some(Editing::Task(at)) { field(Editing::Task(at), text.clone(), "kanban_subtask").into_any() } else {
+                    view! { <span on:dblclick=move |e: web_sys::MouseEvent| { e.stop_propagation(); k.at.set((c, r)); k.edit(Editing::Task(at)); }>{rich(&text)}</span> }.into_any()
+                }}
             </li>
         }).collect_view();
         view! {
@@ -347,39 +229,51 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                     k.focus();
                     pressed.set_value(Some(((c, r), e.client_x(), e.client_y())));
                 }
-                on:dblclick=move |_| k.open_text(shown)
+                on:dblclick=move |_| { k.at.set((c, r)); k.edit(Editing::Card(line)); }
+                on:contextmenu=move |e: web_sys::MouseEvent| {
+                    e.prevent_default();
+                    e.stop_propagation();
+                    k.at.set((c, r));
+                    menu.set(Some((e.client_x(), e.client_y(), c, true)));
+                }
             >
-                <div class="kanban-title">{own}{state}{label}</div>
+                <div class="kanban-title">{own_tick}{title}
+                    {(checks.1 > 0).then(|| view! { <span class="kanban-checks">{format!("☑ {}/{}", checks.0, checks.1)}</span> })}
+                </div>
+                {summary}
                 {(checks.1 > 0).then(|| view! { <ul class="kanban-tasks">{tasks}</ul> })}
+                {move || (k.editing.get() == Some(Editing::NewTask(line))).then(|| view! { <div class="kanban-new-task">{field(Editing::NewTask(line), String::new(), "kanban_subtask")}</div> })}
                 <div class="kanban-details">
                     {card.priority.map(|p| view! { <span class="kanban-priority">{format!("#{p}")}</span> })}
                     {date("agenda_scheduled", "kanban-scheduled", card.scheduled)}
                     {date("agenda_deadline", "kanban-deadline", card.deadline)}
-                    {(checks.1 > 0).then(|| view! { <span class="kanban-checks">{format!("☑ {}/{}", checks.0, checks.1)}</span> })}
                     {card.tags.iter().map(|tag| view! { <span class="tags">{format!("#{tag}")}</span> }).collect_view()}
                     {card.parent.map(|(_, p)| view! { <span class="kanban-parent">{format!("‹ {p}")}</span> })}
+                    // A name: only that person's cards
+                    {card.people.iter().map(|p| view! { <PersonChip name=p.clone() who /> }).collect_view()}
                 </div>
                 <button class="kanban-rename" tabindex="-1" aria-label=move || t("kanban_rename", lang()) title=move || format!("{} (r)", t("kanban_rename", lang()))
                     on:mousedown=|e: web_sys::MouseEvent| e.stop_propagation()
                     on:dblclick=|e: web_sys::MouseEvent| e.stop_propagation()
                     on:click=move |_| { k.at.set((c, r)); k.rename(); }>"✎"</button>
+                {move || (k.editing.get() == Some(Editing::Card(line))).then(|| card_edit(line, &whole))}
             </div>
         }
     };
     let columns = move || {
         let b = board.get();
         if b.columns.is_empty() { return view! { <p class="setting-hint">{t("kanban_empty", lang())}</p> }.into_any(); }
-        let by = b.by;
         b.columns.into_iter().enumerate().map(|(c, column)| {
             let n = column.cards.len();
-            let kind = match (by, column.done) { (Columns::Headings, _) => "", (_, true) => "done", _ => "todo" };
+            let kind = if column.done { "done" } else { "todo" };
             let title = column.title.clone();
             view! {
                 <section class=move || format!("kanban-column{}{}",
                         if column.shown { "" } else { " unused" },
                         if k.dragged.get().is_some_and(|(_, over)| over.is_some_and(|o| o.0 == c)) { " over" } else { "" })
                     data-column=c.to_string() role="listbox" aria-label=title
-                    on:mousedown=move |_| { k.at.set((c, k.at.get_untracked().1)); k.focus(); }>
+                    on:mousedown=move |_| { k.at.set((c, k.at.get_untracked().1)); k.focus(); }
+                    on:contextmenu=move |e: web_sys::MouseEvent| { e.prevent_default(); menu.set(Some((e.client_x(), e.client_y(), c, false))); }>
                     <header>
                         <span class=format!("kanban-column-title {kind}")>{column.title}</span>
                         <span class="kanban-count">{n}</span>
@@ -388,6 +282,7 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
                             on:click=move |_| k.add(c)>"+"</button>
                     </header>
                     {column.cards.into_iter().enumerate().map(|(r, it)| card(c, r, it)).collect_view()}
+                    {move || (k.editing.get() == Some(Editing::NewCard(c))).then(|| view! { <div class="kanban-card kanban-new-card">{field(Editing::NewCard(c), String::new(), "kanban_new")}</div> })}
                     <div class=move || if k.dragged.get().is_some_and(|(_, over)| over == Some((c, n))) { "kanban-end drop-before" } else { "kanban-end" } />
                 </section>
             }
@@ -398,17 +293,17 @@ pub(super) fn KanbanPage(tab: Tab, second: bool) -> impl IntoView {
         <div node_ref=k.root class="kanban" tabindex="0" role="region" aria-label=move || t("kanban_title", lang())
             on:keydown=move |e: web_sys::KeyboardEvent| if k.key(&e, shown) { e.prevent_default(); e.stop_propagation(); }>
             <div class="kanban-bar">
-                <button class="btn-secondary" title="c" on:click=move |_| k.other_columns()>
-                    {move || t(if board.with(|b| b.by) == Columns::States { "kanban_by_states" } else { "kanban_by_headings" }, lang())}
-                </button>
-                <button class="btn-secondary kanban-new-column" title="N" on:click=move |_| k.add_column()>{move || format!("+ {}", t("kanban_new_column", lang()))}</button>
-                <label title="k"><input type="checkbox" prop:checked=move || marked.get() on:change=move |_| k.keep() />{move || t("kanban_keep", lang())}</label>
+                <span class="graph-beta">{move || t("graph_beta", lang())}</span>
+                <WhoFilter who people=Signal::derive(move || people.get()) />
                 <span class="setting-hint">{move || t("kanban_keys", lang())}</span>
             </div>
             <div class=move || if k.dragged.get().is_some() { "kanban-columns dragging" } else { "kanban-columns" }>
                 {columns}
+                // After the last column, where the next one goes
+                <button class="kanban-new-column" title="N" on:click=move |_| k.add_column()>{move || format!("+ {}", t("kanban_new_column", lang()))}</button>
             </div>
             {follower}
+            {menu_view}
         </div>
     }
 }

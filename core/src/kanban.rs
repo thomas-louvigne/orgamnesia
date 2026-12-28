@@ -1,69 +1,67 @@
-//! A page shown as a kanban board: its columns are its TODO states (a card is a
-//! headline having one) or its headlines (a card is a sub-headline, or an item
-//! of the list under the column). The page stays the only data: a card moved,
-//! added or renamed is a change of its text (see `edits`).
+//! A page shown as a kanban board. In org-mode its columns are its TODO states,
+//! a card is a headline having one; in Markdown, as Obsidian's Kanban plugin
+//! writes it, a column is a `##` title and a card an item of its list (see
+//! `lists`). The page stays the only data: a card moved, added or renamed is a
+//! change of its text (see `edits`).
 //!
-//! `#+VIEW: kanban` (org-mode) or `view: kanban` in the front matter (Markdown)
-//! opens the page as a board; `kanban headings` takes the headlines as columns.
+//! `#+VIEW: kanban` (org-mode) or `kanban-plugin: board` in the front matter
+//! (Markdown) opens the page as a board.
 
 use std::collections::HashSet;
 
+use crate::highlight::{self, Node};
 use crate::{agenda, edit::Stamp, Format, TodoKeywords};
 
+mod due;
 mod edits;
+mod lists;
 mod mark;
 mod tasks;
+pub use due::CardEdit;
 pub use edits::Moved;
 pub use mark::{mark, set_mark};
 pub use tasks::{Task, Tick};
-
-/// What the columns of a board are.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Columns {
-    /// The TODO states of the page.
-    States,
-    /// The headlines of the page.
-    Headings,
-}
-
-impl Columns {
-    pub fn other(self) -> Self {
-        match self { Self::States => Self::Headings, Self::Headings => Self::States }
-    }
-}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Card {
     /// Its line in the page (from 0), and the line after its last one.
     pub line: usize,
     pub end: usize,
-    /// The level of its headline; 0 for an item of a list.
+    /// The level of its headline.
     pub level: usize,
-    /// As written, without its keyword, priority and `:tags:`.
+    /// As written, without its keyword, priority, `:tags:`, people (and in Markdown its date).
     pub title: String,
     pub keyword: Option<String>,
-    /// In a done state, or its own checkbox ticked.
+    /// In a done state (Markdown: ticked).
     pub done: bool,
+    /// Its own checkbox (Markdown).
+    pub tick: Option<Tick>,
     pub priority: Option<char>,
     pub tags: Vec<String>,
     pub scheduled: Option<Stamp>,
     pub deadline: Option<Stamp>,
-    /// Its own checkbox, for an item of a list having one.
-    pub tick: Option<Tick>,
+    /// The text under it, as written: after its planning line, before any other headline.
+    pub description: String,
+    /// Its description to be shown, on one line: without its checkboxes (shown as
+    /// tasks) and its drawers (`:PROPERTIES:`…).
+    pub summary: String,
     /// The checkboxes under it.
     pub tasks: Vec<Task>,
-    /// The headline it is under (its line, its title), when that is not its column.
+    /// The headline it is under (its line, its title).
     pub parent: Option<(usize, String)>,
+    /// The people it is given to (see `people`).
+    pub people: Vec<String>,
 }
 
 impl Card {
     /// Its title as shown: links by their text.
     pub fn label(&self) -> String { plain(&self.title) }
 
-    /// The lines of its checkboxes: its own, then those under it.
-    pub fn boxes(&self) -> impl Iterator<Item = usize> + '_ {
-        self.tick.map(|_| self.line).into_iter().chain(self.tasks.iter().map(|t| t.line))
-    }
+    /// Its title in pieces, with their emphasis (see `styled`).
+    pub fn styled(&self, format: Format, tags: crate::TagSyntax) -> Vec<(String, Vec<String>)> { styled(&self.title, format, tags) }
+
+    /// The lines of its checkboxes: its own first (Markdown), then its tasks'.
+    pub fn boxes(&self) -> impl Iterator<Item = usize> + '_ { self.tick.map(|_| self.line).into_iter().chain(self.tasks.iter().map(|t| t.line)) }
 
     /// The checkboxes under it: ticked, and all.
     pub fn checks(&self) -> (usize, usize) {
@@ -76,16 +74,13 @@ pub struct Column {
     pub title: String,
     /// A done state.
     pub done: bool,
-    /// The lines of the headline and of what is under it (`None`: a TODO state).
-    pub lines: Option<(usize, usize)>,
-    /// Not a TODO state without any card, only shown to move one there.
+    /// Not a state without any card, only shown to move one there.
     pub shown: bool,
     pub cards: Vec<Card>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Board {
-    pub by: Columns,
     pub columns: Vec<Column>,
 }
 
@@ -97,6 +92,19 @@ impl Board {
 
     pub fn card(&self, (c, r): (usize, usize)) -> Option<&Card> {
         self.columns.get(c)?.cards.get(r)
+    }
+
+    /// The people of its cards, each once, in the order of their names.
+    pub fn people(&self) -> Vec<String> {
+        let mut out: Vec<String> = self.columns.iter().flat_map(|c| &c.cards).flat_map(|k| k.people.iter().cloned()).collect();
+        out.sort_by_key(|n| n.to_lowercase());
+        out.dedup();
+        out
+    }
+
+    /// Only the cards of `who` (`None`: those of nobody).
+    pub fn only(&mut self, who: Option<&str>) {
+        for c in &mut self.columns { c.cards.retain(|k| who.map_or(k.people.is_empty(), |w| k.people.iter().any(|p| p == w))); }
     }
 
     /// The states `names` shown too, without any card.
@@ -128,31 +136,26 @@ pub struct View<'a> {
     pub format: Format,
     /// The keywords of the settings (`None`: TODO states are off).
     pub todo: Option<&'a TodoKeywords>,
-    pub by: Columns,
+    /// People written in the `:ASSIGNEE:` property (org-mode), not as `@name`.
+    pub by_property: bool,
 }
 
 impl<'a> View<'a> {
-    /// The board of the page `text`: `by` (else its mark) says what its columns
-    /// are; with neither, its TODO states when a headline has one.
-    pub fn of(text: &str, format: Format, todo: Option<&'a TodoKeywords>, by: Option<Columns>) -> Self {
-        let by = by.or_else(|| mark(text, format)).unwrap_or_else(|| {
-            let states = todo.is_some_and(|k| crate::todo::headlines(text, k, format).iter().any(|h| h.level > 0));
-            if states { Columns::States } else { Columns::Headings }
-        });
-        Self { format, todo, by }
-    }
+    pub fn of(format: Format, todo: Option<&'a TodoKeywords>) -> Self { Self { format, todo, by_property: false } }
 
+    /// People written in the `:ASSIGNEE:` property, or as `@name`.
+    pub fn by_property(self, by_property: bool) -> Self { Self { by_property, ..self } }
+
+    /// The board of the page `text`.
     pub fn board(self, text: &str) -> Board {
         let page = Page::read(text, self);
-        let columns = match self.by { Columns::States => page.states(), Columns::Headings => page.headings() };
-        Board { by: self.by, columns }
+        Board { columns: match self.format { Format::Org => page.states(), Format::Markdown => page.lists() } }
     }
 }
 
 /// The page cut into its lines, with what they are.
 struct Page<'t> {
     format: Format,
-    by: Columns,
     lines: Vec<&'t str>,
     /// The level of each line that is a headline.
     levels: Vec<Option<usize>>,
@@ -196,7 +199,7 @@ impl<'t> Page<'t> {
                 if l.starts_with("#+end") { inside = false; }
             }
         }
-        Self { format: view.format, by: view.by, lines, levels, code, keywords: view.todo.map(|k| TodoKeywords::for_page(text, k)) }
+        Self { format: view.format, lines, levels, code, keywords: view.todo.map(|k| TodoKeywords::for_page(text, k)) }
     }
 
     fn blank(&self, n: usize) -> bool { self.lines[n].trim().is_empty() }
@@ -270,32 +273,20 @@ impl<'t> Page<'t> {
         let h = self.heading(n);
         let plan = self.lines.get(n + 1).and_then(|l| agenda::planning(&l.chars().collect::<Vec<_>>())).unwrap_or_default();
         let date = |key: &str| plan.iter().find(|p| p.0 == key).map(|p| p.3.clone());
+        let title = self.heading_title(n);
         Card {
             line: n, end, level,
-            title: self.heading_title(n),
+            people: crate::people::of_headline(&self.lines, n, &title),
+            title: crate::people::without_names(&title),
             done: h.keyword.as_ref().is_some_and(|k| k.1),
+            tick: None,
             keyword: h.keyword.map(|k| k.0),
             priority: h.priority,
             tags: h.tags,
             scheduled: date(agenda::SCHEDULED),
             deadline: date(agenda::DEADLINE),
-            tick: None,
-            tasks: self.tasks(n + 1, end),
-            parent: None,
-        }
-    }
-
-    /// The card of the item `n`, among the lines up to `to`: the lines indented under it are its own.
-    fn item_card(&self, n: usize, item: &Item, to: usize) -> Card {
-        let next = (n + 1..to).find(|&m| !self.blank(m) && indent(self.lines[m]) <= item.indent).unwrap_or(to);
-        let end = if next < to && self.item(next).is_some() { next } else { self.trimmed(n, next) };
-        Card {
-            line: n, end, level: 0,
-            title: self.lines[n].chars().skip(item.text).collect::<String>().trim_end().to_string(),
-            keyword: None,
-            done: item.tick == Some(Tick::Done),
-            priority: None, tags: vec![], scheduled: None, deadline: None,
-            tick: item.tick,
+            description: { let (a, b) = self.body(n); self.lines[a..b].join("\n") },
+            summary: self.summary(n),
             tasks: self.tasks(n + 1, end),
             parent: None,
         }
@@ -306,7 +297,7 @@ impl<'t> Page<'t> {
         for s in self.keywords.iter().flat_map(|k| &k.sequences) {
             for (title, done) in s.todo.iter().map(|t| (t, false)).chain(s.done.iter().map(|t| (t, true))) {
                 if columns.iter().any(|c| c.title == *title) { continue; }
-                columns.push(Column { title: title.clone(), done, lines: None, shown: false, cards: vec![] });
+                columns.push(Column { title: title.clone(), done, shown: false, cards: vec![] });
             }
         }
         for n in 0..self.lines.len() {
@@ -322,39 +313,50 @@ impl<'t> Page<'t> {
         columns
     }
 
-    /// The level of the headlines that are columns: the highest one, but under a
-    /// headline alone at the top, which is the title of the page.
-    fn column_level(&self) -> Option<usize> {
-        let top = self.levels.iter().flatten().min().copied()?;
-        let alone = self.levels.iter().flatten().filter(|l| **l == top).count() == 1 && self.levels.iter().flatten().next() == Some(&top);
-        alone.then(|| self.levels.iter().flatten().filter(|l| **l > top).min().copied()).flatten().or(Some(top))
-    }
-
-    fn headings(&self) -> Vec<Column> {
-        let Some(level) = self.column_level() else { return vec![] };
-        (0..self.lines.len()).filter(|&n| self.levels[n] == Some(level)).map(|n| {
-            let end = self.under(n);
-            let mut cards = vec![];
-            let mut at = n + 1;
-            // The items first: those after a sub-headline are its own
-            while at < end && self.levels[at].is_none() {
-                at = match self.item(at) {
-                    Some(item) => { cards.push(self.item_card(at, &item, self.body_end(n))); cards[cards.len() - 1].end }
-                    None => at + 1,
-                };
-            }
-            while at < end {
-                if self.levels[at].is_some() { cards.push(self.heading_card(at)); }
-                at = self.under(at);
-            }
-            Column { title: self.heading_title(n), done: false, lines: Some((n, end)), shown: true, cards }
-        }).collect()
+    /// The text under the headline `n` on one line, but its checkboxes and drawers.
+    fn summary(&self, n: usize) -> String {
+        let (a, b) = self.body(n);
+        let mut words = vec![];
+        let mut drawer = false;
+        for m in a..b {
+            let line = self.lines[m].trim();
+            if drawer { drawer = !line.eq_ignore_ascii_case(":end:"); continue; }
+            if crate::motion::is_drawer_start(&line.chars().collect::<Vec<_>>(), 0) { drawer = true; continue; }
+            if self.item(m).is_some_and(|i| i.tick.is_some()) { continue; }
+            words.extend(line.split_whitespace());
+        }
+        words.join(" ")
     }
 
     /// The end of the text of the headline `n`, before any other one.
     fn body_end(&self, n: usize) -> usize {
         (n + 1..self.lines.len()).find(|&m| self.levels[m].is_some()).unwrap_or(self.lines.len())
     }
+}
+
+/// `text` in pieces, as the editor reads it: each with its emphasis (`em-b`,
+/// `em-i`, `em-u`, `em-s`), the marks of the markup and of links left out.
+pub fn styled(text: &str, format: Format, tags: crate::TagSyntax) -> Vec<(String, Vec<String>)> {
+    fn flat(nodes: &[Node], classes: &mut Vec<String>, out: &mut Vec<(String, Vec<String>)>) {
+        for n in nodes {
+            match n {
+                Node::Text(t) => match out.last_mut() {
+                    Some(last) if last.1 == *classes => last.0.push_str(t),
+                    _ => out.push((t.clone(), classes.clone())),
+                },
+                Node::Span { class, .. } if class.split(' ').any(|c| c == "mk") => {}
+                Node::Span { class, children, .. } => {
+                    let em = class.starts_with("em-");
+                    if em { classes.push(class.clone()); }
+                    flat(children, classes, out);
+                    if em { classes.pop(); }
+                }
+            }
+        }
+    }
+    let mut out = vec![];
+    flat(&highlight::inline(text, &highlight::Draw::new(format, tags)), &mut vec![], &mut out);
+    out
 }
 
 /// `text` with its links by their text: `[[Page][texte]]`, `[[Page]]`, `[texte](page.md)`.

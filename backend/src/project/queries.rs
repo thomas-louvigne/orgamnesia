@@ -166,6 +166,7 @@ impl Project {
                 .filter(|e| e.scheduled.is_some() || e.deadline.is_some()).map(|e| e.line).collect();
             let found = query.as_ref().map(|q| tags::search(content, q, org, format));
             let levels: Vec<Option<usize>> = content.lines().map(|l| format.heading_level_of(l)).collect();
+            let lines: Vec<&str> = content.split('\n').collect();
             // Found: the page, the headline, or a headline above it whose subtree it is in
             let tagged = |line: usize, level: usize| found.as_ref().is_none_or(|hits| hits.iter().any(|h| h.heading.is_none() || h.line == line
                 || (h.line < line && h.level < level && !levels[h.line + 1..line].iter().any(|l| l.is_some_and(|l| l <= h.level)))));
@@ -177,7 +178,8 @@ impl Project {
                     dated: dated.contains(&h.line),
                     keyword: h.keyword,
                     done: h.done,
-                    title: h.title,
+                    people: orgamnesia_core::people::of_headline(&lines, h.line, &h.title),
+                    title: orgamnesia_core::people::without_names(&h.title),
                     level: h.level,
                     line: h.line,
                 }).collect::<Vec<_>>()
@@ -205,6 +207,7 @@ impl Project {
                 done: false,
                 title: format.title(content).unwrap_or_else(|| f.name.rsplit('/').next().unwrap_or(&f.name).to_string()),
                 stamp: 0,
+                people: vec![],
             });
             day_page.into_iter().chain(agenda::agenda(&entries, from, days, today).into_iter().map(|i| {
                 let e = &entries[i.entry];
@@ -220,6 +223,7 @@ impl Project {
                     done: e.done,
                     title: e.title.clone(),
                     stamp: i.stamp,
+                    people: e.people.clone(),
                 }
             })).collect::<Vec<_>>()
         }).collect();
