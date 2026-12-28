@@ -431,11 +431,7 @@ impl Editor {
     pub fn date_here(&self, active: bool) -> (usize, usize, Stamp) {
         match edit::stamp_around(&self.text, self.cursor) {
             Some((a, b, s)) => (a, b, Stamp { active, ..s }),
-            None => {
-                use chrono::Datelike;
-                let now = chrono::Local::now();
-                (self.cursor, self.cursor, Stamp { year: now.year(), month: now.month(), day: now.day(), time: None, active, rest: String::new() })
-            }
+            None => (self.cursor, self.cursor, Stamp { time: None, active, ..now() }),
         }
     }
 
@@ -486,9 +482,8 @@ impl Editor {
 
 /// Now, as the inactive timestamp org-mode writes when a headline is done.
 pub fn now() -> Stamp {
-    use chrono::{Datelike, Timelike};
-    let n = chrono::Local::now();
-    Stamp { year: n.year(), month: n.month(), day: n.day(), time: Some((n.hour(), n.minute())), active: false, rest: String::new() }
+    let n = jiff::Zoned::now();
+    Stamp { year: n.year() as i32, month: n.month() as u32, day: n.day() as u32, time: Some((n.hour() as u32, n.minute() as u32)), active: false, rest: String::new() }
 }
 
 #[cfg(test)]

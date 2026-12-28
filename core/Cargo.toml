@@ -9,4 +9,7 @@ description = "Types and rules shared by the Orgamnesia backend (Tauri) and inte
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 regex = "1.12"
+jiff = { version = "0.2", default-features = false, features = ["alloc"] }
+percent-encoding = "2.3"
+unicode-normalization = "0.1"
 serde_yaml_ng = "0.10.0"

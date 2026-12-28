@@ -169,9 +169,7 @@ impl App {
             if split_here { self.single(); }
             return;
         }
-        use chrono::{Datelike, Timelike};
-        let t = chrono::Local::now();
-        let now = orgamnesia_core::templates::Now { year: t.year(), month: t.month(), day: t.day(), hour: t.hour(), minute: t.minute() };
+        let now = super::quick::now();
         let name = orgamnesia_core::capture::page(self.prefs.journal, now);
         let existing = self.project.files().into_iter().find(|f| f.name.eq_ignore_ascii_case(&name));
         let page = match existing {
@@ -199,7 +197,7 @@ impl App {
 
     pub(super) fn journal(&mut self) {
         if !self.prefs.journal { self.status = "the journal extension is off (Settings › Extensions)".into(); return; }
-        let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+        let today = editor::now().date_field();
         self.open_or_create(today);
     }
 

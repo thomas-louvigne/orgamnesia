@@ -29,7 +29,10 @@ ratatui-image      = { version = "11.1", default-features = false, features = ["
 image              = { version = "0.25", default-features = false }
 unicode-width      = "0.2"
 unicode-segmentation = "1.13"
-chrono             = { version = "0.4", default-features = false, features = ["clock"] }
+jiff               = "0.2"
+base64             = "0.22"
+dirs               = "7"
+semver             = "1"
 tokio              = { version = "1", features = ["sync"] }
 orgamnesia-core = { path = "../core" }
 orgamnesia-backend = { path = "../backend" }

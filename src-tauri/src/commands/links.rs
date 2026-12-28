@@ -72,7 +72,7 @@ pub async fn list_todos(state: State<'_, AppState>, query: Option<String>) -> Cm
 #[tauri::command]
 pub async fn get_agenda(state: State<'_, AppState>, from: i64, days: i64) -> Cmd<Vec<AgendaHit>> {
     let keywords = state.prefs().todo();
-    let now = chrono::Local::now().date_naive();
-    let today = { use chrono::Datelike; orgamnesia_core::agenda::day_of(now.year(), now.month(), now.day()) };
+    let now = jiff::Zoned::now();
+    let today = orgamnesia_core::agenda::day_of(now.year() as i32, now.month() as u32, now.day() as u32);
     state.with_project(|p| Ok(p.agenda(keywords.as_ref(), from, days.clamp(1, 366), today)))
 }

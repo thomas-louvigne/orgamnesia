@@ -1,31 +1,31 @@
 //! Page names as links compare them.
 
+use unicode_normalization::UnicodeNormalization;
+
 /// `c` without its accent, in lower case: 'É' → 'e', 'ç' → 'c'. One char for
 /// one, so positions in a text stay valid (ligatures like 'œ' are kept).
 pub fn fold_char(c: char) -> char {
-    match c.to_lowercase().next().unwrap_or(c) {
-        'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => 'a',
-        'ç' | 'ć' | 'ĉ' | 'ċ' | 'č' => 'c',
-        'ď' | 'đ' => 'd',
-        'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ĕ' | 'ė' | 'ę' | 'ě' => 'e',
-        'ĝ' | 'ğ' | 'ġ' | 'ģ' => 'g',
-        'ĥ' | 'ħ' => 'h',
-        'ì' | 'í' | 'î' | 'ï' | 'ĩ' | 'ī' | 'ĭ' | 'į' | 'ı' => 'i',
-        'ĵ' => 'j',
-        'ķ' => 'k',
-        'ĺ' | 'ļ' | 'ľ' | 'ŀ' | 'ł' => 'l',
-        'ñ' | 'ń' | 'ņ' | 'ň' => 'n',
-        'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ŏ' | 'ő' => 'o',
-        'ŕ' | 'ŗ' | 'ř' => 'r',
-        'ś' | 'ŝ' | 'ş' | 'š' => 's',
-        'ţ' | 'ť' | 'ŧ' => 't',
-        'ù' | 'ú' | 'û' | 'ü' | 'ũ' | 'ū' | 'ŭ' | 'ů' | 'ű' | 'ų' => 'u',
-        'ŵ' => 'w',
-        'ý' | 'ÿ' | 'ŷ' => 'y',
-        'ź' | 'ż' | 'ž' => 'z',
-        l => l,
+    let c = c.to_lowercase().next().unwrap_or(c);
+    match c {
+        _ if c.is_ascii() => c,
+        // Letters of their own for Unicode, not accented ones
+        'đ' => 'd',
+        'ħ' => 'h',
+        'ı' => 'i',
+        'ŀ' | 'ł' => 'l',
+        'ø' => 'o',
+        'ŧ' => 't',
+        _ => {
+            let mut parts = std::iter::once(c).nfd();
+            let letter = parts.next().unwrap_or(c);
+            // Not the syllables of Korean nor the voiced kana, cut in pieces too
+            if parts.all(is_accent) { letter } else { c }
+        }
     }
 }
+
+/// An accent apart from its letter (decomposed text).
+fn is_accent(c: char) -> bool { ('\u{300}'..='\u{36f}').contains(&c) }
 
 /// `s` in lower case and without accents, for comparing names and searching
 /// loosely: "Élody" → "elody", "Ça" → "ca", "Œuvre" → "oeuvre", "Señor" → "senor".
@@ -37,7 +37,7 @@ pub fn fold(s: &str) -> String {
             'œ' => out.push_str("oe"),
             'ß' => out.push_str("ss"),
             // Accents typed as separate combining marks (decomposed text)
-            '\u{300}'..='\u{36f}' => {}
+            c if is_accent(c) => {}
             c => out.push(fold_char(c)),
         }
     }
@@ -116,6 +116,9 @@ mod tests {
         assert_eq!("Règle".chars().map(fold_char).collect::<String>(), "regle");
         assert_eq!(fold_char('Ç'), 'c');
         assert_eq!(fold_char('œ'), 'œ');
+        // Any accented letter, but what is no accent stays
+        assert_eq!("Việt Nam ά ĐøŁ".chars().map(fold_char).collect::<String>(), "viet nam α dol");
+        assert_eq!("がカ각".chars().map(fold_char).collect::<String>(), "がカ각");
     }
 
     #[test]

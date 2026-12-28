@@ -188,9 +188,8 @@ impl App {
 
 /// This moment, for the templates.
 pub(super) fn now() -> orgamnesia_core::templates::Now {
-    use chrono::{Datelike, Timelike};
-    let t = chrono::Local::now();
-    orgamnesia_core::templates::Now { year: t.year(), month: t.month(), day: t.day(), hour: t.hour(), minute: t.minute() }
+    let t = jiff::Zoned::now();
+    orgamnesia_core::templates::Now { year: t.year() as i32, month: t.month() as u32, day: t.day() as u32, hour: t.hour() as u32, minute: t.minute() as u32 }
 }
 
 #[cfg(test)]

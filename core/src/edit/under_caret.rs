@@ -99,7 +99,7 @@ impl Stamp {
     pub fn from_fields(date: &str, time: &str, active: bool, rest: &str) -> Option<Self> {
         let mut d = date.trim().splitn(3, '-').map(|p| p.parse::<u32>().ok());
         let (year, month, day) = (d.next()??, d.next()??, d.next()??);
-        if !(1..=12).contains(&month) || !(1..=31).contains(&day) { return None; }
+        if year > 9999 || !(1..=12).contains(&month) || !(1..=31).contains(&day) { return None; }
         let time = if time.trim().is_empty() { None } else { Some(parse_time(time.trim())?) };
         Some(Self { year: year as i32, month, day, time, active, rest: rest.trim().to_string() })
     }
@@ -113,7 +113,7 @@ impl Stamp {
     /// The text of the timestamp, its day named as org-mode does by default.
     pub fn text(&self) -> String {
         let (open, close) = if self.active { ('<', '>') } else { ('[', ']') };
-        let mut s = format!("{open}{} {}", self.date_field(), weekday(self.year, self.month, self.day));
+        let mut s = format!("{open}{} {}", self.date_field(), crate::agenda::civil(self.year, self.month, self.day).strftime("%a"));
         if self.time.is_some() { s = format!("{s} {}", self.time_field()); }
         if !self.rest.is_empty() { s = format!("{s} {}", self.rest); }
         format!("{s}{close}")
@@ -124,14 +124,6 @@ pub(crate) fn parse_time(s: &str) -> Option<(u32, u32)> {
     let (h, m) = s.split_once(':')?;
     let (h, m) = (h.parse::<u32>().ok()?, m.parse::<u32>().ok()?);
     (h < 24 && m < 60 && s.len() <= 5).then_some((h, m))
-}
-
-/// English abbreviation of the day of a date (Sakamoto's method).
-fn weekday(year: i32, month: u32, day: u32) -> &'static str {
-    const OFFSETS: [i32; 12] = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
-    let y = if month < 3 { year - 1 } else { year };
-    let n = (y + y / 4 - y / 100 + y / 400 + OFFSETS[month as usize - 1] + day as i32).rem_euclid(7);
-    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][n as usize]
 }
 
 /// The timestamp the caret at `pos` is on, and its range (`C-c .` there edits it).

@@ -171,3 +171,20 @@ fn shifts_a_date() {
     assert_eq!(apply(page, &[shift(page, e, When::Timestamp, 0, -1).unwrap()]), "* TODO A\nSCHEDULED: <2026-11-20 Fri>\nvoir <2026-11-20 Fri>");
     assert_eq!(typed_date(e, When::Scheduled), "2026-11-20");
 }
+
+#[test]
+fn dates_at_the_edges() {
+    // Each day goes to its date and back, over leap years and centuries
+    for day in (day_of(1890, 1, 1)..day_of(2110, 1, 1)).step_by(13) {
+        let (y, m, n) = date_of(day);
+        assert_eq!(day_of(y, m, n), day);
+    }
+    assert_eq!((day_of(1970, 1, 1), day_of(2000, 2, 29), day_of(1969, 12, 31)), (0, 11_016, -1));
+    // Past the end of a month: the days after it, as org-mode reads it
+    assert_eq!(day_of(2026, 2, 31), day_of(2026, 3, 3));
+    assert_eq!(st("2026-02-31", "").text(), "<2026-02-31 Tue>");
+    // Too far for a date: none, and no crash
+    assert_eq!((read_date("+99999999d", 0), read_date("+99999y", 0)), (None, None));
+    assert_eq!((date_of(i64::MAX).0, date_of(i64::MIN).0), (9999, -9999));
+    assert_eq!(Stamp::from_fields("99999-01-01", "", true, ""), None);
+}

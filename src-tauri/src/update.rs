@@ -4,10 +4,9 @@
 
 use orgamnesia_core::VersionNotes;
 
-/// `1.2.3` as numbers, to compare versions; `None` when it isn't one.
-fn numbers(version: &str) -> Option<(u64, u64, u64)> {
-    let mut n = version.trim().trim_start_matches('v').split('.').map(|p| p.parse::<u64>().ok());
-    Some((n.next()??, n.next()??, n.next()??))
+/// `1.2.3` (or `v1.2.3`), to compare versions; `None` when it isn't one.
+fn numbers(version: &str) -> Option<semver::Version> {
+    semver::Version::parse(version.trim().trim_start_matches('v')).ok()
 }
 
 /// The notes of the versions after `current` up to `new`, newest first, from the
@@ -81,7 +80,7 @@ mod tests {
         assert_eq!((got[0].fr.clone(), got[1].fr.clone()), (vec!["C fr".to_string()], vec![]));
         assert!(notes_between(&changelog, "0.22.0", "0.22.0").is_empty());
         assert!(notes_between(&serde_json::json!("old"), "0.20.0", "0.22.0").is_empty());
-        assert_eq!(numbers("v0.10.2"), Some((0, 10, 2)));
+        assert_eq!(numbers("v0.10.2"), Some(semver::Version::new(0, 10, 2)));
         assert!(numbers("0.10") .is_none());
     }
 }

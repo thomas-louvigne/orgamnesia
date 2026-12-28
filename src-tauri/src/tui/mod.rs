@@ -49,15 +49,7 @@ use terminal::{init, restore};
 /// The folder Tauri gives the app's configuration (`app_config_dir`), found
 /// without Tauri: the GUI's settings are those of the terminal.
 fn config_dir() -> Option<PathBuf> {
-    let base = if cfg!(windows) {
-        std::env::var_os("APPDATA").map(PathBuf::from)
-    } else if cfg!(target_os = "macos") {
-        crate::home_dir().map(|h| h.join("Library/Application Support"))
-    } else {
-        std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()).map(PathBuf::from)
-            .or_else(|| crate::home_dir().map(|h| h.join(".config")))
-    };
-    base.map(|b| b.join("com.orgamnesia.app"))
+    dirs::config_dir().map(|b| b.join("com.orgamnesia.app"))
 }
 
 /// Run the terminal interface on `folder`, else on the project last opened.

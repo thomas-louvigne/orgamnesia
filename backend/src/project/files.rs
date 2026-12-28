@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+use walkdir::{DirEntry, WalkDir};
 use crate::error::AppError;
 
 pub use orgamnesia_core::FileEntry;
@@ -79,6 +80,8 @@ fn has_org_files(dir: &Path) -> bool {
         .unwrap_or(false)
 }
 
+fn is_hidden(e: &DirEntry) -> bool { e.file_name().to_string_lossy().starts_with('.') }
+
 /// The folders of the vault that hold pages: the pages folder and its folders,
 /// but the hidden ones, `assets/`, the journal's (read apart) and the templates'
 /// (no pages); folders first (by their path from the pages folder), then the
@@ -87,18 +90,8 @@ fn walk(vault_path: &str, journal: &str, templates: &str) -> (Vec<PathBuf>, Vec<
     let pages = pages_dir(vault_path);
     let skip = [journal_dir(vault_path, journal), templates_dir(vault_path, templates), Path::new(vault_path).join("assets")];
     let (mut folders, mut files) = (vec![], vec![]);
-    let mut todo = vec![pages];
-    while let Some(dir) = todo.pop() {
-        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
-        for e in entries.filter_map(|e| e.ok()) {
-            let path = e.path();
-            let hidden = e.file_name().to_string_lossy().starts_with('.');
-            if e.file_type().is_ok_and(|t| t.is_dir()) {
-                if !hidden && !skip.contains(&path) { folders.push(path.clone()); todo.push(path); }
-            } else {
-                files.push(path);
-            }
-        }
+    for e in WalkDir::new(&pages).min_depth(1).into_iter().filter_entry(|e| !e.file_type().is_dir() || !is_hidden(e) && !skip.iter().any(|s| s == e.path())).flatten() {
+        if e.file_type().is_dir() { folders.push(e.into_path()); } else { files.push(e.into_path()); }
     }
     (folders, files)
 }
@@ -107,20 +100,9 @@ fn walk(vault_path: &str, journal: &str, templates: &str) -> (Vec<PathBuf>, Vec<
 /// hidden ones; the shortest path when there are several. How Obsidian finds
 /// an image named alone (`![[photo.png]]`) that is not beside the page.
 pub fn find_by_name(vault_path: &str, name: &str) -> Option<String> {
-    let mut found: Option<PathBuf> = None;
-    let mut todo = vec![PathBuf::from(vault_path)];
-    while let Some(dir) = todo.pop() {
-        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
-        for e in entries.filter_map(|e| e.ok()) {
-            let path = e.path();
-            if e.file_type().is_ok_and(|t| t.is_dir()) {
-                if !e.file_name().to_string_lossy().starts_with('.') { todo.push(path); }
-            } else if e.file_name() == name && found.as_ref().is_none_or(|f| path.as_os_str().len() < f.as_os_str().len()) {
-                found = Some(path);
-            }
-        }
-    }
-    found.map(|p| crate::slash(&p))
+    WalkDir::new(vault_path).min_depth(1).into_iter().filter_entry(|e| !e.file_type().is_dir() || !is_hidden(e)).flatten()
+        .filter(|e| !e.file_type().is_dir() && e.file_name() == name)
+        .map(|e| e.into_path()).min_by_key(|p| p.as_os_str().len()).map(crate::slash)
 }
 
 /// The name of the page `path`: its path from the pages folder, without the

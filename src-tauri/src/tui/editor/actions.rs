@@ -112,11 +112,7 @@ impl Editor {
                 let active = action == InsertDate;
                 let (a, b, stamp) = match edit::stamp_around(&self.text, c) {
                     Some((a, b, s)) => (a, b, Stamp { active, ..s }),
-                    None => {
-                        use chrono::Datelike;
-                        let now = chrono::Local::now();
-                        (c, c, Stamp { year: now.year(), month: now.month(), day: now.day(), time: None, active, rest: String::new() })
-                    }
+                    None => (c, c, Stamp { time: None, active, ..super::now() }),
                 };
                 let with = stamp.text();
                 let end = a + with.chars().count();

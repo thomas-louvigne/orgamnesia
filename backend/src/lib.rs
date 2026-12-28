@@ -46,10 +46,7 @@ pub fn write_atomic(path: impl AsRef<Path>, text: impl AsRef<[u8]>) -> std::io::
     written
 }
 
-/// The home folder: `$HOME`, else `%USERPROFILE%` (Windows).
-pub fn home_dir() -> Option<PathBuf> {
-    std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).filter(|h| !h.is_empty()).map(PathBuf::from)
-}
+pub use dirs::home_dir;
 
 /// The project holding `dir`: it, or the nearest folder above, with a `pages/`
 /// or `content/` folder. Opened when the app starts without a folder given.

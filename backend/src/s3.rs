@@ -94,23 +94,15 @@ fn stamp(path: &Path) -> Option<Stamp> {
 
 /// The files of the project, by path in it, `/` between the folders.
 fn files_here(dir: &Path) -> BTreeMap<String, Stamp> {
-    let mut found = BTreeMap::new();
-    let mut todo = vec![dir.to_path_buf()];
-    while let Some(d) = todo.pop() {
-        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
-            let path = e.path();
-            let Ok(rel) = path.strip_prefix(dir) else { continue };
-            if hidden(rel) { continue; }
-            match e.file_type() {
-                Ok(t) if t.is_dir() => todo.push(path),
-                Ok(_) => if let Some(s) = stamp(&path) {
-                    found.insert(rel.components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/"), s);
-                },
-                Err(_) => {}
-            }
-        }
-    }
-    found
+    // Hidden folders are not even entered
+    let inside = |e: &walkdir::DirEntry| e.path().strip_prefix(dir).is_ok_and(|rel| !hidden(rel));
+    walkdir::WalkDir::new(dir).min_depth(1).into_iter().filter_entry(inside).flatten()
+        .filter(|e| !e.file_type().is_dir())
+        .filter_map(|e| {
+            let rel = e.path().strip_prefix(dir).ok()?;
+            let name = rel.components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/");
+            Some((name, stamp(e.path())?))
+        }).collect()
 }
 
 fn state_path(dir: &Path) -> PathBuf { dir.join(STATE_DIR).join("state.json") }

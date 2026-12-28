@@ -12,33 +12,33 @@ use serde::{Deserialize, Serialize};
 
 use crate::edit::{parse_time, stamp_around, Stamp};
 use crate::{Format, TodoKeywords};
+use jiff::{civil::Date, Span, ToSpan};
 mod edits;
 pub use edits::*;
 
 /// A day, counted from 1970-01-01.
 pub type Day = i64;
 
-/// The day of a date (Howard Hinnant's `days_from_civil`).
+/// The first day counted.
+const EPOCH: Date = jiff::civil::date(1970, 1, 1);
+
+/// A date of a page, as written: past the end of its month (`2026-02-31`), the
+/// days after it, as org-mode reads it.
+pub(crate) fn civil(year: i32, month: u32, day: u32) -> Date {
+    Date::new(year.clamp(-9999, 9999) as i16, month as i8, 1).unwrap_or(EPOCH).saturating_add((day as i64 - 1).days())
+}
+
+/// The day of a date.
 pub fn day_of(year: i32, month: u32, day: u32) -> Day {
-    let y = if month <= 2 { year as i64 - 1 } else { year as i64 };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let m = month as i64;
-    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + day as i64 - 1;
-    era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
+    EPOCH.until(civil(year, month, day)).map_or(0, |s| s.get_days() as Day)
 }
 
 /// The date of a day: year, month, day.
 pub fn date_of(d: Day) -> (i32, u32, u32) {
-    let z = d + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let day = (doy - (153 * mp + 2) / 5 + 1) as u32;
-    let month = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
-    ((yoe + era * 400 + if month <= 2 { 1 } else { 0 }) as i32, month, day)
+    // More days than there are between the years -9999 and 9999
+    const MOST: i64 = 7_304_484;
+    let date = EPOCH.saturating_add(d.clamp(-MOST, MOST).days());
+    (date.year() as i32, date.month() as u32, date.day() as u32)
 }
 
 /// Day of the week: 0 Monday … 6 Sunday (1970-01-01 was a Thursday).
@@ -65,20 +65,18 @@ impl Stamp {
 
     /// `n` days (`d`), weeks (`w`), months (`m`) or years (`y`) later; the day of
     /// the month kept when it can be (the 31st becomes the last day of a shorter
-    /// month). `None` for another unit (hours).
+    /// month). `None` for another unit (hours), or past the year 9999.
     pub fn shifted(&self, n: i64, unit: char) -> Option<Stamp> {
-        let months = match unit {
-            'd' => return Some(self.on(self.day_number() + n)),
-            'w' => return Some(self.on(self.day_number() + 7 * n)),
-            'm' => n,
-            'y' => 12 * n,
+        let span = Span::new();
+        let span = match unit {
+            'd' => span.try_days(n),
+            'w' => span.try_weeks(n),
+            'm' => span.try_months(n),
+            'y' => span.try_years(n),
             _ => return None,
         };
-        let total = self.year as i64 * 12 + self.month as i64 - 1 + months;
-        let (year, month) = (total.div_euclid(12) as i32, total.rem_euclid(12) as u32 + 1);
-        let next = if month == 12 { day_of(year + 1, 1, 1) } else { day_of(year, month + 1, 1) };
-        let last = (next - day_of(year, month, 1)) as u32;
-        Some(Stamp { year, month, day: self.day.min(last), ..self.clone() })
+        let date = civil(self.year, self.month, self.day).checked_add(span.ok()?).ok()?;
+        Some(Stamp { year: date.year() as i32, month: date.month() as u32, day: date.day() as u32, ..self.clone() })
     }
 }
 
@@ -307,9 +305,8 @@ pub fn day_of_name(name: &str) -> Option<Day> {
 /// week to the Sunday of its last one.
 pub fn month_grid(d: Day) -> Vec<Day> {
     let (y, m, _) = date_of(d);
-    let first = day_of(y, m, 1);
-    let next = if m == 12 { day_of(y + 1, 1, 1) } else { day_of(y, m + 1, 1) };
-    (week_start(first)..week_start(next - 1) + 7).collect()
+    let last = civil(y, m, 1).days_in_month() as u32;
+    (week_start(day_of(y, m, 1))..week_start(day_of(y, m, last)) + 7).collect()
 }
 
 /// The day of `days` (the pages of the journal) closest before `from`, or after

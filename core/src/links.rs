@@ -204,25 +204,11 @@ pub fn write(format: crate::Format, target: &str, text: &str, image: bool) -> St
 
 /// `%20` and the like decoded.
 pub fn percent_decode(s: &str) -> String {
-    let bytes = s.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        let hex = |b: u8| (b as char).to_digit(16);
-        if bytes[i] == b'%' && i + 2 < bytes.len()
-            && let (Some(h), Some(l)) = (hex(bytes[i + 1]), hex(bytes[i + 2]))
-        {
-            out.push((h * 16 + l) as u8);
-            i += 3;
-        } else {
-            out.push(bytes[i]);
-            i += 1;
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
+    percent_encoding::percent_decode_str(s).decode_utf8_lossy().into_owned()
 }
 
-/// `name` as a Markdown link writes it: spaces and parentheses encoded.
+/// `name` as a Markdown link writes it: spaces and parentheses encoded, the
+/// accents left readable (`percent-encoding` would encode them).
 pub fn percent_encode(name: &str) -> String {
     name.replace('%', "%25").replace(' ', "%20").replace('(', "%28").replace(')', "%29")
 }

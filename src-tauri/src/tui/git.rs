@@ -62,10 +62,10 @@ impl App {
     /// (`git_commit_template`), else how many files changed.
     pub(super) fn commit_message(&self) -> String {
         let changes = crate::git::changes(&self.project.path).unwrap_or_default();
-        let now = chrono::Local::now();
+        let now = jiff::Zoned::now();
         let template = self.prefs.git_commit_template.trim();
         if template.is_empty() { return format!("Orgamnesia: {} files", changes.len()); }
-        orgamnesia_core::model::fill_template(template, &changes, &now.format("%Y-%m-%d").to_string(), &now.format("%H:%M").to_string())
+        orgamnesia_core::model::fill_template(template, &changes, &now.strftime("%Y-%m-%d").to_string(), &now.strftime("%H:%M").to_string())
     }
 
     /// Commit what changed, pull, push: the sync of `git_auto_sync_minutes` and
@@ -104,7 +104,7 @@ impl App {
         // The commits made here, on no remote yet, in yellow
         let styles = commits.iter().map(|c| if c.local { Style::new().fg(Color::Yellow) } else { Style::new() }).collect();
         let items = commits.into_iter().map(|c| {
-            let date = chrono::DateTime::from_timestamp(c.date, 0).map(|d| d.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default();
+            let date = jiff::Timestamp::from_second(c.date).map(|d| d.to_zoned(jiff::tz::TimeZone::system()).strftime("%Y-%m-%d %H:%M").to_string()).unwrap_or_default();
             let line = format!("{date}\t{}{}\t{}\t{}", short(&c.hash), if c.local { " ↑" } else { "" }, c.author, c.subject);
             (line, Target::Commit { hash: c.hash, file: c.path, page: path.clone() })
         }).collect();

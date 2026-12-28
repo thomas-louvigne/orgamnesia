@@ -485,6 +485,3 @@ impl App {
 
 mod clipboard;
 pub use clipboard::*;
-
-#[cfg(test)]
-mod tests;

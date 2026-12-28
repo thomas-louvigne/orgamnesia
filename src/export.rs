@@ -12,6 +12,8 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::{spawn_local, JsFuture};
 
+use base64::prelude::{Engine, BASE64_STANDARD};
+
 use crate::{actions, components::editor::loaded_image_url, html::escape, images, invoke, links, state::{AppCtx, FileEntry, Tab}};
 use convert::page_html;
 use orgamnesia_core::{links as place, Format, TodoKeywords};
@@ -135,21 +137,9 @@ fn data_url(name: &str, bytes: &[u8]) -> String {
         "jpg" | "jpeg" => "image/jpeg",
         "svg" => "image/svg+xml",
         "" => "application/octet-stream",
-        e => return format!("data:image/{e};base64,{}", base64(bytes)),
+        e => return format!("data:image/{e};base64,{}", BASE64_STANDARD.encode(bytes)),
     };
-    format!("data:{mime};base64,{}", base64(bytes))
-}
-
-fn base64(bytes: &[u8]) -> String {
-    const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let n = (chunk[0] as u32) << 16 | (*chunk.get(1).unwrap_or(&0) as u32) << 8 | *chunk.get(2).unwrap_or(&0) as u32;
-        for i in 0..4 {
-            out.push(if i <= chunk.len() { ABC[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' });
-        }
-    }
-    out
+    format!("data:{mime};base64,{}", BASE64_STANDARD.encode(bytes))
 }
 
 /// Export the page of `tab` as a PDF, from the print dialog.
@@ -199,9 +189,6 @@ mod tests {
 
     #[test]
     fn images_in_the_file() {
-        assert_eq!(base64(b"Man"), "TWFu");
-        assert_eq!(base64(b"Ma"), "TWE=");
-        assert_eq!(base64(b"M"), "TQ==");
         assert_eq!(data_url("a.JPG", b"M"), "data:image/jpeg;base64,TQ==");
         assert_eq!(data_url("a.png", b""), "data:image/png;base64,");
     }
