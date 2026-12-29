@@ -86,6 +86,18 @@ impl App {
         })
     }
 
+    /// The lines (from 0) changed since the last commit in the page of each window
+    /// (the active one, the other one), when the settings mark them.
+    pub(super) fn changed_lines(&mut self) -> [Vec<usize>; 2] {
+        let on = self.prefs.git_ext && self.prefs.git_changed_lines && self.prefs.show_line_numbers;
+        let committed = &mut self.committed;
+        [&self.editor, &self.other].map(|e| {
+            let Some(e) = e.as_ref().filter(|e| on && e.page) else { return vec![] };
+            let old = committed.entry(e.path.clone()).or_insert_with(|| crate::git::committed(&e.path));
+            old.as_ref().map(|old| orgamnesia_core::diff::changed_lines(old, &e.text())).unwrap_or_default()
+        })
+    }
+
     /// The commits of the page in view.
     /// The commits of the page in view: Enter shows what one changed, `r` puts
     /// that version back in the editor (undo takes it back).

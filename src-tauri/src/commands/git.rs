@@ -42,6 +42,18 @@ pub async fn git_diff(state: State<'_, AppState>, file: String, old_path: Option
     with_git(&state, false, move |path, _| crate::git::diff(path, &file, old_path.as_deref())).await
 }
 
+/// The text of the page `file` (full path) in the last commit; `None` when it is not in it.
+#[tauri::command]
+pub async fn git_committed(state: State<'_, AppState>, file: String) -> Cmd<Option<String>> {
+    with_git(&state, false, move |_, _| Ok(crate::git::committed(&file))).await
+}
+
+/// What happened to the page `file` (full path) since the last commit; `None`: nothing.
+#[tauri::command]
+pub async fn git_page_change(state: State<'_, AppState>, file: String) -> Cmd<Option<GitChange>> {
+    with_git(&state, false, move |path, _| crate::git::page_change(path, &file)).await
+}
+
 /// Commit the changes of the open project with `message`; with `files`, only those.
 #[tauri::command]
 pub async fn git_commit(state: State<'_, AppState>, message: String, files: Option<Vec<String>>) -> Cmd<String> {

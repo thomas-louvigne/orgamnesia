@@ -373,6 +373,9 @@ Ctrl+G en Emacs) pour fermer. La recherche ignore la casse et les accents.
 
 ** Paires et mode électrique
 - Taper =(=, =[=, ={= ou ="= insère aussi le caractère fermant.
+- Taper le caractère fermant d'une paire déjà ouverte sur la ligne ne le double pas : le
+  curseur passe par-dessus celui qui est là, ou il est tapé seul s'il manque. Dans
+  l'autre sens, un caractère ouvrant tapé avant un fermant resté seul sur la ligne vient seul.
 - Mode électrique (activé par défaut) : taper =( ) [ ] { } " '= sur un texte
   sélectionné l'entoure de la paire. Option (activée par défaut) : aussi =* / _=
   pour le gras, l'italique et le souligné en org-mode ; =* _= en Markdown (italique,
@@ -468,7 +471,8 @@ au-dessous du titre de même niveau voisin.
 *** Marqueur de sélection
 Ctrl+Espace pose une marque : la sélection suit ensuite le curseur, comme la région
 d'Emacs. Ctrl+Espace deux fois au même endroit, ou Ctrl+G, l'annule. Couper ou
-copier la région (Ctrl+W, Alt+W) la termine. Désactivable.
+copier la région (Ctrl+W, Alt+W) la termine. Retour arrière, Suppr et Ctrl+D effacent
+toute la région, sans la mettre dans le presse-papiers. Désactivable.
 
 *** Combinaisons en plusieurs touches
 Les raccourcis peuvent enchaîner plusieurs touches (=Ctrl+X Ctrl+S=). Les touches
@@ -1530,6 +1534,18 @@ d'une autre couleur et marqués =↑= (en jaune dans le terminal). Pour chacun, 
 était alors. « Restaurer cette version » la remet : dans son onglet si la page est
 ouverte (l'annulation de l'éditeur la défait), sinon sur le disque, après
 confirmation.
+
+*** Modifications depuis le dernier commit
+« Marquer les lignes modifiées depuis le dernier commit » (Paramètres > Extensions,
+désactivé au départ) dessine une barre verte à côté du numéro de chaque ligne ajoutée ou
+modifiée depuis le dernier commit, au fil de la frappe, dans la fenêtre et le terminal. Il
+faut les numéros de ligne (Paramètres > Affichage). Un titre plié ou un tableau dessiné est
+marqué quand une de ses lignes a changé. Les lignes supprimées ne laissent pas de marque, ni
+une page absente du dernier commit (nouvelle, ou renommée depuis).
+
+Un clic droit sur une page modifiée, dans la liste des pages, propose « Modifications
+depuis le dernier commit… » : le diff de la page, telle qu'enregistrée sur le disque, dans
+un onglet à côté (par-dessus la page dans le terminal).
 
 *** Synchronisation automatique
 Paramètres > Extensions > « Synchroniser automatiquement toutes les (minutes) » :

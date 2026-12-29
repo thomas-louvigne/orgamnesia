@@ -117,6 +117,9 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
         });
     }
 
+    // Typed, not a shortcut (AltGr may read as Ctrl+Alt)
+    let typed = resolution == Resolution::None && (!e.ctrl_key() || e.alt_key());
+    if typed && step_over(pane, &e, &el) { completion.close(); return; }
     if view_keys(pane, &e, &el) || auto_pair(pane, &e, &el) { return; }
 
     // ── Configured editor action (classic or emacs preset) ────────────────────
@@ -311,8 +314,10 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
             move_line(pane, el, action == EditorAction::MoveLineUp);
         }
         EditorAction::DeleteCharForward => {
-            let (a, b) = edit::delete_forward_range(&chars, start, end);
+            let (from, to) = pane.region_of(el);
+            let (a, b) = edit::delete_forward_range(&chars, from, to);
             replace(a, b, "");
+            pane.mark.set(None);
         }
         // Worked out on the page: what the view draws in its place (fold, indentation) is not text
         EditorAction::TransposeChars | EditorAction::TransposeWords

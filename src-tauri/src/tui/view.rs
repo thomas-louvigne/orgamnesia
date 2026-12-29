@@ -88,15 +88,16 @@ impl App {
             format: orgamnesia_core::Format::of_page(path), tags, todo: (todo_on || board).then_some(&todo), broken: &broken, hide_stars,
             live: live.then_some(cursor_line), text_first,
         };
+        let [changed, changed_other] = self.changed_lines();
         if let Some(o) = &mut self.other {
             let d = draw_of(&o.path, o.line_col().0, o.switch_label().is_some());
-            draw_editor(f, o, other, &d, false);
+            draw_editor(f, o, other, &d, &changed_other, false);
         }
         let path = self.current_path();
         match (&mut self.editor, path) {
             (Some(e), Some(_)) => {
                 let d = draw_of(&e.path, e.line_col().0, e.switch_label().is_some());
-                draw_editor(f, e, active, &d, !screen);
+                draw_editor(f, e, active, &d, &changed, !screen);
             }
             (None, Some(path)) => {
                 let text = self.project.read(&path).unwrap_or_else(|e| e.to_string());
@@ -397,8 +398,8 @@ pub(super) fn title_of(path: &str, text: &str) -> String {
 }
 
 /// The editor `e` in `area`, with the cursor when it is the active window. A
-/// file of the settings is drawn as YAML.
-pub(super) fn draw_editor(f: &mut ratatui::Frame, e: &mut Editor, area: Rect, d: &Draw, active: bool) {
+/// file of the settings is drawn as YAML. The numbers of the lines `changed` are marked.
+pub(super) fn draw_editor(f: &mut ratatui::Frame, e: &mut Editor, area: Rect, d: &Draw, changed: &[usize], active: bool) {
     if e.board.is_some() { return super::kanban::draw(f, e, area, d.todo, d.tags, active); }
     let gutter = e.gutter();
     let (height, width) = (area.height.saturating_sub(2) as usize, (area.width.saturating_sub(2) as usize).saturating_sub(gutter));
@@ -408,11 +409,17 @@ pub(super) fn draw_editor(f: &mut ratatui::Frame, e: &mut Editor, area: Rect, d:
     let lines = if e.page { highlight::render(&text, d, None, &found) } else { highlight::render_yaml(&text, &found) };
     // The lines hidden by folds left out, the folded headlines ending with …
     let dim = Style::new().fg(ratatui::style::Color::DarkGray);
-    let lines: Vec<Line> = lines.into_iter().zip(e.lines_shown()).enumerate()
+    let shown = e.lines_shown();
+    // A line changed under a fold marks its headline
+    let marked: std::collections::HashSet<usize> = changed.iter().filter_map(|&n| (0..=n).rev().find(|&l| shown.get(l).is_some_and(|s| !s.0))).collect();
+    let lines: Vec<Line> = lines.into_iter().zip(shown).enumerate()
         .filter(|(_, (_, (hidden, _)))| !hidden)
         .map(|(n, (mut l, (_, folded)))| {
             if folded { l.spans.push(Span::styled(" …", dim)); }
-            if gutter > 0 { l.spans.insert(0, Span::styled(format!("{:>w$} ", n + 1, w = gutter - 1), dim)); }
+            if gutter > 0 {
+                l.spans.insert(0, Span::styled(format!("{:>w$}", n + 1, w = gutter - 1), dim));
+                l.spans.insert(1, if marked.contains(&n) { Span::styled("▎", Style::new().fg(Color::Green)) } else { " ".into() });
+            }
             l
         })
         .collect();

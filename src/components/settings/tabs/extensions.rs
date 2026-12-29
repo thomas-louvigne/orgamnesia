@@ -61,6 +61,8 @@ pub(super) fn GitConfig(draft: RwSignal<Prefs>) -> impl IntoView {
             label="git_pull_rebase" hint="git_pull_rebase_hint" sub=true disabled=|p| !p.git_ext />
         <Check draft get=|p| p.git_unpushed_marker set=|p, v| p.git_unpushed_marker = v
             label="git_unpushed_marker" hint="git_unpushed_marker_hint" sub=true disabled=|p| !p.git_ext />
+        <Check draft get=|p| p.git_changed_lines set=|p, v| p.git_changed_lines = v
+            label="git_changed_lines" hint="git_changed_lines_hint" sub=true disabled=|p| !p.git_ext />
         <Check draft get=|p| p.git_commit_push set=|p, v| p.git_commit_push = v
             label="git_commit_push_setting" hint="git_commit_push_hint" sub=true disabled=|p| !p.git_ext />
         <div class="setting-row setting-sub">

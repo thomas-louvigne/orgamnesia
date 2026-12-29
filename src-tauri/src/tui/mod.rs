@@ -245,6 +245,8 @@ struct App {
     last_session: Option<orgamnesia_core::Session>,
     /// The git state of the project shown at the bottom (`git_status_enabled`).
     git: Option<orgamnesia_core::GitStatus>,
+    /// The text of the pages edited in the last commit, by path, until the git state is looked at again (see `changed_lines`).
+    committed: std::collections::HashMap<String, Option<String>>,
     /// The projects of the settings, and the folder of the settings.
     projects: Vec<String>,
     config_dir: Option<PathBuf>,
@@ -273,7 +275,7 @@ impl App {
             filter: String::new(), list: ListState::default(), editor: None, link: None,
             scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, repaint: false, draft: None, tip: clock_nanos() as usize, todo_filter: String::new(),
             page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
-            projects: vec![], config_dir: None, git: None, last_session: None, folders, disk_conflicts: vec![], disk_watch: None, shell: None, s3: None, screens: Default::default(),
+            projects: vec![], config_dir: None, git: None, committed: Default::default(), last_session: None, folders, disk_conflicts: vec![], disk_watch: None, shell: None, s3: None, screens: Default::default(),
             mode: Mode::Normal, frame_state: Default::default(), frame_areas: vec![], right_column: true,
         };
         app.list.select_first();
@@ -438,6 +440,7 @@ impl App {
 
     /// The git state of the project, when the settings show it.
     pub(super) fn look_at_git(&mut self) {
+        self.committed.clear();
         self.git = self.prefs.git_ext.then(|| crate::git::status(&self.project.path)).flatten().filter(|g| g.repo);
     }
 

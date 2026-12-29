@@ -7,6 +7,17 @@ use super::*;
 /// the key was one of them.
 pub(super) fn view_keys(pane: Pane, e: &web_sys::KeyboardEvent, el: &Textarea) -> bool {
     let key = e.key();
+    // The region (Ctrl+Space) is not a selection of the browser, which would delete one character
+    if matches!(key.as_str(), "Backspace" | "Delete") && unmodified(e) && !e.shift_key() && pane.mark.get_untracked().is_some() {
+        let (a, b) = pane.region_of(el);
+        if a < b {
+            e.prevent_default();
+            set_cursor(el, splice(el, a, b, ""));
+            pane.commit(el);
+            pane.mark.set(None);
+            return true;
+        }
+    }
     // The fold character of a folded headline is not deleted on its own (that would
     // delete the hidden text): Backspace or Delete next to it unfolds the headline
     if matches!(key.as_str(), "Backspace" | "Delete") && unmodified(e) {
@@ -64,6 +75,19 @@ pub(super) fn view_keys(pane: Pane, e: &web_sys::KeyboardEvent, el: &Textarea) -
     false
 }
 
+/// The closing character of a pair already open and closed on the line, typed again:
+/// the caret goes over it (`edit::closing`). True when it did so.
+pub(super) fn step_over(pane: Pane, e: &web_sys::KeyboardEvent, el: &Textarea) -> bool {
+    let (start, end) = get_pos(el);
+    let chars: Vec<char> = el.value().chars().collect();
+    if start != end || edit::closing(&e.key(), &chars, start) != Some(true) { return false; }
+    e.prevent_default();
+    // Typing ends the region
+    pane.mark.set(None);
+    set_cursor(el, start + 1);
+    true
+}
+
 /// Auto-pairing / electric wrapping: without a selection, ( [ { and " insert
 /// their closing character too; with a selection, electric mode wraps it in the
 /// typed pair, or in emphasis markers (`*gras*`) when the settings say so. True when the key did so.
@@ -92,6 +116,9 @@ pub(super) fn auto_pair(pane: Pane, e: &web_sys::KeyboardEvent, el: &Textarea) -
         set_selection(el, start + 1, new_end - 1);
     } else {
         if !edit::auto_closes(&key) { return false; }
+        // Its other half is on the line already: typed alone
+        let chars: Vec<char> = el.value().chars().collect();
+        if edit::typed_alone(&key, &chars, start) { return false; }
         e.prevent_default();
         let cursor = splice(el, start, start, &format!("{open}{close}"));
         set_cursor(el, cursor - 1);

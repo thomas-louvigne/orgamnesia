@@ -78,9 +78,7 @@ pub fn CommitPage() -> impl IntoView {
         }
     };
     // A file's changes, in their tab beside
-    let show_diff = move |c: GitChange| {
-        crate::components::diff::open(ctx, c.path.clone(), async move { invoke::git_diff(&c.path, c.old_path.as_deref()).await });
-    };
+    let show_diff = move |c: GitChange| crate::components::diff::open_change(ctx, c);
 
     // Kept until the commit is made, or given up with Cancel
     let keep = move |text: String| ctx.ui.commit_draft.set_value(Some((ctx.project.vault_path.get_untracked().unwrap_or_default(), text)));

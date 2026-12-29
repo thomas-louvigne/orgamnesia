@@ -3,6 +3,8 @@
 
 use super::*;
 
+mod frames;
+
 /// The settings as the app uses them, defaults applied.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Prefs {
@@ -76,6 +78,7 @@ pub struct Prefs {
     pub git_fetch: u64,
     pub git_pull_rebase: bool,
     pub git_unpushed_marker: bool,
+    pub git_changed_lines: bool,
     pub git_commit_push: bool,
     pub git_commit_template: String,
     pub s3: crate::s3::S3,
@@ -211,6 +214,7 @@ impl Prefs {
             git_fetch: s.git_fetch_minutes.unwrap_or(5),
             git_pull_rebase: s.git_pull_rebase.unwrap_or(true),
             git_unpushed_marker: s.git_unpushed_marker.unwrap_or(true),
+            git_changed_lines: s.git_changed_lines.unwrap_or(false),
             git_commit_push: s.git_commit_push.unwrap_or(false),
             git_commit_template: s.git_commit_template.clone().unwrap_or_default(),
             s3: crate::s3::S3 {
@@ -355,6 +359,7 @@ impl Prefs {
             git_fetch_minutes: Some(self.git_fetch),
             git_pull_rebase: Some(self.git_pull_rebase),
             git_unpushed_marker: Some(self.git_unpushed_marker),
+            git_changed_lines: Some(self.git_changed_lines),
             git_commit_push: Some(self.git_commit_push),
             git_commit_template: some(&self.git_commit_template),
             s3_enabled: Some(self.s3.enabled),
@@ -420,62 +425,6 @@ impl Prefs {
     pub fn formats(&self) -> Formats {
         // `org_compatible`: org-mode only, the Markdown pages left aside (on the disk still)
         Formats { default: self.page_format(), single: self.single_format || self.org_compatible }
-    }
-
-    /// Whether `frame` is shown: its own setting, and the feature it belongs to.
-    pub fn frame_shown(&self, frame: Frame) -> bool {
-        self.frame_on(frame) && match frame {
-            Frame::Git => self.git_ext,
-            Frame::Todos => self.todo_enabled,
-            Frame::OrgBloom => self.org_bloom,
-            Frame::Graph => self.graph,
-            _ => true,
-        }
-    }
-
-    /// The setting of `frame` alone (not the feature it belongs to).
-    pub fn frame_on(&self, frame: Frame) -> bool {
-        match frame {
-            Frame::Brand => self.show_brand,
-            Frame::Project => self.show_project,
-            Frame::Git => self.show_git,
-            Frame::Pages => self.show_pages,
-            Frame::Settings => self.show_settings_button,
-            Frame::Backlinks => self.show_backlinks,
-            Frame::Mentions => self.show_mentions,
-            Frame::Tags => self.show_tags,
-            Frame::Todos => self.show_todos,
-            Frame::Broken => self.show_broken_links,
-            Frame::Tips => self.show_tips,
-            Frame::Quit => self.show_quit_button,
-            Frame::OrgBloom => self.show_org_bloom,
-            Frame::Graph => self.show_graph,
-        }
-    }
-
-    /// The setting of `frame`, to change it.
-    pub fn frame_setting(&mut self, frame: Frame) -> &mut bool {
-        match frame {
-            Frame::Brand => &mut self.show_brand,
-            Frame::Project => &mut self.show_project,
-            Frame::Git => &mut self.show_git,
-            Frame::Pages => &mut self.show_pages,
-            Frame::Settings => &mut self.show_settings_button,
-            Frame::Backlinks => &mut self.show_backlinks,
-            Frame::Mentions => &mut self.show_mentions,
-            Frame::Tags => &mut self.show_tags,
-            Frame::Todos => &mut self.show_todos,
-            Frame::Broken => &mut self.show_broken_links,
-            Frame::Tips => &mut self.show_tips,
-            Frame::Quit => &mut self.show_quit_button,
-            Frame::OrgBloom => &mut self.show_org_bloom,
-            Frame::Graph => &mut self.show_graph,
-        }
-    }
-
-    /// The frames shown in a column (true: the right one), top to bottom.
-    pub fn column(&self, right: bool) -> Vec<Frame> {
-        self.layout.column(right).iter().copied().filter(|f| self.frame_shown(*f)).collect()
     }
 
     /// The folder the shell starts in: `terminal_folder` in `project` (an absolute

@@ -301,6 +301,40 @@ pub fn auto_closes(key: &str) -> bool {
     matches!(key, "(" | "[" | "{" | "\"")
 }
 
+/// What a character closing a pair already open on the line does at `pos`: `Some(true)`,
+/// the caret goes over the closing one already there; `Some(false)`, it is typed
+/// alone; `None`: it closes nothing.
+pub fn closing(key: &str, chars: &[char], pos: usize) -> Option<bool> {
+    let (open, close) = pair_of(key).filter(|(open, close)| key == *close && auto_closes(open))?;
+    let (open, close) = (open.chars().next()?, close.chars().next()?);
+    let (start, end) = line_bounds(chars, pos);
+    let (before, after) = (&chars[start..pos], &chars[pos..end]);
+    let next = after.first() == Some(&close);
+    if open == close {
+        return (before.iter().filter(|&&c| c == open).count() % 2 == 1).then_some(next);
+    }
+    let opened = unpaired(before.iter(), open, close);
+    // Closed as many times as it was opened: one more would be too many
+    (opened > 0).then(|| next && unpaired(after.iter().rev(), close, open) >= opened)
+}
+
+/// Whether a character that comes with its closing one (`auto_closes`) is typed alone
+/// at `pos`: its other half is on the line already, open before or closed after.
+pub fn typed_alone(key: &str, chars: &[char], pos: usize) -> bool {
+    if closing(key, chars, pos).is_some() { return true; }
+    let Some((open, close)) = pair_of(key).filter(|(open, _)| key == *open) else { return false };
+    let (Some(open), Some(close)) = (open.chars().next(), close.chars().next()) else { return false };
+    let (start, end) = line_bounds(chars, pos);
+    let (before, after) = (&chars[start..pos], &chars[pos..end]);
+    if open == close { return after.iter().filter(|&&c| c == close).count() % 2 == 1; }
+    unpaired(after.iter().rev(), close, open) > unpaired(before.iter(), open, close)
+}
+
+/// The `half`s of a part of a line with no `other` after them in it.
+fn unpaired<'a>(line: impl Iterator<Item = &'a char>, half: char, other: char) -> usize {
+    line.fold(0, |n, &c| if c == half { n + 1 } else if c == other { n.saturating_sub(1) } else { n })
+}
+
 /// Where a cursor movement action takes the caret from `pos`; `None` when the
 /// action is not a movement.
 pub fn motion_target(action: EditorAction, chars: &[char], pos: usize) -> Option<usize> {

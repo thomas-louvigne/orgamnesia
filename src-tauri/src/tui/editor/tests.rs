@@ -158,6 +158,21 @@ fin", 0);
 }
 
 #[test]
+fn a_pair_already_open_is_closed_once() {
+    let mut e = ed("", 0);
+    for ch in "(a) [[b]] \"c\"".chars() { e.type_char(ch); }
+    assert_eq!((e.text().as_str(), e.cursor), ("(a) [[b]] \"c\"", 13));
+    let mut e = ed("\"abc", 4);
+    e.type_char('"');
+    assert_eq!((e.text().as_str(), e.cursor), ("\"abc\"", 5));
+    // Already closed: opened alone
+    let mut e = ed("Page]]", 0);
+    e.type_char('[');
+    e.type_char('[');
+    assert_eq!((e.text().as_str(), e.cursor), ("[[Page]]", 2));
+}
+
+#[test]
 fn follows_the_settings_of_the_editor() {
     let mut e = ed("ab", 2);
     e.type_char('(');

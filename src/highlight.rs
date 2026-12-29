@@ -2,6 +2,8 @@
 //! highlighted (headlines, links, tags, emphasis, tables, images), and the layers
 //! marking spelling mistakes, find matches and problems of the configuration files.
 
+use std::collections::HashSet;
+
 use crate::html::escape;
 use orgamnesia_core::highlight::{self as hl, Node};
 use orgamnesia_core::{Format, TagSyntax, TodoKeywords};
@@ -52,21 +54,22 @@ pub fn render_region(content: &str, start: usize, end: usize) -> String {
 /// Syntax-highlighted HTML for the view of the page where some tables are collapsed
 /// (see `tables`): the first line of a collapsed table draws the whole table,
 /// over the empty lines that follow it.
-/// With `numbers`, each line of the page starts with its number, drawn in the margin.
+/// With `numbers`, each line of the page starts with its number, drawn in the margin;
+/// the lines in it (from 0) are marked as changed.
 /// `todo`: the TODO keywords drawn on headlines (`None` when they are off).
 /// With `broken`, telling the link targets that lead nowhere, those links are drawn
 /// as such and their lines get a mark in the margin.
 /// `current`: the line of the view wrapped in `<span class='cur'>`, where the
 /// markup (`mk`) stays visible in live preview.
 pub fn render_view(
-    view: &crate::tables::View, tags: TagSyntax, todo: Option<TodoKeywords>, numbers: bool,
+    view: &crate::tables::View, tags: TagSyntax, todo: Option<TodoKeywords>, numbers: Option<&HashSet<usize>>,
     broken: Option<Broken>, format: Format, current: Option<usize>,
 ) -> String {
     let d = Draw { todo, broken, ..Draw::new(format, tags) };
     render_lines(view, numbers, current, &d)
 }
 
-fn render_lines(view: &crate::tables::View, numbers: bool, current: Option<usize>, d: &Draw) -> String {
+fn render_lines(view: &crate::tables::View, numbers: Option<&HashSet<usize>>, current: Option<usize>, d: &Draw) -> String {
     let mut out = String::with_capacity(view.text.len() * 2);
     let lines: Vec<&str> = view.text.split('\n').collect();
     let heads = hl::table_heads(&lines);
@@ -101,14 +104,16 @@ fn render_lines(view: &crate::tables::View, numbers: bool, current: Option<usize
         // A folded headline ends with its fold character
         let fold = line.chars().last().and_then(crate::tables::fold_index).and_then(|f| view.folds.get(f));
         let line = if fold.is_some() { &line[..line.len() - line.chars().last().map_or(0, char::len_utf8)] } else { line };
-        if numbers && !fill {
-            let class = if fold.is_some() { "ln folded" } else { "ln" };
-            out.push_str(&format!("<span class='{class}'>{page_line}</span>"));
+        if let Some(marked) = numbers && !fill {
             let table = line.trim_start_matches(crate::tables::INDENT).chars().next()
                 .and_then(crate::tables::tag_index)
                 .and_then(|t| view.tables.get(t));
-            page_line += table.map_or(1, |t| t.raw.split('\n').count());
-            page_line += fold.map_or(0, |f| f.raw.matches('\n').count());
+            // The lines of the page drawn as this one: a collapsed table, a fold
+            let next = page_line + table.map_or(1, |t| t.raw.split('\n').count()) + fold.map_or(0, |f| f.raw.matches('\n').count());
+            let folded = if fold.is_some() { " folded" } else { "" };
+            let changed = if (page_line..next).any(|l| marked.contains(&(l - 1))) { " changed" } else { "" };
+            out.push_str(&format!("<span class='ln{folded}{changed}'>{page_line}</span>"));
+            page_line = next;
         }
         if fold.is_some() {
             out.push_str("<span class='fold-mark'></span>");
@@ -245,7 +250,7 @@ mod tests {
 
     fn md(text: &str) -> String {
         let v = crate::tables::View { text: text.to_string(), ..Default::default() };
-        render_view(&v, Hashtags::Off.into(), None, false, None, Format::Markdown, None)
+        render_view(&v, Hashtags::Off.into(), None, None, None, Format::Markdown, None)
     }
 
     #[test]
@@ -270,10 +275,10 @@ mod tests {
     #[test]
     fn current_line_is_wrapped() {
         let v = crate::tables::View { text: "a\n*b*\nc".to_string(), ..Default::default() };
-        let html = render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, Some(1));
+        let html = render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, Some(1));
         assert_eq!(html.split('\n').collect::<Vec<_>>(), ["a", "<span class='cur'><span class='em-b'><span class='mk'>*</span>b<span class='mk'>*</span></span></span>", "c", ""]);
         // The last line, without a newline of its own in the page
-        assert!(render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, Some(2)).ends_with("<span class='cur'>c</span>\n"));
+        assert!(render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, Some(2)).ends_with("<span class='cur'>c</span>\n"));
     }
 
     #[test]
@@ -288,7 +293,7 @@ mod tests {
     fn broken_links_are_marked_in_the_margin() {
         let page = "a [[Existe]]\nb [[./absent.pdf]] et [[Absente]]\n[[./x.pdf]]";
         let v = crate::tables::View::build(page, None, 80, |_| 1, |_, _, _| None, true, false, &[]);
-        let html = render_view(&v, Hashtags::Off.into(), None, false, Some(Box::new(|t: &str| t != "Existe")), Format::Org, None);
+        let html = render_view(&v, Hashtags::Off.into(), None, None, Some(Box::new(|t: &str| t != "Existe")), Format::Org, None);
         let lines: Vec<&str> = html.split('\n').collect();
         assert!(!lines[0].contains("broken"));
         assert!(lines[1].starts_with("<span class='broken-mark'></span>b "));
@@ -297,7 +302,7 @@ mod tests {
         assert!(lines[1].contains("<span class='link to-create'><span class='mk'>[[</span><span class='link-t'>Absente"));
         assert!(lines[2].starts_with("<span class='broken-mark'>"));
         // Not marked when not asked
-        assert!(!render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, None).contains("broken"));
+        assert!(!render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, None).contains("broken"));
     }
 
     #[test]
@@ -404,11 +409,11 @@ mod tests {
     #[test]
     fn org_tags_in_text_drawn_as_links() {
         let v = crate::tables::View { text: "voir :ex: à 10:30:".into(), tables: vec![], width: 80, indents: vec![], folds: vec![] };
-        let html = render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, None);
+        let html = render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, None);
         assert!(html.contains(":<span class='tag-t'>ex</span>:"));
         assert!(!html.contains("30</span>"));
         let off = TagSyntax { hashtags: Hashtags::Off, org: OrgTags { links: false, dashes: false }, ..Hashtags::Off.into() };
-        assert!(!render_view(&v, off, None, false, None, Format::Org, None).contains("tag-t"));
+        assert!(!render_view(&v, off, None, None, None, Format::Org, None).contains("tag-t"));
     }
 
     #[test]
@@ -416,10 +421,11 @@ mod tests {
         // A collapsed table of 3 rows takes 4 lines of the view, numbered as its 3 lines
         let page = "a\n| x |\n|---|\n| y |\nb";
         let v = crate::tables::View::build(page, None, 80, |_| 4, |_, _, _| None, true, false, &[]);
-        let html = render_view(&v, Hashtags::Off.into(), None, true, None, Format::Org, None);
-        let nums: Vec<&str> = html.split("<span class='ln'>").skip(1).map(|s| &s[..s.find('<').unwrap()]).collect();
-        assert_eq!(nums, vec!["1", "2", "5"]);
-        assert!(!render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, None).contains("class='ln'"));
+        let html = render_view(&v, Hashtags::Off.into(), None, Some(&HashSet::from([3])), None, Format::Org, None);
+        let nums: Vec<&str> = html.split("<span class='ln").skip(1).map(|s| &s[..s.find('<').unwrap()]).collect();
+        // The last row of the table (line 4) changed: the table is marked
+        assert_eq!(nums, vec!["'>1", " changed'>2", "'>5"]);
+        assert!(!render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, None).contains("class='ln'"));
     }
 
     #[test]
@@ -435,18 +441,18 @@ mod tests {
     fn todo_keywords_on_headlines() {
         let v = crate::tables::View { text: "** TODO a :x:\n* DONE b\n* TODOS c".into(), tables: vec![], width: 80, indents: vec![], folds: vec![] };
         let kw = Some(TodoKeywords::parse("TODO | DONE"));
-        let html = render_view(&v, Hashtags::Off.into(), kw, false, None, Format::Org, None);
+        let html = render_view(&v, Hashtags::Off.into(), kw, None, None, Format::Org, None);
         assert!(html.contains("<span class='h-stars'><span class='h-lead'>*</span>*</span> <span class='todo'>TODO</span> a <span class='tags'>"));
         assert!(html.contains("<span class='h1 h-done'><span class='h-stars'>*</span> <span class='done'>DONE</span> b"));
         assert!(!html.contains("TODOS</span>"));
         // Off: plain titles
-        assert!(!render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, None).contains("class='todo'"));
+        assert!(!render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, None).contains("class='todo'"));
     }
 
     #[test]
     fn table_header_bold_while_edited() {
         let v = crate::tables::View { text: "x\n| a | b |\n|---+---|\n| c | d |".into(), tables: vec![], width: 80, indents: vec![], folds: vec![] };
-        let html = render_view(&v, Hashtags::Off.into(), None, false, None, Format::Org, None);
+        let html = render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, None);
         assert!(html.contains("<span class='tbl tbl-head'>| a | b |</span>"));
         assert!(!html.contains("tbl-head'>| c"));
     }

@@ -270,3 +270,33 @@ fn pull_over_local_changes_and_diverged_history() {
     commit(t, "fusion", None).unwrap();
     std::fs::remove_dir_all(base).unwrap();
 }
+
+#[test]
+fn a_page_beside_its_last_commit() {
+    let base = temp("page");
+    let notes = base.join("notes");
+    std::fs::create_dir_all(notes.join("pages")).unwrap();
+    // The project is only a part of the repository, a page of the same name at its root
+    sh(&base, &["init", "-q"]);
+    sh(&base, &["config", "user.name", "t"]);
+    // no signing: the user's global config may sign with a key that asks its passphrase
+    sh(&base, &["config", "commit.gpgsign", "false"]);
+    sh(&base, &["config", "user.email", "t@example.com"]);
+    let (n, a) = (notes.to_str().unwrap(), crate::slash(notes.join("pages/été.org")));
+    std::fs::write(&a, "* a\n").unwrap();
+    assert_eq!(committed(&a), None);
+    sh(&base, &["add", "-A"]);
+    sh(&base, &["commit", "-qm", "first"]);
+    assert_eq!(page_change(n, &a).unwrap(), None);
+
+    std::fs::write(&a, "* a\nb\n").unwrap();
+    let new = crate::slash(notes.join("pages/new.org"));
+    std::fs::write(&new, "* new\n").unwrap();
+    assert_eq!(committed(&a).as_deref(), Some("* a\n"));
+    let c = page_change(n, &a).unwrap().unwrap();
+    assert_eq!((c.path.as_str(), c.kind), ("notes/pages/été.org", GitChangeKind::Modified));
+    assert!(diff(n, &c.path, None).unwrap().contains("+b"));
+    assert_eq!(page_change(n, &new).unwrap().unwrap().kind, GitChangeKind::Added);
+    assert_eq!(committed(&new), None);
+    std::fs::remove_dir_all(&base).unwrap();
+}

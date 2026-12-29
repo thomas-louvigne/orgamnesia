@@ -234,6 +234,8 @@ kbd {
 }
 .editor-wrap.line-numbers .fold-mark { margin-left: calc(-0.9ch - 4px); }
 .ln.folded { color: var(--accent2); font-weight: bold; }
+/* Changed since the last commit: a bar between the edge and the number */
+.ln.changed::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: 3px; background: var(--diff-add); }
 
 .hl-layer {
     background: var(--bg);

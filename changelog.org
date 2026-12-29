@@ -4,6 +4,12 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.8.2
+- Git: an option marks the lines changed since the last commit, with a bar beside their number (Settings, Extensions; off by default, needs the line numbers).
+- Pages panel: a right click on a page changed since the last commit shows its changes. In the terminal too.
+- Brackets and quotes: typing one whose other half is already on the line no longer adds a second one, when closing as when opening.
+- Emacs: Backspace, Delete and Ctrl+D delete the whole region selected with Ctrl+Space; they deleted one character.
+
 * 2.8.1
 - Linux: Orgamnesia is offered in "Open with" for .org and .md files, in every package, and is found in the menu by more words (markdown, agenda, kanban…).
 - The AppImage says its name, architecture, home page and update address to the AppImage managers.

@@ -3,9 +3,9 @@
 
 use std::process::Stdio;
 
-use orgamnesia_core::GitCommit;
+use orgamnesia_core::{GitChange, GitCommit};
 
-use super::{git, run, toplevel};
+use super::{changes, git, run, toplevel};
 use crate::error::AppError;
 
 /// The commits that changed `file` (a full path), newest first, following its renames.
@@ -55,6 +55,27 @@ pub fn show(path: &str, hash: &str, file: &str) -> Result<String, AppError> {
     }
     // Not trimmed: the page comes back as it was
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// The folder and the name of the file `file` (full path).
+fn split_path(file: &str) -> (&str, &str) {
+    file.rsplit_once('/').unwrap_or((".", file))
+}
+
+/// The text of the page `file` (full path) in the last commit; `None` when it is
+/// not in it (a new page, no commit yet, no repository).
+pub fn committed(file: &str) -> Option<String> {
+    let (dir, name) = split_path(file);
+    let out = git(dir).arg("show").arg(format!("HEAD:./{name}")).stdin(Stdio::null()).output().ok()?;
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// What happened to the page `file` (full path) of the project `path` since the
+/// last commit; `None`: nothing.
+pub fn page_change(path: &str, file: &str) -> Result<Option<GitChange>, AppError> {
+    let (dir, name) = split_path(file);
+    let file = format!("{}{name}", run(git(dir).args(["rev-parse", "--show-prefix"]))?);
+    Ok(changes(path)?.into_iter().find(|c| c.path == file))
 }
 
 /// The last commit: its short hash and its subject.

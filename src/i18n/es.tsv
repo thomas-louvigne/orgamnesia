@@ -638,6 +638,8 @@ git_pull_rebase	Pull: hacer rebase de un historial separado
 git_pull_rebase_hint	Tus commits se reaplican sobre los del remoto (git pull --rebase). Desactivado, o cuando el rebase encuentra un conflicto, se fusiona la rama remota: sus conflictos se resuelven en las páginas.
 git_unpushed_marker	Marcar las páginas sin push en la lista de páginas
 git_unpushed_marker_hint	Una pequeña ↑ junto a las páginas cambiadas desde el último push.
+git_changed_lines	Marcar las líneas cambiadas desde el último commit
+git_changed_lines_hint	Una barra junto a su número. Requiere los números de línea (Pantalla).
 git_commit_push_setting	Commit y push por defecto
 git_commit_push_hint	El botón principal de la ventana de commit (y Ctrl+Intro) también hace push; el otro solo hace commit.
 git_commit_only	Solo commit
@@ -728,6 +730,7 @@ git_cloning	Clonando…
 git_cloned	Clonado en
 git_clone_error	Falló la clonación
 git_history_menu	Historial git…
+git_diff_menu	Cambios desde el último commit…
 git_history_title	Historial
 git_history_empty	Esta página nunca se confirmó.
 git_history_local	aún sin push

@@ -236,7 +236,8 @@ impl Editor {
 
     /// A character typed, as the window's editor takes it: on a region, a
     /// bracket or quote wraps it (electric mode), an emphasis marker too
-    /// (`electric_emphasis`); else `( [ { "` come with their closing one.
+    /// (`electric_emphasis`); else `( [ { "` come with their closing one,
+    /// but alone when the other is on the line already (`edit::closing`, `edit::typed_alone`).
     pub fn type_char(&mut self, ch: char) {
         let key = ch.to_string();
         if let Some((a, b)) = self.region().filter(|_| self.prefs.electric) {
@@ -249,7 +250,9 @@ impl Editor {
                 return;
             }
         }
-        if self.mark.is_none() && edit::auto_closes(&key) && let Some((open, close)) = edit::pair_of(&key) {
+        let closing = self.mark.is_none().then(|| edit::closing(&key, &self.text, self.cursor)).flatten();
+        if closing == Some(true) { return self.goto(self.cursor + 1); }
+        if self.mark.is_none() && edit::auto_closes(&key) && !edit::typed_alone(&key, &self.text, self.cursor) && let Some((open, close)) = edit::pair_of(&key) {
             let c = self.cursor;
             self.replace(c, c, &format!("{open}{close}"), c + open.chars().count(), Change::Typing);
             return;

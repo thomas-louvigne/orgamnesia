@@ -238,6 +238,54 @@ use super::*;
     }
 
     #[test]
+    fn lines_changed_since_the_last_commit_are_marked_and_their_diff_shown() {
+        let (dir, mut app) = app_on("git-lines", &[("A", "* A\nun\n* B\ndeux\n"), ("B", "* B\n")]);
+        let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");
+        git(&["init", "-q"]);
+        git(&["config", "user.name", "t"]);
+        // no signing: the user's global config may sign with a key that asks its passphrase
+        git(&["config", "commit.gpgsign", "false"]);
+        git(&["config", "user.email", "t@example.com"]);
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "first"]);
+        let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(140, 40)).unwrap();
+        let mut drawn = |app: &mut App| { term.draw(|f| app.draw(f)).unwrap(); term.backend().to_string() };
+        app.edit(&format!("{}/pages/A.org", app.project.path));
+        let mut numbers = |app: &mut App, on: bool| {
+            (app.prefs.show_line_numbers, app.prefs.git_changed_lines) = (true, on);
+            app.editor.as_mut().unwrap().prefs.numbers = true;
+            drawn(app)
+        };
+        assert!(!numbers(&mut app, true).contains('▎'));
+        // Marked as typed, not saved yet
+        app.editor.as_mut().unwrap().set_text("* A\nun\n* B\nDEUX\n");
+        assert!(numbers(&mut app, true).contains("4▎DEUX"));
+        assert!(!numbers(&mut app, false).contains('▎'));
+        // Under a fold: on its headline
+        app.editor.as_mut().unwrap().folds = vec![(10, 15)];
+        assert!(numbers(&mut app, true).contains("3▎* B …"));
+
+        // The right click on the page in the list: its diff, once saved; none for B
+        assert!(app.save());
+        let (x, y) = (app.list_area.x + 2, app.list_area.y + 1);
+        let targets = |app: &mut App, y| {
+            app.mode = Mode::Normal;
+            assert!(app.page_menu(x, y));
+            app.popup().unwrap().targets.clone()
+        };
+        assert_eq!(targets(&mut app, y + 1).len(), 2);
+        let change = targets(&mut app, y).pop().unwrap();
+        app.open(change);
+        assert!(app.popup().unwrap().diff && app.popup().unwrap().lines.contains(&"+DEUX".to_string()));
+        app.mode = Mode::Normal;
+        // Committed: no mark left
+        git(&["commit", "-qam", "second"]);
+        app.look_at_git();
+        assert!(!numbers(&mut app, true).contains('▎'));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn commit_some_files_and_put_an_old_version_back() {
         let (dir, mut app) = app_on("git", &[("A", "* A\n"), ("B", "* B\n")]);
         let git = |args: &[&str]| assert!(std::process::Command::new("git").arg("-C").arg(&dir).args(["-c", "core.autocrlf=false"]).args(args).output().unwrap().status.success(), "{args:?}");

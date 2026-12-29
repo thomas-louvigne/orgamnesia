@@ -52,6 +52,8 @@ pub enum Target {
     Commit { hash: String, file: String, page: String },
     /// A file differing between this branch and `branch`: its diff shown, the branch merged (`m`).
     BranchChange { branch: String, file: String, old: Option<String> },
+    /// A file changed since the last commit: its diff shown.
+    Change(orgamnesia_core::GitChange),
     /// The page's name written in another without a link: opened there, or made a link (`l`).
     Unlinked(orgamnesia_core::MentionHit),
     /// A page opened as a kanban board (else as text), whatever its mark says.
@@ -213,6 +215,10 @@ impl App {
             Target::BranchChange { branch, file, old } => {
                 let diff = crate::git::branch_diff(&self.project.path, &branch, &file, old.as_deref());
                 return self.diff_popup(format!("{branch}: {file}"), diff);
+            }
+            Target::Change(c) => {
+                let diff = crate::git::diff(&self.project.path, &c.path, c.old_path.as_deref());
+                return self.diff_popup(c.path, diff);
             }
             Target::Action(id) => {
                 self.mode = Mode::Normal;

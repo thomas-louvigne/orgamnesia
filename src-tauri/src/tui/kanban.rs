@@ -81,13 +81,16 @@ impl App {
         if e.board.is_some() != board { self.toggle_board(); }
     }
 
-    /// A right click on a page of the list: as a board, or as text. False elsewhere.
+    /// A right click on a page of the list: as a board, or as text;
+    /// what changed in it since the last commit. False elsewhere.
     pub(super) fn page_menu(&mut self, x: u16, y: u16) -> bool {
         let a = self.list_area;
         if !matches!(self.mode, Mode::Normal) || x <= a.x || x + 1 >= a.x + a.width || y <= a.y || y + 1 >= a.y + a.height { return false; }
         let row = self.list.offset() + (y - a.y - 1) as usize;
         let Some(orgamnesia_core::tree::Row::Page { name, file, .. }) = self.rows().into_iter().nth(row) else { return true };
-        let items = vec![(" Kanban view".into(), Target::View(file.path.clone(), true)), (" Text view".into(), Target::View(file.path, false))];
+        let change = self.prefs.git_ext.then(|| crate::git::page_change(&self.project.path, &file.path).ok().flatten()).flatten();
+        let mut items = vec![(" Kanban view".into(), Target::View(file.path.clone(), true)), (" Text view".into(), Target::View(file.path, false))];
+        if let Some(c) = change { items.push((" Changes since the last commit".into(), Target::Change(c))); }
         self.mode = Mode::Popup(Popup::pick(name, items));
         true
     }

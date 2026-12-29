@@ -8,6 +8,7 @@ use orgamnesia_core::tree::{self, Row};
 use crate::{
     actions,
     i18n::t,
+    invoke,
     state::{AppCtx, FileEntry},
 };
 
@@ -18,6 +19,18 @@ pub fn PagesFrame() -> impl IntoView {
     let filter = RwSignal::new(String::new());
     // Right-click menu: position, and what was clicked (a page, a folder, or the empty area)
     let ctx_menu = RwSignal::new(None::<(i32, i32, Target)>);
+    // What happened since the last commit to the page of the menu: its diff is offered
+    let change = RwSignal::new(None::<orgamnesia_core::GitChange>);
+    Effect::new(move |_| {
+        change.set(None);
+        let Some((_, _, Target::Page(f))) = ctx_menu.get() else { return };
+        if !crate::git::git_ready(ctx) { return; }
+        wasm_bindgen_futures::spawn_local(async move {
+            let got = invoke::git_page_change(&f.path).await.ok().flatten();
+            // Only if the menu is still this page's
+            if ctx_menu.with_untracked(|m| matches!(m, Some((_, _, Target::Page(p))) if p.path == f.path)) { change.set(got); }
+        });
+    });
     // The folders folded, kept for each project; the journal's folded at first
     let closed = RwSignal::new(HashSet::<String>::new());
     let closed_key = move || ctx.project.vault_path.get_untracked().map(|v| format!("pages-closed:{v}"));
@@ -375,6 +388,14 @@ pub fn PagesFrame() -> impl IntoView {
                                 crate::git::open_history(ctx, f.clone());
                             }>
                                 {move || t("git_history_menu", ctx.lang.get())}
+                            </button>
+                        })}
+                        {move || change.get().map(|c| view! {
+                            <button class="ctx-menu-item" on:click=move |_| {
+                                close();
+                                crate::components::diff::open_change(ctx, c.clone());
+                            }>
+                                {move || t("git_diff_menu", ctx.lang.get())}
                             </button>
                         })}
                         {target.clone().map(|f| view! {

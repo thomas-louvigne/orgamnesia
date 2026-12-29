@@ -221,6 +221,48 @@ fn new_heading_cuts_the_line_at_the_caret() {
 }
 
 #[test]
+fn a_pair_already_open_is_closed_once() {
+    // `|`: the caret
+    let at = |key: &str, line: &str| {
+        let pos = line.chars().position(|c| c == '|').unwrap();
+        closing(key, &c(&line.replace('|', "")), pos)
+    };
+    assert_eq!(at(")", "(foo|)"), Some(true));
+    assert_eq!(at("]", "[[Page|]]"), Some(true));
+    assert_eq!(at("]", "[[Page]|]"), Some(true));
+    assert_eq!(at("}", "é {|} b"), Some(true));
+    assert_eq!(at("\"", "\"foo|\""), Some(true));
+    // Open and not closed yet: typed, alone
+    assert_eq!(at(")", "((foo|)"), Some(false));
+    assert_eq!(at(")", "(foo| bar"), Some(false));
+    assert_eq!(at("\"", "dit \"foo|"), Some(false));
+    // Nothing open on the line: as before
+    assert_eq!(at(")", "foo|)"), None);
+    assert_eq!(at(")", "(a)|"), None);
+    assert_eq!(at(")", "(a\n|)"), None);
+    assert_eq!(at("\"", "\"a\" |"), None);
+    assert_eq!(at("(", "(|)"), None);
+    assert_eq!(at("'", "'a|'"), None);
+}
+
+#[test]
+fn a_pair_already_closed_is_opened_once() {
+    let at = |key: &str, line: &str| {
+        let pos = line.chars().position(|c| c == '|').unwrap();
+        typed_alone(key, &c(&line.replace('|', "")), pos)
+    };
+    // Closed further on the line, or a quote open before
+    for (key, line) in [("(", "|foo)"), ("(", "é |foo) (b)"), ("[", "|Page]]"), ("[", "[|Page]]"), ("{", "{a} |b}"), ("(", "(|foo))"),
+        ("\"", "|foo\""), ("\"", "\"a\" |b\""), ("\"", "\"foo|")] {
+        assert!(at(key, line), "{key} in {line}");
+    }
+    // Nothing to open: with its closing one
+    for (key, line) in [("(", "|foo"), ("(", "(|foo)"), ("(", "|(foo)"), ("(", "foo) |"), ("(", "|\nfoo)"), ("[", "[[Page|]]"), ("\"", "|\"foo\"")] {
+        assert!(!at(key, line), "{key} in {line}");
+    }
+}
+
+#[test]
 fn pairs() {
     assert_eq!(pair_of(")"), Some(("(", ")")));
     assert_eq!(pair_of("a"), None);

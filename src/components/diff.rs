@@ -90,6 +90,11 @@ pub fn open(ctx: AppCtx, title: String, read: impl std::future::Future<Output = 
     });
 }
 
+/// What changed in a file since the last commit, in its tab.
+pub fn open_change(ctx: AppCtx, c: orgamnesia_core::GitChange) {
+    open(ctx, c.path.clone(), async move { crate::invoke::git_diff(&c.path, c.old_path.as_deref()).await });
+}
+
 /// The tab of the changes of a file.
 #[component]
 pub fn DiffPage() -> impl IntoView {

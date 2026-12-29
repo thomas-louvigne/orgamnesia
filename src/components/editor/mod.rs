@@ -2,6 +2,7 @@
 //! drawing it (highlighting, region, find matches).
 
 mod broken;
+mod changed;
 mod completion;
 mod conflict;
 mod dom;
@@ -169,6 +170,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     let sizes = RwSignal::new(ImageSizes::new());
     let view = pane::drawn_view(pane, tab.path.clone(), sizes);
     let broken = BrokenLinks::new(ctx, tab.path.clone(), content, sizes);
+    let changed = changed::lines(ctx, tab.path.clone(), content);
     let wrap_ref = NodeRef::<leptos::html::Div>::new();
     // The textarea gets the focus from the mouse: no caret ping
     let mouse_focus = StoredValue::new(false);
@@ -245,7 +247,8 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     });
     let highlighted = move || view.with(|v| match config {
         true => highlight::render_yaml(&v.text, ctx.pref(|p| p.show_line_numbers)),
-        false => highlight::render_view(v, ctx.tags(), pane.todo_keywords.get(), ctx.pref(|p| p.show_line_numbers), broken.check(), pane.fmt(), cur_line.get()),
+        false => changed.with(|changed| highlight::render_view(v, ctx.tags(), pane.todo_keywords.get(), ctx.pref(|p| p.show_line_numbers).then_some(changed),
+            broken.check(), pane.fmt(), cur_line.get())),
     });
     // What is wrong (or the first thing odd) in a configuration file, marked where it is
     let problem_html = move || {

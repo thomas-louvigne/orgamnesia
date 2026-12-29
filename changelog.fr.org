@@ -4,6 +4,12 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.8.2
+- Git : une option marque les lignes modifiées depuis le dernier commit, par une barre à côté de leur numéro (Paramètres, Extensions ; désactivée par défaut, nécessite les numéros de ligne).
+- Panneau Pages : un clic droit sur une page modifiée depuis le dernier commit montre ses modifications. Dans le terminal aussi.
+- Parenthèses, crochets et guillemets : en taper un dont l'autre moitié est déjà sur la ligne n'en ajoute plus un deuxième, à la fermeture comme à l'ouverture.
+- Emacs : Retour arrière, Suppr et Ctrl+D effacent toute la région sélectionnée avec Ctrl+Espace ; ils effaçaient un seul caractère.
+
 * 2.8.1
 - Linux : Orgamnesia est proposée dans « Ouvrir avec » pour les fichiers .org et .md, dans tous les paquets, et se trouve dans le menu avec plus de mots (markdown, agenda, kanban…).
 - L'AppImage indique son nom, son architecture, son site et son adresse de mise à jour aux gestionnaires d'AppImage.

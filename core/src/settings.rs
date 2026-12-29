@@ -251,6 +251,8 @@ pub struct Config {
     pub git_pull_rebase: Option<bool>,
     /// Git extension: mark the pages differing from the remote in the pages list.
     pub git_unpushed_marker: Option<bool>,
+    /// Git extension: mark the numbers of the lines changed since the last commit.
+    pub git_changed_lines: Option<bool>,
     /// Git extension: the commit window's main button also pushes.
     pub git_commit_push: Option<bool>,
     /// Git extension: the commit message proposed, with `{date}`, `{time}`,

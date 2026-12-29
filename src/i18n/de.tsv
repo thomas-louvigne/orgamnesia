@@ -638,6 +638,8 @@ git_pull_rebase	Pull: einen abweichenden Verlauf rebasen
 git_pull_rebase_hint	Deine Commits werden auf die des Remotes neu angewendet (git pull --rebase). Ausgeschaltet, oder wenn der Rebase auf einen Konflikt stößt, wird der entfernte Branch gemergt: Seine Konflikte werden in den Seiten gelöst.
 git_unpushed_marker	Nicht gepushte Seiten in der Seitenliste markieren
 git_unpushed_marker_hint	Ein kleines ↑ neben den seit dem letzten Push geänderten Seiten.
+git_changed_lines	Seit dem letzten Commit geänderte Zeilen markieren
+git_changed_lines_hint	Ein Balken neben ihrer Nummer. Benötigt die Zeilennummern (Anzeige).
 git_commit_push_setting	Standardmäßig committen und pushen
 git_commit_push_hint	Die Hauptschaltfläche des Commit-Fensters (und Strg+Enter) pusht auch; die andere committet nur.
 git_commit_only	Nur committen
@@ -728,6 +730,7 @@ git_cloning	Klonen…
 git_cloned	Geklont nach
 git_clone_error	Klonen fehlgeschlagen
 git_history_menu	Git-Verlauf…
+git_diff_menu	Änderungen seit dem letzten Commit…
 git_history_title	Verlauf
 git_history_empty	Diese Seite wurde nie committet.
 git_history_local	noch nicht gepusht

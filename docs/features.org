@@ -356,6 +356,9 @@ Emacs) to close. Matching ignores case and accents.
 
 ** Pairs and electric mode
 - Typing =(=, =[=, ={= or ="= also inserts the closing character.
+- Typing the closing character of a pair already open on the line never doubles it: the
+  cursor goes over the one already there, or it is typed alone when it is missing. The other way
+  round, an opening character typed before a closing one left alone on the line comes alone.
 - Electric mode (on by default): typing =( ) [ ] { } " '= on selected text wraps it in
   the pair. Option (on by default): also =* / _= for bold, italic and underline in
   org-mode; =* _= in Markdown (italic, =*= twice for bold).
@@ -446,7 +449,8 @@ below it.
 *** Selection mark
 Ctrl+Space sets a mark: the selection then follows the cursor, like Emacs' region.
 Ctrl+Space twice at the same place, or Ctrl+G, cancels it. Killing or copying the
-region (Ctrl+W, Alt+W) ends it. Can be turned off.
+region (Ctrl+W, Alt+W) ends it. Backspace, Delete and Ctrl+D delete the whole region,
+without putting it in the clipboard. Can be turned off.
 
 *** Multi-key shortcuts
 Shortcuts can chain several keys (=Ctrl+X Ctrl+S=). The keys typed so far show in
@@ -1441,6 +1445,16 @@ remote branch, in another colour and marked =↑= (yellow in the terminal). For 
 it changed, or the page as it was then. "Restore this version" puts it back: in its
 tab when the page is open (the editor's undo takes it back), else on disk, after
 confirmation.
+
+*** Changes since the last commit
+"Mark the lines changed since the last commit" (Settings > Extensions, off at first)
+draws a green bar beside the number of each line added or changed since the last commit,
+as you type, in the window and the terminal. It needs the line numbers (Settings >
+Display). A folded headline or a drawn table is marked when a line in it changed. Lines
+removed leave no mark, nor does a page that is not in the last commit (new, or renamed since).
+
+A right click on a changed page in the pages list offers "Changes since the last
+commit…": the diff of the page, as saved on disk, in a tab beside (over the page in the terminal).
 
 *** Automatic sync
 Settings > Extensions > "Sync automatically every (minutes)": every so many minutes,

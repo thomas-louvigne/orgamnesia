@@ -16,6 +16,16 @@ pub async fn git_diff(file: &str, old_path: Option<&str>) -> Result<String, Stri
     call("git_diff", serde_json::json!({ "file": file, "oldPath": old_path })).await
 }
 
+/// The text of the page `file` (full path) in the last commit; `None` when it is not in it.
+pub async fn git_committed(file: &str) -> Result<Option<String>, String> {
+    call("git_committed", serde_json::json!({ "file": file })).await
+}
+
+/// What happened to the page `file` (full path) since the last commit; `None`: nothing.
+pub async fn git_page_change(file: &str) -> Result<Option<GitChange>, String> {
+    call("git_page_change", serde_json::json!({ "file": file })).await
+}
+
 /// Each returns what git says. With `files`, only those are committed.
 pub async fn git_commit(message: &str, files: Option<&[String]>) -> Result<String, String> {
     call("git_commit", serde_json::json!({ "message": message, "files": files })).await
