@@ -176,6 +176,9 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     let mouse_focus = StoredValue::new(false);
     let images = Images::new(pane, wrap_ref, tab.path.clone(), mouse_focus);
     let preview = Preview::new(pane, wrap_ref);
+    // Before `goto_target`, which has the last word on what is seen
+    pane::keep_place(pane, &tab);
+    let place = tab.place;
     goto::goto_target(pane, find, insert, images, preview, tab.clone(), second);
     let checked = config.clone().map(|f| preferences::checked(ctx, content, f));
     let config = config.is_some();
@@ -334,7 +337,12 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
                 }
                 on:focus=on_focus
                 on:blur=move |_| completion.close()
-                on:scroll=move |_| { completion.close(); preview.hide(); }
+                on:scroll=move |e| {
+                    completion.close();
+                    preview.hide();
+                    let el = event_target::<Textarea>(&e);
+                    place.update_value(|p| p.1 = el.scroll_top());
+                }
             />
             {(!config).then(|| view! {
             <button

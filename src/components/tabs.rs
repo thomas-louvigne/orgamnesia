@@ -189,7 +189,7 @@ fn TabItem(
         let Some(idx) = index() else { return };
         match pane {
             Some(second) => ctx.work.show_in_pane(second, idx),
-            None => ctx.work.active_tab.set(Some(idx)),
+            None => ctx.work.show_tab(idx),
         }
     };
 

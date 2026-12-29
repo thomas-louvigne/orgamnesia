@@ -74,7 +74,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::Save         => if let Some(tab) = ctx.work.active_tab_data() { actions::save_tab(ctx, tab) },
         AppAction::NextTab | AppAction::PrevTab => {
             let step = if action == AppAction::NextTab { 1 } else { -1 };
-            if let Some(idx) = cycle(active, tab_count, step) { ctx.work.active_tab.set(Some(idx)); }
+            if let Some(idx) = cycle(active, tab_count, step) { ctx.work.show_tab(idx); }
         }
         AppAction::PageBack        => actions::history_step(ctx, true),
         AppAction::PageForward     => actions::history_step(ctx, false),

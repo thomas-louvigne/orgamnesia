@@ -234,6 +234,8 @@ Two settings (off by default) delete on quit:
 These pages are deleted for good, without going through the trash.
 
 ** Session
+A tab shown again has its cursor and its scrolling where they were left.
+
 On start, the tabs and panes open when the app was quit are opened again (can be
 turned off).
 

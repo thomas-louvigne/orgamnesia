@@ -119,3 +119,23 @@ fn the_arrows_walk_the_agenda() {
     assert!(!app.screens.contains_key(&Special::Agenda) && !app.tabs.iter().any(|t| t == &Special::Agenda.path()), "{:?}", app.tabs);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_tab_shown_again_has_its_cursor_where_it_was() {
+    let (dir, mut app) = app_on("tab-place", &[("A", "un\ndeux\ntrois"), ("B", "autre")]);
+    let page = |n: &str| crate::slash(dir.join("pages").join(format!("{n}.org")));
+    app.edit(&page("A"));
+    app.editor.as_mut().unwrap().goto(6);
+    app.edit(&page("B"));
+    app.editor.as_mut().unwrap().goto(2);
+    app.next_tab(true);
+    let at = |app: &App| app.editor.as_ref().map(|e| (e.path.clone(), e.cursor)).unwrap();
+    assert_eq!(at(&app), (page("A"), 6));
+    app.next_tab(true);
+    assert_eq!(at(&app), (page("B"), 2));
+    // Closed, then opened again: from its start
+    app.close_tab();
+    app.edit(&page("B"));
+    assert_eq!(at(&app), (page("B"), 0));
+    std::fs::remove_dir_all(dir).unwrap();
+}

@@ -176,6 +176,7 @@ impl App {
     pub(super) fn follow_paths(&mut self, to: impl Fn(&str) -> Option<String>) {
         let follow = |p: &mut String| if let Some(new) = to(p) { *p = new; };
         self.tabs.iter_mut().for_each(follow);
+        self.places = self.places.drain().map(|(p, at)| (to(&p).unwrap_or(p), at)).collect();
         self.back.iter_mut().chain(self.forward.iter_mut()).for_each(follow);
         for e in [&mut self.editor, &mut self.other].into_iter().flatten() {
             let was = e.format();

@@ -44,9 +44,15 @@ impl App {
         }
     }
 
+    /// Where the page edited is left, for when its tab is shown again.
+    fn keep_place(&mut self) {
+        if let Some(e) = self.editor.as_ref().filter(|e| e.page) { self.places.insert(e.path.clone(), (e.cursor, e.top)); }
+    }
+
     /// Leave the editor, the page saved; false when it could not be.
     pub(super) fn close(&mut self) -> bool {
         if !self.save() || !self.save_other() { return false; }
+        self.keep_place();
         self.editor = None;
         self.single();
         true
@@ -56,6 +62,7 @@ impl App {
     /// split, the page chosen then opened in the active window. False when not saved.
     pub(super) fn back_to_list(&mut self) -> bool {
         if !self.save() || !self.save_other() { return false; }
+        self.keep_place();
         self.editor = None;
         true
     }
@@ -100,16 +107,19 @@ impl App {
     /// Edit the page `path` (the one edited saved first).
     pub(super) fn edit(&mut self, path: &str) {
         if !self.save() { return; }
+        self.keep_place();
         match self.project.read(path) {
             Ok(text) => {
                 let query = self.hits.as_ref().map(|(q, _)| q.clone());
                 self.select_path(path);
                 let mut e = Editor::new(path.to_string(), &text, true);
                 e.prefs = editor::EditPrefs::from(&self.prefs);
+                let open = self.tabs.iter().any(|t| t == path);
+                if open && let Some(&(cursor, top)) = self.places.get(path) { (e.cursor, e.top) = (cursor.min(text.chars().count()), top); }
                 // Opened from a search of the project: on its first match
                 if let Some(q) = query { e.search_for(&q); } else { e.open_board(); }
                 self.editor = Some(e);
-                if !self.tabs.iter().any(|t| t == path) { self.tabs.push(path.to_string()); }
+                if !open { self.tabs.push(path.to_string()); }
             }
             Err(e) => self.status = e.to_string(),
         }
@@ -185,6 +195,7 @@ impl App {
         self.watch_disk();
         self.disk_conflicts.clear();
         self.tabs.clear();
+        self.places.clear();
         self.screens.clear();
         self.back.clear();
         self.forward.clear();

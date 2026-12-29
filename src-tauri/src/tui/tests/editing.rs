@@ -55,7 +55,8 @@ use super::*;
         press(&mut app, KeyCode::Char('z'), KeyModifiers::NONE);
         app.mouse(at(3, MouseEventKind::Down(MouseButton::Left)));
         assert!(app.editor.is_none());
-        assert!(std::fs::read_to_string(&alpha).unwrap().starts_with("z"));
+        // Typed where the page was left to follow the link
+        assert_eq!(std::fs::read_to_string(&alpha).unwrap(), "* Alpha!\nz[[Beta]]x [[Gamma]]");
         assert_eq!(app.list.selected(), Some(2));
         press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         press(&mut app, KeyCode::Esc, KeyModifiers::NONE);

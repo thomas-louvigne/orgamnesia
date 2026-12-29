@@ -48,7 +48,7 @@ pub fn history_step(ctx: AppCtx, back: bool) {
         }
         work.history_arriving.set(Some(path));
         match target {
-            Ok(idx) => work.active_tab.set(Some(idx)),
+            Ok(idx) => work.show_tab(idx),
             Err(file) => open_file(ctx, file, None),
         }
         return;

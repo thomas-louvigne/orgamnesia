@@ -229,6 +229,8 @@ struct App {
     closed: std::collections::HashSet<String>,
     /// The pages opened in the editor, in the order they were.
     tabs: Vec<String>,
+    /// The cursor and the first line seen of the pages left, by path (see `keep_place`).
+    places: std::collections::HashMap<String, (usize, usize)>,
     /// Where the bar of the pages opened is drawn (empty: none), to find the one clicked.
     tab_bar: Rect,
     images: images::Images,
@@ -274,7 +276,7 @@ impl App {
             project, prefs, help: [help(&kb, false), help(&kb, true)], kb, chord: keys::Chord::default(), anchors: Default::default(),
             filter: String::new(), list: ListState::default(), editor: None, link: None,
             scroll: 0, height: 0, width: 0, split: None, total: 0, dragging: None, pointer: None, right_split: None, right_x: 0, list_area: Rect::default(), back: vec![], forward: vec![], status: String::new(), tips_shown: Default::default(), zen: false, repaint: false, draft: None, tip: clock_nanos() as usize, todo_filter: String::new(),
-            page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], tab_bar: Rect::default(), images: Default::default(), hits: None,
+            page_area: Rect::default(), popup_area: Rect::default(), other_area: Rect::default(), other: None, split_dir: None, active_slot: 0, capture: None, closed: [orgamnesia_core::tree::JOURNAL.to_string()].into(), tabs: vec![], places: Default::default(), tab_bar: Rect::default(), images: Default::default(), hits: None,
             projects: vec![], config_dir: None, git: None, committed: Default::default(), last_session: None, folders, disk_conflicts: vec![], disk_watch: None, shell: None, s3: None, screens: Default::default(),
             mode: Mode::Normal, frame_state: Default::default(), frame_areas: vec![], right_column: true,
         };

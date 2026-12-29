@@ -39,12 +39,7 @@ impl QuickItem {
 fn do_open(ctx: AppCtx, item: QuickItem) {
     ctx.ui.show_quick_open.set(false);
     match item {
-        QuickItem::Tab { idx, .. } => {
-            ctx.work.active_tab.set(Some(idx));
-            if let Some(path) = ctx.work.tabs.with_untracked(|tabs| tabs.get(idx).map(|t| t.path.clone())) {
-                ctx.work.goto.set(Some((path, Goto::Focus)));
-            }
-        }
+        QuickItem::Tab { idx, .. } => ctx.work.show_tab(idx),
         QuickItem::File(file) => actions::open_file(ctx, file, Some(Goto::Focus)),
         QuickItem::Tag(tag) => { if !crate::a11y::reveal_tag(ctx, tag.clone()) { ctx.show_tag(tag); } }
         QuickItem::Create { name } => actions::create_and_open_page(ctx, name),

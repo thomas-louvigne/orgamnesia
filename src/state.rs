@@ -56,6 +56,8 @@ pub struct Tab {
     pub dirty: RwSignal<bool>,
     /// The page's undo history, kept by the editor (see `history`).
     pub history: StoredValue<crate::history::History>,
+    /// Where the page was left, for when its tab is shown again: the caret, and how far it was scrolled.
+    pub place: StoredValue<(Option<usize>, i32)>,
     /// Shown as a kanban board, in the place of its text.
     pub kanban: RwSignal<bool>,
 }
@@ -71,6 +73,7 @@ impl Tab {
             content: RwSignal::new(content),
             dirty: RwSignal::new(dirty),
             history: StoredValue::new(Default::default()),
+            place: StoredValue::new(Default::default()),
         }
     }
 
@@ -345,10 +348,17 @@ impl Workspace {
         }
     }
 
+    /// Show the tab `idx`, the keyboard in its page.
+    pub fn show_tab(&self, idx: usize) {
+        self.active_tab.set(Some(idx));
+        let page = self.tabs.with_untracked(|tabs| tabs.get(idx).filter(|t| !t.is_special()).map(|t| t.path.clone()));
+        if let Some(path) = page { self.goto.set(Some((path, Goto::Focus))); }
+    }
+
     /// Show the tab `idx` in a pane, giving it the focus.
     pub fn show_in_pane(&self, second: bool, idx: usize) {
         self.focus_pane(second);
-        self.active_tab.set(Some(idx));
+        self.show_tab(idx);
     }
 
     /// Emacs `C-x o`.

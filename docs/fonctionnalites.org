@@ -269,6 +269,8 @@ jour, ce qui arrive un peu après la publication sur GitHub. Les
 nouveautés de chaque version sont aussi dans [[file:../changelog.fr.org][changelog.fr.org]].
 
 ** Session
+Un onglet affiché à nouveau retrouve son curseur et son défilement là où ils étaient.
+
 Au démarrage, les onglets et les volets ouverts à la fermeture sont rouverts
 (désactivable).
 

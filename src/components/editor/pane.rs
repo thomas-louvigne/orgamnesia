@@ -77,7 +77,7 @@ impl Pane {
             dirty: tab.dirty,
             history: tab.history,
             find: RwSignal::new(None),
-            focus_pos: RwSignal::new(None),
+            focus_pos: RwSignal::new(tab.place.with_value(|p| p.0)),
             folds: RwSignal::new(Vec::new()),
             shown: StoredValue::new(tables::View::default()),
             last_caret: StoredValue::new(0),
@@ -228,6 +228,25 @@ impl Pane {
         let pos = self.page_pos(el, caret(el));
         if self.focus_pos.get_untracked() != Some(pos) { self.focus_pos.set(Some(pos)); }
     }
+}
+
+/// The page seen where its tab was left (its caret is put back by `drawn_view`,
+/// from `focus_pos`), then the place kept as the caret moves.
+pub fn keep_place(pane: Pane, tab: &Tab) {
+    let place = tab.place;
+    let (left, scroll) = place.get_value();
+    Effect::new(move |_| {
+        if pane.area.get().is_none() || left.is_none() { return; }
+        after_tick(move || {
+            let Some(el) = pane.area.try_get_untracked().flatten() else { return };
+            // Sent somewhere else meanwhile (a link, a search)
+            if pane.focus_pos.try_get_untracked().flatten() != left { return; }
+            el.set_scroll_top(scroll);
+            // Folds are not kept: the caret may be further down
+            reveal(&el, &el.value().chars().collect::<Vec<_>>(), caret(&el));
+        });
+    });
+    Effect::new(move |_| if let Some(pos) = pane.focus_pos.get() { place.update_value(|p| p.0 = Some(pos)); });
 }
 
 /// Auto-save: re-runs on every content change while the tab is dirty.

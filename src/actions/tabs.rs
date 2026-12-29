@@ -219,7 +219,7 @@ fn create_page_then(ctx: AppCtx, name: String, format: Option<orgamnesia_core::F
                 ctx.warn_twin(&file);
                 let path = file.path.clone();
                 offer_tag_template(ctx, &file, content, dirty);
-                push_tab(ctx, Tab { path: file.path, name: file.name, content, dirty, kanban, history: StoredValue::new(Default::default()) });
+                push_tab(ctx, Tab { path: file.path, name: file.name, content, dirty, kanban, history: StoredValue::new(Default::default()), place: StoredValue::new(Default::default()) });
                 // The caret in the new page, to write in it straight away
                 match goto {
                     Some(goto) => ctx.work.goto.set(Some((path, goto))),
