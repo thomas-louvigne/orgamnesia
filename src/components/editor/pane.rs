@@ -31,6 +31,8 @@ pub struct Pane {
     pub shown: StoredValue<tables::View>,
     /// Caret in the textarea after the last move.
     last_caret: StoredValue<usize>,
+    /// The last key, `[` on a selection, made a link of it: a second `[` adds nothing.
+    pub linked: StoredValue<bool>,
     /// Emacs mark (char index) and the caret ("point"); the region is what lies between.
     pub mark: RwSignal<Option<usize>>,
     pub point: RwSignal<usize>,
@@ -81,6 +83,7 @@ impl Pane {
             folds: RwSignal::new(Vec::new()),
             shown: StoredValue::new(tables::View::default()),
             last_caret: StoredValue::new(0),
+            linked: StoredValue::new(false),
             mark: RwSignal::new(None),
             point: RwSignal::new(0),
             todo_keywords: Memo::new(move |_| {

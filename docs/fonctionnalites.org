@@ -497,6 +497,8 @@ abandonnée après 4 secondes. On peut garder Ctrl enfoncé pour la deuxième to
   menu (dans la TUI aussi).
 - Par défaut, les liens ignorent la casse et les accents : =[[élody]]= mène à
   =Elody=.
+- Taper =[= sur un texte sélectionné (une seule ligne) en fait un lien, =[[texte]]= ; taper =[[= fait
+  la même chose.
 - « Insérer un lien » (Ctrl+L en Classique, Ctrl+C Ctrl+L en Emacs, comme
   org-mode) demande sa cible et le texte affiché ; le texte sélectionné devient ce
   texte. Sur un lien, il le modifie. Les pages qui correspondent à ce qui est tapé

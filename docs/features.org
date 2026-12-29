@@ -472,6 +472,7 @@ can be kept down for the second key (=Ctrl+X Ctrl+O= works as =Ctrl+X O=).
   click does it too; the cursor is then put in a link with the keyboard. A right
   click on a link also offers "Follow link", at the top of the menu (in the TUI too).
 - By default, links ignore case and accents: =[[élody]]= leads to =Elody=.
+- Typing =[= on selected text (one line) makes it a link, =[[text]]=; typing =[[= does the same.
 - "Insert a link" (Ctrl+L in Classic, Ctrl+C Ctrl+L in Emacs, as org-mode) asks
   for its target and the text shown; the selected text becomes that text. On a link,
   it edits it. The pages matching what is typed are listed under the field: =↑= / =↓=

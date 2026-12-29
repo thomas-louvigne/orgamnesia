@@ -55,6 +55,13 @@ pub fn on_keydown(pane: Pane, completion: Completion, find: Find, insert: Insert
         after_tick(move || pane.track_caret(&el));
     }
 
+    // The second `[` of the `[[` typed on a selection: the link is made already
+    // (AltGr, held to type it, comes as a key of its own)
+    if !text_field::is_modifier(&e.key()) && pane.linked.get_value() {
+        pane.linked.set_value(false);
+        if e.key() == "[" { return swallow(&e); }
+    }
+
     if super::spell::check_key(pane, &e) { return swallow(&e); }
 
     // The key after `M-z` is the character to kill up to

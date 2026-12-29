@@ -322,6 +322,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
                     if images.start_drag(&e) || images.open_video(&e) { return; }
                     completion.close();
                     preview.hide();
+                    pane.linked.set_value(false);
                     mouse_focus.set_value(true);
                     after_tick(move || mouse_focus.set_value(false));
                 }

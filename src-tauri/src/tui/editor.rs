@@ -15,9 +15,10 @@ mod search;
 pub use clusters::columns;
 
 /// What the last change was: a run of typing is undone at once, kills one after
-/// the other go to the same entry of the kill ring, a yank can be replaced.
+/// the other go to the same entry of the kill ring, a yank can be replaced. `Link`:
+/// `[` on a region made the link ending there.
 #[derive(PartialEq, Clone, Copy)]
-enum Change { Typing, Kill, Yank, Other }
+enum Change { Typing, Kill, Yank, Link(usize), Other }
 
 /// The settings the editor follows, as the window's editor does.
 #[derive(Debug, Clone, Copy)]
@@ -229,8 +230,7 @@ impl Editor {
         let selected: String = self.text[a..b].iter().collect();
         let Some(link) = link(&selected) else { return false };
         let end = a + link.chars().count();
-        self.replace(a, b, &link, end, Change::Other);
-        self.mark = None;
+        self.replace(a, b, &link, end, Change::Link(end));
         true
     }
 
@@ -239,6 +239,8 @@ impl Editor {
     /// (`electric_emphasis`); else `( [ { "` come with their closing one,
     /// but alone when the other is on the line already (`edit::closing`, `edit::typed_alone`).
     pub fn type_char(&mut self, ch: char) {
+        // The second `[` of the `[[` typed on a region: the link is made already
+        if ch == '[' && self.last == Some(Change::Link(self.cursor)) { self.last = None; return; }
         let key = ch.to_string();
         if let Some((a, b)) = self.region().filter(|_| self.prefs.electric) {
             let emphasis = || self.prefs.electric_emphasis.then(|| edit::emphasis_pair(&key, self.format())).flatten();

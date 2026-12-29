@@ -103,6 +103,7 @@ pub(super) fn auto_pair(pane: Pane, e: &web_sys::KeyboardEvent, el: &Textarea) -
         pane.mark.set(None);
         set_cursor(el, caret);
         pane.commit(el);
+        pane.linked.set_value(true);
         return true;
     }
     let emphasis = || (start != end && pane.ctx.pref_untracked(|p| p.electric_emphasis))

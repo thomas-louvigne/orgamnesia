@@ -6,6 +6,7 @@ versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org
 
 * 2.8.3
 - Passer d'un onglet à l'autre garde le curseur et le défilement de chaque page là où ils étaient, et le clavier va directement dans la page. Dans le terminal aussi.
+- Avec un texte sélectionné, taper [[ en fait un seul lien : le second crochet n'ajoute plus une paire vide après le lien.
 
 * 2.8.2
 - Git : une option marque les lignes modifiées depuis le dernier commit, par une barre à côté de leur numéro (Paramètres, Extensions ; désactivée par défaut, nécessite les numéros de ligne).

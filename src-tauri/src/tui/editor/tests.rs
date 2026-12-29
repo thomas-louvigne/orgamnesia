@@ -187,6 +187,11 @@ fn follows_the_settings_of_the_editor() {
     e.cursor = 3;
     assert!(e.link_region(|s| Some(format!("[[{s}]]"))));
     assert_eq!((e.text().as_str(), e.cursor, e.mark), ("{[[ab]]}()", 7, None));
+    // The second `[` adds nothing; a third one is typed
+    e.type_char('[');
+    assert_eq!((e.text().as_str(), e.cursor), ("{[[ab]]}()", 7));
+    e.type_char('[');
+    assert_eq!(e.text(), "{[[ab]][]}()");
     e.prefs.emacs_mark = false;
     assert!(!e.action("set_mark", 10, None));
     e.prefs.match_case = true;

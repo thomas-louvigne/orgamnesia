@@ -32,6 +32,11 @@ pub fn arm_zap(ctx: AppCtx, el: &web_sys::Element) {
     ctx.set_chord_status(&keys.unwrap_or_default());
 }
 
+/// The key types nothing by itself: it is held (AltGr…) or waits for the next one.
+pub fn is_modifier(key: &str) -> bool {
+    matches!(key, "Shift" | "Control" | "Alt" | "AltGraph" | "Meta" | "Dead")
+}
+
 /// The key pressed in `el`, when `M-z` waits for a character there: `Some` with the
 /// character, or none when the key cancels it (or is only a modifier, and it waits on).
 pub fn zap_key(ctx: AppCtx, el: &web_sys::Element, e: &web_sys::KeyboardEvent) -> Option<Option<char>> {
@@ -41,7 +46,7 @@ pub fn zap_key(ctx: AppCtx, el: &web_sys::Element, e: &web_sys::KeyboardEvent) -
         return None;
     }
     let key = e.key();
-    if matches!(key.as_str(), "Shift" | "Control" | "Alt" | "AltGraph" | "Meta" | "Dead") { return Some(None); }
+    if is_modifier(&key) { return Some(None); }
     ZAP.with(|z| z.borrow_mut().take());
     ctx.clear_chord_status();
     // Ctrl alone is a command (`C-g`); with Alt, on some systems, it is AltGr typing a character
