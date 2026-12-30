@@ -107,6 +107,8 @@ show_page_nav	Pfeile zurück / vor um den Titel
 show_page_nav_hint	Wie in einem Browser: zurück zur zuvor geöffneten Datei, vor zur nächsten.
 show_quit_button	Beenden-Schaltfläche
 format_bar	Formatierungsleiste
+format_bar_close	Formatierungsleiste ausblenden
+format_bar_closed	Formatierungsleiste ausgeblendet (Einstellungen, Anzeige)
 format_bar_off	Ausgeblendet
 format_bar_always	Immer sichtbar
 format_bar_hover	Wenn die Maus auf dem Seitentitel ist

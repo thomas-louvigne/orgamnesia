@@ -139,3 +139,16 @@ fn a_conflict_indented_under_its_headline_is_seen() {
     assert!(out[1].starts_with("<conflict conflict-ours>") && out[2].starts_with("<side-ours>"), "{out:?}");
     assert!(out[3].starts_with("<conflict>") && out[4].starts_with("<side-theirs>") && out[5].starts_with("<conflict conflict-theirs>"), "{out:?}");
 }
+
+#[test]
+fn an_address_is_no_emphasis() {
+    let org = Draw::new(Format::Org, crate::Hashtags::Off.into());
+    let md = Draw::new(Format::Markdown, crate::Hashtags::Off.into());
+    for s in ["http://dfsdf.com/stuff/", "voir https://a.org/x/ et https://b.org/y/ fin", "https://a.org/_b_/*c*/d:e:"] {
+        assert_eq!(html(&line(s, &org)), s);
+        assert_eq!(html(&line(s, &md)), s);
+    }
+    // The emphasis around it stays, and is not closed inside it
+    assert_eq!(html(&line("*https://a.org/x* /ici/", &org)), "<em-b><mk>*</>https://a.org/x<mk>*</></> <em-i><mk>/</>ici<mk>/</></>");
+    assert_eq!(html(&line("/voir https://a.org/x ici/", &org)), "<em-i><mk>/</>voir https://a.org/x ici<mk>/</></>");
+}

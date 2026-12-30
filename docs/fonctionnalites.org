@@ -297,7 +297,7 @@ Masquable dans les paramètres.
 =format_bar= (Paramètres › Affichage, masquée par défaut) : des boutons pour annuler et
 rétablir, pour le gras, l'italique, le souligné, le barré, un lien, une image, une date,
 une note de bas de page, une liste à puces ou numérotée, des cases à cocher, un titre, une citation et un commentaire, sur la sélection ou la ligne du curseur ; refait, il
-est retiré. La page est écrite dans son format, org-mode ou Markdown.
+est retiré. La page est écrite dans son format, org-mode ou Markdown. La × à droite masque la barre.
 - =always= : sous le titre de la page ;
 - =hover= : au même endroit, par-dessus la première ligne, seulement quand la souris est dessus.
 Sans le titre de la page, la barre reste affichée. Dans la fenêtre seulement.

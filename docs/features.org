@@ -281,7 +281,7 @@ settings.
 =format_bar= (Settings › Display, hidden by default): buttons to undo and redo, for bold,
 italic, underline, strikethrough, a link, an image, a date, a footnote, a bulleted or
 numbered list, checkboxes, a headline, a quote and a comment, on the selection or the line of the cursor; again takes it away. The page is written in its
-own format, org-mode or Markdown.
+own format, org-mode or Markdown. The × on the right hides the bar.
 - =always=: under the page title;
 - =hover=: at the same place, over the first line, only while the mouse is on it.
 Without the page title, the bar stays shown. In the window only.

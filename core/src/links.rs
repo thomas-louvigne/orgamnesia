@@ -7,8 +7,10 @@ use crate::{names::fold, Format, TodoKeywords};
 
 mod files;
 mod ids;
+mod url;
 pub use files::*;
 pub use ids::*;
+pub use url::url_at;
 
 /// Between the page and the place in it.
 pub const SEPARATOR: &str = "::";

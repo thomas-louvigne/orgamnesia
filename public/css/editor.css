@@ -78,17 +78,27 @@
 /* The formatting bar (format_bar.rs): a row under the title; shown by the mouse on the
    title, it is at the same place, over the first line: the text doesn't move */
 .format-bar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 6px 0 0 -6px; }
+/* A line between the title and the bar, across the pane as the one under them */
+.page-title > .format-bar:not(.hover, :first-child) {
+    flex-basis: calc(100% + 24px + var(--text-x, 24px)); margin: 8px -24px 0 calc(-1 * var(--text-x, 24px));
+    padding: 8px 24px 0 calc(var(--text-x, 24px) - 6px); border-top: 1px solid var(--border);
+}
 .format-bar.hover {
-    position: absolute; left: calc(var(--text-x, 24px) - 9px); top: calc(100% - 5px); z-index: 5; max-width: calc(100% - var(--text-x, 24px) - 6px); margin: 0; padding: 2px;
+    position: absolute; left: calc(var(--text-x, 24px) - 9px); top: calc(100% + 6px); z-index: 5; max-width: calc(100% - var(--text-x, 24px) - 6px); margin: 0; padding: 2px;
     background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.35);
     opacity: 0; pointer-events: none; transition: opacity .12s;
 }
+/* The mouse goes from the title to the bar without leaving them */
+.format-bar.hover::before { content: ""; position: absolute; inset: -9px 0 100%; }
 .page-title:hover .format-bar.hover, .format-bar.hover:focus-within { opacity: 1; pointer-events: auto; }
 .format-bar button {
     display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px;
     background: none; border: none; border-radius: 4px; cursor: pointer; color: var(--fg-dim); font-size: var(--fs-body);
 }
 .format-bar button:hover { color: var(--fg); background: var(--bg3); }
+/* Hiding the bar: at the far right */
+.format-bar .format-close { margin-left: auto; font-size: var(--fs-heading); }
+.format-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .format-bar sup { font-size: .7em; line-height: 0; }
 .format-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .format-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--border); }

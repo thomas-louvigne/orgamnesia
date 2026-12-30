@@ -107,6 +107,8 @@ show_page_nav	Flechas atrás / adelante junto al título
 show_page_nav_hint	Como en un navegador: atrás al archivo abierto antes, adelante al siguiente.
 show_quit_button	Botón Salir
 format_bar	Barra de formato
+format_bar_close	Ocultar la barra de formato
+format_bar_closed	Barra de formato oculta (Ajustes, Visualización)
 format_bar_off	Oculta
 format_bar_always	Siempre visible
 format_bar_hover	Cuando el ratón está sobre el título de la página

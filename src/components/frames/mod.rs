@@ -20,6 +20,7 @@ use orgamnesia_core::Frame;
 use crate::{actions, i18n::t, state::{AppCtx, Goto}};
 use backlinks::BacklinksFrame;
 use broken::BrokenFrame;
+pub use close::change;
 use close::{CloseFrame, FrameMenu, Clicked};
 use buttons::{Brand, GraphButton, QuitButton, SettingsButton};
 use git::GitLine;

@@ -4,6 +4,10 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.8.5
+- Une adresse écrite dans le texte (https://site.org/page/) reste telle quelle : ses / et ses _ ne la mettent plus en italique ou en souligné. Dans le terminal aussi.
+- Barre de mise en forme : une × à droite la masque (Paramètres, Affichage pour la remettre), et un trait la sépare du titre de la page.
+
 * 2.8.4
 - Git diff : un bouton du cadre git (Ctrl+Maj+D, C-x g d d en Emacs) liste les fichiers modifiés depuis le dernier commit et montre les modifications de celui choisi en deux colonnes, l'ancien texte à gauche et le nouveau à droite. Il s'ouvre sur la page affichée. Dans le terminal aussi. Dans la fenêtre, des boutons remettent l'ancienne version ou gardent la nouvelle, modification par modification ou pour tout le fichier.
 - Les lignes modifiées depuis le dernier commit sont maintenant marquées par défaut (avec les numéros de ligne affichés). Un choix déjà enregistré dans vos paramètres est gardé.

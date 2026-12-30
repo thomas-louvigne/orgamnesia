@@ -4,6 +4,7 @@
 use leptos::prelude::*;
 use orgamnesia_core::edit::LineKind;
 
+use super::frames::change;
 use crate::{i18n::t, keybindings::EditorAction, state::{AppCtx, Goto}};
 
 /// What a button does: an editing action with its label, its shortcut's id and its letter
@@ -60,6 +61,7 @@ pub fn FormatBar(path: String, hover: bool) -> impl IntoView {
                 on:click=move |_| run(Goto::Action(action)) inner_html=icon />
         }).collect_view()
     };
+    let close_label = move || t("format_bar_close", ctx.lang.get());
     let [history, emphasis, inserts, blocks] = ACTIONS;
     view! {
         <div
@@ -84,6 +86,17 @@ pub fn FormatBar(path: String, hover: bool) -> impl IntoView {
             <span class="format-sep" />
             {group(blocks)}
             <span class="format-sep" />
+            <button class="format-close" title=close_label aria-label=close_label on:click=move |_| close(ctx)>"×"</button>
         </div>
     }
+}
+
+/// The bar hidden, as in Settings › Display; the status bar offers to undo it.
+fn close(ctx: AppCtx) {
+    let was = ctx.pref_untracked(|p| p.format_bar.clone());
+    change(ctx, |p| p.format_bar = "off".into());
+    ctx.notify_undo(t("format_bar_closed", ctx.lang.get_untracked()), move || {
+        let was = was.clone();
+        change(ctx, |p| p.format_bar = was);
+    });
 }

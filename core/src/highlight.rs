@@ -8,7 +8,9 @@ use crate::links::{Found, Kind, LinkSyntax};
 use crate::{Format, TagSyntax, TodoKeywords};
 
 mod paragraph;
+mod stamp;
 pub use paragraph::lines;
+use stamp::stamp;
 
 /// Whether a link target leads nowhere.
 pub type Broken<'a> = Box<dyn Fn(&str) -> bool + 'a>;
@@ -178,6 +180,12 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
             i = f.end;
             continue;
         }
+        // An address: the `/`, `_`, `:` and `#` in it are no markup
+        if let Some(end) = crate::links::url_at(&chars, i) {
+            out.push(text(chars[i..end].iter().collect::<String>()));
+            i = end;
+            continue;
+        }
         // #hashtag (in both formats)
         if chars[i] == '#' && let Some((tag, end)) = crate::hashtags::hashtag_at(&chars, i, d.tags.hashtags) {
             out.push(span("link", vec![text("#"), span_text("link-t", tag)]));
@@ -220,29 +228,6 @@ pub fn inline(s: &str, d: &Draw) -> Vec<Node> {
     merge(out)
 }
 
-/// A timestamp in pieces: its date, day name and time each in their class, the
-/// brackets as markup, the rest (repeater, warning) dimmed.
-fn stamp(chars: &[char]) -> Node {
-    let inner: String = chars[1..chars.len() - 1].iter().collect();
-    let mut children = vec![span_text("mk", chars[0].to_string())];
-    let mut word = String::new();
-    let mut first = true;
-    let mut push = |w: &mut String, children: &mut Vec<Node>| {
-        if w.is_empty() { return; }
-        let class = if std::mem::take(&mut first) { "ts-date" }
-            else if w.starts_with(|c: char| c.is_ascii_digit()) && w.contains(':') { "ts-time" }
-            else if w.chars().all(|c| c.is_alphabetic() || c == '.') { "ts-day" }
-            else { "ts-rest" };
-        children.push(span_text(class, std::mem::take(w)));
-    };
-    for c in inner.chars() {
-        if c.is_whitespace() { push(&mut word, &mut children); children.push(text(c.to_string())); } else { word.push(c); }
-    }
-    push(&mut word, &mut children);
-    children.push(span_text("mk", chars[chars.len() - 1].to_string()));
-    span(if chars[0] == '<' { "ts" } else { "ts ts-off" }, merge(children))
-}
-
 /// The text pieces next to each other made one.
 fn merge(nodes: Vec<Node>) -> Vec<Node> {
     let mut out: Vec<Node> = Vec::with_capacity(nodes.len());
@@ -260,9 +245,9 @@ fn link_on_line(chars: &[char], start: usize, d: &Draw) -> Option<Found> {
     crate::links::link_starting(chars, start, d.links()).filter(|f| !chars[start..f.end].contains(&'\n'))
 }
 
-/// The length of that link (to skip it).
+/// The length of that link, or of an address (to skip it).
 fn link_len(chars: &[char], start: usize, d: &Draw) -> Option<usize> {
-    link_on_line(chars, start, d).map(|f| f.end - start)
+    link_on_line(chars, start, d).map(|f| f.end).or_else(|| crate::links::url_at(chars, start)).map(|end| end - start)
 }
 
 /// Whether org-mode lets an emphasis open at `start`: after a space or punctuation.
@@ -324,8 +309,8 @@ fn em(chars: &[char], start: usize, delim: char, class: &str, d: &Draw) -> Optio
             if next_line || !emphasis_opens(chars, start) { return None; }
             next_line = true;
         }
-        // A link inside is drawn as a link: its target may hold the delimiter (`/[[a/b]]/`)
-        if chars[i] == '[' && let Some(len) = link_len(chars, i, d) {
+        // A link inside is drawn as a link: its target may hold the delimiter (`/[[a/b]]/`); an address too
+        if let Some(len) = link_len(chars, i, d) {
             i += len;
             continue;
         }
@@ -475,7 +460,7 @@ fn closing(chars: &[char], start: usize, delim: &[char], verbatim: bool, d: &Dra
     if delim[0] == '_' && start > 0 && chars[start - 1].is_alphanumeric() { return None; }
     let mut i = open;
     while i + n <= chars.len() {
-        if !verbatim && chars[i] == '[' && let Some(len) = link_len(chars, i, d) {
+        if !verbatim && let Some(len) = link_len(chars, i, d) {
             i += len;
             continue;
         }

@@ -82,7 +82,7 @@ fn close(ctx: AppCtx, frame: Frame) {
 }
 
 /// The settings changed by `f`: in effect at once, and saved.
-fn change(ctx: AppCtx, f: impl FnOnce(&mut Prefs)) {
+pub fn change(ctx: AppCtx, f: impl FnOnce(&mut Prefs)) {
     let mut prefs = ctx.prefs_untracked();
     f(&mut prefs);
     let settings = prefs.to_settings(ctx.project.projects.get_untracked());

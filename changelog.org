@@ -4,6 +4,10 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.8.5
+- An address written in the text (https://site.org/page/) stays as it is: its / and _ no longer make it italic or underlined. In the terminal too.
+- Formatting bar: a × on the right hides it (Settings, Display to show it again), and a line separates it from the page title.
+
 * 2.8.4
 - Git diff: a button in the git frame (Ctrl+Shift+D, C-x g d d in Emacs) lists the files changed since the last commit and shows the changes of the one chosen side by side, the old text on the left and the new on the right. It opens on the page shown. In the terminal too. In the window, buttons go back to the old version or keep the new one, change by change or for the whole file.
 - The lines changed since the last commit are now marked by default (with the line numbers on). A choice already saved in your settings is kept.
