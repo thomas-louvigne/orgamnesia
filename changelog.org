@@ -7,6 +7,8 @@ The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 * 2.8.3
 - Going from one tab to another keeps the cursor and the scrolling of each page where they were, and the keyboard goes straight to the page. In the terminal too.
 - With text selected, typing [[ makes one link of it: the second bracket no longer adds an empty pair after the link.
+- Settings, Extensions: each card has a visible "Settings" button, to show that it opens on the settings of the extension.
+- The shortcut recalled on screen stays one second longer.
 
 * 2.8.2
 - Git: an option marks the lines changed since the last commit, with a bar beside their number (Settings, Extensions; off by default, needs the line numbers).

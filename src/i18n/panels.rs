@@ -129,6 +129,8 @@ pub(super) fn t(key: &str, lang: Lang) -> Option<&'static str> {
         ("ext_journal_desc", Lang::Fr) => "Une page par jour",
         ("ext_configure", Lang::En) => "Settings of the extension",
         ("ext_configure", Lang::Fr) => "Réglages de l'extension",
+        ("ext_settings", Lang::En) => "Settings",
+        ("ext_settings", Lang::Fr) => "Réglages",
         ("ext_nothing_to_set", Lang::En) => "Nothing to set: turn it on or off.",
         ("ext_nothing_to_set", Lang::Fr) => "Rien à régler : il suffit de l'activer ou non.",
         ("journal_folder",   Lang::En) => "Folder of the days",

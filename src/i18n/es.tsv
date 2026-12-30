@@ -60,6 +60,7 @@ ext_terminal_desc	Su shell bajo el editor
 ext_journal	Diario
 ext_journal_desc	Una página por día
 ext_configure	Ajustes de la extensión
+ext_settings	Ajustes
 ext_nothing_to_set	Nada que ajustar: solo activarla o no.
 journal_folder	Carpeta de los días
 journal_folder_hint	Junto a pages/. Si no existe, se toma una carpeta posts/ o daily/ existente. Las páginas nombradas por una fecha se crean allí.

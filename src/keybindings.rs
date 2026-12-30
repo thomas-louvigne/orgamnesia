@@ -335,7 +335,7 @@ pub fn recall_shortcut(ctx: crate::state::AppCtx, id: &str) {
     // Hidden after a while, unless another one took its place
     set_timeout(move || if ctx.ui.key_toast.with_untracked(|t| t.as_ref().is_some_and(|t| t.0 == n)) {
         ctx.ui.key_toast.set(None);
-    }, std::time::Duration::from_secs(4));
+    }, std::time::Duration::from_secs(5));
 }
 
 /// The key caps of a shortcut as shown ("Ctrl+W", "Ctrl+X 3", "Ctrl++"):

@@ -60,6 +60,7 @@ ext_terminal_desc	Ihre Shell unter dem Editor
 ext_journal	Tagebuch
 ext_journal_desc	Eine Seite pro Tag
 ext_configure	Einstellungen der Erweiterung
+ext_settings	Einstellungen
 ext_nothing_to_set	Nichts einzustellen: nur ein- oder ausschalten.
 journal_folder	Ordner der Tage
 journal_folder_hint	Neben pages/. Gibt es ihn nicht, wird ein vorhandener Ordner posts/ oder daily/ genommen. Nach einem Datum benannte Seiten werden dort erstellt.

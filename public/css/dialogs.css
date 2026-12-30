@@ -364,7 +364,7 @@
     justify-items: center;
     gap: 8px;
     pointer-events: none;
-    animation: key-toast-float 4s ease-out forwards;
+    animation: key-toast-float 5s ease-out forwards;
 }
 .key-toast-keys { display: inline-flex; align-items: center; gap: 6px; }
 .key-toast kbd {
@@ -390,7 +390,7 @@
     100% { opacity: 0; transform: translateY(-36px); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .key-toast { animation: key-toast-fade 4s linear forwards; }
+    .key-toast { animation: key-toast-fade 5s linear forwards; }
     @keyframes key-toast-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 }
 
@@ -429,7 +429,13 @@
 .ext-name { font-weight: 600; color: var(--fg); }
 .ext-desc { font-size: var(--fs-meta); color: var(--fg-dim); }
 .ext-key { font-size: var(--fs-meta); flex-shrink: 0; }
-.ext-chevron { color: var(--fg-dim); font-size: 18px; transition: transform .15s; flex-shrink: 0; }
+.ext-more {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 2px 10px;
+    border: 1px solid var(--border); border-radius: 4px; color: var(--accent2); font-size: var(--fs-meta); font-weight: 600;
+}
+.ext-card:hover { border-color: var(--accent); }
+.ext-open:hover .ext-more { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.ext-chevron { font-size: 20px; line-height: 1; transition: transform .15s; }
 .ext-card.open .ext-chevron { transform: rotate(90deg); }
 .ext-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 12px; border-top: 1px solid var(--border); }
 .ext-body .setting-sub { padding-left: 0; }

@@ -77,10 +77,14 @@ fn ExtCard(draft: RwSignal<Prefs>, open: RwSignal<Option<Ext>>, card: &'static C
                     <span class="ext-text">
                         <span class="ext-name">{name}</span>
                         <span class="ext-desc">{move || t(card.desc, lang())}</span>
+                        // Says that the card opens (the graph's only explains it)
+                        <span class="ext-more">
+                            {(ext != Ext::Graph).then(|| view! { <span>{move || t("ext_settings", lang())}</span> })}
+                            <span class="ext-chevron" aria-hidden="true">"›"</span>
+                        </span>
                     </span>
                     // The shortcut only once open: folded, the card keeps room for its name
                     {move || is_open().then(|| card.shortcut.and_then(|id| ctx.shortcut(id))).flatten().map(|k| view! { <kbd class="ext-key">{k}</kbd> })}
-                    <span class="ext-chevron" aria-hidden="true">"›"</span>
                 </button>
                 <label class="toggle-switch" title=name>
                     <input type="checkbox" aria-label=name
