@@ -1,0 +1,4 @@
+# The stack of the window's WebAssembly: 1 MB by default, which the views of the editor
+# overflow in a build without optimizations (then nothing answers any more).
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=8388608"]

@@ -77,9 +77,9 @@ fn ExtCard(draft: RwSignal<Prefs>, open: RwSignal<Option<Ext>>, card: &'static C
                     <span class="ext-text">
                         <span class="ext-name">{name}</span>
                         <span class="ext-desc">{move || t(card.desc, lang())}</span>
-                        // Says that the card opens (the graph's only explains it)
+                        // Says that the card opens
                         <span class="ext-more">
-                            {(ext != Ext::Graph).then(|| view! { <span>{move || t("ext_settings", lang())}</span> })}
+                            <span>{move || t("ext_settings", lang())}</span>
                             <span class="ext-chevron" aria-hidden="true">"›"</span>
                         </span>
                     </span>

@@ -5,13 +5,16 @@
 /* Each level apart from the next on more than its colour: neighbouring levels far apart
    in hue, the weight going down with depth (bold to level 2, plain from level 3).
    Nothing that changes the width of a character: the text must stay on the
-   textarea's columns */
+   textarea's columns (but .big, never on the line of the caret) */
 .h1 { color: var(--h1); font-weight: bold; }
 .h2 { color: var(--h2); font-weight: bold; }
 .h3 { color: var(--h3); }
 .h4 { color: var(--h4); }
 .h5 { color: var(--h5); }
 .h6 { color: var(--h6); }
+/* Titles in larger type (titles.rs): on a line of the usual height, so the text stays
+   on the textarea's lines */
+.big, .big * { line-height: 0; }
 .h-stars { opacity: 0.5; }
 /* org-hide-leading-stars: the stars before the last fade into the page, the level
    reads as an indent */
@@ -60,10 +63,10 @@
 .link       { color: var(--cyan); }
 .link-t     { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .link-d     { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
-/* A link leading nowhere (a missing file): in red, dashed,
-   and a cross in the margin of its line, where the mark of a folded headline goes */
+/* A link leading nowhere (a missing file): in red, dashed. Its line, as that of a page not
+   written yet, has a cross in the margin, where the mark of a folded headline goes */
 .link.broken, .link.broken :is(.link-t, .link-d) { color: var(--red); text-decoration-style: dashed; }
-/* A page not written yet: as in "Pages to create", an invitation, not an error */
+/* A page not written yet: the colour of "Pages to create", not the red of an error */
 .link.to-create, .link.to-create :is(.link-t, .link-d) { color: var(--accent2); text-decoration-style: dashed; }
 /* "Bring out the text of links": the target and brackets dimmed, the target underlined;
    the text (or the target of a link without one, which is then its text) in bold */
@@ -74,7 +77,8 @@
 .link-text-first .link:not(.broken, .to-create) .link-d { text-decoration: none; }
 .broken-mark { position: absolute; margin-left: -20px; pointer-events: none; user-select: none; }
 .broken-mark::before { content: "❌"; font-size: 10px; }
-.editor-wrap.line-numbers .broken-mark { margin-left: calc(-0.9ch - 6px); }
+/* Between the number and the line beside it, in the place kept for it (`Pane::gutter`) */
+.editor-wrap.line-numbers .broken-mark { margin-left: -3.7ch; }
 
 /* ── Backlinks, tags, to do ────────────────────────────────── */
 
@@ -355,12 +359,32 @@ pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .diff-del { color: var(--diff-del); background: var(--diff-del-bg); }
 .diff-hunk { color: var(--diff-hunk); margin-top: 4px; }
 /* Side by side: the old text on the left, the new on the right */
-.diff-split { display: grid; grid-template-columns: 1fr 1fr; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-split { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; white-space: pre-wrap; overflow-wrap: anywhere; }
 .diff-split .diff-line:nth-child(odd of :not(.diff-span)) { border-right: 1px solid var(--border); }
 .diff-split .diff-span { grid-column: 1 / -1; }
 .diff-none { background: color-mix(in srgb, var(--fg-dim) 6%, transparent); }
+/* The git diff page: a title over each side, and over each block its buttons */
+.diff-title { display: flex; align-items: baseline; gap: 10px; min-height: 1.5em; font-size: var(--fs-ui); font-weight: 600; color: var(--fg); }
+.diff-title .history-subject { min-width: 0; }
+.history-view .history-list { flex: 1; }
+.history-view .diff-split { padding: 0; align-content: start; }
+.diff-side {
+    position: sticky; top: 0; z-index: 1; padding: 6px 10px;
+    font-family: var(--font-ui); font-weight: 600; color: var(--fg-dim);
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+}
+.diff-side:first-child { border-right: 1px solid var(--border); }
+.diff-block {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px;
+    font-family: var(--font-ui); background: var(--bg3); border-bottom: 1px solid var(--border);
+}
+.diff-block:not(:nth-child(3)) { border-top: 1px solid var(--border); }
+.diff-block h4 { flex: 1; min-width: 12em; font-size: var(--fs-meta); font-weight: 600; color: var(--fg); }
+.diff-block.kept h4 { color: var(--fg-dim); font-weight: 400; }
+.diff-block .btn-secondary { padding: 3px 10px; font-size: var(--fs-meta); }
+.diff-split > .setting-hint { padding: 10px; }
 /* History of a page: its commits, and the one chosen */
-.history-body { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; grid-template-rows: minmax(0, 1fr); gap: 12px; }
+.modal-body.history-body { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; grid-template-rows: minmax(0, 1fr); gap: 12px; }
 .history-list {
     list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; min-height: 0;
     border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
@@ -378,7 +402,7 @@ pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .history-switch { display: flex; gap: 4px; }
 .history-switch .active { color: var(--accent2); border-color: var(--accent); }
 @media (max-width: 640px) {
-    .history-body { grid-template-columns: 1fr; grid-template-rows: 35% 1fr; }
+    .modal-body.history-body { grid-template-columns: 1fr; grid-template-rows: 35% 1fr; }
 }
 .commit-message { min-height: 150px; resize: vertical; font-family: var(--font-mono, monospace); line-height: 1.5; }
 /* Site folder of org-bloom: a link opening it */

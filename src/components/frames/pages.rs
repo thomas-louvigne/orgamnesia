@@ -31,6 +31,22 @@ pub fn PagesFrame() -> impl IntoView {
             if ctx_menu.with_untracked(|m| matches!(m, Some((_, _, Target::Page(p))) if p.path == f.path)) { change.set(got); }
         });
     });
+    // The page of the menu holds a block of links: updating it is offered
+    let has_links = RwSignal::new(false);
+    Effect::new(move |_| {
+        has_links.set(false);
+        let Some((_, _, Target::Page(f))) = ctx_menu.get() else { return };
+        let open = ctx.work.tabs.with_untracked(|tabs| tabs.iter().find(|t| t.path == f.path).map(|t| t.content));
+        wasm_bindgen_futures::spawn_local(async move {
+            let text = match open {
+                Some(content) => content.get_untracked(),
+                None => actions::read_page(&f.path).await.unwrap_or_default(),
+            };
+            let got = orgamnesia_core::templates::has_links(&text, orgamnesia_core::Format::of_page(&f.path));
+            // Only if the menu is still this page's
+            if ctx_menu.with_untracked(|m| matches!(m, Some((_, _, Target::Page(p))) if p.path == f.path)) { has_links.set(got); }
+        });
+    });
     // The folders folded, kept for each project; the journal's folded at first
     let closed = RwSignal::new(HashSet::<String>::new());
     let closed_key = move || ctx.project.vault_path.get_untracked().map(|v| format!("pages-closed:{v}"));
@@ -106,6 +122,7 @@ pub fn PagesFrame() -> impl IntoView {
 
     view! {
         <nav class="frame frame-grow pages-frame" data-frame="pages" aria-label=move || t("pages", ctx.lang.get())>
+            <super::CloseFrame frame=orgamnesia_core::Frame::Pages />
             <div class="sidebar-header">
                 <span class="sidebar-title">{move || t("pages", ctx.lang.get())}</span>
                 // The configuration files can't be created, renamed nor deleted; a file edited alone has no other page
@@ -374,14 +391,17 @@ pub fn PagesFrame() -> impl IntoView {
                                 {move || t("no_export", ctx.lang.get())}
                             </button>
                         })}
-                        {target.clone().map(|f| view! {
-                            <button class="ctx-menu-item" on:click=move |_| {
-                                close();
-                                actions::refresh_links(ctx, f.path.clone());
-                            }>
-                                {move || t("shortcut_refresh_links", ctx.lang.get())}
-                            </button>
-                        })}
+                        {target.clone().map(|f| move || has_links.get().then(|| {
+                            let path = f.path.clone();
+                            view! {
+                                <button class="ctx-menu-item" on:click=move |_| {
+                                    close();
+                                    actions::refresh_links(ctx, path.clone());
+                                }>
+                                    {move || t("shortcut_refresh_links", ctx.lang.get())}
+                                </button>
+                            }
+                        }))}
                         {target.clone().filter(|_| crate::git::history_available(ctx)).map(|f| view! {
                             <button class="ctx-menu-item" on:click=move |_| {
                                 close();

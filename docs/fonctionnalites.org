@@ -88,7 +88,9 @@ Le menu des projets ouvert par Ctrl+Alt+P :
 - *Exporter en PDF ou en HTML* : clic droit sur la page (liste ou onglet). Voir
   [[#export-en-pdf-et-en-html][Export en PDF et en HTML]].
 - *Ne pas exporter* : clic droit sur la page dans la liste ajoute le tag
-  =:noexport:= à son =#+FILETAGS:= (la ligne est créée si besoin).
+  =:noexport:= à son =#+FILETAGS:= (la ligne est créée si besoin), et org-bloom ne la
+  publie pas. Aussi dans les commandes (=>= dans l'ouverture rapide), pour la page
+  affichée, dans le terminal aussi (=no_export=).
 - Le menu du clic droit de la liste rappelle le raccourci de Nouvelle page.
 - *Supprimer* : clic droit sur la page (liste ou onglet), en dernier dans le menu.
   La page va dans la [[#corbeille][corbeille]] du projet.
@@ -158,8 +160,8 @@ les liens, les tags ou la recherche.
   (entre =<!-- links -->= et =<!-- /links -->= en Markdown, invisibles une fois
   rendus). C'est la forme d'un bloc dynamique d'org-mode. *Mettre à jour la liste
   des liens* réécrit seulement ce qu'il y a entre ses deux lignes, avec les pages qui
-  pointent vers la page maintenant : clic droit sur le titre de la page (quand elle a
-  un bloc), clic droit sur la page dans la liste des pages, ou l'ouverture rapide
+  pointent vers la page maintenant : clic droit sur le titre de la page ou sur la
+  page dans la liste des pages (quand elle a un bloc), ou l'ouverture rapide
   (=>=), ou Ctrl+Maj+R (Classique) / =C-c C-x C-u= (Emacs,
   comme org-dblock-update). Le reste de la page ne bouge pas. Une page sans bloc
   le signale.
@@ -291,6 +293,15 @@ Au-dessus de l'éditeur, en grand : le =#+TITLE:= de la page s'il en a un, sinon
 nom. Clic droit dessus : renommer le fichier, ajouter ou modifier le =#+TITLE:=.
 Masquable dans les paramètres.
 
+** Barre de mise en forme
+=format_bar= (Paramètres › Affichage, masquée par défaut) : des boutons pour annuler et
+rétablir, pour le gras, l'italique, le souligné, le barré, un lien, une image, une date,
+une note de bas de page, une liste à puces ou numérotée, des cases à cocher, un titre, une citation et un commentaire, sur la sélection ou la ligne du curseur ; refait, il
+est retiré. La page est écrite dans son format, org-mode ou Markdown.
+- =always= : sous le titre de la page ;
+- =hover= : au même endroit, par-dessus la première ligne, seulement quand la souris est dessus.
+Sans le titre de la page, la barre reste affichée. Dans la fenêtre seulement.
+
 ** Plier
 Tab plie et déplie comme =org-cycle= dans org-mode. Sur un titre :
 1. replié (tout ce qu'il contient est caché) ;
@@ -326,6 +337,14 @@ La police de l'éditeur dessine =->= et ==>= en flèches, =!== en ≠… Chaque 
 la largeur de ses caractères. Activées par défaut, elles se coupent dans Paramètres >
 Affichage, pour voir la page exactement comme tapée.
 
+** Taille des titres
+=title_sizes= (Paramètres › Affichage, désactivé par défaut) dessine en plus gros les titres
+des trois premiers niveaux : =*= (ou =#=) plus grand que =**=, lui-même plus grand que =***=.
+Le titre où se trouve le curseur reprend la taille normale le temps de l'éditer, et tous le
+font pendant une sélection ou une recherche. Un titre trop long pour la largeur est moins
+agrandi, pour tenir sur sa ligne. Dans la fenêtre seulement : un terminal n'a qu'une taille
+d'écriture.
+
 ** Aperçu en direct
 En option (Paramètres > Affichage), le balisage s'estompe : étoiles et =#= des titres,
 =*gras*=, =/italique/=, =**gras**=, crochets et cible des liens. Le texte se lit comme
@@ -333,9 +352,9 @@ rendu, et le balisage réapparaît sur la ligne du curseur. Il garde sa place : 
 =[[cible][texte]]= laisse un blanc avant son texte.
 
 ** Liens cassés
-Un lien vers un fichier ou une image absents est en rouge, et un ❌ est dessiné dans la
-marge de sa ligne. Un lien vers une page pas encore écrite n'est pas une erreur : il est
-dans la couleur d'accent, comme dans « Pages à créer ». C'est un affichage seulement :
+Un lien vers un fichier ou une image absents est en rouge, un lien vers une page pas
+encore écrite dans la couleur d'accent, comme dans « Pages à créer ». Dans la fenêtre,
+les deux ont une ❌ dans la marge de leur ligne. C'est un affichage seulement :
 rien n'est écrit dans le fichier. Désactivable.
 
 ** Numéros de ligne
@@ -1179,7 +1198,7 @@ ferme.
 
 ** Mode zen
 Seulement la page, en plein écran : ni colonnes, ni onglets, ni barres, pour écrire
-sans rien autour. =F11= (ou =Ctrl+Alt+Z= en Classique, =Ctrl+C Z= en Emacs), ou la
+sans rien autour. =F11= (ou =Ctrl+C Z= en Emacs), ou la
 commande « Mode zen » de l'ouverture rapide, y entre et en sort ; une ligne discrète
 en bas à droite rappelle comment en sortir. Dans le terminal, les colonnes et la
 ligne d'aide disparaissent de la même façon.
@@ -1216,8 +1235,10 @@ L'éditeur est entre deux colonnes de cadres. Dans Paramètres > Affichage, chaq
 cadre s'affiche ou se masque, et ses flèches le placent au-dessus ou en dessous d'un
 autre cadre, ou dans l'autre colonne : nom et logo, projet ouvert, état git, menu
 des pages, bouton Paramètres, bouton pour quitter, bouton org-bloom, bouton Graphe,
-liens entrants, tags, à faire, pages à créer, « Le saviez-vous ? ». Une colonne
-sans cadre affiché disparaît. Leur largeur se règle à la souris. Par défaut, à
+liens entrants, tags, à faire, pages à créer, « Le saviez-vous ? ». La × d'un cadre
+le ferme (la barre d'état propose d'annuler), et un clic droit sur un cadre ajoute, juste
+en dessous, un cadre qui n'est pas affiché, ou le terminal : ce sont les mêmes réglages.
+Une colonne sans cadre affiché disparaît. Leur largeur se règle à la souris. Par défaut, à
 gauche : nom, projet, git, org-bloom, pages, Paramètres ; à droite : quitter, Graphe,
 liens entrants, tags, à faire, pages à créer, « Le saviez-vous ? ».
 
@@ -1341,7 +1362,8 @@ connaissait pas.
 | Page du jour (journal)      | Ctrl+Maj+J       | Ctrl+C J                  |
 | Page au hasard              | Ctrl+Alt+R       | Ctrl+C R                  |
 | Page en kanban ou en texte  | Ctrl+Alt+B       | Ctrl+C K                  |
-| Mode zen                    | F11, Ctrl+Alt+Z  | F11, Ctrl+C Z             |
+| Mode zen                    | F11              | F11, Ctrl+C Z             |
+| Git : rétablir le bloc      | Ctrl+Alt+Z       | Ctrl+X V N                |
 | Renommer la page            | F2               | F2                        |
 | À faire (titres TODO)       | F4               | F4                        |
 | Tags                        | F5               | F5                        |
@@ -1505,6 +1527,16 @@ le nombre de commits à pusher ; une branche sans branche distante est pushée v
   la configuration SSH du système). Un dépôt distant en =https://= a besoin d'un
   gestionnaire d'identifiants.
 
+*** Git diff
+Le bouton « Git diff » (Classique : Ctrl+Maj+D ; Emacs : =C-x g d d=) liste les
+fichiers modifiés depuis le dernier commit ; celui choisi montre ses modifications à
+côté de la liste, en deux colonnes : l'ancien texte à gauche, le nouveau à droite. Les
+pages non enregistrées le sont d'abord. Au-dessus de chaque modification, « Revenir à
+l'ancienne version » remet le texte du dernier commit (la barre d'état propose
+d'annuler) et « Garder la nouvelle » la replie, sans toucher au fichier ; en bas, la
+même chose pour le fichier entier. Dans le terminal, =git_diff= : Entrée ouvre
+les modifications d'un fichier, Échap revient à la liste.
+
 *** Comparer et merger des branches (bêta)
 Le diff et le merge sont en bêta : ils fonctionnent, mais peuvent encore changer ou
 avoir des défauts. Commitez ou pushez votre travail avant de merger.
@@ -1541,11 +1573,18 @@ confirmation.
 
 *** Modifications depuis le dernier commit
 « Marquer les lignes modifiées depuis le dernier commit » (Paramètres > Extensions,
-désactivé au départ) dessine une barre verte à côté du numéro de chaque ligne ajoutée ou
+activé par défaut) dessine une barre verte à côté du numéro de chaque ligne ajoutée ou
 modifiée depuis le dernier commit, au fil de la frappe, dans la fenêtre et le terminal. Il
 faut les numéros de ligne (Paramètres > Affichage). Un titre plié ou un tableau dessiné est
 marqué quand une de ses lignes a changé. Les lignes supprimées ne laissent pas de marque, ni
 une page absente du dernier commit (nouvelle, ou renommée depuis).
+
+Un clic sur une marque montre les lignes telles qu'elles étaient dans le dernier commit,
+avec un bouton « Git : remettre ce bloc comme au dernier commit » qui les remet (l'annulation le défait) ; de même le
+menu du clic droit sur une ligne modifiée (dans le terminal aussi), et la commande
+« Git : remettre le bloc du curseur comme au dernier commit » (=git_revert_block= ; Classique : Ctrl+Alt+Z,
+comme dans les IDE de JetBrains ; Emacs : =C-x v n=). Pour des lignes supprimées, qui n'ont pas de marque, mettez le
+curseur sur la ligne d'avant ou d'après.
 
 Un clic droit sur une page modifiée, dans la liste des pages, propose « Modifications
 depuis le dernier commit… » : le diff de la page, telle qu'enregistrée sur le disque, dans
@@ -1830,9 +1869,9 @@ Les thèmes intégrés, un bon point de départ, sont dans les sources, dans
 Les préférences (Ctrl+,) s'ouvrent dans un onglet, à côté des pages : les raccourcis
 des onglets passent de l'un à l'autre, et l'écran peut aller dans l'un ou l'autre
 volet d'une division. De même pour les autres écrans : agenda, graphe, commit,
-branches, historique d'une page, clonage, identité git, nouvelle version, aide-mémoire
+git diff, branches, historique d'une page, clonage, identité git, nouvelle version, aide-mémoire
 des raccourcis, vidéo, recherche dans le projet, modifications d'un fichier ; dans le
-terminal l'agenda, l'historique, le commit, les branches, les raccourcis,
+terminal l'agenda, l'historique, le commit, le git diff, les branches, les raccourcis,
 =settings.yaml=, la corbeille, la liste d'un tag, les liens d'une page et l'aperçu
 d'un lien. Les écrans qui gardent ce qu'on y tape (préférences, commit, recherche…)
 le conservent pendant qu'un autre onglet est affiché. « Appliquer » enregistre les changements
@@ -1879,7 +1918,7 @@ modifications.
 
 ** Affichage
 - Apparence : titre de la page, numéros de ligne, étoiles des titres masquées sauf
-  la dernière, texte des liens mis en avant (en gras, la cible estompée).
+  la dernière, titres en plus gros, texte des liens mis en avant (en gras, la cible estompée).
 - Images : les afficher, et le format de leur taille (org-mode, Logseq ou Obsidian).
 
 ** Cadres
@@ -2011,7 +2050,8 @@ projets, écran découpé (=C-x 2=, =C-x 3=). =F1= liste les raccourcis du profi
   champ de renommage du titre, et donnent le focus au cadre.
 - Les cadres sont en colonnes de chaque côté de la page, disposés comme les réglages
   les mettent pour la fenêtre (Paramètres > Cadres) : projet, git, pages, liens entrants,
-  tags, TODO, pages à créer, « Le saviez-vous ? » (pas les boutons de la fenêtre). La colonne de droite
+  tags, TODO, pages à créer, « Le saviez-vous ? » (pas les boutons de la fenêtre). Un clic
+  sur la × d'un cadre le ferme, un clic droit sur un cadre en ajoute un. La colonne de droite
   s'affiche dans un terminal assez large ; les deux se redimensionnent à la souris,
   leur largeur est gardée. =F10= (=F3= dans le profil Emacs) va dans la liste des pages.
 - Complétion comme dans la fenêtre : pages après =[[=, titres après =[[Page::*=,

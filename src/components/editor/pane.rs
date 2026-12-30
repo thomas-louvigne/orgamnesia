@@ -36,6 +36,8 @@ pub struct Pane {
     /// Emacs mark (char index) and the caret ("point"); the region is what lies between.
     pub mark: RwSignal<Option<usize>>,
     pub point: RwSignal<usize>,
+    /// Text is selected in the textarea.
+    pub selecting: RwSignal<bool>,
     /// TODO keywords of the page (its `#+TODO:` lines, else the settings'); None when off.
     pub todo_keywords: Memo<Option<TodoKeywords>>,
     /// Page ranges of the words the spelling dictionary doesn't know (see `spell`).
@@ -46,8 +48,22 @@ pub struct Pane {
     pub config: bool,
     /// Its format (org-mode, Markdown), from its extension.
     pub format: Option<orgamnesia_core::Format>,
+    /// Its text in the last commit, when it is in it (git extension; see `changed`).
+    pub committed: RwSignal<Option<String>>,
     /// Its path, where the links it holds are written from.
     pub path: StoredValue<String>,
+}
+
+fn mark_columns(ctx: AppCtx, config: bool) -> usize {
+    if !config && ctx.pref(|p| p.mark_broken_links) { 2 } else { 0 }
+}
+
+/// Style giving what is above the page the left edge of its text (see `text_columns`):
+/// nothing without line numbers, the CSS then has it.
+pub fn text_edge(ctx: AppCtx, content: &str, config: bool) -> String {
+    if !ctx.pref(|p| p.show_line_numbers) { return String::new(); }
+    let columns = number_digits(content) + mark_columns(ctx, config) + 2;
+    format!("--text-x: {:.1}px", 10.0 + columns as f64 * CHAR_WIDTH)
 }
 
 impl Pane {
@@ -86,6 +102,7 @@ impl Pane {
             linked: StoredValue::new(false),
             mark: RwSignal::new(None),
             point: RwSignal::new(0),
+            selecting: RwSignal::new(false),
             todo_keywords: Memo::new(move |_| {
                 content.with(|c| ctx.pref(|p| p.page_todo(c, format)).map(|d| TodoKeywords::for_page(c, &d)))
             }),
@@ -93,6 +110,7 @@ impl Pane {
             checking: RwSignal::new(None),
             config: crate::preferences::config_file(&tab.path).is_some(),
             format: orgamnesia_core::Format::of_path(&tab.path),
+            committed: RwSignal::new(None),
             path: StoredValue::new(tab.path.clone()),
         }
     }
@@ -109,6 +127,16 @@ impl Pane {
             return (m.min(p), m.max(p));
         }
         get_pos(el)
+    }
+
+    /// Columns kept beside the line numbers for the mark of a broken link.
+    pub fn mark_columns(self) -> usize {
+        mark_columns(self.ctx, self.config)
+    }
+
+    /// Columns of the line numbers: their digits, and the mark of a broken link.
+    pub fn gutter(self, content: &str) -> usize {
+        number_digits(content) + self.mark_columns()
     }
 
     /// Page position of the textarea position `pos`.
@@ -202,6 +230,12 @@ impl Pane {
         true
     }
 
+    /// Whether text is selected, said when it changes.
+    pub fn track_selection(self, el: &Textarea) {
+        let selecting = el.selection_start().ok() != el.selection_end().ok();
+        if self.selecting.try_get_untracked().is_some_and(|s| s != selecting) { self.selecting.set(selecting); }
+    }
+
     /// The caret moved: the table it enters is shown as text, the one it leaves drawn.
     pub fn track_caret(self, el: &Textarea) {
         let text = el.value();
@@ -227,6 +261,7 @@ impl Pane {
                 set_cursor(el, p - 1);
             }
         }
+        self.track_selection(el);
         self.last_caret.set_value(caret(el));
         let pos = self.page_pos(el, caret(el));
         if self.focus_pos.get_untracked() != Some(pos) { self.focus_pos.set(Some(pos)); }
@@ -294,7 +329,7 @@ pub fn drawn_view(pane: Pane, page_path: String, sizes: RwSignal<ImageSizes>) ->
         // While searching, tables are shown as text (matches may be in them)
         let collapse = w > 0 && pane.find.get().is_none();
         let indent = ctx.pref(|p| p.indent_headings);
-        let digits = ctx.pref(|p| p.show_line_numbers).then(|| number_digits(&content));
+        let digits = ctx.pref(|p| p.show_line_numbers).then(|| pane.gutter(&content));
         let el = area.get_untracked();
         let columns = text_columns(w.max(0), digits);
         let show_images = ctx.pref(|p| p.show_images);

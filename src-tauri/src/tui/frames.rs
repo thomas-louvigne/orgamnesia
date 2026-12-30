@@ -58,6 +58,10 @@ pub enum Target {
     Unlinked(orgamnesia_core::MentionHit),
     /// A page opened as a kanban board (else as text), whatever its mark says.
     View(String, bool),
+    /// A frame of a column closed.
+    CloseFrame(Frame),
+    /// A frame not shown added below another one.
+    AddFrame(Frame, Frame),
     /// Nothing (a title, a blank line).
     None,
 }
@@ -225,6 +229,8 @@ impl App {
                 self.run_action(id);
                 return;
             }
+            Target::CloseFrame(frame) => return self.close_frame(frame),
+            Target::AddFrame(frame, after) => return self.add_frame(frame, after),
             Target::View(path, board) => return self.open_view(&path, board),
             Target::None => return,
         };

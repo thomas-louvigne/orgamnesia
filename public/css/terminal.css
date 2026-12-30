@@ -1,6 +1,7 @@
 /* The terminal under the editor (terminal extension): it slides down into view
    by its shortcut, and back out; xterm.js draws in .terminal-host. */
 .terminal-panel {
+    position: relative;
     flex: 0 0 auto;
     height: 0;
     overflow: hidden;
@@ -16,6 +17,10 @@
     padding: 4px 0 4px 8px;
     box-sizing: border-box;
 }
+/* Over the text of the shell (xterm.js has layers of its own) */
+.terminal-host { isolation: isolate; }
+.terminal-panel > .frame-close { right: 14px; opacity: 1; color: var(--fg); background: var(--bg3); border: 1px solid var(--border); }
+.terminal-panel > .frame-close:hover { border-color: var(--accent); }
 .zen .terminal-panel { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .terminal-panel { transition: none; }

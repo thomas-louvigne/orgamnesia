@@ -4,6 +4,13 @@
 use super::*;
 
 impl Editor {
+    /// The edit putting the block changed at the cursor back as in the last commit.
+    pub fn committed_block(&self) -> Option<(usize, usize, String)> {
+        use orgamnesia_core::diff::{block_at, blocks, revert};
+        let (old, page) = (crate::git::committed(&self.path).filter(|_| self.page)?, self.text());
+        Some(revert(&old, &page, block_at(&blocks(&old, &page), self.line())?))
+    }
+
     pub(super) fn run(&mut self, action: EditorAction, page: usize, todo: Option<&TodoKeywords>) -> bool {
         use EditorAction::*;
         let c = self.cursor;
@@ -74,6 +81,10 @@ impl Editor {
                     self.replace(a, b, &with, cursor, Change::Other);
                 }
             }
+            GitRevertBlock => match self.committed_block() {
+                Some((a, b, with)) => self.replace(a, b, &with, a, Change::Other),
+                None => self.message = Some("no change since the last commit here".into()),
+            },
             UpcaseRegion | DowncaseRegion => if let Some((a, b)) = self.region() {
                 let case = if action == UpcaseRegion { edit::Case::Upper } else { edit::Case::Lower };
                 let with = edit::change_case(&self.text[a..b], case);

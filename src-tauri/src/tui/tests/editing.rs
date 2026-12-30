@@ -321,7 +321,7 @@ use super::*;
         app.mode = Mode::Quick(quick::Quick::default());
         for c in ">split vert".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
         assert!(matches!(app.quick_list(">split vert").first(), Some(quick::QuickItem::Command { id, .. }) if id == "split_vertical"));
-        assert!(app.quick_list(">export").is_empty(), "window-only commands left out");
+        assert!(app.quick_list(">export pdf").is_empty(), "window-only commands left out");
         assert!(app.quick_list(">split screen").iter().any(|i| matches!(i, quick::QuickItem::Command { id, .. } if id == "split_vertical")), "found by an alias");
         // The editing ones too, on a page edited; not the moves
         assert!(matches!(app.quick_list(">bold").first(), Some(quick::QuickItem::Command { id, .. }) if id == "bold"));

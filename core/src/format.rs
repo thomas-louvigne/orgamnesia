@@ -76,6 +76,16 @@ impl Format {
         (n > 0 && matches!(line.chars().nth(n), Some(' ' | '\n') | None)).then_some(n)
     }
 
+    /// How much larger the headline `line` is drawn with `title_sizes`: by its level,
+    /// less when it would not fit in `columns` (it must not wrap). `None` at the usual size.
+    pub fn title_scale(self, line: &str, columns: usize) -> Option<f64> {
+        let level = match self.heading_level_of(line)? { 1 => 1.5, 2 => 1.3, 3 => 1.15, _ => return None };
+        // Ideograms and emoji take two columns
+        let width: usize = line.chars().map(|c| if c as u32 >= 0x1100 { 2 } else { 1 }).sum();
+        let scale = f64::min(level, columns as f64 / width as f64);
+        (scale > 1.0).then_some(scale)
+    }
+
     /// The lines of `text` (from 0) that are code, not prose: in Markdown, its
     /// front matter and fenced code blocks, where `# x` is no headline; none in org-mode.
     pub fn code_lines(self, text: &str) -> std::collections::HashSet<usize> {
@@ -217,6 +227,16 @@ mod tests {
         assert_eq!(Format::Org.heading_level(&c("# commentaire")), None);
         assert_eq!(Format::Org.heading_level_of("*** x"), Some(3));
         assert_eq!(Format::Org.heading_level_of("*gras*"), None);
+    }
+
+    #[test]
+    fn titles_are_larger_by_level() {
+        let org = |l: &str| Format::Org.title_scale(l, 80);
+        assert_eq!([org("* A"), org("** A"), org("*** A"), org("**** A"), org("texte")], [Some(1.5), Some(1.3), Some(1.15), None, None]);
+        assert_eq!(Format::Markdown.title_scale("## A", 80), Some(1.3));
+        // Less when it would wrap, the usual size when it already does
+        assert_eq!(Format::Org.title_scale("* 34567890", 12), Some(1.2));
+        assert_eq!(Format::Org.title_scale("* 34567890", 10), None);
     }
 
     #[test]

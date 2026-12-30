@@ -4,6 +4,7 @@
 mod backlinks;
 mod broken;
 mod buttons;
+mod close;
 mod git;
 mod mentions;
 mod org_bloom;
@@ -19,6 +20,7 @@ use orgamnesia_core::Frame;
 use crate::{actions, i18n::t, state::{AppCtx, Goto}};
 use backlinks::BacklinksFrame;
 use broken::BrokenFrame;
+use close::{CloseFrame, FrameMenu, Clicked};
 use buttons::{Brand, GraphButton, QuitButton, SettingsButton};
 use git::GitLine;
 use mentions::MentionsFrame;
@@ -36,6 +38,7 @@ pub fn Column(right: bool) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     // Only when the frames of this column change: the others keep their state
     let frames = Memo::new(move |_| ctx.pref(|p| p.column(right)));
+    let menu = RwSignal::new(None::<Clicked>);
     view! {
         // In the "preference" project, the frames about a project's pages are
         // hidden (kept mounted: they are as they were on coming back)
@@ -45,11 +48,13 @@ pub fn Column(right: bool) -> impl IntoView {
                 // What is about a page, or about a project, has nothing to say without one
                 if ctx.project.vault_path.get().is_none() { " no-project" } else if ctx.work.active_tab_data().is_none() { " no-page" } else { "" })
             aria-label=move || t(if right { "layout_right" } else { "layout_left" }, ctx.lang.get())
+            on:contextmenu=move |e: web_sys::MouseEvent| if let Some(clicked) = Clicked::by(&e) { menu.set(Some(clicked)); }
         >
             <For each=move || frames.get() key=|f| *f let:frame>
                 {frame_view(frame, right)}
             </For>
         </aside>
+        <FrameMenu menu right />
     }
 }
 

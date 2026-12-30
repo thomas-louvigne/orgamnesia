@@ -90,10 +90,10 @@ pub const LINE_HEIGHT: f64 = 14.0 * 1.65;
 pub const CHAR_WIDTH: f64 = 14.0 * 0.6;
 
 /// Width in characters of the text of a textarea `width` px wide (24px padding each
-/// side). With line numbers of `digits` digits, the left padding is 4px and the
-/// numbers and their margin take `digits + 1.5` columns (see `.line-numbers` in the CSS).
+/// side). With line numbers of `digits` digits, the left padding is 10px and the
+/// numbers and their margin take `digits + 2` columns (see `.line-numbers` in the CSS).
 pub fn text_columns(width: i32, digits: Option<usize>) -> usize {
-    let (padding, gutter) = digits.map_or((48.0, 0.0), |d| (28.0, d as f64 + 1.5));
+    let (padding, gutter) = digits.map_or((48.0, 0.0), |d| (34.0, d as f64 + 2.0));
     ((width as f64 - padding).max(0.0) / CHAR_WIDTH - gutter).max(0.0) as usize
 }
 

@@ -48,7 +48,7 @@ fn Resizer(which: Drag) -> impl IntoView {
 pub fn run_app_action(ctx: AppCtx, action: AppAction) {
     // What acts on the pages of a project has nothing to act on in the "preference" one
     let project_only = matches!(action, AppAction::NewPage | AppAction::ProjectSearch | AppAction::ProjectReplace
-        | AppAction::AddTag | AppAction::GitCommit | AppAction::GitPull | AppAction::GitPush | AppAction::GitHistory
+        | AppAction::AddTag | AppAction::GitCommit | AppAction::GitPull | AppAction::GitPush | AppAction::GitHistory | AppAction::GitDiff
         | AppAction::GitMerge | AppAction::GitMergeAbort | AppAction::GitConflictNext | AppAction::GitStashPop | AppAction::GitStashDrop
         | AppAction::ExportPdf | AppAction::ExportHtml | AppAction::Graph | AppAction::RenamePage
         | AppAction::TodosPanel | AppAction::TagsPanel | AppAction::BacklinksPanel | AppAction::BrokenPanel);
@@ -97,6 +97,7 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::GitPull         => crate::git::pull(ctx),
         AppAction::GitPush         => crate::git::push(ctx),
         AppAction::GitHistory      => crate::git::open_active_history(ctx),
+        AppAction::GitDiff         => crate::git::open_diff(ctx),
         AppAction::GitMerge        => crate::git::open_branches(ctx),
         AppAction::GitMergeAbort   => crate::git::merge_abort(ctx),
         AppAction::GitConflictNext => crate::git::open_next_conflict(ctx),
@@ -159,9 +160,10 @@ pub fn run_app_action(ctx: AppCtx, action: AppAction) {
         AppAction::RenameFolder => actions::rename_folder(ctx, None),
         AppAction::DeleteFolder => actions::delete_folder(ctx, None),
         // From the commands: the page shown (the key itself is the list's, see `PagesFrame`)
-        AppAction::DeletePage => {
+        AppAction::DeletePage | AppAction::NoExport => {
             let path = ctx.work.active_tab_data().map(|t| t.path);
             match ctx.project.files.with_untracked(|fs| fs.iter().find(|f| Some(&f.path) == path.as_ref()).cloned()) {
+                Some(file) if action == AppAction::NoExport => actions::tag_page(ctx, file, "noexport"),
                 Some(file) => actions::delete_page(ctx, file),
                 None => ctx.notify_t("export_no_page", ""),
             }

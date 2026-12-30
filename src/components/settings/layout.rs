@@ -6,7 +6,7 @@ use crate::{i18n::t, state::{AppCtx, Prefs}};
 use orgamnesia_core::{Frame, Layout, Move};
 
 /// Name of the setting showing `frame`, also its label.
-fn frame_label(frame: Frame) -> &'static str {
+pub fn frame_label(frame: Frame) -> &'static str {
     match frame {
         Frame::Brand => "show_brand",
         Frame::Project => "show_project",

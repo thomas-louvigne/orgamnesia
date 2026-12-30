@@ -4,6 +4,7 @@
 mod compat;
 pub mod fields;
 mod layout;
+pub use layout::frame_label;
 mod shortcuts;
 mod tabs;
 mod theme_cards;
@@ -75,8 +76,8 @@ fn reset_tab(tab: Tab, p: &mut Prefs, d: Prefs) {
             hashtag_dashes, org_tag_links, org_tag_dashes, mark_broken_links, link_preview, link_preview_trigger, video_files),
         Tab::Editing => take!(autosave, electric_mode, electric_emphasis, find_match_case, indent_headings, tab_folds, todo_enabled,
             todo_keywords, assignee_property, delete_empty, delete_title_only, trash_auto_empty, trash_keep_days, trash_max_bytes),
-        Tab::Display => take!(show_page_title, show_page_nav, show_line_numbers, show_extensions, show_images, image_size_format, show_excalidraw,
-            show_video_thumbnails, hide_leading_stars, live_preview, ligatures, link_text_first),
+        Tab::Display => take!(show_page_title, show_page_nav, format_bar, show_line_numbers, show_extensions, show_images, image_size_format, show_excalidraw,
+            show_video_thumbnails, hide_leading_stars, live_preview, title_sizes, ligatures, link_text_first),
         Tab::Frames => take!(layout, show_brand, show_project, show_git, show_pages,
             show_backlinks, show_mentions, show_tags, show_broken_links, show_todos, show_org_bloom, show_graph, show_tips, show_quit_button,
             show_settings_button),
@@ -120,6 +121,15 @@ pub fn SettingsPage() -> impl IntoView {
     // Closing the tab asks first, while there is something to apply
     Effect::new(move |_| ctx.ui.settings_pending.set(has_changes()));
     on_cleanup(move || ctx.ui.settings_pending.set(false));
+    // A frame closed or added beside this page: not undone by saving it
+    Effect::new(move |was: Option<Prefs>| {
+        let now = ctx.prefs.get();
+        if let Some(was) = was.filter(|w| *w != now) {
+            draft.update(|d| d.follow_frames(&was, &now));
+            baseline.update(|b| if let Some(b) = b { b.prefs.follow_frames(&was, &now); });
+        }
+        now
+    });
     let leave = move || actions::ask_close_special(ctx, crate::state::Special::Settings);
 
     // Load current settings

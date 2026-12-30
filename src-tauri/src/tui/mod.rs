@@ -28,6 +28,7 @@ mod prompt;
 mod screens;
 mod s3;
 mod shell;
+mod side;
 mod single;
 mod spell;
 mod terminal;

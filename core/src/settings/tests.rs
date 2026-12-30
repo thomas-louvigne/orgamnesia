@@ -36,6 +36,7 @@ fn missing_values_take_their_default() {
     assert_eq!(p.image_size_format, "org");
     assert!(p.link_preview && p.embed_videos);
     assert_eq!(p.link_preview_trigger, "ctrl");
+    assert_eq!(p.format_bar, "off");
     assert_eq!(p.formats(), Formats { default: Format::Org, single: false });
     assert!(!p.ask_format);
     assert_eq!((p.tags().org_links, p.tags().md_links), (LinkSyntax::NONE, LinkSyntax::ALL));
@@ -120,4 +121,25 @@ fn a_board_has_its_states_when_they_are_off() {
     let on = |text| p.page_todo(text, Format::Org).is_some();
     assert!(!on("* TODO a") && on("#+VIEW: kanban\n* TODO a"));
     assert_eq!((p.todo(), p.board_todo()), (None, TodoKeywords::parse(DEFAULT_TODO_KEYWORDS)));
+}
+
+#[test]
+fn frames_closed_can_be_added_back() {
+    let mut p = Settings::default().prefs();
+    let was = p.clone();
+    let mut draft = p.clone();
+    draft.show_brand = false;
+    p.graph = false;
+    for f in [Frame::Tags, Frame::Graph] { *p.frame_setting(f) = false; }
+    // Not the frame of an extension turned off
+    assert!(p.frames_to_add().contains(&Frame::Tags) && !p.frames_to_add().contains(&Frame::Graph));
+    p.add_frame(Frame::Tags, false, Some(Frame::Pages));
+    assert!(!p.frames_to_add().contains(&Frame::Tags));
+    let left = p.column(false);
+    let i = left.iter().position(|f| *f == Frame::Pages).unwrap();
+    assert_eq!(left[i + 1], Frame::Tags);
+    // Settings being edited follow, what they changed themselves kept
+    draft.follow_frames(&was, &p);
+    assert_eq!(draft.layout, p.layout);
+    assert!(!draft.show_graph && !draft.show_brand);
 }

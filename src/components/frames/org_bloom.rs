@@ -85,6 +85,7 @@ pub fn OrgBloomFrame() -> impl IntoView {
     };
     view! {
         <div class="frame bloom-frame">
+            <super::CloseFrame frame=orgamnesia_core::Frame::OrgBloom />
             <button
                 class=move || if busy() { "git-btn bloom-btn running" } else { "git-btn bloom-btn" }
                 title=tip

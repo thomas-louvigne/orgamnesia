@@ -59,6 +59,7 @@ pub fn TodosFrame() -> impl IntoView {
 
     view! {
         <div class="frame frame-grow panel-section" data-frame="todos">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Todos />
             <div class="panel-header panel-header-row">
                 <span>{move || t("todo_panel", ctx.lang.get())}</span>
                 <select

@@ -1,21 +1,21 @@
-┌ Project ─────────────┐┌ Garden ● — kanban (beta) ─────────── [Text view] ┐┌ Linking to Garden ───┐
+┌ Project ─────────── ×┐┌ Garden ● — kanban (beta) ─────────── [Text view] ┐┌ Linking to Garden ─ ×┐
 │ demo                 ││┌ TODO Things to do (2) ┐┌ DONE (1) ─────────────┐││Seeds                 │
 └──────────────────────┘││Sow the tomatoes       ││Prune the apple tree   ││└──────────────────────┘
-┌ Git ─────────────────┐││See Seeds for the      ││                       ││┌ Unlinked mentions (0)┐
+┌ Git ─────────────── ×┐││See Seeds for the      ││                       ││┌ Unlinked mentions ( ×┐
 │ not under git        │││varieties.             ││                       │││(none)                │
 └──────────────────────┘││@alice                 ││                       │││                      │
-┌ Pages ───────────────┐││                       ││                       ││└──────────────────────┘
-│  Garden              │││Water                  ││                       ││┌ Tags ────────────────┐
+┌ Pages ───────────── ×┐││                       ││                       ││└──────────────────────┘
+│  Garden              │││Water                  ││                       ││┌ Tags ────────────── ×┐
 │  Seeds               │││                       ││                       │││(none)                │
 │                      │││                       ││                       ││└──────────────────────┘
-│                      │││                       ││                       ││┌ To do ───────────────┐
+│                      │││                       ││                       ││┌ To do ───────────── ×┐
 │                      │││                       ││                       │││· TODO Sow the tomatoe│
 │                      │││                       ││                       │││✓ DONE Prune the apple│
 │                      │││                       ││                       ││└──────────────────────┘
-│                      │││                       ││                       ││┌ Pages to create ─────┐
+│                      │││                       ││                       ││┌ Pages to create ─── ×┐
 │                      │││                       ││                       │││(none)                │
 │                      │││                       ││                       ││└──────────────────────┘
-│                      │││                       ││                       ││┌ Did you know? ───────┐
+│                      │││                       ││                       ││┌ Did you know? ───── ×┐
 │                      │││                       ││                       │││Type > in Ctrl+K:     │
 │                      │││                       ││                       │││every command, with   │
 │                      │││                       ││                       │││its shortcut.         │

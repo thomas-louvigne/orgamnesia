@@ -165,7 +165,16 @@ html, body { height: 100%; overflow: hidden; }
 }
 .side-column.left { width: var(--sidebar-w, 220px); border-right: 1px solid var(--border); }
 .side-column.right { width: var(--panel-w, 200px); border-left: 1px solid var(--border); }
-.side-column > .frame { flex-shrink: 0; }
+.side-column > .frame { flex-shrink: 0; position: relative; }
+/* The button closing a frame, at its top right; what is on that line leaves it its place */
+.frame-close {
+    position: absolute; top: 5px; right: 3px; z-index: 1; width: 24px; height: 24px; padding: 0;
+    background: none; border: none; border-radius: 4px; cursor: pointer;
+    color: var(--fg-dim); font-size: 15px; line-height: 1; opacity: .55;
+}
+.frame-close:is(:hover, :focus-visible) { opacity: 1; color: var(--fg); background: var(--bg3); }
+.side-column .frame > :is(.panel-header, .sidebar-header, .broken-links-header, .git-head) { padding-right: 28px; }
+.side-column > :is(.app-brand, .project-switcher, .sidebar-footer, .bloom-frame, .quit-frame) { padding-right: 32px; }
 .side-column > .frame ~ .frame { border-top: 1px solid var(--border); }
 /* The name of the app reads as the title of what follows it */
 .side-column > .app-brand + .frame { border-top: none; }

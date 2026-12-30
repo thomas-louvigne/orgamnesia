@@ -27,6 +27,8 @@ pub enum Special {
     Search,
     /// What changed in a file (a commit, a branch compared).
     Diff,
+    /// The files changed since the last commit, and what changed in each.
+    Changes,
     /// The terminal's: the pages in the trash.
     Trash,
     /// The terminal's: what a tag tags.
@@ -40,9 +42,9 @@ pub enum Special {
 const PREFIX: &str = "orgamnesia:";
 
 impl Special {
-    pub const ALL: [Special; 17] = [
+    pub const ALL: [Special; 18] = [
         Self::Settings, Self::Agenda, Self::Graph, Self::Commit, Self::Branches, Self::History,
-        Self::Clone, Self::Identity, Self::Update, Self::Shortcuts, Self::Video, Self::Search, Self::Diff,
+        Self::Clone, Self::Identity, Self::Update, Self::Shortcuts, Self::Video, Self::Search, Self::Diff, Self::Changes,
         Self::Trash, Self::Tag, Self::Links, Self::Preview,
     ];
 
@@ -62,6 +64,7 @@ impl Special {
             Self::Video => "video",
             Self::Search => "search",
             Self::Diff => "diff",
+            Self::Changes => "changes",
             Self::Trash => "trash",
             Self::Tag => "tag",
             Self::Links => "links",

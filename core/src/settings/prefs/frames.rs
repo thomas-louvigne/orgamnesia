@@ -5,13 +5,38 @@ use super::*;
 impl Prefs {
     /// Whether `frame` is shown: its own setting, and the feature it belongs to.
     pub fn frame_shown(&self, frame: Frame) -> bool {
-        self.frame_on(frame) && match frame {
+        self.frame_on(frame) && self.frame_available(frame)
+    }
+
+    /// Whether the feature `frame` belongs to is on.
+    fn frame_available(&self, frame: Frame) -> bool {
+        match frame {
             Frame::Git => self.git_ext,
             Frame::Todos => self.todo_enabled,
             Frame::OrgBloom => self.org_bloom,
             Frame::Graph => self.graph,
             _ => true,
         }
+    }
+
+    /// The frames closed that could be shown (not those of a feature turned off).
+    pub fn frames_to_add(&self) -> Vec<Frame> {
+        Frame::ALL.into_iter().filter(|f| !self.frame_on(*f) && self.frame_available(*f)).collect()
+    }
+
+    /// Show `frame` in a column (true: the right one), just below `after`, else at its end.
+    pub fn add_frame(&mut self, frame: Frame, right: bool, after: Option<Frame>) {
+        *self.frame_setting(frame) = true;
+        self.layout.place(frame, right, after);
+    }
+
+    /// Follow what changed of the frames from `was` to `now`: settings being
+    /// edited while a frame is closed or added beside them.
+    pub fn follow_frames(&mut self, was: &Prefs, now: &Prefs) {
+        for f in Frame::ALL {
+            if was.frame_on(f) != now.frame_on(f) { *self.frame_setting(f) = now.frame_on(f); }
+        }
+        if was.layout != now.layout { self.layout = now.layout.clone(); }
     }
 
     /// The setting of `frame` alone (not the feature it belongs to).

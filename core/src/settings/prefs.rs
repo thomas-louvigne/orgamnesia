@@ -103,6 +103,7 @@ pub struct Prefs {
     pub indent_headings: bool,
     pub hide_leading_stars: bool,
     pub live_preview: bool,
+    pub title_sizes: bool,
     pub ligatures: bool,
     pub link_text_first: bool,
     pub tab_folds: bool,
@@ -119,6 +120,8 @@ pub struct Prefs {
     pub link_preview: bool,
     /// `ctrl` or `hover`: see `Config::link_preview_trigger`.
     pub link_preview_trigger: String,
+    /// `off`, `always` or `hover`: see `Settings::format_bar`.
+    pub format_bar: String,
     pub emacs_mark: bool,
     pub webkit_emoji_shortcuts: bool,
     pub shortcut_tips: bool,
@@ -214,7 +217,7 @@ impl Prefs {
             git_fetch: s.git_fetch_minutes.unwrap_or(5),
             git_pull_rebase: s.git_pull_rebase.unwrap_or(true),
             git_unpushed_marker: s.git_unpushed_marker.unwrap_or(true),
-            git_changed_lines: s.git_changed_lines.unwrap_or(false),
+            git_changed_lines: s.git_changed_lines.unwrap_or(true),
             git_commit_push: s.git_commit_push.unwrap_or(false),
             git_commit_template: s.git_commit_template.clone().unwrap_or_default(),
             s3: crate::s3::S3 {
@@ -243,6 +246,7 @@ impl Prefs {
             indent_headings: s.indent_headings.unwrap_or(true),
             hide_leading_stars: s.hide_leading_stars.unwrap_or(false),
             live_preview: s.live_preview.unwrap_or(false),
+            title_sizes: s.title_sizes.unwrap_or(false),
             ligatures: s.ligatures.unwrap_or(true),
             link_text_first: s.link_text_first.unwrap_or(false),
             tab_folds: s.tab_folds.unwrap_or(true),
@@ -260,6 +264,8 @@ impl Prefs {
             link_preview: s.link_preview.unwrap_or(true),
             link_preview_trigger: s.link_preview_trigger.clone().filter(|t| t == "hover")
                 .unwrap_or_else(|| "ctrl".to_string()),
+            format_bar: s.format_bar.clone().filter(|f| f == "always" || f == "hover")
+                .unwrap_or_else(|| "off".to_string()),
             emacs_mark: s.emacs_mark.unwrap_or(true),
             webkit_emoji_shortcuts: s.webkit_emoji_shortcuts.unwrap_or(true),
             shortcut_tips: s.shortcut_tips.unwrap_or(true),
@@ -290,6 +296,7 @@ impl Prefs {
             indent_headings: Some(self.indent_headings),
             hide_leading_stars: Some(self.hide_leading_stars),
             live_preview: Some(self.live_preview),
+            title_sizes: Some(self.title_sizes),
             ligatures: Some(self.ligatures),
             link_text_first: Some(self.link_text_first),
             tab_folds: Some(self.tab_folds),
@@ -304,6 +311,7 @@ impl Prefs {
             image_size_format: Some(self.image_size_format.clone()),
             link_preview: Some(self.link_preview),
             link_preview_trigger: Some(self.link_preview_trigger.clone()),
+            format_bar: Some(self.format_bar.clone()),
             emacs_mark: Some(self.emacs_mark),
             webkit_emoji_shortcuts: Some(self.webkit_emoji_shortcuts),
             shortcut_tips: Some(self.shortcut_tips),

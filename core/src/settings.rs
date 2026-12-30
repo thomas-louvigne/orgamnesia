@@ -104,6 +104,8 @@ pub struct Config {
     /// The markup (`*`, `/`, `[[target][`, `]]`, `**`, `#`…) fades away, except on
     /// the line of the caret: the text reads as it is rendered.
     pub live_preview: Option<bool>,
+    /// Headlines in larger type, by level (`Format::title_scale`); in the window only.
+    pub title_sizes: Option<bool>,
     /// The font's ligatures in the editor (`->` drawn as an arrow, `!=` as `≠`…).
     pub ligatures: Option<bool>,
     /// A link's text in bold, its target dimmed and underlined (colours: the theme's
@@ -140,6 +142,9 @@ pub struct Config {
     /// When the preview shows: `ctrl` (the mouse over the link with Ctrl held) or
     /// `hover` (the mouse resting on the link).
     pub link_preview_trigger: Option<String>,
+    /// The formatting bar of the window: `off`, `always` (under the page title) or
+    /// `hover` (only while the mouse is on the title).
+    pub format_bar: Option<String>,
     /// Emacs mark: Ctrl+Space starts a region that follows the cursor.
     pub emacs_mark: Option<bool>,
     /// WebKitGTK's emoji picker opens on its own shortcuts (off: the app blocks them).

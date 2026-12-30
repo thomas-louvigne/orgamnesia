@@ -152,10 +152,11 @@ pub fn changes(path: &str) -> Result<Vec<GitChange>, AppError> {
 pub fn diff(path: &str, file: &str, old_path: Option<&str>) -> Result<String, AppError> {
     let root = toplevel(path)?;
     let mut c = git(&root);
-    c.args(["diff", "--no-color", "-M", "HEAD", "--"]).arg(file);
+    // The prefixes `apply` reads, whatever the user's git config
+    c.args(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "-M", "HEAD", "--"]).arg(file);
     if let Some(old) = old_path { c.arg(old); }
     // A failure (no commit yet aside) is said, not shown as the whole file added
-    let out = match run(&mut c) {
+    let out = match untrimmed(c.stdin(Stdio::null()).output()?) {
         Ok(out) => out,
         Err(AppError::Git(e)) if no_commit_yet(&e) => String::new(),
         Err(e) => return Err(e),
@@ -166,6 +167,15 @@ pub fn diff(path: &str, file: &str, old_path: Option<&str>) -> Result<String, Ap
     // Untracked, or no commit yet
     let text = std::fs::read_to_string(Path::new(&root).join(file)).unwrap_or_default();
     Ok(text.lines().map(|l| format!("+{l}\n")).collect())
+}
+
+/// Apply `patch` (from `diff`) to the files, or take it back with `reverse`: git
+/// refuses it whole when the lines it is about are no longer there.
+pub fn apply(path: &str, patch: &str, reverse: bool) -> Result<String, AppError> {
+    let mut c = git(&toplevel(path)?);
+    c.args(["apply", "--whitespace=nowarn"]);
+    if reverse { c.arg("--reverse"); }
+    fed(c.arg("-"), patch)
 }
 
 /// Git failed because the repository has no commit yet (`HEAD` names none).
@@ -218,10 +228,15 @@ pub fn commit(path: &str, message: &str, files: Option<&[String]>) -> Result<Str
         }
     }
     askpass(&mut c);
+    fed(&mut c, message)
+}
+
+/// Run `c` with `text` as its input.
+fn fed(c: &mut Command, text: &str) -> Result<String, AppError> {
     let mut child = c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
     if let Some(mut stdin) = child.stdin.take() {
         use std::io::Write;
-        stdin.write_all(message.as_bytes())?;
+        stdin.write_all(text.as_bytes())?;
     }
     output(child.wait_with_output()?)
 }
@@ -427,10 +442,15 @@ fn run(c: &mut Command) -> Result<String, AppError> {
 }
 
 fn output(out: std::process::Output) -> Result<String, AppError> {
+    // Only the end: `git status` starts with a column of its own (` M a.org`)
+    untrimmed(out).map(|t| t.trim_end().to_string())
+}
+
+/// What git wrote, its last blank lines too.
+fn untrimmed(out: std::process::Output) -> Result<String, AppError> {
     let text = |b: &[u8]| String::from_utf8_lossy(b).trim().to_string();
     if out.status.success() {
-        // Only the end: `git status` starts with a column of its own (` M a.org`)
-        Ok(String::from_utf8_lossy(&out.stdout).trim_end().to_string())
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {
         let err = text(&out.stderr);
         Err(AppError::Git(if err.is_empty() { text(&out.stdout) } else { err }))

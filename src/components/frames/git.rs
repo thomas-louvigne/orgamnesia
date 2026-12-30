@@ -241,6 +241,7 @@ pub fn GitLine() -> impl IntoView {
     move || match repo.get()? {
         Repo::No => Some(view! {
             <div class="frame git-status git-off">
+                <super::CloseFrame frame=orgamnesia_core::Frame::Git />
                 <div class="git-head">
                     <GitIcon />
                     <span class="git-branch">{move || t("git_no_repo", lang())}</span>
@@ -254,6 +255,7 @@ pub fn GitLine() -> impl IntoView {
         }.into_any()),
         Repo::Unreadable => Some(view! {
             <div class="frame git-status git-off">
+                <super::CloseFrame frame=orgamnesia_core::Frame::Git />
                 <div class="git-head">
                     <GitIcon />
                     <span class="git-branch">{move || t("git_unreadable", lang())}</span>
@@ -272,6 +274,7 @@ pub fn GitLine() -> impl IntoView {
         }.into_any()),
         Repo::Yes => Some(view! {
             <div class="frame git-status">
+                <super::CloseFrame frame=orgamnesia_core::Frame::Git />
                 <div class="git-head">
                     <GitIcon />
                     <BranchSelect />
@@ -293,6 +296,14 @@ pub fn GitLine() -> impl IntoView {
                     <HistoryButton />
                 </div>
                 <GitButtons />
+                <div class="git-buttons">
+                    <button class="git-btn" data-shortcut="git_diff"
+                        title=move || ctx.with_shortcut("shortcut_git_diff", "git_diff")
+                        on:click=move |_| crate::git::open_diff(ctx)>
+                        <span aria-hidden="true">"±"</span>
+                        {move || t("git_diff", lang())}
+                    </button>
+                </div>
                 // A merge stopped on conflicts: given up from here
                 {move || git().merging.then(|| view! {
                     <button class="git-setup-btn" prop:disabled=move || busy().is_some()

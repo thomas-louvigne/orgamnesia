@@ -22,6 +22,7 @@ pub fn TipsFrame() -> impl IntoView {
     };
     view! {
         <div class="frame panel-section tips-frame">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Tips />
             <div class="panel-header panel-header-row">
                 <span>{move || t("tips_title", ctx.lang.get())}</span>
                 <button

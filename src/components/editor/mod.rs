@@ -15,12 +15,13 @@ mod keys;
 mod pane;
 mod preview;
 mod spell;
+mod titles;
 
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
 use crate::{
-    components::{panel, config_bar::ConfigBar, empty_state::EmptyState, welcome::Welcome, page_title::PageTitle, frames::TagAddPopin, tabs::TabBar},
+    components::{panel, config_bar::ConfigBar, empty_state::EmptyState, format_bar::FormatBar, welcome::Welcome, page_title::PageTitle, frames::TagAddPopin, tabs::TabBar},
     edit,
     highlight,
     i18n::t,
@@ -30,11 +31,12 @@ use crate::{
 };
 use broken::BrokenLinks;
 use completion::Completion;
-use dom::{after_tick, caret, caret_coords, number_digits, Textarea};
+use dom::{after_tick, caret, caret_coords, Textarea};
 use find::Find;
 use images::{ImageSizes, Images};
 use insert::Insert;
 use pane::Pane;
+pub use pane::text_edge;
 use preview::Preview;
 pub use images::loaded_image_url;
 
@@ -112,11 +114,14 @@ pub fn EditorArea(second: bool) -> impl IntoView {
                     .then(|| view! { <div class="pane-tabs"><TabBar pane=second /></div> })
             }}
             {move || (focused() && ctx.ui.tag_add.get()).then(|| view! { <TagAddPopin /> })}
-            {move || ctx.pref(|p| p.show_page_title).then(|| {
+            {move || {
                 let p = path.try_get().flatten()?;
                 let tab = ctx.work.tabs.with(|tabs| tabs.iter().find(|t| t.path == p && !t.is_special()).cloned())?;
-                Some(view! { <PageTitle tab=tab /> })
-            }).flatten()}
+                if ctx.pref(|p| p.show_page_title) { return Some(view! { <PageTitle tab=tab /> }.into_any()); }
+                // No title to put the mouse on: the bar stays
+                (ctx.pref(|p| p.format_bar != "off") && !tab.kanban.get() && preferences::config_file(&p).is_none())
+                    .then(|| view! { <div class="page-title" style=move || tab.content.with(|c| text_edge(ctx, c, false))><FormatBar path=p hover=false /></div> }.into_any())
+            }}
             {move || {
                 let p = path.try_get().flatten()?;
                 let file = preferences::config_file(&p)?;
@@ -170,7 +175,8 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     let sizes = RwSignal::new(ImageSizes::new());
     let view = pane::drawn_view(pane, tab.path.clone(), sizes);
     let broken = BrokenLinks::new(ctx, tab.path.clone(), content, sizes);
-    let changed = changed::lines(ctx, tab.path.clone(), content);
+    let changed = changed::lines(pane);
+    let block: changed::Shown = RwSignal::new(None);
     let wrap_ref = NodeRef::<leptos::html::Div>::new();
     // The textarea gets the focus from the mouse: no caret ping
     let mouse_focus = StoredValue::new(false);
@@ -187,6 +193,8 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     let menu = RwSignal::new(None::<(i32, i32)>);
     let menu_word = RwSignal::new(None::<spell::Word>);
 
+    let titles = titles::Titles::new(pane, wrap_ref, view);
+
     let on_input = move |e: web_sys::Event| {
         let Some(el) = e.target().and_then(|t| t.dyn_into::<Textarea>().ok()) else { return };
         // Typing ends the region
@@ -198,6 +206,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     // Ctrl+Click navigates to (or creates) the page of the wiki link under the
     // cursor, or lists what its #tag or :tag: tags; a plain click too when the setting says so
     let on_click = move |e: web_sys::MouseEvent| {
+        if wrap_ref.get_untracked().is_some_and(|w| changed::click(pane, &w, &e, block)) { return; }
         let plain = !e.shift_key() && !e.alt_key() && !e.meta_key()
             && ctx.pref_untracked(|p| p.click_follows_links);
         if !e.ctrl_key() && !plain { return; }
@@ -213,6 +222,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     // Mouse moves the caret too
     let on_pointer = move |e: web_sys::MouseEvent| {
         let Some(el) = e.target().and_then(|t| t.dyn_into::<Textarea>().ok()) else { return };
+        titles.on_click(&el, &e);
         // A click on a drawn table shows it as text
         if !e.ctrl_key() { pane.track_caret(&el); }
         if pane.mark.get_untracked().is_some() {
@@ -245,13 +255,12 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
     // moving along the line doesn't draw the page again
     let cur_line = Memo::new(move |_| {
         if config || !ctx.pref(|p| p.live_preview) { return None; }
-        let pos = pane.focus_pos.get()?;
-        view.with(|v| Some(v.text.chars().take(v.view_pos(pos)).filter(|&c| c == '\n').count()))
+        titles::caret_line(pane, view)
     });
     let highlighted = move || view.with(|v| match config {
         true => highlight::render_yaml(&v.text, ctx.pref(|p| p.show_line_numbers)),
-        false => changed.with(|changed| highlight::render_view(v, ctx.tags(), pane.todo_keywords.get(), ctx.pref(|p| p.show_line_numbers).then_some(changed),
-            broken.check(), pane.fmt(), cur_line.get())),
+        false => changed.with(|changed| titles.enlarge(highlight::render_view(v, ctx.tags(), pane.todo_keywords.get(), ctx.pref(|p| p.show_line_numbers).then_some(changed),
+            broken.check(), pane.fmt(), cur_line.get()))),
     });
     // What is wrong (or the first thing odd) in a configuration file, marked where it is
     let problem_html = move || {
@@ -271,7 +280,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
             view.with(|v| highlight::render_region(&v.text, m.min(p), m.max(p)))
         }).unwrap_or_default()
     };
-    let spell_html = move || spell::layer_html(pane, view);
+    let spell_html = move || titles.enlarge(spell::layer_html(pane, view));
     let match_html = move || find.matches.with(|m| view.with(|v| {
         let m: Vec<(usize, usize)> = m.iter().map(|&(a, b)| (v.view_pos(a), v.view_pos(b))).collect();
         highlight::render_matches(&v.text, &m, find.current.get())
@@ -286,7 +295,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
                 if ctx.pref(|p| p.live_preview) { " live" } else { "" },
                 if ctx.pref(|p| p.ligatures) { " ligatures" } else { "" },
                 if ctx.pref(|p| p.link_text_first) { " link-text-first" } else { "" })
-            style=move || content.with(|c| format!("--ln-w: {}ch", number_digits(c)))
+            style=move || content.with(|c| format!("--ln-w: {}ch; --mark-w: {}ch", pane.gutter(c), pane.mark_columns()))
         >
             <div class="hl-layer" aria-hidden="true" inner_html=highlighted />
             <div class="hl-layer spell-layer" aria-hidden="true" inner_html=spell_html />
@@ -326,12 +335,19 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
                     mouse_focus.set_value(true);
                     after_tick(move || mouse_focus.set_value(false));
                 }
-                on:mousemove=move |e| { images.on_hover(&e); preview.on_move(&e); }
+                on:select=move |e| pane.track_selection(&event_target::<Textarea>(&e))
+                on:mousemove=move |e: web_sys::MouseEvent| {
+                    // Selecting with the mouse
+                    if e.buttons() == 1 { pane.track_selection(&event_target::<Textarea>(&e)); }
+                    images.on_hover(&e);
+                    preview.on_move(&e);
+                }
                 on:mouseleave=move |e| preview.on_leave(&e)
                 // Our own menu: the webview's can't add an image
                 on:contextmenu=move |e: web_sys::MouseEvent| {
                     e.prevent_default();
                     completion.close();
+                    titles.on_click(&event_target::<Textarea>(&e), &e);
                     let wrap = wrap_ref.get_untracked();
                     menu_word.set(wrap.and_then(|w| spell::word_under(pane, &w, e.client_x(), e.client_y())));
                     menu.set(Some((e.client_x(), e.client_y())));
@@ -375,6 +391,7 @@ fn Editor(tab: Tab, second: bool) -> impl IntoView {
             {completion.popup()}
             {preview.bubble()}
             {insert.dialog()}
+            {changed::popup(pane, block)}
             {move || menu.get().map(|(x, y)| context_menu(pane, find, insert, images, preview, menu, menu_word.get_untracked(), x, y, !config))}
         </div>
     }
@@ -398,6 +415,7 @@ fn context_menu(
         let pos = pane.page_pos(&el, dom::get_pos(&el).0);
         edit::linked_page_at(&chars, pos, ctx.tags_untracked(), pane.fmt()).is_some()
     });
+    let revertible = pane.area.get_untracked().is_some_and(|el| changed::at_caret(pane, &el).is_some());
     // An item, with the shortcut of the action `id` at its right
     let item = move |label: &'static str, id: Option<&'static str>, enabled: bool, run: Box<dyn Fn()>| {
         let key = id.and_then(|id| ctx.shortcut(id));
@@ -425,6 +443,7 @@ fn context_menu(
                 {item("shortcut_open_link", Some("open_link"), true, action(EditorAction::OpenLink))}
                 <div class="ctx-menu-sep" role="separator" />
             })}
+            {revertible.then(|| item("git_revert_block", Some("git_revert_block"), true, action(EditorAction::GitRevertBlock)))}
             {item("shortcut_cut", Some("cut"), selected, action(EditorAction::Cut))}
             {item("shortcut_copy", Some("copy"), selected, action(EditorAction::Copy))}
             {item("shortcut_paste", Some("paste"), true, action(EditorAction::Paste))}

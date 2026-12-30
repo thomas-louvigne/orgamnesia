@@ -2,6 +2,8 @@
 
 #+HTML: <p align="center"><img src="src-tauri/icons/app-icon.svg" alt="Orgamnesia" width="128"></p>
 
+#+HTML: <p align="center"><a href="https://github.com/thomas-louvigne/orgamnesia/releases/latest"><img src="https://img.shields.io/github/v/release/thomas-louvigne/orgamnesia" alt="Version"></a> <a href="https://github.com/thomas-louvigne/orgamnesia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/thomas-louvigne/orgamnesia/ci.yml?branch=main&amp;label=CI" alt="CI"></a> <a href="https://aur.archlinux.org/packages/orgamnesia-bin"><img src="https://img.shields.io/aur/version/orgamnesia-bin?label=AUR" alt="AUR"></a> <a href="https://github.com/thomas-louvigne/orgamnesia/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL%20v3-blue" alt="GPL v3"></a></p>
+
 *Your personal wiki, in org-mode or Markdown. The essentials of Obsidian, lighter.*
 
 *Your notes stay plain files. Everything else is a bonus.*
@@ -178,6 +180,7 @@ Setting up the tools and releasing a version: [[file:docs/install.org][docs/inst
 - [ ] Multiple cursors
 - [ ] Package in the Debian repositories
 - [ ] Todoist extension: import the tasks into a page (dates, labels as tags, priority), send back the DONE and the new tasks, keyed by a =:TODOIST_ID:= property
+- [ ] Insert an emoji from the quick open: a list filtered by name, in the language of the app, the same on Linux, Windows, macOS and in the terminal
 - [ ] Rename the template files from Settings > Templates
 - [ ] Chinese version of the app
 

@@ -71,6 +71,7 @@ impl AppCtx {
                 rename_new: RwSignal::new(None),
                 video: RwSignal::new(None),
                 diff: RwSignal::new(None),
+                diff_file: RwSignal::new(None),
                 tag_add: RwSignal::new(false),
                 disk_conflicts: RwSignal::new(vec![]),
                 git_whole: RwSignal::new(None),

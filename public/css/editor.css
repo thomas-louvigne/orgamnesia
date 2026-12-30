@@ -56,7 +56,15 @@
     .caret-ping, .caret-ping::after { animation-duration: .01s; animation-delay: .6s; }
 }
 /* Title of the page shown, in large type above the editor */
-.page-title { flex-shrink: 0; padding: 14px 24px 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+/* On the same left edge as the text (--text-x, set with the line numbers); the line under
+   it goes across the pane and meets the one beside the numbers */
+.page-title {
+    position: relative; flex-shrink: 0; min-width: 0; padding: 16px 24px 8px var(--text-x, 24px);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; border-bottom: 1px solid var(--border);
+}
+/* The bar alone, without a title */
+.page-title:has(> .format-bar:first-child) { padding-top: 8px; }
+.page-title > .format-bar:first-child { margin-top: 0; }
 .page-title-text { flex: 0 1 auto; min-width: 0; }
 .page-title-input { flex: 1; min-width: 0; }
 /* Back / forward arrows around the title */
@@ -64,12 +72,26 @@
     background: none; border: none; padding: 0 4px; border-radius: 4px; cursor: pointer;
     color: var(--fg-dim); font-size: var(--fs-display); line-height: 1.25; flex-shrink: 0;
 }
+/* Over the line numbers: the title stays above the text */
+.page-title[style*="--text-x"] > .page-nav:first-child { width: 30px; margin-left: -36px; }
 .page-nav:hover { color: var(--fg); background: var(--bg3); }
-/* Grey bar separating the title from the text, across the pane */
-.page-title::after {
-    content: ""; display: block; flex-basis: 100%; height: 1px; margin-top: 8px;
-    background: var(--border);
+/* The formatting bar (format_bar.rs): a row under the title; shown by the mouse on the
+   title, it is at the same place, over the first line: the text doesn't move */
+.format-bar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 6px 0 0 -6px; }
+.format-bar.hover {
+    position: absolute; left: calc(var(--text-x, 24px) - 9px); top: calc(100% - 5px); z-index: 5; max-width: calc(100% - var(--text-x, 24px) - 6px); margin: 0; padding: 2px;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none; transition: opacity .12s;
 }
+.page-title:hover .format-bar.hover, .format-bar.hover:focus-within { opacity: 1; pointer-events: auto; }
+.format-bar button {
+    display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px;
+    background: none; border: none; border-radius: 4px; cursor: pointer; color: var(--fg-dim); font-size: var(--fs-body);
+}
+.format-bar button:hover { color: var(--fg); background: var(--bg3); }
+.format-bar sup { font-size: .7em; line-height: 0; }
+.format-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.format-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--border); }
 /* The page title: the one display voice of the app, in Literata */
 .page-title-text {
     font-family: var(--font-display); font-size: var(--fs-display); font-weight: 600;
@@ -80,7 +102,7 @@
     width: 100%; font-size: var(--fs-display); font-weight: 600; font-family: var(--font-display);
     letter-spacing: -0.01em; line-height: 1.25;
     background: var(--bg3); color: var(--fg); border: 1px solid var(--accent);
-    border-radius: 4px; padding: 0 6px; outline: none;
+    border-radius: 4px; padding: 0 6px; margin: -1px 0 -1px -7px; outline: none;
 }
 .editor-pane-body { flex: 1; display: flex; min-width: 0; min-height: 0; overflow: hidden; }
 /* A screen kept mounted while hidden (see `panel::kept`) */
@@ -201,25 +223,25 @@ kbd {
 }
 
 /* Line numbers: the text moves right by the width of the numbers (--ln-w, set by the
-   editor: as many columns as the last line number has digits) plus 1.5 columns (see
+   editor: as many columns as the last line number has digits) plus 2 columns (see
    `text_columns` in editor.rs); each number is drawn at the start of its line, pulled
-   back into that margin, which keeps only 4px from the edge */
+   back into that margin, which keeps 10px from the edge */
 .editor-wrap.line-numbers .hl-layer,
-.editor-wrap.line-numbers .edit-layer { padding-left: calc(4px + var(--ln-w) + 1.5ch); }
+.editor-wrap.line-numbers .edit-layer { padding-left: calc(10px + var(--ln-w) + 2ch); }
 /* Thin grey line between the numbers and the text, the whole height of the editor */
 .editor-wrap.line-numbers .hl-layer:not(.region-layer, .match-layer, .spell-layer, .problem-layer) {
     background-image: linear-gradient(var(--border), var(--border));
     background-size: 1px 100%;
-    background-position: calc(4px + var(--ln-w) + 0.6ch) 0;
+    background-position: calc(10px + var(--ln-w) + 0.6ch) 0;
     background-repeat: no-repeat;
 }
 .ln {
-    position: absolute; width: var(--ln-w); margin-left: calc(-1 * var(--ln-w) - 1.5ch); text-align: right;
+    position: absolute; width: var(--ln-w); padding-right: var(--mark-w); margin-left: calc(-1 * var(--ln-w) - 2ch); text-align: right;
     color: var(--fg-dim); font-weight: normal; font-style: normal; user-select: none;
 }
 
 /* Under the page title, the text starts just below its bar */
-.page-title + .editor-pane-body :is(.hl-layer, .edit-layer) { padding-top: 8px; }
+.page-title + .editor-pane-body :is(.hl-layer, .edit-layer) { padding-top: 12px; }
 
 /* Folded headline (Tab): its fold character is invisible, `…` drawn after it; a mark in
    the margin, or its line number in bold when they are shown */
@@ -232,10 +254,13 @@ kbd {
     border-left: 9px solid var(--accent2); border-top: 6px solid transparent; border-bottom: 6px solid transparent;
     pointer-events: none;
 }
-.editor-wrap.line-numbers .fold-mark { margin-left: calc(-0.9ch - 4px); }
+.editor-wrap.line-numbers .fold-mark { margin-left: calc(-1.4ch - 4px); }
 .ln.folded { color: var(--accent2); font-weight: bold; }
+/* A block changed, clicked: what was there, and the button putting it back */
+.ctx-menu.block-popup { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; max-width: min(640px, 60vw); }
+.block-popup .diff-view { align-self: stretch; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Changed since the last commit: a bar between the edge and the number */
-.ln.changed::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: 3px; background: var(--diff-add); }
+.ln.changed::before { content: ""; position: absolute; left: -7px; top: 0; bottom: 0; width: 3px; background: var(--diff-add); }
 
 .hl-layer {
     background: var(--bg);

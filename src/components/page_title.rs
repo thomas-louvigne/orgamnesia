@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 
+use super::format_bar::FormatBar;
 use crate::{actions, i18n::t, state::{AppCtx, Tab}};
 
 /// What the title's inline field is editing.
@@ -26,6 +27,9 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
     let refresh_path = tab.path.clone();
     let links_path = tab.path.clone();
     let has_links = Memo::new(move |_| content.with(|c| orgamnesia_core::templates::has_links(c, orgamnesia_core::Format::of_page(&links_path))));
+
+    let bar_path = tab.path.clone();
+    let kanban = tab.kanban;
 
     let menu = RwSignal::new(None::<(i32, i32)>);
     let editing = RwSignal::new(None::<EditMode>);
@@ -92,6 +96,8 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
     view! {
         <div
             class="page-title"
+            // The board of a kanban has no line numbers
+            style=move || if kanban.get() { String::new() } else { content.with(|c| super::editor::text_edge(ctx, c, fixed)) }
             on:contextmenu=move |e: web_sys::MouseEvent| {
                 e.prevent_default();
                 if !fixed { menu.set(Some((e.client_x(), e.client_y()))); }
@@ -136,6 +142,12 @@ pub fn PageTitle(tab: Tab) -> impl IntoView {
                 <button class="page-nav" data-shortcut="page_forward" title=move || ctx.with_shortcut("shortcut_page_forward", "page_forward")
                     on:click=move |_| actions::history_step(ctx, false)>"→"</button>
             })}
+            {move || {
+                let bar = ctx.pref(|p| p.format_bar.clone());
+                // Always shown, it stays while renaming: the text doesn't move
+                (!fixed && bar != "off" && (bar != "hover" || editing.get().is_none()) && !kanban.get())
+                    .then(|| view! { <FormatBar path=bar_path.clone() hover={bar == "hover"} /> })
+            }}
             {move || menu.get().map(|(x, y)| {
                 let start_rename = start_rename.clone();
                 let start_title = start.clone();

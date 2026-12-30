@@ -2,6 +2,8 @@
 
 #+HTML: <p align="center"><img src="src-tauri/icons/app-icon.svg" alt="Orgamnesia" width="128"></p>
 
+#+HTML: <p align="center"><a href="https://github.com/thomas-louvigne/orgamnesia/releases/latest"><img src="https://img.shields.io/github/v/release/thomas-louvigne/orgamnesia" alt="Version"></a> <a href="https://github.com/thomas-louvigne/orgamnesia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/thomas-louvigne/orgamnesia/ci.yml?branch=main&amp;label=CI" alt="CI"></a> <a href="https://aur.archlinux.org/packages/orgamnesia-bin"><img src="https://img.shields.io/aur/version/orgamnesia-bin?label=AUR" alt="AUR"></a> <a href="https://github.com/thomas-louvigne/orgamnesia/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-blue" alt="GPL v3"></a></p>
+
 *Votre wiki perso, en org-mode ou en Markdown. L'essentiel d'Obsidian, en plus léger.*
 
 *Vos notes restent de simples fichiers. Le reste, c'est du bonus.*
@@ -182,6 +184,7 @@ Installer les outils et publier une version : [[file:docs/installation.org][docs
 - [ ] Curseurs multiples
 - [ ] Paquet dans les dépôts Debian
 - [ ] Extension Todoist : importer les tâches dans une page (dates, labels en tags, priorité), renvoyer les DONE et les nouvelles tâches, reliées par une propriété =:TODOIST_ID:=
+- [ ] Insérer un emoji depuis l'ouverture rapide : une liste à filtrer par nom, dans la langue de l'application, la même sous Linux, Windows, macOS et dans le terminal
 - [ ] Renommer les fichiers des modèles depuis Paramètres > Modèles
 - [ ] Version chinoise de l'application
 

@@ -15,6 +15,8 @@ pub enum Screen {
     /// The history of this page.
     History(String),
     Commit,
+    /// The files changed since the last commit.
+    Changes,
     /// This branch compared with this one.
     Branches(String),
     Shortcuts,
@@ -35,6 +37,7 @@ impl Screen {
             Self::Agenda(_) => Special::Agenda,
             Self::History(_) => Special::History,
             Self::Commit => Special::Commit,
+            Self::Changes => Special::Changes,
             Self::Branches(_) => Special::Branches,
             Self::Shortcuts => Special::Shortcuts,
             Self::Settings => Special::Settings,
@@ -52,6 +55,7 @@ pub fn tab_name(path: &str) -> String {
         Some(Special::Agenda) => "Agenda".into(),
         Some(Special::History) => "History".into(),
         Some(Special::Commit) => "Commit".into(),
+        Some(Special::Changes) => "Git diff".into(),
         Some(Special::Branches) => "Branches".into(),
         Some(Special::Shortcuts) => "Shortcuts".into(),
         Some(Special::Settings) => "Settings".into(),
@@ -110,6 +114,7 @@ impl App {
             Screen::Agenda(from) => self.agenda(from, 0),
             Screen::History(page) => self.history_of(page),
             Screen::Commit => self.commit_form(),
+            Screen::Changes => self.changed_files(),
             Screen::Branches(name) => self.compare_branch(&name),
             Screen::Shortcuts => self.show_shortcuts(),
             Screen::Settings => return self.open_settings(),

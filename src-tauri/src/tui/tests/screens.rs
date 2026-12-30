@@ -139,3 +139,43 @@ fn a_tab_shown_again_has_its_cursor_where_it_was() {
     assert_eq!(at(&app), (page("B"), 0));
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn frames_are_closed_and_added_back_with_the_mouse() {
+    use orgamnesia_core::Frame;
+    use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+    let (dir, mut app) = app_on("side", &[("A", "* A\n")]);
+    let conf = dir.join("conf");
+    std::fs::create_dir_all(&conf).unwrap();
+    std::fs::write(conf.join("settings.yaml"), "keybinding_profile: emacs\nautosave: false\n").unwrap();
+    app.config_dir = Some(conf.clone());
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(140, 40)).unwrap();
+    let mut draw = |app: &mut App| { term.draw(|f| app.draw(f)).unwrap(); };
+    let click = |app: &mut App, button, column, row| app.mouse(MouseEvent { kind: MouseEventKind::Down(button), column, row, modifiers: KeyModifiers::NONE });
+    let area = |app: &App, frame| app.frame_areas.iter().find(|(f, _)| *f == frame).map(|(_, a)| *a);
+    let saved = || std::fs::read_to_string(conf.join("settings.yaml")).unwrap();
+    draw(&mut app);
+    // The × of the tags: closed, saved with the rest of the settings kept
+    let a = area(&app, Frame::Tags).unwrap();
+    click(&mut app, MouseButton::Left, a.right() - 2, a.y);
+    draw(&mut app);
+    assert_eq!(area(&app, Frame::Tags), None);
+    let text = saved();
+    assert!(text.contains("show_tags: false") && text.contains("keybinding_profile: emacs") && text.contains("autosave: false"), "{text}");
+    // A right click on git: the tags added below it, in the other column
+    let g = area(&app, Frame::Git).unwrap();
+    click(&mut app, MouseButton::Right, g.x + 2, g.y + 1);
+    let add = app.popup().unwrap().targets.iter().position(|t| *t == crate::tui::frames::Target::AddFrame(Frame::Tags, Frame::Git)).unwrap();
+    if let Mode::Popup(p) = &mut app.mode { p.selected = add; }
+    press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+    draw(&mut app);
+    let t = area(&app, Frame::Tags).unwrap();
+    assert_eq!((t.x, t.y), (g.x, g.bottom()));
+    assert!(saved().contains("show_tags: true"));
+    // A settings file with a mistake is not written over
+    std::fs::write(conf.join("settings.yaml"), "show_tags: [\n").unwrap();
+    app.close_frame(Frame::Tags);
+    assert_eq!(saved(), "show_tags: [\n");
+    assert!(app.status.contains("mistake"));
+    let _ = std::fs::remove_dir_all(dir);
+}

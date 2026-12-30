@@ -315,6 +315,7 @@ fn special_title(special: Special) -> Option<&'static str> {
         Special::Video => "video_player",
         Special::Search => "shortcut_project_search",
         Special::Diff => "git_diff_title",
+        Special::Changes => "git_diff",
         Special::Trash | Special::Tag | Special::Links | Special::Preview => return None,
     })
 }

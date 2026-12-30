@@ -3,7 +3,7 @@
 //! a file's changes in their own tab, beside the list they come from.
 
 use leptos::prelude::*;
-use orgamnesia_core::diff::{side_by_side, RowKind};
+use orgamnesia_core::diff::{side_by_side, Row, RowKind};
 
 use crate::{i18n::t, state::{AppCtx, Special}};
 
@@ -33,25 +33,26 @@ pub fn diff_view(text: &str) -> impl IntoView + use<> {
 
 /// The same diff side by side: the old text on the left, the new on the right.
 pub fn side_view(text: &str) -> impl IntoView + use<> {
+    view! { <div class="diff-view diff-split">{side_rows(side_by_side(text))}</div> }
+}
+
+/// The cells of `rows`, two a row.
+pub fn side_rows(rows: Vec<Row>) -> impl IntoView + use<> {
     let cell = |s: Option<String>, class: &'static str| view! { <div class=class>{s.unwrap_or_default()}</div> };
-    view! {
-        <div class="diff-view diff-split">
-            {side_by_side(text).into_iter().map(|r| {
-                let (left, right) = match r.kind {
-                    RowKind::Same => ("diff-line", "diff-line"),
-                    RowKind::Changed => ("diff-line diff-del", "diff-line diff-add"),
-                    RowKind::Removed => ("diff-line diff-del", "diff-line diff-none"),
-                    RowKind::Added => ("diff-line diff-none", "diff-line diff-add"),
-                    RowKind::Hunk => ("diff-line diff-hunk diff-span", ""),
-                };
-                if r.kind == RowKind::Hunk {
-                    cell(r.left, left).into_any()
-                } else {
-                    view! { {cell(r.left, left)}{cell(r.right, right)} }.into_any()
-                }
-            }).collect_view()}
-        </div>
-    }
+    rows.into_iter().map(|r| {
+        let (left, right) = match r.kind {
+            RowKind::Same => ("diff-line", "diff-line"),
+            RowKind::Changed => ("diff-line diff-del", "diff-line diff-add"),
+            RowKind::Removed => ("diff-line diff-del", "diff-line diff-none"),
+            RowKind::Added => ("diff-line diff-none", "diff-line diff-add"),
+            RowKind::Hunk => ("diff-line diff-hunk diff-span", ""),
+        };
+        if r.kind == RowKind::Hunk {
+            cell(r.left, left).into_any()
+        } else {
+            view! { {cell(r.left, left)}{cell(r.right, right)} }.into_any()
+        }
+    }).collect_view()
 }
 
 /// `text` shown unified or side by side, as chosen (`DiffSwitch`).

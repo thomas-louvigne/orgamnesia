@@ -385,6 +385,23 @@ pub fn switch_branch(ctx: AppCtx, name: String, create: bool) {
     });
 }
 
+/// Open the files changed since the last commit, and what changed in each, the pages saved
+/// first; on the file of the page shown, if there is one.
+pub fn open_diff(ctx: AppCtx) {
+    if !git_ready(ctx) { return; }
+    let page = ctx.work.active_tab_any().filter(|t| !t.is_special()).map(|t| t.path);
+    spawn_local(async move {
+        if !actions::save_dirty_tabs(ctx).await { return; }
+        if let Some(page) = page {
+            let change = invoke::git_page_change(&page).await.ok().flatten();
+            ctx.ui.diff_file.set(change.map(|c| c.path));
+        }
+        actions::open_special(ctx, crate::state::Special::Changes);
+        // Already open: read again
+        refresh(ctx).await;
+    });
+}
+
 // ─── History of a page ───────────────────────────────────────────────────────
 
 /// Open the history of `file`.
@@ -443,6 +460,8 @@ mod merge;
 pub use merge::*;
 mod conflicts;
 pub use conflicts::*;
+mod revert;
+pub use revert::*;
 
 #[cfg(test)]
 mod tests;

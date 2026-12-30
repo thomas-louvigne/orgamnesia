@@ -106,9 +106,23 @@ show_page_title_hint	Su #+TITLE: (el title: de su front matter en Markdown) si l
 show_page_nav	Flechas atrás / adelante junto al título
 show_page_nav_hint	Como en un navegador: atrás al archivo abierto antes, adelante al siguiente.
 show_quit_button	Botón Salir
+format_bar	Barra de formato
+format_bar_off	Oculta
+format_bar_always	Siempre visible
+format_bar_hover	Cuando el ratón está sobre el título de la página
+format_bar_hint	Negrita, cursiva, enlace, listas… encima del texto. Sin el título de la página, sigue visible.
+list_bullets	Lista con viñetas
+list_numbers	Lista numerada
+list_checkboxes	Casillas
+line_headline	Título
 show_line_numbers	Números de línea en el margen del editor
 show_extensions	Extensión de los archivos (.org, .md) en la lista de páginas
 tab_frames	Marcos
+frame_close	Cerrar este marco
+frame_closed	Marco cerrado:
+frame_add	Añadir: {frame}
+frame_all_shown	Se muestran todos los marcos
+terminal_hide	Ocultar la terminal
 layout_hint	Marca los marcos que mostrar. Las flechas mueven un marco encima o debajo de su vecino, o a la otra columna. Los ajustes siguen accesibles con {key}.
 layout_left	Columna izquierda
 layout_right	Columna derecha
@@ -452,6 +466,7 @@ links_no_block	Esta página no tiene lista de enlaces (#+BEGIN: links)
 shortcut_conflict_ours	Conflicto: conservar la mía
 shortcut_conflict_theirs	Conflicto: conservar la suya
 shortcut_conflict_both	Conflicto: conservar ambas
+shortcut_git_revert_block	Git: dejar el bloque del cursor como en el último commit
 shortcut_promote_subtree	Subir de nivel el encabezado y sus subencabezados
 shortcut_demote_subtree	Bajar de nivel el encabezado y sus subencabezados
 find_placeholder	Buscar
@@ -520,6 +535,7 @@ shortcut_git_commit	Git: commit…
 shortcut_git_pull	Git: pull
 shortcut_git_push	Git: push
 shortcut_git_history	Git: historial de la página
+shortcut_git_diff	Git: los archivos cambiados y su diff
 shortcut_git_merge	Git: comparar y fusionar una rama… (beta)
 shortcut_git_merge_abort	Git: abandonar la fusión en curso
 shortcut_git_conflict_next	Git: abrir el siguiente archivo en conflicto
@@ -534,6 +550,7 @@ shortcut_random_page	Página al azar
 shortcut_link_mentions	Enlazar las menciones sin enlazar de la página
 mentions_linked	Menciones convertidas en enlaces:
 shortcut_convert_links	Convertir los enlaces del proyecto (estilo org-mode o wiki, beta)
+shortcut_no_export	No exportar la página (etiqueta :noexport:, org-bloom no la publica)
 shortcut_prepare_for_ai	Preparar el proyecto para una IA (CLAUDE.md, AGENTS.md)
 ai_file_ask	Se añadirá en la raíz del proyecto un archivo que explica a los asistentes de IA cómo están escritas estas notas (enlaces, etiquetas, estados TODO). ¿Cuál? Claude Code lee CLAUDE.md, los demás asistentes AGENTS.md.
 ai_file_claude	CLAUDE.md
@@ -711,6 +728,26 @@ git_abort_confirm	¿Abandonar la fusión en curso? Las páginas vuelven a como e
 git_aborted	Git: fusión abandonada
 git_abort_error	No se pudo abandonar la fusión
 git_no_merge	Ninguna fusión en curso
+git_diff	Git diff
+git_side_old	Último commit
+git_side_new	Ahora
+git_block	Cambio
+git_block_line	línea
+git_block_old	Volver a la versión anterior
+git_block_old_tip	Restablece el texto del último commit; se deshace desde la barra de estado
+git_block_new	Conservar la nueva
+git_block_new_tip	No cambia nada en el archivo: pliega lo que ya ha revisado
+git_block_kept	Conservada: volver a mostrar
+git_file_old	Versión anterior de todo el archivo
+git_file_new	Conservar todo el archivo
+git_file_no_old	No hay versión anterior de todo el archivo (archivo nuevo, renombrado o binario)
+git_taken_back	De vuelta al último commit:
+git_put_again	Cambio restablecido:
+git_take_back_error	No se pudo volver a la versión anterior
+git_revert_block	Git: dejar este bloque como en el último commit
+git_before	En el último commit:
+git_block_added	Líneas añadidas desde el último commit: restablecer las elimina.
+git_no_block	Ningún cambio desde el último commit en el cursor
 git_diff_layout	Presentación de los cambios
 git_diff_title	Cambios
 git_diff_unified	Unificada
@@ -776,6 +813,8 @@ hide_leading_stars	Ocultar las estrellas de un encabezado salvo la última
 hide_leading_stars_hint	Como org-hide-leading-stars de Emacs: el nivel de un encabezado se lee como una sangría.
 live_preview	Vista previa en vivo: atenuar el marcado
 live_preview_hint	Las estrellas, *, /, **, los corchetes y destinos de los enlaces se atenúan, salvo en la línea del cursor. El marcado conserva su sitio.
+title_sizes	Títulos más grandes, según su nivel
+title_sizes_hint	* (o #) es más grande que ** (##), y este más que *** (###). El título donde está el cursor vuelve al tamaño normal mientras se edita.
 ligatures	Ligaduras de la fuente en el editor
 ligatures_hint	-> y => dibujados como flechas, != como ≠… Cada una conserva el ancho de sus caracteres.
 link_text_first	Destacar el texto de los enlaces
@@ -901,7 +940,7 @@ file_import_error	No se pudo importar el archivo
 open_link_failed	No se pudo abrir el enlace
 link_place_missing	No encontrado en la página:
 mark_broken_links	Marcar los enlaces que no llevan a ninguna parte
-mark_broken_links_hint	Una ❌ en el margen de su línea, el enlace en rojo: una página que no existe, un archivo o imagen que falta. Solo en pantalla.
+mark_broken_links_hint	Una ❌ en el margen de su línea: una página que no existe, un archivo o imagen que falta (enlace en rojo). Solo en pantalla.
 link_preview	Vista previa de la página a la que lleva un enlace
 link_preview_hint	El ratón sobre un enlace muestra su página (o el encabezado que nombra) en una burbuja.
 link_preview_trigger	Se muestra

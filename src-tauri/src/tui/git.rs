@@ -148,7 +148,9 @@ impl App {
             Ok(text) => text.lines().map(String::from).collect(),
             Err(e) => vec![e.to_string()],
         };
+        // From the list of the changes, side by side at once
+        let side = self.screen_shown() == Some(orgamnesia_core::special::Special::Changes);
         let parent = match std::mem::replace(&mut self.mode, Mode::Normal) { Mode::Popup(p) => Some(Box::new(p)), _ => None };
-        self.mode = Mode::Popup(Popup { title, lines, diff: true, parent, ..Popup::default() });
+        self.mode = Mode::Popup(Popup { title, lines, diff: true, side, parent, ..Popup::default() });
     }
 }

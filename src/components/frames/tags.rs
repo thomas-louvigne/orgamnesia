@@ -212,6 +212,7 @@ pub fn TagsFrame() -> impl IntoView {
 
     view! {
         <div class="frame frame-grow panel-section" data-frame="tags">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Tags />
             <div class="panel-header panel-header-row">
                 <span>{move || format!("{} ({})", t("tags", ctx.lang.get()), ctx.project.tags.with(Vec::len))}</span>
                 <button

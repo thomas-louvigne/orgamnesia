@@ -334,6 +334,7 @@ impl App {
             MouseEventKind::Down(MouseButton::Left) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.click_tab(m.column),
             MouseEventKind::Down(_) if matches!(self.mode, Mode::Commit(_)) => self.commit_click(m),
             MouseEventKind::Down(MouseButton::Left) if self.popup().is_some_and(|p| !p.targets.is_empty()) => self.click_popup(m.row),
+            MouseEventKind::Down(MouseButton::Left) if self.click_close(m.column, m.row) => {}
             MouseEventKind::Down(MouseButton::Left) if self.shell.as_ref().is_some_and(|s| s.shown && s.area.contains(ratatui::layout::Position::new(m.column, m.row))) => self.mode = Mode::Shell,
             MouseEventKind::Down(MouseButton::Left) if self.click_switch(m.column, m.row) => {}
             MouseEventKind::Down(MouseButton::Left) if self.click_frame(m.column, m.row, None) => {}
@@ -347,7 +348,7 @@ impl App {
                 }
             }
             MouseEventKind::Down(MouseButton::Right) if self.tab_bar.contains(ratatui::layout::Position::new(m.column, m.row)) => self.mode = Mode::Popup(frames::Popup::pick("Tabs".into(), vec![(" New page".into(), frames::Target::Action("new_page"))])),
-            MouseEventKind::Down(MouseButton::Right) => if !self.page_menu(m.column, m.row) { self.format_menu(m.column, m.row) },
+            MouseEventKind::Down(MouseButton::Right) => if !self.page_menu(m.column, m.row) && !self.frame_menu(m.column, m.row) { self.format_menu(m.column, m.row) },
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(false) => self.split = Some(m.column + 1),
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(true) => self.right_split = Some(self.total.saturating_sub(m.column)),
             MouseEventKind::ScrollDown => self.wheel(m.column, m.row, 3),
@@ -360,33 +361,6 @@ impl App {
     /// Width of the column of the pages, for a screen `total` wide: the page keeps 20 columns.
     pub(super) fn split_width(&self, total: u16) -> u16 {
         self.split.unwrap_or((total / 5).clamp(24, 40)).min(total.saturating_sub(20)).max(8)
-    }
-
-    /// A click on a frame of a column (`wheel`: the wheel turned so many lines over it):
-    /// the focus on it, the line clicked opened. False when (`column`, `row`) is in none.
-    pub(super) fn click_frame(&mut self, column: u16, row: u16, wheel: Option<isize>) -> bool {
-        use orgamnesia_core::Frame;
-        let inside = |a: &Rect| column >= a.x && column < a.x + a.width && row >= a.y && row < a.y + a.height;
-        let Some((frame, a)) = self.frame_areas.iter().find(|(_, a)| inside(a)).copied() else { return false };
-        // The pages have their own clicks; the lines of the project and git nothing
-        if frame == Frame::Pages { return false; }
-        if frame == Frame::Tips { self.tip += 1; return true; }
-        if !matches!(frame, Frame::Todos | Frame::Tags | Frame::Backlinks | Frame::Mentions | Frame::Broken) { return true; }
-        self.focus_frame(frame);
-        let (_, items) = self.frame_items(frame);
-        let state = self.frame_state.entry(frame).or_default();
-        if let Some(n) = wheel {
-            let last = items.len().saturating_sub(1) as isize;
-            state.select(Some((state.selected().unwrap_or(0) as isize + n).clamp(0, last) as usize));
-            return true;
-        }
-        if row <= a.y || row + 1 >= a.y + a.height { return true; }
-        let i = state.offset() + (row - a.y - 1) as usize;
-        if let Some((_, target)) = items.get(i).cloned() && target != frames::Target::None {
-            state.select(Some(i));
-            self.open(target);
-        }
-        true
     }
 
     /// A right click in the page: the region kept (else the cursor there), and the
@@ -402,6 +376,7 @@ impl App {
         if region {
             items.extend([item("Bold", "bold"), item("Italic", "italic"), item("Underline", "underline"), item("Strikethrough", "strikethrough")]);
         }
+        if self.prefs.git_ext && self.editor.as_ref().is_some_and(|e| e.committed_block().is_some()) { items.push(item("Revert this block (git)", "git_revert_block")); }
         items.extend([item("Quote", "quote"), item("Comment", "comment")]);
         if self.editor.as_ref().is_some_and(|e| orgamnesia_core::templates::has_links(&e.text(), e.format())) { items.push(item("Update the list of links", "refresh_links")); }
         self.mode = Mode::Popup(frames::Popup::pick("Format".into(), items));

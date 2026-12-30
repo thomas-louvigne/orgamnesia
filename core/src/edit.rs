@@ -5,7 +5,9 @@
 use crate::keybindings::EditorAction;
 use crate::{motion, tags};
 use crate::{hashtags::hashtag_at, links::link_at, Hashtags, TagSyntax};
+mod lists;
 mod under_caret;
+pub use lists::*;
 pub use under_caret::*;
 
 /// Lines moved by the page-up / page-down actions.

@@ -37,6 +37,7 @@ pub fn screen(ctx: crate::state::AppCtx, special: crate::state::Special) -> AnyV
         Special::Video => (move || ctx.ui.video.get().map(|(embed, url)| view! { <video_player::VideoPlayer embed url /> })).into_any(),
         Special::Search => view! { <project_search::ProjectSearchPage /> }.into_any(),
         Special::Diff => view! { <diff::DiffPage /> }.into_any(),
+        Special::Changes => view! { <changes_page::ChangesPage /> }.into_any(),
         // The terminal's own
         Special::Trash | Special::Tag | Special::Links | Special::Preview => ().into_any(),
     }

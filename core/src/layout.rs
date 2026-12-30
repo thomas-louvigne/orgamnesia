@@ -139,6 +139,15 @@ impl Layout {
             .or_else(|| self.right.iter().position(|f| *f == frame).map(|i| (true, i)))
     }
 
+    /// Put `frame` in a column (true: the right one), just below `after`, else at its end.
+    pub fn place(&mut self, frame: Frame, right: bool, after: Option<Frame>) {
+        self.left.retain(|f| *f != frame);
+        self.right.retain(|f| *f != frame);
+        let col = if right { &mut self.right } else { &mut self.left };
+        let at = col.iter().position(|f| Some(*f) == after).map_or(col.len(), |i| i + 1);
+        col.insert(at, frame);
+    }
+
     /// Move `frame`. Up or down, it goes past the next frame not `hidden` (one
     /// the settings don't list). Does nothing when it can't go further.
     pub fn move_frame(&mut self, frame: Frame, how: Move, hidden: impl Fn(Frame) -> bool) {
@@ -186,6 +195,17 @@ mod tests {
         assert!(!l.right.contains(&Frame::Git));
         // The missing ones went to their usual column
         assert!(l.left.contains(&Frame::Brand) && l.right.contains(&Frame::Tags));
+    }
+
+    #[test]
+    fn placed_below_another_or_at_the_end() {
+        let mut l = Layout::default();
+        l.place(Frame::Tags, false, Some(Frame::Git));
+        assert_eq!(&l.left[2..4], &[Frame::Git, Frame::Tags]);
+        assert!(!l.right.contains(&Frame::Tags));
+        l.place(Frame::Tags, true, None);
+        assert_eq!(l.right.last(), Some(&Frame::Tags));
+        assert_eq!(l.left.len() + l.right.len(), Frame::ALL.len());
     }
 
     #[test]

@@ -42,6 +42,12 @@ pub async fn git_diff(state: State<'_, AppState>, file: String, old_path: Option
     with_git(&state, false, move |path, _| crate::git::diff(path, &file, old_path.as_deref())).await
 }
 
+/// Take back `patch` (from `git_diff`) in the files with `reverse`, else apply it.
+#[tauri::command]
+pub async fn git_apply(state: State<'_, AppState>, patch: String, reverse: bool) -> Cmd<String> {
+    with_git(&state, true, move |path, _| crate::git::apply(path, &patch, reverse)).await
+}
+
 /// The text of the page `file` (full path) in the last commit; `None` when it is not in it.
 #[tauri::command]
 pub async fn git_committed(state: State<'_, AppState>, file: String) -> Cmd<Option<String>> {

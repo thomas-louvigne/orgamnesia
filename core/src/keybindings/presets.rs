@@ -41,6 +41,7 @@ pub fn default_app() -> Bindings {
         ("git_pull",         &["ctrl+shift+u"]),
         ("git_push",         &["ctrl+shift+p"]),
         ("git_history",      &["ctrl+shift+l"]),
+        ("git_diff",         &["ctrl+shift+d"]),
         ("export_pdf",       &["ctrl+p"]),
         ("export_html",      &["ctrl+shift+e"]),
         ("graph",            &["ctrl+shift+m"]),
@@ -55,7 +56,7 @@ pub fn default_app() -> Bindings {
         ("kanban",           &["ctrl+alt+b"]),
         ("journal_previous", &["ctrl+alt+PageUp"]),
         ("journal_next",     &["ctrl+alt+PageDown"]),
-        ("zen_mode",         &["F11", "ctrl+alt+z"]),
+        ("zen_mode",         &["F11"]),
         // Function keys free in both profiles (and in terminals)
         ("rename_page",      &["F2"]),
         ("panel_todos",      &["F4"]),
@@ -172,11 +173,12 @@ pub fn preset_app(preset: &str) -> Bindings {
             ("next_region",      &["F6"]),
             ("prev_region",      &["shift+F6"]),
             ("quit",             &["ctrl+x ctrl+c"]),
-            // Magit: `C-x g` (magit-status), then `c c` (commit), `F p` (pull), `P p` (push), `l l` (log)
+            // Magit: `C-x g` (magit-status), then `c c` (commit), `F p` (pull), `P p` (push), `l l` (log), `d d` (diff)
             ("git_commit",       &["ctrl+x g c c"]),
             ("git_pull",         &["ctrl+x g shift+f p"]),
             ("git_push",         &["ctrl+x g shift+p p"]),
             ("git_history",      &["ctrl+x g l l"]),
+            ("git_diff",         &["ctrl+x g d d"]),
             // Magit's `m m` (merge), `m a` (abort)
             ("git_merge",        &["ctrl+x g m m"]),
             ("git_merge_abort",  &["ctrl+x g m a"]),
@@ -328,6 +330,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("conflict_ours",       &["ctrl+c ^ u", "ctrl+c shift+^ u", "ctrl+c [ u"]),
             ("conflict_theirs",     &["ctrl+c ^ l", "ctrl+c shift+^ l", "ctrl+c [ l"]),
             ("conflict_both",       &["ctrl+c ^ a", "ctrl+c shift+^ a", "ctrl+c [ a"]),
+            // diff-hl's `C-x v n` (diff-hl-revert-hunk)
+            ("git_revert_block",    &["ctrl+x v n"]),
         ]),
         // "classic" and any unknown preset fall back to the classic table.
         _ => m(&[
@@ -349,6 +353,8 @@ pub fn preset_editor(preset: &str) -> Bindings {
             ("insert_link",     &["ctrl+l"]),
             ("insert_date",     &["ctrl+;"]),
             ("insert_footnote", &["ctrl+alt+f"]),
+            // JetBrains' "Rollback Lines"
+            ("git_revert_block", &["ctrl+alt+z"]),
             ("insert_tag_links", &["ctrl+alt+k"]),
             // Refresh, as `ctrl+r` in a browser; `ctrl+alt+r` is the random page
             ("refresh_links",   &["ctrl+shift+r"]),

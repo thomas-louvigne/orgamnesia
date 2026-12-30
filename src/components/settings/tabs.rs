@@ -215,6 +215,18 @@ pub fn DisplayTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 label="show_page_title" hint="show_page_title_hint" />
             <Check draft get=|p| p.show_page_nav set=|p, v| p.show_page_nav = v
                 label="show_page_nav" hint="show_page_nav_hint" sub=true disabled=|p| !p.show_page_title />
+            <div class="setting-row">
+                <label for="set-format-bar">{move || t("format_bar", lang())}</label>
+                <select id="set-format-bar"
+                    prop:value=move || draft.with(|p| p.format_bar.clone())
+                    on:change=move |e| draft.update(|p| p.format_bar = event_target_value(&e))
+                >
+                    <option value="off">{move || t("format_bar_off", lang())}</option>
+                    <option value="always">{move || t("format_bar_always", lang())}</option>
+                    <option value="hover">{move || t("format_bar_hover", lang())}</option>
+                </select>
+                <span class="setting-hint">{move || t("format_bar_hint", lang())}</span>
+            </div>
             <Check draft get=|p| p.show_line_numbers set=|p, v| p.show_line_numbers = v
                 label="show_line_numbers" />
             <Check draft get=|p| p.show_extensions set=|p, v| p.show_extensions = v
@@ -239,6 +251,8 @@ pub fn DisplayTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 label="hide_leading_stars" hint="hide_leading_stars_hint" />
             <Check draft get=|p| p.live_preview set=|p, v| p.live_preview = v
                 label="live_preview" hint="live_preview_hint" />
+            <Check draft get=|p| p.title_sizes set=|p, v| p.title_sizes = v
+                label="title_sizes" hint="title_sizes_hint" />
             <Check draft get=|p| p.ligatures set=|p, v| p.ligatures = v
                 label="ligatures" hint="ligatures_hint" />
             <Check draft get=|p| p.link_text_first set=|p, v| p.link_text_first = v

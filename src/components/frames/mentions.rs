@@ -57,6 +57,7 @@ pub fn MentionsFrame() -> impl IntoView {
 
     view! {
         <div class="frame frame-grow panel-section" data-frame="mentions">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Mentions />
             <div class="panel-header">{move || {
                 let n = mentions.with(Vec::len);
                 let head = t("unlinked_mentions", ctx.lang.get());

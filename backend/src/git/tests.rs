@@ -300,3 +300,56 @@ fn a_page_beside_its_last_commit() {
     assert_eq!(committed(&new), None);
     std::fs::remove_dir_all(&base).unwrap();
 }
+
+/// A block of a page's diff taken back alone, the whole file, then both again.
+#[test]
+fn a_change_taken_back_and_put_again() {
+    let base = temp("apply");
+    let notes = base.join("notes");
+    std::fs::create_dir_all(&notes).unwrap();
+    sh(&base, &["init", "-q"]);
+    for (k, v) in [("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false"), ("core.autocrlf", "false"), ("diff.noprefix", "true")] {
+        sh(&base, &["config", k, v]);
+    }
+    let (n, file) = (notes.to_str().unwrap(), "notes/un été.org");
+    let page = base.join(file);
+    let text = |a: &str, z: &str| format!("{a}\n2\n3\n4\n5\r\n6\n7\n8\n9\n{z}\n\n\n");
+    let read = || std::fs::read_to_string(&page).unwrap();
+    std::fs::write(&page, text("1", "10")).unwrap();
+    sh(&base, &["add", "-A"]);
+    sh(&base, &["commit", "-qm", "first"]);
+
+    let new = text("un", "dix");
+    std::fs::write(&page, &new).unwrap();
+    let all = diff(n, file, None).unwrap();
+    let blocks = orgamnesia_core::diff::hunks(&all);
+    assert_eq!(blocks.iter().map(|b| b.line).collect::<Vec<_>>(), vec![1, 10]);
+    apply(n, &blocks[1].patch, true).unwrap();
+    assert_eq!(read(), text("un", "10"));
+    // No longer there: refused, nothing written
+    assert!(apply(n, &blocks[1].patch, true).is_err());
+    assert_eq!(read(), text("un", "10"));
+    apply(n, &blocks[1].patch, false).unwrap();
+    assert_eq!(read(), new);
+    apply(n, &all, true).unwrap();
+    assert_eq!(read(), text("1", "10"));
+
+    // Deleted: back, then deleted again
+    std::fs::remove_file(&page).unwrap();
+    let gone = diff(n, file, None).unwrap();
+    apply(n, &gone, true).unwrap();
+    assert_eq!(read(), text("1", "10"));
+    apply(n, &gone, false).unwrap();
+    assert!(!page.exists());
+
+    // Renamed and changed: the block under its new name
+    sh(&base, &["checkout", "-q", "--", "."]);
+    sh(&base, &["mv", file, "notes/b c.org"]);
+    let moved = base.join("notes/b c.org");
+    std::fs::write(&moved, text("1", "dix")).unwrap();
+    let d = diff(n, "notes/b c.org", Some(file)).unwrap();
+    assert!(d.contains("rename from"), "{d}");
+    apply(n, &orgamnesia_core::diff::hunks(&d)[0].patch, true).unwrap();
+    assert_eq!(std::fs::read_to_string(&moved).unwrap(), text("1", "10"));
+    std::fs::remove_dir_all(&base).unwrap();
+}

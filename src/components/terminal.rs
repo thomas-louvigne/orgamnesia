@@ -10,7 +10,7 @@ use serde::Serialize;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
-use crate::{components::project_search::focus_editor, invoke, state::AppCtx};
+use crate::{components::project_search::focus_editor, i18n::t, invoke, state::AppCtx};
 
 #[wasm_bindgen]
 extern "C" {
@@ -215,6 +215,11 @@ pub fn TerminalPanel() -> impl IntoView {
     view! {
         <div class="terminal-panel" class:open=move || ctx.ui.terminal.get()
             aria-hidden=move || (!ctx.ui.terminal.get()).to_string()>
+            // Not reached by Tab while hidden
+            {move || ctx.ui.terminal.get().then(|| view! {
+                <button class="frame-close" title=move || ctx.with_shortcut("terminal_hide", "terminal")
+                    aria-label=move || t("terminal_hide", ctx.lang.get()) on:click=move |_| toggle(ctx)>"×"</button>
+            })}
             <div class="terminal-host" node_ref=host></div>
         </div>
     }

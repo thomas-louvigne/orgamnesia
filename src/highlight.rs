@@ -2,7 +2,7 @@
 //! highlighted (headlines, links, tags, emphasis, tables, images), and the layers
 //! marking spelling mistakes, find matches and problems of the configuration files.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::html::escape;
 use orgamnesia_core::highlight::{self as hl, Node};
@@ -90,7 +90,7 @@ fn render_lines(view: &crate::tables::View, numbers: Option<&HashSet<usize>>, cu
         }
     };
     let mark_broken = |out: &mut String, from: Option<usize>| {
-        if let Some(from) = from && out[from..].contains("'link broken'") {
+        if let Some(from) = from && ["'link broken'", "'link to-create'"].iter().any(|c| out[from..].contains(c)) {
             out.insert_str(from, "<span class='broken-mark'></span>");
         }
     };
@@ -184,6 +184,20 @@ fn render_lines(view: &crate::tables::View, numbers: Option<&HashSet<usize>>, cu
     out
 }
 
+/// The layer `html`, one line of the view per line, with the headlines of `sizes`
+/// (line of the view, how much larger) in larger type. The number and marks in the
+/// margin, before the headline, keep their size.
+pub fn enlarge(html: String, sizes: &HashMap<usize, f64>) -> String {
+    if sizes.is_empty() || html.is_empty() { return html; }
+    html.split('\n').enumerate().map(|(n, line)| match sizes.get(&n) {
+        Some(scale) => {
+            let (margin, title) = line.split_at(line.find("<span class='h").unwrap_or(0));
+            format!("{margin}<span class='big' data-line='{n}' style='font-size: {scale:.3}em'>{title}</span>")
+        }
+        None => line.to_string(),
+    }).collect::<Vec<_>>().join("\n")
+}
+
 /// `content` with each of `marks` (a char range and the attributes of its tag)
 /// drawn as a `<mark>`; a mark overlapping the one before is left out.
 fn render_marks(content: &str, marks: impl IntoIterator<Item = (usize, usize, String)>) -> String {
@@ -273,6 +287,16 @@ mod tests {
     }
 
     #[test]
+    fn titles_are_enlarged_but_not_their_margin() {
+        let v = crate::tables::View { text: "* A\nb".to_string(), ..Default::default() };
+        let html = render_view(&v, Hashtags::Off.into(), None, Some(&HashSet::new()), None, Format::Org, None);
+        let big = enlarge(html.clone(), &HashMap::from([(0, 1.5)]));
+        assert!(big.starts_with("<span class='ln'>1</span><span class='big' data-line='0' style='font-size: 1.500em'><span class='h1'>"), "{big}");
+        assert_eq!(big.split_once('\n').unwrap().1, html.split_once('\n').unwrap().1);
+        assert_eq!(enlarge(html.clone(), &HashMap::new()), html);
+    }
+
+    #[test]
     fn current_line_is_wrapped() {
         let v = crate::tables::View { text: "a\n*b*\nc".to_string(), ..Default::default() };
         let html = render_view(&v, Hashtags::Off.into(), None, None, None, Format::Org, Some(1));
@@ -291,14 +315,14 @@ mod tests {
 
     #[test]
     fn broken_links_are_marked_in_the_margin() {
-        let page = "a [[Existe]]\nb [[./absent.pdf]] et [[Absente]]\n[[./x.pdf]]";
+        let page = "a [[Existe]]\nb [[./absent.pdf]] et [[Absente]]\n[[Absente]]";
         let v = crate::tables::View::build(page, None, 80, |_| 1, |_, _, _| None, true, false, &[]);
         let html = render_view(&v, Hashtags::Off.into(), None, None, Some(Box::new(|t: &str| t != "Existe")), Format::Org, None);
         let lines: Vec<&str> = html.split('\n').collect();
         assert!(!lines[0].contains("broken"));
         assert!(lines[1].starts_with("<span class='broken-mark'></span>b "));
         assert!(lines[1].contains("<span class='link broken'><span class='mk'>[[</span><span class='link-t'>./absent.pdf"));
-        // A page not written yet: its own class, no mark in the margin for it
+        // A page not written yet: its own class, and the mark too, even alone on its line
         assert!(lines[1].contains("<span class='link to-create'><span class='mk'>[[</span><span class='link-t'>Absente"));
         assert!(lines[2].starts_with("<span class='broken-mark'>"));
         // Not marked when not asked

@@ -15,6 +15,8 @@ pub enum AppAction {
     NewPage, Save, OpenSettings, ShowShortcuts, QuickOpen, ProjectSearch, ProjectReplace, AddTag, CloseTab, NextTab, PrevTab, PageBack, PageForward,
     SplitVertical, SplitHorizontal, CloseSplit, SingleWindow, OtherWindow, NextRegion, PrevRegion, Quit,
     GitCommit, GitPull, GitPush, GitHistory,
+    /// Git: the files changed since the last commit, and what changed in each.
+    GitDiff,
     /// Git: a branch compared with this one and merged in (the window's page of
     /// the branches), a merge stopped on conflicts given up.
     GitMerge, GitMergeAbort,
@@ -41,6 +43,8 @@ pub enum AppAction {
     NewFolder, MovePage, RenameFolder, DeleteFolder,
     /// The page chosen in the list of the pages to the trash, asked first.
     DeletePage,
+    /// The page tagged `:noexport:`: org-bloom doesn't publish it. No shortcut by default.
+    NoExport,
     /// The agenda of the week (org-mode's `C-c a a`).
     Agenda,
     /// The page shown as a kanban board, or as text again (see `kanban`).
@@ -80,6 +84,8 @@ pub enum EditorAction {
     /// The git conflict block of the caret (else the next one) resolved: this
     /// branch's text kept, the other's, or both (`conflict`).
     ConflictOurs, ConflictTheirs, ConflictBoth,
+    /// The block of lines changed at the caret put back as in the last commit (`diff::revert`).
+    GitRevertBlock,
 }
 
 /// The editor actions the command list (`>`) offers too, in the window and the
@@ -91,7 +97,7 @@ pub const PALETTE_EDITOR_ACTIONS: &[EditorAction] = {
         InsertLink, InsertDate, InsertInactiveDate, InsertFootnote, InsertImage, InsertTagLinks, RefreshLinks,
         Bold, Italic, Underline, Strikethrough, Quote, Comment,
         NewHeading, TodoNext, TodoPrev, Schedule, Deadline, PromoteSubtree, DemoteSubtree, GlobalCycle, MoveLineUp, MoveLineDown,
-        Find, Replace, OpenLink, PreviewLink, SpellNext, SpellCheck, ConflictOurs, ConflictTheirs, ConflictBoth,
+        Find, Replace, OpenLink, PreviewLink, SpellNext, SpellCheck, ConflictOurs, ConflictTheirs, ConflictBoth, GitRevertBlock,
         UpcaseWord, DowncaseWord, CapitalizeWord, UpcaseRegion, DowncaseRegion, FillParagraph,
         Undo, Redo, SelectAll, DeleteHorizontalSpace, JustOneSpace, DeleteIndentation,
     ]
@@ -118,6 +124,7 @@ pub fn aliases(id: &str) -> &'static [&'static str] {
         "other_window" => &["switch split", "autre volet"],
         "kanban" => &["board", "columns", "tableau", "colonnes"],
         "link_mentions" => &["unlinked mentions", "mentions non liées", "lier"],
+        "no_export" => &["noexport", "org-bloom", "unpublish", "private", "publier", "privé"],
         "convert_links" => &["org-mode", "orgzly", "bloom", "file:", "wiki"],
         _ => &[],
     }
@@ -167,6 +174,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::GitPull, id: "git_pull",      label_key: "shortcut_git_pull" },
     ActionDef { action: AppAction::GitPush, id: "git_push",      label_key: "shortcut_git_push" },
     ActionDef { action: AppAction::GitHistory, id: "git_history", label_key: "shortcut_git_history" },
+    ActionDef { action: AppAction::GitDiff, id: "git_diff", label_key: "shortcut_git_diff" },
     ActionDef { action: AppAction::GitMerge, id: "git_merge", label_key: "shortcut_git_merge" },
     ActionDef { action: AppAction::GitMergeAbort, id: "git_merge_abort", label_key: "shortcut_git_merge_abort" },
     ActionDef { action: AppAction::GitConflictNext, id: "git_conflict_next", label_key: "shortcut_git_conflict_next" },
@@ -185,6 +193,7 @@ pub const APP_ACTIONS: &[ActionDef<AppAction>] = &[
     ActionDef { action: AppAction::RenameFolder, id: "rename_folder", label_key: "shortcut_rename_folder" },
     ActionDef { action: AppAction::DeleteFolder, id: "delete_folder", label_key: "shortcut_delete_folder" },
     ActionDef { action: AppAction::DeletePage, id: "delete_page", label_key: "shortcut_delete_page" },
+    ActionDef { action: AppAction::NoExport, id: "no_export", label_key: "shortcut_no_export" },
     ActionDef { action: AppAction::ZenMode, id: "zen_mode", label_key: "shortcut_zen_mode" },
     ActionDef { action: AppAction::RenamePage, id: "rename_page", label_key: "shortcut_rename_page" },
     ActionDef { action: AppAction::TodosPanel, id: "panel_todos", label_key: "shortcut_panel_todos" },
@@ -294,6 +303,7 @@ pub const EDITOR_ACTIONS: &[ActionDef<EditorAction>] = &[
     ActionDef { action: EditorAction::ConflictOurs, id: "conflict_ours",     label_key: "shortcut_conflict_ours" },
     ActionDef { action: EditorAction::ConflictTheirs, id: "conflict_theirs", label_key: "shortcut_conflict_theirs" },
     ActionDef { action: EditorAction::ConflictBoth, id: "conflict_both",     label_key: "shortcut_conflict_both" },
+    ActionDef { action: EditorAction::GitRevertBlock, id: "git_revert_block", label_key: "shortcut_git_revert_block" },
 ];
 
 /// Preset ids available in the UI (VI intentionally left as a future addition).

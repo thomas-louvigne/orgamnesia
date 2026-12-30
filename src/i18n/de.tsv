@@ -106,9 +106,23 @@ show_page_title_hint	Sein #+TITLE: (in Markdown das title: des Front Matter), we
 show_page_nav	Pfeile zurück / vor um den Titel
 show_page_nav_hint	Wie in einem Browser: zurück zur zuvor geöffneten Datei, vor zur nächsten.
 show_quit_button	Beenden-Schaltfläche
+format_bar	Formatierungsleiste
+format_bar_off	Ausgeblendet
+format_bar_always	Immer sichtbar
+format_bar_hover	Wenn die Maus auf dem Seitentitel ist
+format_bar_hint	Fett, kursiv, Link, Listen… über dem Text. Ohne Seitentitel bleibt sie sichtbar.
+list_bullets	Aufzählung
+list_numbers	Nummerierte Liste
+list_checkboxes	Kontrollkästchen
+line_headline	Überschrift
 show_line_numbers	Zeilennummern am Rand des Editors
 show_extensions	Endung der Dateien (.org, .md) in der Seitenliste
 tab_frames	Rahmen
+frame_close	Diesen Rahmen schließen
+frame_closed	Rahmen geschlossen:
+frame_add	Hinzufügen: {frame}
+frame_all_shown	Alle Rahmen werden angezeigt
+terminal_hide	Das Terminal ausblenden
 layout_hint	Die anzuzeigenden Rahmen ankreuzen. Die Pfeile verschieben einen Rahmen über oder unter seinen Nachbarn oder in die andere Spalte. Die Einstellungen bleiben mit {key} erreichbar.
 layout_left	Linke Spalte
 layout_right	Rechte Spalte
@@ -452,6 +466,7 @@ links_no_block	Diese Seite hat keine Linkliste (#+BEGIN: links)
 shortcut_conflict_ours	Konflikt: meine behalten
 shortcut_conflict_theirs	Konflikt: ihre behalten
 shortcut_conflict_both	Konflikt: beide behalten
+shortcut_git_revert_block	Git: den Block am Cursor auf den letzten Commit zurücksetzen
 shortcut_promote_subtree	Die Überschrift und ihre Unterüberschriften hochstufen (eine Ebene höher)
 shortcut_demote_subtree	Die Überschrift und ihre Unterüberschriften herabstufen (eine Ebene tiefer)
 find_placeholder	Suchen
@@ -520,6 +535,7 @@ shortcut_git_commit	Git: committen…
 shortcut_git_pull	Git: pull
 shortcut_git_push	Git: push
 shortcut_git_history	Git: Verlauf der Seite
+shortcut_git_diff	Git: die geänderten Dateien und ihr Diff
 shortcut_git_merge	Git: einen Branch vergleichen und mergen… (Beta)
 shortcut_git_merge_abort	Git: den laufenden Merge abbrechen
 shortcut_git_conflict_next	Git: die nächste Datei im Konflikt öffnen
@@ -534,6 +550,7 @@ shortcut_random_page	Zufällige Seite
 shortcut_link_mentions	Die unverlinkten Erwähnungen der Seite verlinken
 mentions_linked	Zu Links gemachte Erwähnungen:
 shortcut_convert_links	Die Links des Projekts umwandeln (org-mode- oder Wiki-Stil, Beta)
+shortcut_no_export	Die Seite nicht exportieren (Tag :noexport:, von org-bloom nicht veröffentlicht)
 shortcut_prepare_for_ai	Das Projekt für eine KI vorbereiten (CLAUDE.md, AGENTS.md)
 ai_file_ask	Eine Datei, die KI-Assistenten erklärt, wie diese Notizen geschrieben sind (Links, Tags, TODO-Status), wird im Hauptordner des Projekts angelegt. Welche? Claude Code liest CLAUDE.md, die anderen Assistenten AGENTS.md.
 ai_file_claude	CLAUDE.md
@@ -711,6 +728,26 @@ git_abort_confirm	Den laufenden Merge abbrechen? Die Seiten kehren in ihren Zust
 git_aborted	Git: Merge abgebrochen
 git_abort_error	Der Merge konnte nicht abgebrochen werden
 git_no_merge	Kein Merge läuft
+git_diff	Git diff
+git_side_old	Letzter Commit
+git_side_new	Jetzt
+git_block	Änderung
+git_block_line	Zeile
+git_block_old	Zur alten Version zurück
+git_block_old_tip	Stellt den Text des letzten Commits wieder her; in der Statusleiste rückgängig zu machen
+git_block_new	Die neue behalten
+git_block_new_tip	Ändert nichts an der Datei: klappt das Geprüfte ein
+git_block_kept	Behalten: wieder anzeigen
+git_file_old	Alte Version der ganzen Datei
+git_file_new	Ganze Datei behalten
+git_file_no_old	Keine alte Version der ganzen Datei vorhanden (neue, umbenannte oder binäre Datei)
+git_taken_back	Zurück zum letzten Commit:
+git_put_again	Änderung wiederhergestellt:
+git_take_back_error	Zurück zur alten Version nicht möglich
+git_revert_block	Git: diesen Block auf den letzten Commit zurücksetzen
+git_before	Im letzten Commit:
+git_block_added	Seit dem letzten Commit hinzugefügte Zeilen: Zurücksetzen entfernt sie.
+git_no_block	Keine Änderung seit dem letzten Commit am Cursor
 git_diff_layout	Darstellung der Änderungen
 git_diff_title	Änderungen
 git_diff_unified	Vereinheitlicht
@@ -776,6 +813,8 @@ hide_leading_stars	Die Sterne einer Überschrift bis auf den letzten verbergen
 hide_leading_stars_hint	Wie org-hide-leading-stars von Emacs: Die Ebene einer Überschrift liest sich als Einrückung.
 live_preview	Live-Vorschau: das Markup ausblenden
 live_preview_hint	Sterne, *, /, **, die Klammern und Ziele von Links verblassen, außer in der Zeile des Cursors. Das Markup behält seinen Platz.
+title_sizes	Überschriften größer, je nach Ebene
+title_sizes_hint	* (oder #) ist größer als ** (##), dieses größer als *** (###). Die Überschrift, in der der Cursor steht, hat beim Bearbeiten die normale Größe.
 ligatures	Ligaturen der Schrift im Editor
 ligatures_hint	-> und => als Pfeile gezeichnet, != als ≠… Jede behält die Breite ihrer Zeichen.
 link_text_first	Den Text von Links hervorheben
@@ -901,7 +940,7 @@ file_import_error	Die Datei konnte nicht importiert werden
 open_link_failed	Der Link konnte nicht geöffnet werden
 link_place_missing	Nicht in der Seite gefunden:
 mark_broken_links	Links markieren, die ins Leere führen
-mark_broken_links_hint	Ein ❌ am Rand ihrer Zeile, der Link in Rot: eine Seite, die es nicht gibt, eine fehlende Datei oder ein fehlendes Bild. Nur auf dem Bildschirm.
+mark_broken_links_hint	Ein ❌ am Rand ihrer Zeile: eine Seite, die es nicht gibt, eine fehlende Datei oder ein fehlendes Bild (Link in Rot). Nur auf dem Bildschirm.
 link_preview	Vorschau der Seite, zu der ein Link führt
 link_preview_hint	Die Maus über einem Link zeigt seine Seite (oder die Überschrift, die er nennt) in einer Blase.
 link_preview_trigger	Gezeigt

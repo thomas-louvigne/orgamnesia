@@ -16,6 +16,11 @@ pub async fn git_diff(file: &str, old_path: Option<&str>) -> Result<String, Stri
     call("git_diff", serde_json::json!({ "file": file, "oldPath": old_path })).await
 }
 
+/// Take back `patch` (from `git_diff`) in the files with `reverse`, else apply it.
+pub async fn git_apply(patch: &str, reverse: bool) -> Result<String, String> {
+    call("git_apply", serde_json::json!({ "patch": patch, "reverse": reverse })).await
+}
+
 /// The text of the page `file` (full path) in the last commit; `None` when it is not in it.
 pub async fn git_committed(file: &str) -> Result<Option<String>, String> {
     call("git_committed", serde_json::json!({ "file": file })).await

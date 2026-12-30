@@ -373,6 +373,7 @@ pub(super) fn run_action(pane: Pane, find: Find, insert: Insert, images: Images,
         EditorAction::Replace => find.open(true, el),
         EditorAction::SpellNext => super::spell::next(pane, el),
         EditorAction::SpellCheck => super::spell::check(pane),
+        EditorAction::GitRevertBlock => super::changed::revert_at_caret(pane, el),
         EditorAction::RefreshLinks => if let Some(tab) = ctx.work.active_tab_data() { crate::actions::refresh_links(ctx, tab.path); },
         // Movements are handled above; copy / cut without a selection do nothing
         _ => {}

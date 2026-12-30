@@ -4,6 +4,22 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.8.4
+- Git diff: a button in the git frame (Ctrl+Shift+D, C-x g d d in Emacs) lists the files changed since the last commit and shows the changes of the one chosen side by side, the old text on the left and the new on the right. It opens on the page shown. In the terminal too. In the window, buttons go back to the old version or keep the new one, change by change or for the whole file.
+- The lines changed since the last commit are now marked by default (with the line numbers on). A choice already saved in your settings is kept.
+- Revert a block: a click on the mark of a changed line shows what was there in the last commit, with a button putting it back. Also in the right-click menu, in the commands and with Ctrl+Alt+Z (C-x v n in Emacs), in the terminal too. Undo takes it back.
+- Classic shortcuts: zen mode is now on F11 only, Ctrl+Alt+Z reverts a block.
+- Side-by-side changes: an image, or a file only renamed, shows what git says of it; a long line no longer covers the next one. History of a page: the list of commits is on the left of the changes again.
+- Settings, Extensions: the cards are aligned, and the graph's has its "Settings" button like the others.
+- Pages panel: the right click offers to update the list of backlinks only on the pages that have one.
+- A link to a page that doesn't exist has its ❌ in the margin again, after the line number. The link itself keeps the colour of "Pages to create"; red stays for missing files and images.
+- "Don't export the page" in the commands (>): adds the tag :noexport: to the page shown, which org-bloom then doesn't publish. In the terminal too.
+- Each frame of the columns has a × closing it, and a right click on a frame offers to add one that is not shown, just below. The terminal under the editor has its × too. With the mouse in the terminal interface as well.
+- Headlines in larger type, as an option (Settings, Display; off by default): * or # larger than ** or ##, itself larger than *** or ###. The headline of the cursor goes back to the usual size while it is edited. In the window only.
+- A formatting bar, as an option (Settings, Display; hidden by default): undo, redo, bold, italic, underline, strikethrough, link, image, date, footnote, bulleted and numbered lists, checkboxes, headline, quote, comment. Always shown under the page title, or only while the mouse is on the title. In the window only.
+- Editing screen: the page title, the formatting bar and the text start at the same place, right of the line numbers, which no longer touch the edge.
+- Settings as text: with the extensions shown in the list of the pages, the files are no longer named settings.yaml.yaml.
+
 * 2.8.3
 - Going from one tab to another keeps the cursor and the scrolling of each page where they were, and the keyboard goes straight to the page. In the terminal too.
 - With text selected, typing [[ makes one link of it: the second bracket no longer adds an empty pair after the link.

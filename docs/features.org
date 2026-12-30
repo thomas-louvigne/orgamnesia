@@ -83,7 +83,9 @@ The projects menu opened with Ctrl+Alt+P:
 - *Export as PDF or HTML*: right click on the page (list or tab). See
   [[#export-as-pdf-and-html][Export as PDF and HTML]].
 - *No export*: right click on the page in the list adds the =:noexport:= tag to
-  its =#+FILETAGS:= (the line is created when missing).
+  its =#+FILETAGS:= (the line is created when missing), and org-bloom doesn't publish
+  it. Also in the commands (=>= in the quick open), for the page shown, in the terminal
+  too (=no_export=).
 - The right-click menu of the list shows the shortcut of New page.
 - *Delete*: right click on the page (list or tab), last in the menu. The page goes
   to the project's [[#trash][trash]].
@@ -148,8 +150,8 @@ tags nor the search.
   (between =<!-- links -->= and =<!-- /links -->= in Markdown, invisible once
   rendered). It has the shape of an org-mode dynamic block. *Update the list of
   links* rewrites only what is between its two lines, with the pages pointing to the
-  page now: right click on the page's title (when the page has a block), right click
-  on the page in the list of the pages, or the quick open (=>=), or
+  page now: right click on the page's title or on the page in the list of the
+  pages (when the page has a block), or the quick open (=>=), or
   Ctrl+Shift+R (Classic) / =C-c C-x C-u= (Emacs, as org-dblock-update). The rest of the
   page is left as it is. A page without a block says so.
 - *Block of a tag search*: =#+BEGIN: links :tags "open-source+software"=
@@ -275,6 +277,15 @@ Above the editor, in large type: the page's =#+TITLE:= if it has one, else its n
 Right click on it: rename the file, add or edit the =#+TITLE:=. Can be hidden in the
 settings.
 
+** Formatting bar
+=format_bar= (Settings › Display, hidden by default): buttons to undo and redo, for bold,
+italic, underline, strikethrough, a link, an image, a date, a footnote, a bulleted or
+numbered list, checkboxes, a headline, a quote and a comment, on the selection or the line of the cursor; again takes it away. The page is written in its
+own format, org-mode or Markdown.
+- =always=: under the page title;
+- =hover=: at the same place, over the first line, only while the mouse is on it.
+Without the page title, the bar stays shown. In the window only.
+
 ** Folding
 Tab folds and unfolds as org-mode's =org-cycle= does. On a headline:
 1. folded (everything under it hidden);
@@ -310,6 +321,13 @@ The editor's font draws =->= and ==>= as arrows, =!== as ≠… Each ligature ke
 width of its characters. On by default, they are turned off in Settings > Display, to
 see the page exactly as typed.
 
+** Headline sizes
+=title_sizes= (Settings › Display, off by default) draws the headlines of the first three
+levels in larger type: =*= (or =#=) larger than =**=, itself larger than =***=. The headline
+of the cursor goes back to the usual size while it is edited, and all of them do while text
+is selected or searched. A headline too long for the width is enlarged less, so it stays on
+its line. In the window only: a terminal has a single size of type.
+
 ** Live preview
 Optional (Settings > Display): the markup fades away, the stars and =#= of the
 headlines, =*bold*=, =/italic/=, =**bold**=, the brackets and target of the links. The
@@ -317,9 +335,9 @@ text reads as rendered, and the markup comes back on the line of the cursor. It 
 its place: a =[[target][text]]= link leaves a blank before its text.
 
 ** Broken links
-A link to a missing file or image is drawn in red, with a ❌ in the margin of its
-line. A link to a page not written yet is no error: it is drawn in the accent colour,
-as in "Pages to create". On screen only: nothing is written to the file. Can be
+A link to a missing file or image is drawn in red, a link to a page not written yet in
+the accent colour, as in "Pages to create". In the window, both have a ❌ in the margin
+of their line. On screen only: nothing is written to the file. Can be
 turned off.
 
 ** Line numbers
@@ -1109,7 +1127,7 @@ typed…). An error is on a red background. After a deletion, it offers "Undo". 
 
 ** Zen mode
 Only the page, full screen: no columns, tabs nor bars, to write without anything
-around. =F11= (or =Ctrl+Alt+Z= in Classic, =Ctrl+C Z= in Emacs), or the "Zen mode"
+around. =F11= (or =Ctrl+C Z= in Emacs), or the "Zen mode"
 command of quick open, goes in and out; a discreet line at the bottom right says how
 to leave it. In the terminal, the columns and the help line go away the same way.
 
@@ -1142,7 +1160,9 @@ The editor stands between two columns of frames. In Settings > Display, each fra
 can be shown or hidden, and its arrows put it above or below another frame, or in
 the other column: app name and logo, open project, git state, pages menu, Settings
 button, quit button, org-bloom button, Graph button, backlinks, tags, to do, pages not
-created, "Did you know?". A column with no frame shown goes away. Their width can be
+created, "Did you know?". The × of a frame closes it (the status bar offers to undo
+it), and a right click on a frame adds, just below, one that is not shown, or the
+terminal: the same settings. A column with no frame shown goes away. Their width can be
 changed with the mouse. By default, on the left: name, project, git, org-bloom, pages,
 Settings; on the right: quit, Graph, backlinks, tags, to do, pages to create, "Did
 you know?".
@@ -1263,7 +1283,8 @@ profile gets those of the actions it didn't know.
 | Page of the day (journal)   | Ctrl+Shift+J     | Ctrl+C J                  |
 | Random page                 | Ctrl+Alt+R       | Ctrl+C R                  |
 | Page as a board or as text  | Ctrl+Alt+B       | Ctrl+C K                  |
-| Zen mode                    | F11, Ctrl+Alt+Z  | F11, Ctrl+C Z             |
+| Zen mode                    | F11              | F11, Ctrl+C Z             |
+| Git: revert changed block   | Ctrl+Alt+Z       | Ctrl+X V N                |
 | Rename the page             | F2               | F2                        |
 | To do (TODO headlines)      | F4               | F4                        |
 | Tags                        | F5               | F5                        |
@@ -1417,6 +1438,15 @@ track it.
   for a commit signed with that key; an automatic sync asks nothing, it says what failed. The key to use can be set in Settings > Extensions
   (empty: the system's SSH setup). An =https://= remote needs a credential helper.
 
+*** Git diff
+The "Git diff" button (Classic: Ctrl+Shift+D; Emacs: =C-x g d d=) lists the files
+changed since the last commit; the one chosen shows its changes beside the list, side
+by side: the old text on the left, the new on the right. Unsaved pages are saved
+first. Over each change, "Back to the old version" puts the text of the last commit
+back (the status bar offers to undo) and "Keep the new one" folds it, without touching
+the file; at the bottom, the same for the whole file. In the terminal, =git_diff=: Enter opens the changes of a file, Esc goes back
+to the list.
+
 *** Compare and merge branches (beta)
 The diff and the merge are in beta: they work, but may still change or have rough
 edges. Commit or push your work before merging.
@@ -1450,11 +1480,17 @@ tab when the page is open (the editor's undo takes it back), else on disk, after
 confirmation.
 
 *** Changes since the last commit
-"Mark the lines changed since the last commit" (Settings > Extensions, off at first)
+"Mark the lines changed since the last commit" (Settings > Extensions, on by default)
 draws a green bar beside the number of each line added or changed since the last commit,
 as you type, in the window and the terminal. It needs the line numbers (Settings >
 Display). A folded headline or a drawn table is marked when a line in it changed. Lines
 removed leave no mark, nor does a page that is not in the last commit (new, or renamed since).
+
+A click on a mark shows the lines as they were in the last commit, with a button,
+"Git: put this block back as in the last commit", putting them back (undo takes it back); so does the right-click
+menu on a changed line (in the terminal too), and the command "Git: put the block at the cursor
+back as in the last commit" (=git_revert_block=; Classic: Ctrl+Alt+Z, as in JetBrains' IDEs; Emacs: =C-x v n=). For
+lines removed, which have no mark, put the cursor on the line before or after them.
 
 A right click on a changed page in the pages list offers "Changes since the last
 commit…": the diff of the page, as saved on disk, in a tab beside (over the page in the terminal).
@@ -1717,9 +1753,9 @@ The built-in themes, a good starting point, are in the sources, in
 * Settings
 The settings (Ctrl+,) open in a tab, beside the pages: the tab shortcuts go from
 one to the other, and the screen can be shown in either pane of a split. So do the
-other screens: agenda, graph, commit, branches, history of a page, cloning, git
+other screens: agenda, graph, commit, git diff, branches, history of a page, cloning, git
 identity, new version, shortcuts cheat sheet, video, project search, the changes of
-a file; in the terminal the agenda, history, commit, branches, shortcuts,
+a file; in the terminal the agenda, history, commit, git diff, branches, shortcuts,
 =settings.yaml=, trash, a tag's list, a page's links and a link's preview. The
 screens holding what is typed (settings, commit, search…) keep it while another tab
 is shown. "Apply" saves the changes
@@ -1764,7 +1800,8 @@ The explanations under a setting are in italics.
 - Trash: empty it, empty it automatically, maximum time and size.
 
 ** Display
-- Appearance: page title, line numbers, headline stars hidden but the last, the text
+- Appearance: page title, line numbers, headline stars hidden but the last, headlines
+  in larger type, the text
   of links brought out (in bold, the target dimmed).
 - Images: show them, and the format of their size (org-mode, Logseq or Obsidian).
 
@@ -1889,7 +1926,8 @@ screen (=C-x 2=, =C-x 3=). =F1= lists the shortcuts of the profile.
   to rename the page, and give the focus to the frame.
 - The frames are in columns on each side of the page, as the settings lay them out
   for the window (Settings > Frames): project, git, pages, backlinks, tags, TODO,
-  pages to create, "Did you know?" (not the window's buttons). The right column shows on a wide
+  pages to create, "Did you know?" (not the window's buttons). A click on
+  the × of a frame closes it, a right click on a frame adds one. The right column shows on a wide
   enough terminal; both columns are resized with the mouse, their widths kept.
   =F10= (=F3= in the Emacs profile) goes to the list of the pages.
 - Completion as in the window: =[[= pages, =[[Page::*= headlines, =#tags=, =:tags:=,

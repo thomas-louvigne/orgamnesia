@@ -29,6 +29,7 @@ pub fn ProjectSwitcher() -> impl IntoView {
     });
     view! {
         <div class="frame project-switcher">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Project />
             <button
                 class="project-current"
                 data-shortcut="switch_project"

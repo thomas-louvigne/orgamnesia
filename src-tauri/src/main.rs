@@ -141,6 +141,7 @@ made for it.", env!("CARGO_PKG_VERSION"));
             commands::git::git_branch_changes,
             commands::git::git_branch_diff,
             commands::git::git_diff,
+            commands::git::git_apply,
             commands::git::git_committed,
             commands::git::git_page_change,
             commands::git::git_log,

@@ -15,7 +15,7 @@ impl App {
         self.total = main.width;
         // The columns of frames as the window's layout puts them, the page between them
         // Zen mode: no column, only the page
-        let (left_frames, right_frames) = if self.zen { (vec![], vec![]) } else { (tui_frames(self.prefs.column(false)), tui_frames(self.prefs.column(true))) };
+        let (left_frames, right_frames) = if self.zen { (vec![], vec![]) } else { (side::tui_frames(self.prefs.column(false)), side::tui_frames(self.prefs.column(true))) };
         self.right_column = !right_frames.is_empty() && main.width >= 100;
         let right_width = if self.right_column { self.right_split.unwrap_or((main.width / 5).clamp(24, 40)).clamp(16, main.width / 3) } else { 0 };
         self.right_x = main.width - right_width;
@@ -60,6 +60,7 @@ impl App {
             for (frame, area) in frames.iter().zip(Layout::vertical(heights).split(col).iter()) {
                 self.frame_areas.push((*frame, *area));
                 self.draw_frame(f, *frame, *area);
+                side::draw_close(f, *area);
             }
         }
 
@@ -382,13 +383,6 @@ pub(super) fn frame_title(frame: orgamnesia_core::Frame, title: String) -> Line<
         _ => Color::Reset,
     };
     Line::from(title).style(Style::new().fg(color).add_modifier(Modifier::BOLD))
-}
-
-/// The frames of a column the terminal draws: the lists and the lines of the
-/// window and its tips, not its buttons (brand, settings, quit, graph, org-bloom).
-pub(super) fn tui_frames(frames: Vec<orgamnesia_core::Frame>) -> Vec<orgamnesia_core::Frame> {
-    use orgamnesia_core::Frame;
-    frames.into_iter().filter(|f| matches!(f, Frame::Project | Frame::Git | Frame::Pages | Frame::Backlinks | Frame::Mentions | Frame::Tags | Frame::Todos | Frame::Broken | Frame::Tips)).collect()
 }
 
 /// What the title of a window shows of the page `path`: the title written in

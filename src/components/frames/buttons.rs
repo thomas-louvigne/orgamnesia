@@ -13,6 +13,7 @@ use crate::{
 pub fn Brand() -> impl IntoView {
     view! {
         <div class="frame app-brand">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Brand />
             <img class="app-brand-logo" src="app-icon.svg" alt="" />
             <span class="app-brand-name">"Orgamnesia"</span>
         </div>
@@ -25,6 +26,7 @@ pub fn SettingsButton() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     view! {
         <div class="frame sidebar-footer">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Settings />
             <button
                 class="btn-settings"
                 data-shortcut="open_settings"
@@ -43,6 +45,7 @@ pub fn GraphButton() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     view! {
         <div class="frame bloom-frame">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Graph />
             <button
                 class="git-btn bloom-btn"
                 data-shortcut="graph"
@@ -63,6 +66,7 @@ pub fn QuitButton() -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     view! {
         <div class="frame quit-frame">
+            <super::CloseFrame frame=orgamnesia_core::Frame::Quit />
             <button
                 class="btn-quit"
                 aria-label=move || t("quit_button_title", ctx.lang.get())

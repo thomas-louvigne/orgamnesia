@@ -174,7 +174,8 @@ pub fn random_page<'f>(files: &'f [FileEntry], shown: Option<&str>, r: f64) -> O
 /// file (`path`) when the settings say so (`show_extensions`).
 pub fn listed_name(name: &str, path: &str, extension: bool) -> String {
     match file_name(path).rsplit_once('.') {
-        Some((_, ext)) if extension => format!("{name}.{ext}"),
+        // A configuration file (`settings.yaml`) is named with its own already
+        Some((_, ext)) if extension && file_name(path) != name.rsplit('/').next().unwrap_or(name) => format!("{name}.{ext}"),
         _ => name.to_string(),
     }
 }
@@ -219,6 +220,8 @@ mod tests {
         assert_eq!(listed_name("Note", "/p/Jeux/Note.md", true), "Note.md");
         assert_eq!(listed_name("Note", "/p/Jeux/Note.md", false), "Note");
         assert_eq!(listed_name("Note", "Note", true), "Note");
+        assert_eq!(listed_name("settings.yaml", "/c/settings.yaml", true), "settings.yaml");
+        assert_eq!(listed_name("keybindings/Mine.yaml", "/c/keybindings/Mine.yaml", true), "keybindings/Mine.yaml");
     }
 
     #[test]

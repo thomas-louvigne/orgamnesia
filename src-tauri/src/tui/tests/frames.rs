@@ -192,6 +192,12 @@ use super::*;
         app.prompt_mut().unwrap().set_input("pro");
         press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
         assert_eq!(app.prompt().unwrap().input(), "projet");
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        // Not published by org-bloom: tagged once
+        app.command("no_export");
+        app.command("no_export");
+        assert_eq!(app.editor.as_ref().unwrap().text().matches("noexport").count(), 1);
+        assert_eq!(app.status, "already tagged noexport");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -261,6 +261,14 @@ use super::*;
         app.editor.as_mut().unwrap().set_text("* A\nun\n* B\nDEUX\n");
         assert!(numbers(&mut app, true).contains("4▎DEUX"));
         assert!(!numbers(&mut app, false).contains('▎'));
+        // That block put back as in the commit, undone; none on a line not changed
+        app.editor.as_mut().unwrap().goto_line(3);
+        app.run_action("git_revert_block");
+        assert_eq!(app.editor.as_ref().unwrap().text(), "* A\nun\n* B\ndeux\n");
+        app.run_action("undo");
+        app.editor.as_mut().unwrap().goto_line(0);
+        app.run_action("git_revert_block");
+        assert_eq!(app.editor.as_ref().unwrap().text(), "* A\nun\n* B\nDEUX\n");
         // Under a fold: on its headline
         app.editor.as_mut().unwrap().folds = vec![(10, 15)];
         assert!(numbers(&mut app, true).contains("3▎* B …"));
@@ -300,6 +308,14 @@ use super::*;
         std::fs::write(dir.join("pages/B.org"), "* B\nplus\n").unwrap();
 
         let written = |app: &App| { let Mode::Commit(f) = &app.mode else { panic!("no commit screen: {}", app.status) }; f.written() };
+        // The files changed, the diff of the first one side by side, then back to the list
+        app.command("git_diff");
+        assert_eq!(app.popup().unwrap().lines.len(), 2);
+        press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+        assert!(app.popup().is_some_and(|p| p.diff && p.side && p.lines.iter().any(|l| l == "+plus")));
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        assert_eq!(app.screen_shown(), Some(orgamnesia_core::special::Special::Changes));
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
         // Both ticked; B (below A, below the message) unticked, its changes shown
         app.command("git_commit");
         assert_eq!(written(&app).1, 2);

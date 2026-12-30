@@ -12,7 +12,7 @@ pub const SPLIT_ACTIONS: &[AppAction] = &[
 pub const MARK_ACTIONS: &[EditorAction] = &[EditorAction::SetMark, EditorAction::KeyboardQuit];
 
 /// Application actions of the git extension; shown in their own section.
-pub const GIT_ACTIONS: &[AppAction] = &[AppAction::GitCommit, AppAction::GitPull, AppAction::GitPush, AppAction::GitHistory];
+pub const GIT_ACTIONS: &[AppAction] = &[AppAction::GitCommit, AppAction::GitPull, AppAction::GitPush, AppAction::GitHistory, AppAction::GitDiff];
 /// The actions of the journal extension, left out while it is off.
 pub const JOURNAL_ACTIONS: &[AppAction] = &[AppAction::Journal, AppAction::JournalPrevious, AppAction::JournalNext];
 

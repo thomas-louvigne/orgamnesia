@@ -24,6 +24,8 @@ pub enum Goto {
     Focus,
     /// Where it already is, then this editing action (from the command list).
     Action(crate::keybindings::EditorAction),
+    /// Where it already is, its lines made a list or headlines, or plain again (the formatting bar).
+    Lines(orgamnesia_core::edit::LineKind),
     /// A new note at the end of the page (quick capture), at this time.
     Capture(orgamnesia_core::templates::Now),
     /// Where it already is, this text put in (a template): over the whole page
@@ -252,6 +254,8 @@ pub struct Ui {
     pub video: RwSignal<Option<(String, String)>>,
     /// The changes of a file shown in their tab: its title, and them (None while read).
     pub diff: RwSignal<Option<DiffShown>>,
+    /// The file chosen in the git diff page, by its path in the repository.
+    pub diff_file: RwSignal<Option<String>>,
     pub search: ProjectSearch,
     /// Open pages changed on disk while they have unsaved changes: which version
     /// to keep is asked for each, one after the other.

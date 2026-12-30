@@ -116,6 +116,7 @@ impl App {
         let block = Block::bordered().title(" Terminal ").border_style(style);
         let inner = block.inner(area);
         f.render_widget(block, area);
+        super::side::draw_close(f, area);
         let Ok(mut parser) = s.screen.lock() else { return };
         let (rows, cols) = parser.screen().size();
         if (rows.get(), cols.get()) != (inner.height.max(1), inner.width.max(1)) {

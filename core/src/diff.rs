@@ -2,6 +2,8 @@
 //! new on the right, the lines removed and the lines added in their place paired
 //! on a row. And the lines of a text that differ from an older one.
 
+use std::ops::Range;
+
 /// What a row of a side-by-side diff shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RowKind {
@@ -28,7 +30,8 @@ pub struct Row {
 /// The lines git writes before the first change of a file.
 const HEADERS: &[&str] = &["diff --git", "index ", "--- ", "+++ ", "new file mode", "deleted file mode", "similarity index", "rename from", "rename to", "old mode", "new mode"];
 
-/// The rows of `diff`; git's headers left out.
+/// The rows of `diff`; git's headers left out, unless they are all it says (a
+/// file only renamed).
 pub fn side_by_side(diff: &str) -> Vec<Row> {
     let mut rows = vec![];
     let (mut del, mut add) = (Vec::<String>::new(), Vec::<String>::new());
@@ -58,6 +61,8 @@ pub fn side_by_side(diff: &str) -> Vec<Row> {
                 flush(&mut rows, &mut del, &mut add);
                 rows.push(Row { left: Some(line.to_string()), right: None, kind: RowKind::Hunk });
             }
+            // Said by git in place of the lines ("Binary files … differ")
+            Some(_) if !in_hunk => rows.push(Row { left: Some(line.to_string()), right: None, kind: RowKind::Hunk }),
             _ => {
                 flush(&mut rows, &mut del, &mut add);
                 let same = line.get(1..).unwrap_or_default().to_string();
@@ -66,7 +71,47 @@ pub fn side_by_side(diff: &str) -> Vec<Row> {
         }
     }
     flush(&mut rows, &mut del, &mut add);
+    if rows.is_empty() {
+        rows.extend(diff.lines().map(|l| Row { left: Some(l.to_string()), right: None, kind: RowKind::Hunk }));
+    }
     rows
+}
+
+/// One block of a file's diff, on its own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hunk {
+    /// Its first line changed in the new text (from 1).
+    pub line: usize,
+    /// Its lines, as in the diff, without its place.
+    pub lines: String,
+    /// The diff of this block alone, for `git apply`.
+    pub patch: String,
+}
+
+/// The blocks of `diff` (one file's); none when the file is not on both sides
+/// (added, deleted) or has no lines (binary, only renamed). A renamed file keeps
+/// its new name in them.
+pub fn hunks(diff: &str) -> Vec<Hunk> {
+    let mut lines = diff.split_inclusive('\n').peekable();
+    let mut head = String::new();
+    while let Some(l) = lines.next_if(|l| !l.starts_with("@@")) {
+        if l.starts_with("--- /dev/null") { return vec![]; }
+        let Some(name) = l.strip_prefix("+++ ") else { continue };
+        // The same file on both sides; its name between quotes when git escapes it
+        let old = if name.starts_with('"') { name.replacen("\"b/", "\"a/", 1) } else { name.replacen("b/", "a/", 1) };
+        if !name.starts_with("/dev/null") { head = format!("--- {old}+++ {name}"); }
+    }
+    let mut hunks = vec![];
+    if head.is_empty() { return hunks; }
+    while let Some(place) = lines.next() {
+        // `@@ -1,3 +4,5 @@`; anything else (a conflict's `@@@`) is not a block to apply
+        let Some(start) = place.strip_prefix("@@ -").and_then(|p| p.split_once(" +")?.1.split([',', ' ']).next()?.parse::<usize>().ok()) else { return vec![] };
+        let mut body = String::new();
+        while let Some(l) = lines.next_if(|l| !l.starts_with("@@")) { body.push_str(l); }
+        let same = body.lines().take_while(|l| !l.starts_with(['-', '+'])).count();
+        hunks.push(Hunk { line: start + same, patch: format!("{head}{place}{body}"), lines: body });
+    }
+    hunks
 }
 
 /// shortcut: beyond this many lines added and removed, every line between the
@@ -76,6 +121,64 @@ const MAX_EDITS: usize = 1000;
 /// The lines of `new` (from 0) added or changed since `old`, by the shortest edit
 /// between them (Myers). Lines only removed leave none.
 pub fn changed_lines(old: &str, new: &str) -> Vec<usize> {
+    edits(old, new).1
+}
+
+/// Lines of an older text and those in their place in the new one, as ranges of
+/// lines (from 0); either one empty: lines only added, or only removed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Block {
+    pub old: Range<usize>,
+    pub new: Range<usize>,
+}
+
+/// The blocks that differ between `old` and `new`, in order.
+pub fn blocks(old: &str, new: &str) -> Vec<Block> {
+    let (removed, added) = edits(old, new);
+    let (mut removed, mut added) = (removed.into_iter().peekable(), added.into_iter().peekable());
+    let (mut i, mut j) = (0, 0);
+    let mut blocks = vec![];
+    loop {
+        // The lines both have before the next difference
+        let same = match (removed.peek(), added.peek()) {
+            (None, None) => return blocks,
+            (Some(r), None) => r - i,
+            (None, Some(a)) => a - j,
+            (Some(r), Some(a)) => (r - i).min(a - j),
+        };
+        (i, j) = (i + same, j + same);
+        let start = (i, j);
+        while removed.next_if_eq(&i).is_some() { i += 1; }
+        while added.next_if_eq(&j).is_some() { j += 1; }
+        blocks.push(Block { old: start.0..i, new: start.1..j });
+    }
+}
+
+/// The block the line `line` of the new text is in, else the lines removed just
+/// before or after it.
+pub fn block_at(blocks: &[Block], line: usize) -> Option<&Block> {
+    blocks.iter().find(|b| b.new.contains(&line))
+        .or_else(|| blocks.iter().find(|b| b.new.is_empty() && (b.new.start == line || b.new.start == line + 1)))
+}
+
+/// The edit (char range, text put there) giving `block` of `page` its lines of `old` back.
+pub fn revert(old: &str, page: &str, block: &Block) -> (usize, usize, String) {
+    let eol = if page.contains("\r\n") { "\r\n" } else { "\n" };
+    let lines: Vec<&str> = page.split_inclusive('\n').collect();
+    let chars = |l: &[&str]| l.iter().map(|l| l.chars().count()).sum::<usize>();
+    let a = chars(&lines[..block.new.start]);
+    let b = a + chars(&lines[block.new.clone()]);
+    let mut with: String = old.lines().skip(block.old.start).take(block.old.len()).flat_map(|l| [l, eol]).collect();
+    // The end of the text: its last line ended, or not, as it was
+    if block.new.end == lines.len() && !with.is_empty() {
+        if !old.ends_with('\n') { with.truncate(with.len() - eol.len()); }
+        if block.new.start > 0 && !lines[block.new.start - 1].ends_with('\n') { with.insert_str(0, eol); }
+    }
+    (a, b, with)
+}
+
+/// The lines (from 0) of `old` removed, and those of `new` added.
+fn edits(old: &str, new: &str) -> (Vec<usize>, Vec<usize>) {
     let (a, b): (Vec<&str>, Vec<&str>) = (old.lines().collect(), new.lines().collect());
     let start = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
     let (a, b) = (&a[start..], &b[start..]);
@@ -100,19 +203,20 @@ pub fn changed_lines(old: &str, new: &str) -> Vec<usize> {
             if x < a.len() || y < b.len() { continue; }
             // Both ends reached: the way back, from edit to edit
             steps.push(step);
-            let mut lines = vec![];
+            let (mut removed, mut lines) = (vec![], vec![]);
             let mut i = i;
             for d in (1..=d).rev() {
                 let (added, from) = steps[d][(i + d - mid) / 2];
                 i = if added { i + 1 } else { i - 1 };
-                if added { lines.push(start + from + mid - i); }
+                if added { lines.push(start + from + mid - i); } else { removed.push(start + from); }
             }
+            removed.reverse();
             lines.reverse();
-            return lines;
+            return (removed, lines);
         }
         steps.push(step);
     }
-    (start..start + b.len()).collect()
+    ((start..start + a.len()).collect(), (start..start + b.len()).collect())
 }
 
 #[cfg(test)]
@@ -157,6 +261,46 @@ mod tests {
         }
     }
 
+    /// `page` with the block of the line `line` reverted.
+    fn reverted(old: &str, page: &str, line: usize) -> Option<String> {
+        let (a, b, with) = revert(old, page, block_at(&blocks(old, page), line)?);
+        let page: Vec<char> = page.chars().collect();
+        Some(page[..a].iter().copied().chain(with.chars()).chain(page[b..].iter().copied()).collect())
+    }
+
+    #[test]
+    fn one_block_reverted_the_others_kept() {
+        let (old, page) = ("un\ndeux\ntrois\nquatre\n", "é\ndeux\ntrois\nplus\nquatre\n");
+        assert_eq!(blocks(old, page), vec![Block { old: 0..1, new: 0..1 }, Block { old: 3..3, new: 3..4 }]);
+        assert_eq!(reverted(old, page, 0).unwrap(), "un\ndeux\ntrois\nplus\nquatre\n");
+        assert_eq!(reverted(old, page, 3).unwrap(), "é\ndeux\ntrois\nquatre\n");
+        assert_eq!(reverted(old, page, 1), None);
+        // Lines removed, back from the line before as from the one after
+        for line in [0, 1] { assert_eq!(reverted("a\nb\nc", "a\nc", line).unwrap(), "a\nb\nc"); }
+        // At the end of the text, ended by a line break or not
+        assert_eq!(reverted("a\nb", "a", 0).unwrap(), "a\nb");
+        assert_eq!(reverted("a\nb\n", "a\nB", 1).unwrap(), "a\nb\n");
+        assert_eq!(reverted("a", "", 0).unwrap(), "a");
+        // The line breaks of the page
+        assert_eq!(reverted("a\nb\n", "a\r\nB\r\n", 1).unwrap(), "a\r\nb\r\n");
+    }
+
+    /// Every block reverted, one after the other: the older text again.
+    #[test]
+    fn all_blocks_reverted_give_the_older_text() {
+        let texts: Vec<String> = (0..243usize).map(|n| (0..5).map(|i| ["a\n", "b\n", ""][n / 3usize.pow(i) % 3]).collect()).collect();
+        for old in texts.iter().step_by(5) {
+            for new in &texts {
+                let mut page = new.clone();
+                while let Some(b) = blocks(old, &page).pop() {
+                    let (x, y, with) = revert(old, &page, &b);
+                    page.replace_range(x..y, &with);
+                }
+                assert_eq!(&page, old, "{new:?}");
+            }
+        }
+    }
+
     #[test]
     fn pairs_removed_and_added_lines() {
         let diff = "diff --git a/a.org b/a.org\nindex 1..2 100644\n--- a/a.org\n+++ b/a.org\n@@ -1,3 +1,3 @@\n * a\n-un\n-deux\n+one\n trois\n+quatre\n\\ No newline at end of file\n";
@@ -168,6 +312,33 @@ mod tests {
             row(Some("trois"), Some("trois"), RowKind::Same),
             row(None, Some("quatre"), RowKind::Added),
         ]);
+    }
+
+    #[test]
+    fn a_diff_cut_in_blocks() {
+        let head = "diff --git a/b.org b/b.org\nindex 1..2 100644\n";
+        let (one, two) = ("@@ -1,2 +1,2 @@\n un\n--- x\n+++ y\n", "@@ -9 +9,2 @@ * T\n neuf\n+@@ dix\n");
+        let got = hunks(&format!("{head}--- a/b.org\n+++ b/b.org\n{one}{two}"));
+        assert_eq!(got.iter().map(|h| h.line).collect::<Vec<_>>(), vec![2, 10]);
+        assert_eq!(got[1].patch, format!("--- a/b.org\n+++ b/b.org\n{two}"));
+        assert_eq!(got[0].lines, " un\n--- x\n+++ y\n");
+        // Renamed: under its new name
+        let renamed = hunks(&format!("rename from x\n--- \"a/\\303.org\"\n+++ \"b/\\304.org\"\n{one}"));
+        assert!(renamed[0].patch.starts_with("--- \"a/\\304.org\"\n+++ \"b/\\304.org\"\n@@ "));
+        // Added, deleted, binary, in conflict
+        for d in [format!("--- /dev/null\n+++ b/b.org\n{one}"), format!("--- a/b.org\n+++ /dev/null\n{one}"), "+x\n".into(),
+            "Binary files a/i.png and b/i.png differ\n".into(), "--- a/b.org\n+++ b/b.org\n@@@ -1 -1 +1 @@@\n++x\n".into()] {
+            assert!(hunks(&d).is_empty(), "{d}");
+        }
+    }
+
+    #[test]
+    fn a_diff_without_lines_says_what_git_does() {
+        let binary = "diff --git a/i.png b/i.png\nindex 1..2 100644\nBinary files a/i.png and b/i.png differ\n";
+        assert_eq!(side_by_side(binary), vec![row(Some("Binary files a/i.png and b/i.png differ"), None, RowKind::Hunk)]);
+        let renamed = "diff --git a/a.org b/b.org\nsimilarity index 100%\nrename from a.org\nrename to b.org\n";
+        assert_eq!(side_by_side(renamed).len(), 4);
+        assert!(side_by_side("").is_empty());
     }
 
     #[test]

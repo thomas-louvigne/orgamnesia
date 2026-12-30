@@ -41,8 +41,24 @@ pub(super) fn goto_target(pane: Pane, find: Find, insert: Insert, images: Images
             }
             // The textarea kept its selection while the command list had the focus
             Goto::Action(action) => {
+                if let Some(el) = pane.area.get_untracked() {
+                    // Now, not at the next tick (`pane.focus`): the action may open a window, which takes it
+                    let _ = el.focus();
+                    keys::run_action(pane, find, insert, images, preview, &el, action);
+                }
+                None
+            }
+            Goto::Lines(kind) => {
                 pane.focus();
-                if let Some(el) = pane.area.get_untracked() { keys::run_action(pane, find, insert, images, preview, &el, action); }
+                if let Some(el) = pane.area.get_untracked() {
+                    let view: Vec<char> = el.value().chars().collect();
+                    let (start, end) = dom::get_pos(&el);
+                    let _format = crate::motion::FormatGuard::set(pane.fmt());
+                    let (a, b, text, from, to) = edit::toggle_lines(&view, start, end, kind, pane.fmt());
+                    dom::splice(&el, a, b, &text);
+                    dom::set_selection(&el, from, to);
+                    pane.commit(&el);
+                }
                 None
             }
             Goto::Capture(now) => {
