@@ -65,8 +65,8 @@ type Exists<'r> = &'r dyn Fn(&str, &str) -> bool;
 /// writes them in their pages (`anchors`, `write_id`).
 pub struct Writer<'r, 'a> {
     style: LinkStyle,
-    from: &'r str,
-    resolver: &'r Resolver<'a>,
+    pub(super) from: &'r str,
+    pub(super) resolver: &'r Resolver<'a>,
     /// The folder of the pages (`<projet>/pages`), where a page not made yet goes.
     pages_root: &'r str,
     /// The TODO keywords, which the title of a headline leaves out.
@@ -74,17 +74,23 @@ pub struct Writer<'r, 'a> {
     /// Whether the page at a path has a headline of a title; without it, the
     /// headlines asked for are known to be there (the completion lists them).
     exists: Option<Exists<'r>>,
+    pub(super) includes: IncludeStyle,
     anchors: std::cell::RefCell<Vec<Anchor>>,
 }
 
 impl<'r, 'a> Writer<'r, 'a> {
     pub fn new(style: LinkStyle, from: &'r str, resolver: &'r Resolver<'a>, pages_root: &'r str, keywords: Option<&'r TodoKeywords>) -> Self {
-        Self { style, from, resolver, pages_root, keywords, exists: None, anchors: Default::default() }
+        Self { style, from, resolver, pages_root, keywords, exists: None, includes: IncludeStyle::Org, anchors: Default::default() }
     }
 
     /// The same, `exists` telling whether a page (its path) has a headline.
     pub fn checking(self, exists: Exists<'r>) -> Self {
         Self { exists: Some(exists), ..self }
+    }
+
+    /// The same, the includes written in the style `includes`.
+    pub fn including(self, includes: IncludeStyle) -> Self {
+        Self { includes, ..self }
     }
 
     /// The ids the links written lead to, to write in their pages.
@@ -196,13 +202,15 @@ fn leaf_name(name: &str) -> &str {
 /// The links to pages of the org-mode page `text` (that `writer` writes from)
 /// written in its style: `[[Dragon::*Titre][x]]` becomes `[[id:…][x]]` and back, and
 /// so do the links to the headlines of the page itself (`[[*Titre]]`). Only the
-/// links to a page that exists change (a link written again would lead elsewhere);
+/// links to a page that exists change (a link written again would lead elsewhere),
+/// its includes too, written as the settings say (see `include`);
 /// `None` when none does.
 pub fn restyle(text: &str, writer: &Writer) -> Option<Vec<crate::agenda::Edit>> {
     if Format::of_page(writer.from) != Format::Org { return None; }
     let chars: Vec<char> = text.chars().collect();
     let mut edits = Vec::new();
     for f in scan(&chars, LinkSyntax::NONE) {
+        if let Some(edit) = include::restyled(&chars, &f, writer) { edits.push(edit); continue; }
         let Some(link) = link_at(&chars, f.start) else { continue };
         let Some((target, default)) = (if writer.org() { to_org(&f.target, writer) } else { to_wiki(&f.target, writer) }) else { continue };
         if target == f.target { continue }

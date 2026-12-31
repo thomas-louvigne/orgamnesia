@@ -28,7 +28,8 @@ impl Project {
                 links::find(text, &format!("*{title}"), keywords.as_ref(), Format::Org).is_some()
             });
             for (path, text) in self.pages.iter().filter(|(p, _)| Format::of_page(p) == Format::Org) {
-                let writer = links::Writer::new(prefs.link_style(), path, &resolver, &root, todo.as_ref()).checking(&exists);
+                let writer = links::Writer::new(prefs.link_style(), path, &resolver, &root, todo.as_ref())
+                    .checking(&exists).including(prefs.include_style());
                 if let Some(edits) = links::restyle(text, &writer) { texts.insert(path.clone(), agenda::apply(text, &edits)); }
                 for a in writer.anchors() { if !anchors.contains(&a) { anchors.push(a); } }
             }

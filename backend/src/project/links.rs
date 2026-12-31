@@ -88,7 +88,7 @@ pub fn rewrite_links(content: &str, rename: &Rename, ignore_case: bool, tags: Ta
             let written = f.page.map(|(a, b)| (a, b, chars[a..b].iter().collect::<String>()));
             let name = written.as_ref().map(|(_, _, w)| match f.kind {
                 links::Kind::Markdown => links::percent_decode(w),
-                links::Kind::Org => w.clone(),
+                links::Kind::Org | links::Kind::Include => w.clone(),
             });
             let file = links::page_file(&f.target).is_some();
             match (written, name) {

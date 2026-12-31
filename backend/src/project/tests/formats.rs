@@ -60,3 +60,23 @@ fn a_template_is_converted_too() {
     assert!(!Path::new(&path).exists());
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn includes_follow_their_page_and_the_settings() {
+    let conte = "#+INCLUDE: \"Dragon.org::*Ailes\" :only-contents t\n![[Dragon#Ailes]]\n";
+    let (dir, mut p) = project("includes", &[("Dragon", "* Ailes\n"), ("Conte", conte)]);
+    let (dragon, path) = (path_of(&p, "Dragon"), path_of(&p, "Conte"));
+    assert_eq!(p.backlinks(&dragon, false), vec!["Conte"]);
+    assert!(p.broken_links(false).is_empty());
+    let mut prefs = Prefs { org_compatible: true, include_format: "obsidian".into(), ..Prefs::default() };
+    p.rename(&dragon, "Jeux/Wyrm", &prefs).unwrap();
+    assert_eq!(p.read(&path).unwrap(), "#+INCLUDE: \"Jeux/Wyrm.org::*Ailes\" :only-contents t\n![[Jeux/Wyrm#Ailes]]\n");
+    // Compatible with org-mode: its form, whatever `include_format`; and back
+    assert_eq!(p.convert_links(&prefs).unwrap(), 1);
+    let org = "#+INCLUDE: \"Jeux/Wyrm.org::*Ailes\" :only-contents t\n#+INCLUDE: \"Jeux/Wyrm.org::*Ailes\"\n";
+    assert_eq!(p.read(&path).unwrap(), org);
+    prefs.org_compatible = false;
+    p.convert_links(&prefs).unwrap();
+    assert_eq!(p.read(&path).unwrap(), "#+INCLUDE: \"Jeux/Wyrm.org::*Ailes\" :only-contents t\n![[Jeux/Wyrm#Ailes]]\n");
+    std::fs::remove_dir_all(dir).unwrap();
+}

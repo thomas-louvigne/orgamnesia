@@ -7,9 +7,11 @@ use crate::{names::fold, Format, TodoKeywords};
 
 mod files;
 mod ids;
+pub mod include;
 mod url;
 pub use files::*;
 pub use ids::*;
+pub use include::{include_at, org_include, IncludeStyle};
 pub use url::url_at;
 
 /// Between the page and the place in it.
@@ -51,6 +53,8 @@ pub enum Kind {
     Org,
     /// `[text](target)`, only with the extended syntax.
     Markdown,
+    /// `"Page.org::*Titre"` of an org-mode `#+INCLUDE:` (see `include`).
+    Include,
 }
 
 /// A link of a text.
@@ -68,8 +72,8 @@ pub struct Found {
     pub kind: Kind,
 }
 
-/// The links of `chars`, and those of `syntax` among `[[Page|texte]]`,
-/// `[[Page#Titre]]` and `[texte](Page.md)`.
+/// The links of `chars` (the pages `#+INCLUDE:` asks for too), and those of `syntax`
+/// among `[[Page|texte]]`, `[[Page#Titre]]` and `[texte](Page.md)`.
 pub fn scan(chars: &[char], syntax: LinkSyntax) -> Vec<Found> {
     let mut out = Vec::new();
     let mut i = 0;
@@ -79,7 +83,7 @@ pub fn scan(chars: &[char], syntax: LinkSyntax) -> Vec<Found> {
         } else if syntax.markdown && chars[i] == '[' && (i == 0 || !matches!(chars[i - 1], '[' | '!' | '\\')) {
             markdown_link(chars, i)
         } else {
-            None
+            org_include(chars, i)
         };
         match found {
             Some(f) => { i = f.end; out.push(f); }
@@ -109,7 +113,7 @@ fn org_link(chars: &[char], at: usize, syntax: LinkSyntax) -> Option<Found> {
         (a < b).then_some((a, b))
     };
     let sep = raw.find(SEPARATOR).map(|b| ts + raw[..b].chars().count());
-    let hash = (syntax.hash && sep.is_none() && !raw.contains("://"))
+    let hash = (include::reads_hash(chars, ts, syntax) && sep.is_none() && !raw.contains("://"))
         .then(|| (ts..te).find(|&j| chars[j] == '#'))
         .flatten()
         .filter(|&h| chars[ts..h].iter().any(|c| !c.is_whitespace()));

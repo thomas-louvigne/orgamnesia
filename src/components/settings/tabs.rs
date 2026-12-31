@@ -108,6 +108,18 @@ pub fn LinksTab(draft: RwSignal<Prefs>) -> impl IntoView {
                 disabled=|p| p.org_compatible compat=true />
             <Check draft get=|p| p.md_links.markdown && !p.org_compatible set=|p, v| p.md_links.markdown = v label="link_markdown" sub=true
                 disabled=|p| p.org_compatible compat=true />
+            <div class="setting-row" title=move || compat_title(draft)>
+                <label for="set-include-format">{move || t("include_format", lang())}</label>
+                <select id="set-include-format"
+                    prop:disabled=move || draft.with(|p| p.org_compatible)
+                    prop:value=move || draft.with(|p| if p.org_compatible { "org".to_string() } else { p.include_format.clone() })
+                    on:change=move |e| draft.update(|p| p.include_format = event_target_value(&e))
+                >
+                    <option value="org">"#+INCLUDE: \"Page.org::*Titre\""</option>
+                    <option value="obsidian">"![[Page#Titre]]"</option>
+                </select>
+                <span class="setting-hint">{move || t("include_format_hint", lang())}</span>
+            </div>
             <div class="setting-section-title">{move || t("links_pages", lang())}</div>
             <Check draft get=|p| p.case_insensitive_links set=|p, v| p.case_insensitive_links = v label="ci_links" />
             <Check draft get=|p| p.update_links set=|p, v| p.update_links = v label="update_links" />

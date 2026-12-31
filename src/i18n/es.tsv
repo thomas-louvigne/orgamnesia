@@ -76,6 +76,8 @@ md_links	En los archivos Markdown, aceptar los siguientes tipos de enlace:
 link_pipe	[[Página|texto]]
 link_hash	[[Página#Título]]
 link_markdown	[texto](Página.md)
+include_format	En los archivos org-mode, escribir una inclusión como
+include_format_hint	Una inclusión toma el texto de otra página, o de una de sus secciones, sin copiarlo: org-bloom lo pone en ese lugar en el sitio. Escriba ![[ en una línea vacía y elija una página: se escribe de esta forma. Se leen las dos; en los archivos Markdown, siempre es ![[Página#Título]].
 twin_warning	Dos páginas tienen ahora el mismo nombre en ambos formatos, algo que conviene evitar: [[Nombre]] lleva solo a una de ellas —
 twin_shadowed	[[Nombre]] lleva a la página del mismo nombre en el otro formato. Para enlazar aquí:
 update_links	Actualizar los enlaces a una página al renombrarla
@@ -94,7 +96,7 @@ org_id_links	Enlaces por identificador: [[id:…][Página]]
 org_id_links_hint	Los únicos enlaces que siguen a la vez Emacs, Orgzly y Bloom, a páginas y a títulos: el destino de un enlace recibe una propiedad :ID:. Desactivado, los enlaces van por el archivo, [[file:Carpeta/Página.org][Página]], y no se añade nada a sus páginas; Emacs y Bloom los siguen, Orgzly apenas.
 org_compatible_folders	En Orgzly, las páginas de estas carpetas solo se leen desde un repositorio Git o WebDAV, con su opción «Support repository subfolders» activada; un repositorio que es una carpeta del teléfono solo lee su primer nivel. Emacs y Bloom las leen todas.
 org_compatible_locked	No disponible: «Compatibilidad con org-mode, Orgzly y Bloom» está activada (Ajustes > Enlaces), y org-mode no lee esto.
-org_compatible_hint	Los enlaces a páginas se escriben como lo hace org-mode; solo se leen y escriben páginas org-mode (las páginas Markdown se quedan en el disco, fuera de la aplicación), y solo se lee lo que lee org-mode: sin #etiquetas, sin guiones en :etiquetas:, sin [[Página|texto]] en páginas org, tamaños de imagen como #+ATTR_ORG:. Los ajustes en gris (aquí, en General y Visualización) se quedan como están. Los enlaces ya escritos: el comando «Convertir los enlaces del proyecto», en la lista de comandos.
+org_compatible_hint	Los enlaces a páginas se escriben como lo hace org-mode; solo se leen y escriben páginas org-mode (las páginas Markdown se quedan en el disco, fuera de la aplicación), y solo se lee lo que lee org-mode: sin #etiquetas, sin guiones en :etiquetas:, sin [[Página|texto]] en páginas org, tamaños de imagen como #+ATTR_ORG:, inclusiones como #+INCLUDE:. Los ajustes en gris (aquí, en General y Visualización) se quedan como están. Los enlaces ya escritos: el comando «Convertir los enlaces del proyecto», en la lista de comandos.
 links_pages	Nombres de página
 links_tags	Etiquetas
 links_display	Visualización

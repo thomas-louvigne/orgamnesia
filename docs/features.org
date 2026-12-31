@@ -533,6 +533,27 @@ For backlinks, broken links and renaming, =[[Page::*Title]]= is a link to =Page=
 renaming =Page= rewrites =[[New name::*Title]]=. A link is marked broken when its
 page doesn't exist, not when the headline is missing.
 
+** Includes
+An include asks for the text of another page, or of one of its sections, without copying
+it: the page says where to fetch it, and [[https://github.com/thomas-louvigne/org-bloom][org-bloom]] writes it there when it builds the site.
+It stands alone on its line, in one of two forms:
+
+| Page                     | Section                               | Where                     |
+|--------------------------+---------------------------------------+---------------------------|
+| =#+INCLUDE: "Page.org"=  | =#+INCLUDE: "Page.org::*Heading"=     | org pages (Emacs too)     |
+| =![[Page]]=              | =![[Page#Heading]]=                   | Markdown and org pages    |
+
+- Type =![[= on an empty line and choose a page (or, after its name, =::*= or =#= for
+  one of its headlines): the include is written in the form chosen in *Settings >
+  Links* (=include_format: org= or =obsidian= in =settings.yaml=). Both are read, whatever
+  the setting. A Markdown page always has =![[…]]=.
+- An include is a link to its page: it opens it, shows in the backlinks and the broken
+  links, and follows the page when it is renamed or moved.
+- *Convert the links of the project* also rewrites the includes of the org pages in the
+  form of the settings. One with options (=:only-contents t=, =:minlevel=), which
+  Obsidian's form has not, stays as it is.
+- The editor, and the app's own PDF and HTML exports, don't show the text included.
+
 ** Link preview
 The mouse over a link to a page (or a =#tag=) shows the page in a bubble: its text
 highlighted as in the editor, cut after 40 lines. For =[[Page::*Title]]=, only that
@@ -712,7 +733,7 @@ and [[https://github.com/rrajath/bloom][Bloom]] don't follow to the page =Dragon
   the Markdown pages (Settings > Links) are greyed out.
 - *Only what org-mode reads is read*: no =#keywords=, no dashes in =:tags:=, no
   =[[Page|text]]=, =[[Page#Heading]]= or =[text](Page.md)= in org pages, image sizes
-  written as =#+ATTR_ORG:= (Settings > Display). These settings are greyed out, shown
+  written as =#+ATTR_ORG:= (Settings > Display), includes as =#+INCLUDE:=. These settings are greyed out, shown
   as in effect (hovering one says why), and left as they are for when the option is
   off.
 - *The links already written*: the command *Convert the links of the project* (in the

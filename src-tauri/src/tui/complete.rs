@@ -49,7 +49,7 @@ impl App {
         // A headline of a page: `[[Page::*Ti`, `[[*Ti`, `[[Page#Ti`
         let place = match kind {
             Kind::Link => place_prefix(&prefix).map(|(page, typed, at)| (page, typed, at, Kind::Place))
-                .or_else(|| tags.links(format).hash.then(|| prefix.split_once('#')).flatten()
+                .or_else(|| orgamnesia_core::links::include::reads_hash(&chars, start, tags.links(format)).then(|| prefix.split_once('#')).flatten()
                     .filter(|(page, _)| !page.trim().is_empty())
                     .map(|(page, typed)| (page.trim().to_string(), typed.to_string(), page.chars().count() + 1, Kind::HashPlace))),
             _ => None,

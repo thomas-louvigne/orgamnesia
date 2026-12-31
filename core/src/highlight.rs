@@ -117,6 +117,10 @@ pub fn line(line: &str, d: &Draw) -> Vec<Node> {
         .map(|rest| rest.iter().take_while(|c| c.is_alphanumeric() || matches!(c, '_' | '-')).count());
     if let Some(n) = name.filter(|&n| n > 0 && chars.get(indent + 2 + n) == Some(&':')) {
         let end = indent + 3 + n;
+        // `#+INCLUDE: "Page.org"`: a link to the page
+        if let Some(f) = crate::links::org_include(&chars, indent) {
+            return vec![span_text("kw", part(0, f.start)), link(&chars, &f, d), text(part(f.end, chars.len()))];
+        }
         let mut out = vec![span_text("kw", part(0, end))];
         out.extend(inline(&part(end, chars.len()), d));
         return out;
@@ -282,6 +286,9 @@ fn link(chars: &[char], f: &Found, d: &Draw) -> Node {
                 ]),
             }
         }
+        Kind::Include => (part(f.start + 1, f.end - 1), vec![
+            span_text("mk", "\""), span_text("link-t", part(f.start + 1, f.end - 1)), span_text("mk", "\""),
+        ]),
         Kind::Markdown => {
             let close = (f.start + 1..f.end).find(|&j| chars[j] == ']' && chars.get(j + 1) == Some(&'(')).unwrap_or(f.start);
             (String::new(), vec![

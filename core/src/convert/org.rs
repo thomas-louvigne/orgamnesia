@@ -79,7 +79,7 @@ pub(super) fn body(lines: &[&str], links: Links) -> Vec<String> {
             && let Some(n) = lines[i..].iter().position(|l| l.trim().eq_ignore_ascii_case("#+end_export"))
         {
             (n + 1, lines[i..=i + n].iter().map(|l| l.to_string()).collect())
-        } else if t.starts_with("#+") {
+        } else if t.starts_with("#+") || crate::links::include::is_obsidian(t) {
             (1, vec![line.to_string()])
         } else if let Some(image) = inline::image_alone(t) {
             (1, image.into_iter().map(|l| format!("{space}{l}")).collect())

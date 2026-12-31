@@ -76,6 +76,8 @@ md_links	In Markdown-Dateien folgende Linkarten erlauben:
 link_pipe	[[Seite|Text]]
 link_hash	[[Seite#Titel]]
 link_markdown	[Text](Seite.md)
+include_format	In org-mode-Dateien eine Einbindung schreiben als
+include_format_hint	Eine Einbindung holt den Text einer anderen Seite oder eines ihrer Abschnitte, ohne ihn zu kopieren: org-bloom setzt ihn in der Website an diese Stelle. Tippen Sie ![[ in eine leere Zeile und wählen Sie eine Seite: Sie wird in dieser Form geschrieben. Beide werden gelesen; in Markdown-Dateien ist es immer ![[Seite#Titel]].
 twin_warning	Zwei Seiten haben jetzt denselben Namen in beiden Formaten, was besser vermieden wird: [[Name]] führt nur zu einer von ihnen —
 twin_shadowed	[[Name]] führt zur gleichnamigen Seite im anderen Format. Um hierher zu verlinken:
 update_links	Beim Umbenennen einer Seite die Links auf sie anpassen
@@ -94,7 +96,7 @@ org_id_links	Links über eine Kennung: [[id:…][Seite]]
 org_id_links_hint	Die einzigen Links, denen Emacs, Orgzly und Bloom alle folgen, zu Seiten wie zu Überschriften: das Ziel eines Links erhält eine Eigenschaft :ID:. Ausgeschaltet führen die Links über die Datei, [[file:Ordner/Seite.org][Seite]], und Ihren Seiten wird nichts hinzugefügt; Emacs und Bloom folgen ihnen, Orgzly kaum.
 org_compatible_folders	In Orgzly werden die Seiten dieser Ordner nur aus einem Git- oder WebDAV-Repository gelesen, mit eingeschalteter Option „Support repository subfolders“; ein Repository, das ein Ordner des Telefons ist, liest nur die erste Ebene. Emacs und Bloom lesen sie alle.
 org_compatible_locked	Nicht verfügbar: „Kompatibel mit org-mode, Orgzly und Bloom“ ist eingeschaltet (Einstellungen > Links), und org-mode liest dies nicht.
-org_compatible_hint	Links zu Seiten werden so geschrieben, wie org-mode es tut; nur org-mode-Seiten werden gelesen und geschrieben (Markdown-Seiten bleiben auf der Festplatte, außerhalb der App), und nur was org-mode liest wird gelesen: keine #Tags, keine Bindestriche in :Tags:, kein [[Seite|Text]] in org-Seiten, Bildgrößen als #+ATTR_ORG:. Die ausgegrauten Einstellungen (hier, unter Allgemein und Anzeige) bleiben, wie sie sind. Bereits geschriebene Links: der Befehl „Die Links des Projekts umwandeln“, in der Befehlsliste.
+org_compatible_hint	Links zu Seiten werden so geschrieben, wie org-mode es tut; nur org-mode-Seiten werden gelesen und geschrieben (Markdown-Seiten bleiben auf der Festplatte, außerhalb der App), und nur was org-mode liest wird gelesen: keine #Tags, keine Bindestriche in :Tags:, kein [[Seite|Text]] in org-Seiten, Bildgrößen als #+ATTR_ORG:, Einbindungen als #+INCLUDE:. Die ausgegrauten Einstellungen (hier, unter Allgemein und Anzeige) bleiben, wie sie sind. Bereits geschriebene Links: der Befehl „Die Links des Projekts umwandeln“, in der Befehlsliste.
 links_pages	Seitennamen
 links_tags	Tags
 links_display	Anzeige

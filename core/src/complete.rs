@@ -161,8 +161,9 @@ pub fn accepted(chars: &[char], start: usize, caret: usize, kind: Kind, name: &s
 /// Accepting the page `name`, or the headline `name` of a page (see `accepted`),
 /// the link written by `writer`: in org-mode's style `[[id:…][Dragon]]`, the text
 /// shown kept when the link has one already (`[[dra][texte]]`). A headline of the
-/// page itself stays `[[*Titre]]`.
+/// page itself stays `[[*Titre]]`. An include (`![[dra`) may become org-mode's.
 pub fn accepted_page(chars: &[char], start: usize, caret: usize, kind: Kind, name: &str, writer: &crate::links::Writer) -> Accepted {
+    if let Some(include) = crate::links::include::accepted(chars, start, caret, kind, name, writer) { return include; }
     let as_typed = || accepted(chars, start, caret, kind, name);
     if !writer.org() { return as_typed(); }
     let (start, target, text) = match kind {

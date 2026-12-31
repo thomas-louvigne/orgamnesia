@@ -117,6 +117,8 @@ pub struct Prefs {
     pub mark_broken_links: bool,
     /// `org`, `logseq` or `obsidian`: see `Settings::image_size_format`.
     pub image_size_format: String,
+    /// `org` or `obsidian`: see `Config::include_format`.
+    pub include_format: String,
     pub link_preview: bool,
     /// `ctrl` or `hover`: see `Config::link_preview_trigger`.
     pub link_preview_trigger: String,
@@ -261,6 +263,7 @@ impl Prefs {
             mark_broken_links: s.mark_broken_links.unwrap_or(true),
             image_size_format: s.image_size_format.clone().filter(|f| f == "logseq" || f == "obsidian")
                 .unwrap_or_else(|| "org".to_string()),
+            include_format: s.include_format.clone().filter(|f| f == "obsidian").unwrap_or_else(|| "org".to_string()),
             link_preview: s.link_preview.unwrap_or(true),
             link_preview_trigger: s.link_preview_trigger.clone().filter(|t| t == "hover")
                 .unwrap_or_else(|| "ctrl".to_string()),
@@ -309,6 +312,7 @@ impl Prefs {
             video_files: Some(self.video_files),
             mark_broken_links: Some(self.mark_broken_links),
             image_size_format: Some(self.image_size_format.clone()),
+            include_format: Some(self.include_format.clone()),
             link_preview: Some(self.link_preview),
             link_preview_trigger: Some(self.link_preview_trigger.clone()),
             format_bar: Some(self.format_bar.clone()),
@@ -427,6 +431,12 @@ impl Prefs {
     /// org-mode does with `org_compatible`.
     pub fn image_size(&self) -> &str {
         if self.org_compatible { "org" } else { &self.image_size_format }
+    }
+
+    /// How an include is written in an org-mode page (see `Config::include_format`):
+    /// as org-mode does with `org_compatible`.
+    pub fn include_style(&self) -> IncludeStyle {
+        if self.include_format == "obsidian" && !self.org_compatible { IncludeStyle::Obsidian } else { IncludeStyle::Org }
     }
 
     /// Which files are pages, and which one a name leads to.

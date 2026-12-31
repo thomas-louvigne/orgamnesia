@@ -565,6 +565,27 @@ Pour les liens entrants, les liens cassés et le renommage, =[[Page::*Titre]]= e
 un lien vers =Page= : renommer =Page= réécrit =[[Nouveau nom::*Titre]]=. Un lien
 est marqué cassé quand sa page n'existe pas, pas quand le titre manque.
 
+** Includes
+Un include va chercher le texte d'une autre page, ou d'une de ses sections, sans le
+copier : la page dit où le prendre, et [[https://github.com/thomas-louvigne/org-bloom][org-bloom]] l'écrit à cet endroit quand il construit
+le site. Il est seul sur sa ligne, sous l'une de ces deux formes :
+
+| Page                     | Section                               | Où                           |
+|--------------------------+---------------------------------------+------------------------------|
+| =#+INCLUDE: "Page.org"=  | =#+INCLUDE: "Page.org::*Titre"=       | pages org (Emacs aussi)      |
+| =![[Page]]=              | =![[Page#Titre]]=                     | pages Markdown et org        |
+
+- Tapez =![[= sur une ligne vide et choisissez une page (ou, après son nom, =::*= ou =#=
+  pour l'un de ses titres) : l'include s'écrit sous la forme choisie dans *Paramètres >
+  Liens* (=include_format: org= ou =obsidian= dans =settings.yaml=). Les deux sont lues,
+  quel que soit le réglage. Une page Markdown a toujours =![[…]]=.
+- Un include est un lien vers sa page : il l'ouvre, apparaît dans les liens entrants et
+  les liens cassés, et suit la page quand elle est renommée ou déplacée.
+- *Convertir les liens du projet* réécrit aussi les includes des pages org sous la forme
+  des réglages. Celui qui a des options (=:only-contents t=, =:minlevel=), que la forme
+  d'Obsidian n'a pas, reste tel quel.
+- L'éditeur, et les exports PDF et HTML de l'app, n'affichent pas le texte inclus.
+
 ** Aperçu d'un lien
 La souris sur un lien vers une page (ou un =#tag=) montre la page dans une bulle :
 son texte coloré comme dans l'éditeur, tronqué après 40 lignes. Pour
@@ -756,7 +777,8 @@ dans =settings.yaml=, désactivé par défaut) garde les pages lisibles par eux 
   (Paramètres > Général) et les liens des pages Markdown (Paramètres > Liens) sont grisés.
 - *Seul ce que lit org-mode est lu* : pas de =#mots-clés=, pas de tirets dans les
   =:tags:=, pas de =[[Page|texte]]=, =[[Page#Titre]]= ni =[texte](Page.md)= dans les
-  pages org, la taille des images écrite en =#+ATTR_ORG:= (Paramètres > Affichage). Ces
+  pages org, la taille des images écrite en =#+ATTR_ORG:= (Paramètres > Affichage), les
+  includes en =#+INCLUDE:=. Ces
   réglages sont grisés, affichés tels qu'ils s'appliquent (le survol de l'un dit
   pourquoi), et restent tels quels pour quand l'option est désactivée.
 - *Les liens déjà écrits* : la commande *Convertir les liens du projet* (dans l'ouverture

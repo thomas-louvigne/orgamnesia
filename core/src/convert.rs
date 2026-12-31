@@ -46,6 +46,7 @@ fn description(chars: &[char], f: &Found, syntax: LinkSyntax) -> Option<String> 
                 .map(|j| text(j, f.end - 2))
         }
         Kind::Markdown => (f.start + 1..f.end).find(|&j| chars[j] == ']').map(|j| text(f.start + 1, j)),
+        Kind::Include => None,
     }.filter(|d| !d.trim().is_empty())
 }
 

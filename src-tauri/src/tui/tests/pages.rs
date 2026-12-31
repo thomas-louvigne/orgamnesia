@@ -155,6 +155,24 @@ use super::*;
     }
 
     #[test]
+    fn an_include_typed_in_the_form_of_the_settings() {
+        let (dir, mut app) = app_on("includes", &[("Dragon", "* Ailes\n"), ("Conte", "")]);
+        let conte = crate::slash(dir.join("pages/Conte.org"));
+        for (format, written) in [("org", "#+INCLUDE: \"Dragon.org\""), ("obsidian", "![[Dragon]]")] {
+            app.prefs.include_format = format.into();
+            std::fs::write(&conte, "").unwrap();
+            app.project.refresh(app.prefs.tags()).unwrap();
+            app.edit(&conte);
+            for c in "![[dra".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
+            press(&mut app, KeyCode::Tab, KeyModifiers::NONE);
+            assert_eq!(app.editor.as_ref().unwrap().text().trim_end(), written);
+            app.save();
+            app.editor = None;
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn a_page_deleted_then_brought_back_from_the_trash() {
         let (dir, mut app) = app_on("trash", &[("Note", "* Note\n"), ("Autre", "* Autre\n")]);
         let note = crate::slash(dir.join("pages/Note.org"));

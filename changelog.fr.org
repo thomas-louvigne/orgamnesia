@@ -4,6 +4,12 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.8.6
+- Includes : une page peut aller chercher le texte d'une autre page, ou d'une de ses sections, sans le copier : #+INCLUDE: "Page.org::*Titre" comme en org-mode, ou ![[Page#Titre]] comme dans Obsidian. org-bloom (0.2.1 ou plus récent) insère le texte à cet endroit quand il construit le site ; l'éditeur et les exports PDF et HTML ne montrent que la ligne elle-même.
+- Tapez ![[ sur une ligne vide et choisissez une page : l'include s'écrit sous la forme choisie dans Paramètres, Liens pour les pages org-mode (#+INCLUDE: par défaut) ; dans les pages Markdown, c'est toujours ![[Page]]. Dans le terminal aussi.
+- Un include est un lien vers sa page : un clic l'ouvre, il apparaît dans les liens entrants et les liens cassés, et il suit la page quand elle est renommée ou déplacée.
+- Compatibilité org-mode, Orgzly et Bloom : avec ce réglage, les includes s'écrivent toujours en #+INCLUDE:. La commande « Convertir les liens du projet » réécrit maintenant aussi les includes des pages org-mode, sous la forme de vos réglages.
+
 * 2.8.5
 - Une adresse écrite dans le texte (https://site.org/page/) reste telle quelle : ses / et ses _ ne la mettent plus en italique ou en souligné. Dans le terminal aussi.
 - Barre de mise en forme : une × à droite la masque (Paramètres, Affichage pour la remettre), et un trait la sépare du titre de la page.

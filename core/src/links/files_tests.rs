@@ -153,9 +153,11 @@ fn org_compatible_reads_only_what_org_mode_reads() {
     p.org_links = LinkSyntax::ALL;
     p.org_tag_dashes = true;
     p.image_size_format = "logseq".into();
+    p.include_format = "obsidian".into();
     let tags = p.tags();
     assert_eq!((tags.hashtags, tags.org.dashes, tags.org_links), (crate::Hashtags::Off, false, LinkSyntax::NONE));
     assert_eq!((p.link_style(), p.image_size()), (LinkStyle::Id, "org"));
+    assert_eq!(p.include_style(), IncludeStyle::Org);
     // Without ids in the pages
     p.org_id_links = false;
     assert_eq!(p.link_style(), LinkStyle::File);
@@ -167,6 +169,7 @@ fn org_compatible_reads_only_what_org_mode_reads() {
     p.ask_format = true;
     assert_eq!((p.page_format(), p.formats().single, p.asks_format()), (Format::Org, true, false));
     p.org_compatible = false;
+    assert_eq!(p.include_style(), IncludeStyle::Obsidian);
     assert_eq!((p.page_format(), p.formats().single, p.asks_format()), (Format::Markdown, false, true));
 }
 

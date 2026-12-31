@@ -147,11 +147,11 @@ impl AppCtx {
     /// in org-mode's style with the setting `org_compatible`; the pages and
     /// headlines its links lead to then get their `:ID:`.
     pub fn with_link_writer<T>(&self, from: &str, f: impl FnOnce(&orgamnesia_core::links::Writer) -> T) -> T {
-        let (style, todo) = self.pref_untracked(|p| (p.link_style(), p.todo()));
+        let (style, includes, todo) = self.pref_untracked(|p| (p.link_style(), p.include_style(), p.todo()));
         let vault = self.project.vault_path.get_untracked().unwrap_or_default();
         let (out, anchors) = self.project.resolver.with_untracked(|r| {
             let pages_root = r.pages_root(&vault);
-            let writer = orgamnesia_core::links::Writer::new(style, from, r, &pages_root, todo.as_ref());
+            let writer = orgamnesia_core::links::Writer::new(style, from, r, &pages_root, todo.as_ref()).including(includes);
             (f(&writer), writer.anchors())
         });
         let mut by_page: Vec<(String, Vec<_>)> = Vec::new();

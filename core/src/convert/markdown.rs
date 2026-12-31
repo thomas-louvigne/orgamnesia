@@ -108,6 +108,8 @@ pub(super) fn body(lines: &[&str], links: Links) -> Vec<String> {
             (end + 1 - i, [begin].into_iter().chain(body(&lines[i + 1..end], links)).chain(["<!-- /links -->".to_string()]).collect())
         } else if let Some((image, n)) = image(&lines[i..]) {
             (n, vec![image])
+        } else if let Some(include) = crate::links::include::to_markdown(line) {
+            (1, vec![include])
         } else if t.starts_with("#+") {
             (1, vec![line.to_string()])
         } else if t == "#" || t.starts_with("# ") {

@@ -65,7 +65,7 @@ impl Completion {
             self.complete_place(el, start + at, caret, page, typed, Kind::Place);
             return;
         }
-        if kind == Kind::Link && tags.links(self.pane.fmt()).hash && let Some((page, typed)) = prefix.split_once('#').filter(|(page, _)| !page.trim().is_empty()) {
+        if kind == Kind::Link && orgamnesia_core::links::include::reads_hash(&chars, start, tags.links(self.pane.fmt())) && let Some((page, typed)) = prefix.split_once('#').filter(|(page, _)| !page.trim().is_empty()) {
             let at = page.chars().count() + 1;
             self.complete_place(el, start + at, caret, page.trim().to_string(), typed.to_string(), Kind::HashPlace);
             return;

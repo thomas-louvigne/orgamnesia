@@ -22,7 +22,8 @@ fn under(chars: &[char], pos: usize, tags: TagSyntax, format: crate::Format) -> 
     let extended = (syntax != crate::links::LinkSyntax::NONE).then(|| {
         crate::links::scan(chars, syntax).into_iter().find(|f| pos >= f.start && pos < f.end).map(|f| (f.target, false))
     }).flatten();
-    extended.or_else(|| wiki_link_at(chars, pos, tags.hashtags))
+    extended.or_else(|| crate::links::include_at(chars, pos).map(|t| (t, false)))
+        .or_else(|| wiki_link_at(chars, pos, tags.hashtags))
         .or_else(|| tags.org.links.then(|| tags::org_tag_at(chars, pos, tags.org).map(|t| (t, true))).flatten())
 }
 

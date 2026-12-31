@@ -411,6 +411,7 @@ impl Doc<'_> {
                 .map(|j| text(j + 2, f.end - 2))
                 .or_else(|| self.extended.pipe.then(|| (f.start + 2..f.end - 2).find(|&j| chars[j] == '|').map(|j| text(j + 1, f.end - 2))).flatten()),
             place::Kind::Markdown => (f.start + 1..f.end).find(|&j| chars[j] == ']').map(|j| text(f.start + 1, j)),
+            place::Kind::Include => None,
         };
         Some((f.target, desc, f.end))
     }

@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{links::{LinkStyle, LinkSyntax}, Format, Formats, Frame, Hashtags, Layout, OrgTags, TagSyntax, TodoKeywords};
+use crate::{links::{IncludeStyle, LinkStyle, LinkSyntax}, Format, Formats, Frame, Hashtags, Layout, OrgTags, TagSyntax, TodoKeywords};
 mod prefs;
 pub use prefs::*;
 
@@ -137,6 +137,10 @@ pub struct Config {
     /// the line above, Emacs), `logseq` (`{:height 200, :width 300}` after the link)
     /// or `obsidian` (`![[photo.png|300]]`, Markdown pages only).
     pub image_size_format: Option<String>,
+    /// How an include (the text of another page, shown where it is asked for) is
+    /// written in org-mode pages: `org` (`#+INCLUDE: "Page.org::*Titre"`) or
+    /// `obsidian` (`![[Page#Titre]]`, always the one of Markdown pages). Both are read.
+    pub include_format: Option<String>,
     /// A preview of the page a link leads to, shown over the link.
     pub link_preview: Option<bool>,
     /// When the preview shows: `ctrl` (the mouse over the link with Ctrl held) or

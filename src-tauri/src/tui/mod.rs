@@ -363,7 +363,8 @@ impl App {
         let resolver = self.resolver();
         let pages_root = resolver.pages_root(&self.project.path);
         let todo = self.prefs.todo();
-        let writer = orgamnesia_core::links::Writer::new(self.prefs.link_style(), from, &resolver, &pages_root, todo.as_ref());
+        let writer = orgamnesia_core::links::Writer::new(self.prefs.link_style(), from, &resolver, &pages_root, todo.as_ref())
+            .including(self.prefs.include_style());
         let out = f(&writer);
         self.anchors.borrow_mut().extend(writer.anchors());
         out
