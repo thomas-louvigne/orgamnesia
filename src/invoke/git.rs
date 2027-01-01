@@ -31,6 +31,11 @@ pub async fn git_page_change(file: &str) -> Result<Option<GitChange>, String> {
     call("git_page_change", serde_json::json!({ "file": file })).await
 }
 
+/// The full path of `file` (relative to the root of the repository); `None` outside the project.
+pub async fn git_full_path(file: &str) -> Result<Option<String>, String> {
+    call("git_full_path", serde_json::json!({ "file": file })).await
+}
+
 /// Each returns what git says. With `files`, only those are committed.
 pub async fn git_commit(message: &str, files: Option<&[String]>) -> Result<String, String> {
     call("git_commit", serde_json::json!({ "message": message, "files": files })).await

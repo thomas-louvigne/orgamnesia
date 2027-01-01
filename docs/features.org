@@ -1465,8 +1465,9 @@ changed since the last commit; the one chosen shows its changes beside the list,
 by side: the old text on the left, the new on the right. Unsaved pages are saved
 first. Over each change, "Back to the old version" puts the text of the last commit
 back (the status bar offers to undo) and "Keep the new one" folds it, without touching
-the file; at the bottom, the same for the whole file. In the terminal, =git_diff=: Enter opens the changes of a file, Esc goes back
-to the list.
+the file; at the bottom, the same for the whole file. A click on a line of the new text
+edits the page there, "Edit the page" at its first change. In the terminal, =git_diff=:
+Enter opens the changes of a file, =e= edits the page, Esc goes back to the list.
 
 *** Compare and merge branches (beta)
 The diff and the merge are in beta: they work, but may still change or have rough
@@ -1496,7 +1497,8 @@ The clock icon of the git frame (Classic: Ctrl+Shift+L; Emacs: =C-x g l l=) for
 the page shown, or "Git history…" in the right-click menu of a tab or of a page of
 the pages list: the commits that changed the page, newest first, following its renames; those not pushed yet, on no
 remote branch, in another colour and marked =↑= (yellow in the terminal). For each, what
-it changed, or the page as it was then. "Restore this version" puts it back: in its
+it changed, or the page as it was then. A click on a line of what it changed edits the
+page there (=e= in the terminal). "Restore this version" puts it back: in its
 tab when the page is open (the editor's undo takes it back), else on disk, after
 confirmation.
 
@@ -1597,6 +1599,8 @@ it the keys, a click elsewhere takes them back).
 - *Show / hide*: F12, as the drop-down terminals (Guake, Yakuake): it slides
   down under the editor, and back out. While shown, every key goes to the shell
   but F12.
+- *Height*: drag its top edge with the mouse. The window remembers it; the terminal
+  interface, as long as the shell runs.
 - The shell keeps running while hidden. After =exit=, F12 starts a new one.
 - Colours and font of the theme in effect.
 - Its settings, under it in Settings > Extensions (=terminal_folder= and

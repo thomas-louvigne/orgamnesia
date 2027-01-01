@@ -112,14 +112,17 @@ impl App {
             // A commit of the history: put back
             KeyCode::Char('r') if matches!(p.targets.get(p.selected), Some(frames::Target::Commit { .. })) => self.restore_version(),
             KeyCode::Char('s') if p.diff => p.side = !p.side,
+            KeyCode::Char('e') if p.change().is_some() => self.edit_changed(),
             KeyCode::Char('m') if matches!(p.targets.first(), Some(frames::Target::BranchChange { .. })) => self.merge_picked(),
             KeyCode::Char('l') if matches!(p.targets.get(p.selected), Some(frames::Target::Unlinked(_))) => {
                 if let Some(frames::Target::Unlinked(m)) = p.targets.get(p.selected).cloned() { self.link_mention(&m); }
             }
             // A screen in its tab: only Esc and q close it (its tab with it)
             KeyCode::Esc | KeyCode::Char('q') if let Some(s) = p.screen => {
+                // The history of a page gives way to that page
+                let page = match self.screens.get(&s) { Some(super::screens::Screen::History(page)) => Some(page.clone()), _ => None };
                 self.close_screen(s);
-                self.after_tab_closed();
+                match page { Some(page) => self.edit(&page), None => self.after_tab_closed() }
             }
             _ if p.screen.is_some() => {}
             // Closed: back to the popup it came from, if any
@@ -335,6 +338,7 @@ impl App {
             MouseEventKind::Down(_) if matches!(self.mode, Mode::Commit(_)) => self.commit_click(m),
             MouseEventKind::Down(MouseButton::Left) if self.popup().is_some_and(|p| !p.targets.is_empty()) => self.click_popup(m.row),
             MouseEventKind::Down(MouseButton::Left) if self.click_close(m.column, m.row) => {}
+            MouseEventKind::Down(MouseButton::Left) if self.grab_shell(m.column, m.row) => {}
             MouseEventKind::Down(MouseButton::Left) if self.shell.as_ref().is_some_and(|s| s.shown && s.area.contains(ratatui::layout::Position::new(m.column, m.row))) => self.mode = Mode::Shell,
             MouseEventKind::Down(MouseButton::Left) if self.click_switch(m.column, m.row) => {}
             MouseEventKind::Down(MouseButton::Left) if self.click_frame(m.column, m.row, None) => {}
@@ -351,9 +355,10 @@ impl App {
             MouseEventKind::Down(MouseButton::Right) => if !self.page_menu(m.column, m.row) && !self.frame_menu(m.column, m.row) { self.format_menu(m.column, m.row) },
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(false) => self.split = Some(m.column + 1),
             MouseEventKind::Drag(MouseButton::Left) if self.dragging == Some(true) => self.right_split = Some(self.total.saturating_sub(m.column)),
+            MouseEventKind::Drag(MouseButton::Left) => self.drag_shell(m.row),
             MouseEventKind::ScrollDown => self.wheel(m.column, m.row, 3),
             MouseEventKind::ScrollUp => self.wheel(m.column, m.row, -3),
-            MouseEventKind::Up(_) => self.dragging = None,
+            MouseEventKind::Up(_) => { self.dragging = None; self.release_shell(); }
             _ => {}
         }
     }

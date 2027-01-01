@@ -1,6 +1,6 @@
 //! The history of a page (git extension), in the main area: the commits that
 //! changed it, what each one changed or the page as it was then, and putting a
-//! version back.
+//! version back. A click on a line of what changed edits the page there.
 
 use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
@@ -25,7 +25,7 @@ fn date(secs: i64, lang: Lang) -> String {
 pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
     let ctx = expect_context::<AppCtx>();
     let lang = move || ctx.lang.get();
-    let close = move || ctx.ui.git_history.set(None);
+    let close = move || crate::actions::close_special(ctx, crate::state::Special::History);
     let root = NodeRef::<leptos::html::Div>::new();
     panel::opened(root);
     // None while git is read
@@ -46,7 +46,7 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
             }
             Err(e) => {
                 ctx.error("git_history_error", &e);
-                let _ = ctx.ui.git_history.try_set(None);
+                close();
             }
         }
     });
@@ -73,7 +73,9 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
             spawn_local(async move {
                 match invoke::git_show(&c.hash, &c.path).await {
                     Ok(text) => {
-                        let _ = ctx.ui.git_history.try_set(None);
+                        // The page is opened with its text put back, not before
+                        ctx.ui.git_history.set(None);
+                        close();
                         git::restore(ctx, file, text);
                     }
                     Err(e) => ctx.error("git_history_error", &e),
@@ -88,6 +90,22 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
         }
     };
 
+    // A line of the page as it was in the commit: edited where it is now
+    let edit = Callback::new(move |line: usize| {
+        let Some(c) = commit() else { return };
+        let file = file_restore.get_value();
+        spawn_local(async move {
+            let open = ctx.work.tabs.with_untracked(|tabs| tabs.iter().find(|t| t.path == file.path).map(|t| t.content.get_untracked()));
+            let now = match open {
+                Some(text) => Ok(text),
+                None => crate::actions::read_page(&file.path).await,
+            };
+            match (invoke::git_show(&c.hash, &c.path).await, now) {
+                (Ok(then), Ok(now)) => crate::actions::edit_line(ctx, file, orgamnesia_core::diff::carried(&then, &now, line)),
+                (Err(e), _) | (_, Err(e)) => ctx.error("git_history_error", &e),
+            }
+        });
+    });
 
     let name = file.name.clone();
     view! {
@@ -133,7 +151,7 @@ pub fn GitHistoryPage(file: FileEntry) -> impl IntoView {
                                 None => view! { <p class="setting-hint">{t("git_reading", lang())}</p> }.into_any(),
                                 Some(Err(e)) => view! { <p class="setting-hint">{e}</p> }.into_any(),
                                 Some(Ok(text)) if whole.get_untracked() => view! { <pre class="diff-view">{text}</pre> }.into_any(),
-                                Some(Ok(text)) => view! { <crate::components::diff::DiffSwitch />{crate::components::diff::shown(ctx, &text)} }.into_any(),
+                                Some(Ok(text)) => view! { <crate::components::diff::DiffSwitch />{crate::components::diff::shown(ctx, &text, Some((edit, t("git_edit_line", lang()))))} }.into_any(),
                             }}
                         </div>
                     }.into_any(),

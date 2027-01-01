@@ -78,6 +78,13 @@ pub fn page_change(path: &str, file: &str) -> Result<Option<GitChange>, AppError
     Ok(changes(path)?.into_iter().find(|c| c.path == file))
 }
 
+/// The full path of `file` (relative to the root of the repository), written as the
+/// project `path` is; `None` outside the project.
+pub fn full_path(path: &str, file: &str) -> Option<String> {
+    let prefix = run(git(path).args(["rev-parse", "--show-prefix"])).ok()?;
+    Some(format!("{}/{}", path.trim_end_matches(['/', '\\']), file.strip_prefix(prefix.trim())?))
+}
+
 /// The last commit: its short hash and its subject.
 pub fn last_commit(path: &str) -> Result<(String, String), AppError> {
     let out = run(git(path).args(["log", "-1", "--format=%h%n%s"]))?;

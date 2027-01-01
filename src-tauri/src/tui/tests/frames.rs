@@ -414,6 +414,22 @@ fn the_shell_under_the_page_runs_hides_and_ends_with_exit() {
     assert!(matches!(app.mode, Mode::Normal) && app.shell.as_ref().is_some_and(|s| !s.shown));
     press(&mut app, KeyCode::F(12), KeyModifiers::NONE);
     assert!(matches!(app.mode, Mode::Shell));
+    // Its top border dragged up makes it higher, until let go; the page keeps some lines
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 40)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let area = app.shell.as_ref().unwrap().area;
+    let mut drag = |app: &mut App, kind, row| {
+        app.mouse(MouseEvent { kind, column: area.x + 20, row, modifiers: KeyModifiers::NONE });
+        term.draw(|f| app.draw(f)).unwrap();
+        app.shell.as_ref().unwrap().area
+    };
+    drag(&mut app, MouseEventKind::Down(MouseButton::Left), area.y);
+    let higher = drag(&mut app, MouseEventKind::Drag(MouseButton::Left), area.y - 6);
+    assert_eq!((higher.height, higher.bottom()), (area.height + 6, area.bottom()));
+    assert!(drag(&mut app, MouseEventKind::Drag(MouseButton::Left), 0).y >= 5);
+    drag(&mut app, MouseEventKind::Drag(MouseButton::Left), area.y - 6);
+    drag(&mut app, MouseEventKind::Up(MouseButton::Left), area.y - 6);
+    assert_eq!(drag(&mut app, MouseEventKind::Drag(MouseButton::Left), area.y), higher);
     for c in "exit".chars() { press(&mut app, KeyCode::Char(c), KeyModifiers::NONE); }
     press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
     wait(&mut app, &|a| a.shell.is_none());

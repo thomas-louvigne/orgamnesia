@@ -2,6 +2,7 @@
 //! textarea holds (tables and images drawn, folds hidden), the caret and mark.
 
 use leptos::prelude::*;
+use wasm_bindgen::{prelude::Closure, JsCast};
 use wasm_bindgen_futures::spawn_local;
 
 use super::{
@@ -316,12 +317,15 @@ pub fn drawn_view(pane: Pane, page_path: String, sizes: RwSignal<ImageSizes>) ->
     let heights = StoredValue::new(std::collections::HashMap::<(String, i32, Option<usize>), usize>::new());
     // Images of the page whose size is being loaded
     let loading = StoredValue::new(std::collections::HashSet::<String>::new());
-    let resize = window_event_listener(leptos::ev::resize, move |_| {
-        if let Some(el) = area.get_untracked() { width.set(el.client_width()); }
-    });
-    on_cleanup(move || resize.remove());
-    Effect::new(move |_| {
-        if let Some(el) = area.get() { width.set(el.client_width()); }
+    Effect::new(move |_| if let Some(el) = area.get() {
+        width.set(el.client_width());
+        // Then whenever it changes: the window, a split, a column dragged
+        let of = el.clone();
+        let fit = Closure::<dyn FnMut()>::new(move || {
+            let w = of.client_width();
+            if width.try_get_untracked().is_some_and(|old| old != w) { width.set(w); }
+        });
+        if let Ok(observer) = web_sys::ResizeObserver::new(fit.into_js_value().unchecked_ref()) { observer.observe(&el); }
     });
     let view = Memo::new(move |_| {
         let w = width.get();

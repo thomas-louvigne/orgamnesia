@@ -1556,8 +1556,10 @@ côté de la liste, en deux colonnes : l'ancien texte à gauche, le nouveau à d
 pages non enregistrées le sont d'abord. Au-dessus de chaque modification, « Revenir à
 l'ancienne version » remet le texte du dernier commit (la barre d'état propose
 d'annuler) et « Garder la nouvelle » la replie, sans toucher au fichier ; en bas, la
-même chose pour le fichier entier. Dans le terminal, =git_diff= : Entrée ouvre
-les modifications d'un fichier, Échap revient à la liste.
+même chose pour le fichier entier. Un clic sur une ligne du nouveau texte ouvre la page
+à cet endroit pour l'éditer, « Éditer la page » à sa première modification. Dans le
+terminal, =git_diff= : Entrée ouvre les modifications d'un fichier, =e= édite la page,
+Échap revient à la liste.
 
 *** Comparer et merger des branches (bêta)
 Le diff et le merge sont en bêta : ils fonctionnent, mais peuvent encore changer ou
@@ -1589,7 +1591,8 @@ pour la page affichée, ou « Historique git… » dans le menu du clic droit d'
 ou d'une page de la liste des pages : les commits qui ont modifié la page, du plus récent au plus ancien, en
 suivant ses renommages ; ceux qui ne sont pas encore pushés, sur aucune branche distante,
 d'une autre couleur et marqués =↑= (en jaune dans le terminal). Pour chacun, ses modifications, ou la page telle qu'elle
-était alors. « Restaurer cette version » la remet : dans son onglet si la page est
+était alors. Un clic sur une ligne de ses modifications ouvre la page à cet endroit pour
+l'éditer (=e= dans le terminal). « Restaurer cette version » la remet : dans son onglet si la page est
 ouverte (l'annulation de l'éditeur la défait), sinon sur le disque, après
 confirmation.
 
@@ -1701,6 +1704,8 @@ donne les touches, un clic ailleurs les reprend).
 - *Afficher / cacher* : F12, comme les terminaux déroulants (Guake, Yakuake) : il
   descend sous l'éditeur, puis remonte. Affiché, toutes les touches vont au shell
   sauf F12.
+- *Hauteur* : tirez son bord du haut à la souris. La fenêtre la retient ; l'interface
+  terminal, tant que le shell tourne.
 - Le shell continue de tourner caché. Après =exit=, F12 en démarre un nouveau.
 - Couleurs et police du thème en vigueur.
 - Ses réglages, sous lui dans Paramètres > Extensions (=terminal_folder= et

@@ -334,6 +334,16 @@ use super::*;
         press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
         assert_eq!(app.screen_shown(), Some(orgamnesia_core::special::Special::Changes));
         press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        // `e` edits the page at its first change, from the list or from the changes
+        for from_diff in [false, true] {
+            app.command("git_diff");
+            if from_diff { press(&mut app, KeyCode::Enter, KeyModifiers::NONE); }
+            press(&mut app, KeyCode::Char('e'), KeyModifiers::NONE);
+            assert!(matches!(app.mode, Mode::Normal));
+            let e = app.editor.as_ref().unwrap();
+            assert!(e.path.ends_with("pages/A.org"), "{}", e.path);
+            assert_eq!(e.line(), 1);
+        }
         // Both ticked; B (below A, below the message) unticked, its changes shown
         app.command("git_commit");
         assert_eq!(written(&app).1, 2);
@@ -361,9 +371,23 @@ use super::*;
         assert_eq!(changes.len(), 1, "{changes:?}");
         assert!(changes[0].path.ends_with("B.org"));
 
-        // The first version of A put back in the editor, undo taking it back
+        // The history of another page closed: that page edited
+        let b = crate::slash(dir.join("pages/B.org"));
+        app.edit(&crate::slash(dir.join("pages/A.org")));
+        app.history_of(b.clone());
+        press(&mut app, KeyCode::Esc, KeyModifiers::NONE);
+        assert_eq!((app.tab_here(), app.screen_shown()), (Some(b), None));
+        // `e` in the history: the page where the commit's first change is now
         let a = crate::slash(dir.join("pages/A.org"));
         app.edit(&a);
+        for from_diff in [false, true] {
+            app.command("git_history");
+            if from_diff { press(&mut app, KeyCode::Enter, KeyModifiers::NONE); }
+            press(&mut app, KeyCode::Char('e'), KeyModifiers::NONE);
+            let e = app.editor.as_ref().unwrap();
+            assert_eq!((&e.path, e.line()), (&a, 1));
+        }
+        // The first version of A put back in the editor, undo taking it back
         app.command("git_history");
         assert_eq!(app.popup().unwrap().lines.len(), 2);
         press(&mut app, KeyCode::Down, KeyModifiers::NONE);

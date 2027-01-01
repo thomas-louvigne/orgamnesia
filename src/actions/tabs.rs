@@ -27,6 +27,11 @@ pub fn open_view(ctx: AppCtx, file: FileEntry, kanban: bool) {
     open_file_then(ctx, file, Some(Goto::Focus), move |tab| tab.kanban.set(kanban));
 }
 
+/// The text of the page opened at `line` (from 0), even when it is shown as a board.
+pub fn edit_line(ctx: AppCtx, file: FileEntry, line: usize) {
+    open_file_then(ctx, file, Some(Goto::Line(line)), |tab| tab.kanban.set(false));
+}
+
 /// The page opened, `then` run on its tab before going to `goto`.
 fn open_file_then(ctx: AppCtx, file: FileEntry, goto: Option<Goto>, then: impl FnOnce(&Tab) + 'static) {
     let go = move |path: String| {

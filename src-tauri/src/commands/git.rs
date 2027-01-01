@@ -60,6 +60,12 @@ pub async fn git_page_change(state: State<'_, AppState>, file: String) -> Cmd<Op
     with_git(&state, false, move |path, _| crate::git::page_change(path, &file)).await
 }
 
+/// The full path of `file` (relative to the root of the repository); `None` outside the project.
+#[tauri::command]
+pub async fn git_full_path(state: State<'_, AppState>, file: String) -> Cmd<Option<String>> {
+    with_git(&state, false, move |path, _| Ok(crate::git::full_path(path, &file))).await
+}
+
 /// Commit the changes of the open project with `message`; with `files`, only those.
 #[tauri::command]
 pub async fn git_commit(state: State<'_, AppState>, message: String, files: Option<Vec<String>>) -> Cmd<String> {

@@ -24,8 +24,38 @@ impl App {
             Err(e) => { self.status = e.to_string(); return; }
         };
         let items = changes.into_iter().map(|c| (row(&c), Target::Change(c))).collect();
-        let p = Popup { keys: Some("↑↓ · Enter: changes · Esc"), table: true, ..Popup::pick("Changed since the last commit".into(), items) };
+        let p = Popup { keys: Some("↑↓ · Enter: changes · e: edit · Esc"), table: true, ..Popup::pick("Changed since the last commit".into(), items) };
         self.show_screen(super::screens::Screen::Changes, p);
+    }
+
+    /// The file of the list of changes chosen, or whose changes are shown, edited at
+    /// its first change.
+    pub(super) fn edit_changed(&mut self) {
+        let c = match self.popup().and_then(Popup::change).cloned() {
+            Some(Target::Change(c)) => c,
+            Some(Target::Commit { hash, file, page }) => return self.edit_committed(&hash, &file, page),
+            _ => return,
+        };
+        let full = crate::git::full_path(&self.project.path, &c.path);
+        let Some(page) = full.filter(|f| self.project.files().iter().any(|p| p.path == *f)) else {
+            self.status = format!("{}: not a page to edit", c.path);
+            return;
+        };
+        let diff = crate::git::diff(&self.project.path, &c.path, c.old_path.as_deref()).unwrap_or_default();
+        let line = orgamnesia_core::diff::hunks(&diff).first().map_or(0, |h| h.line.saturating_sub(1));
+        self.open(Target::Page(page, line));
+    }
+
+    /// The page `page` edited where the first change of `file` in the commit `hash` is now.
+    fn edit_committed(&mut self, hash: &str, file: &str, page: String) {
+        use orgamnesia_core::diff::{carried, hunks, new_lines};
+        let root = &self.project.path;
+        let diff = crate::git::commit_diff(root, hash, file).unwrap_or_default();
+        // A page added has no blocks: its first line
+        let line = hunks(&diff).first().map(|h| h.line.saturating_sub(1)).or_else(|| new_lines(&diff).into_iter().flatten().next()).unwrap_or(0);
+        let then = crate::git::show(root, hash, file).unwrap_or_default();
+        self.open(Target::Page(page.clone(), 0));
+        if let Some(e) = &mut self.editor && e.path == page { let now = carried(&then, &e.text(), line); e.goto_line(now); }
     }
 
     /// The branches to compare with, for Tab: the local and remote ones.

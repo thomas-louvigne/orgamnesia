@@ -3,14 +3,14 @@
 //! view by its shortcut and back out the same way; the shell keeps running
 //! while hidden, and is started again after an `exit`.
 
-use std::cell::RefCell;
+use std::{cell::{Cell, RefCell}, rc::Rc};
 
 use leptos::{html, prelude::*};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
-use crate::{components::project_search::focus_editor, i18n::t, invoke, state::AppCtx};
+use crate::{components::project_search::focus_editor, i18n::t, invoke, state::{AppCtx, Drag}};
 
 #[wasm_bindgen]
 extern "C" {
@@ -148,6 +148,19 @@ fn options(host: &web_sys::HtmlElement) -> JsValue {
     options.serialize(&serde_wasm_bindgen::Serializer::json_compatible()).unwrap_or(JsValue::UNDEFINED)
 }
 
+/// What was typed, for the shell. On a keyboard with dead keys (US international),
+/// WebKitGTK gives the accent alone for a quote followed by a letter that takes none
+/// (`"t`: `¨t`): the quote typed. A longer text (pasted) is left as it is.
+fn quotes(typed: &str) -> String {
+    if typed.chars().count() > 4 { return typed.to_string(); }
+    let rest = typed.trim_start_matches(['´', '¨']);
+    typed[..typed.len() - rest.len()].replace('´', "'").replace('¨', "\"") + rest
+}
+
+fn write(data: String) {
+    spawn_local(async move { let _ = invoke::terminal_write(&data).await; });
+}
+
 /// xterm.js in `host`, the shell started at its size.
 fn start(ctx: AppCtx, host: &web_sys::HtmlElement) -> Result<(), JsValue> {
     let term = XTerm::new(&options(host))?;
@@ -157,14 +170,26 @@ fn start(ctx: AppCtx, host: &web_sys::HtmlElement) -> Result<(), JsValue> {
     if let Ok(unicode) = js_sys::Reflect::get(&term, &"unicode".into()) {
         let _ = js_sys::Reflect::set(&unicode, &"activeVersion".into(), &"11".into());
     }
-    let data = Closure::<dyn FnMut(String)>::new(|data: String| {
-        spawn_local(async move { let _ = invoke::terminal_write(&data).await; });
+    // A dead key just typed alone: the key that ended it (Enter, Tab) is lost by
+    // WebKitGTK, only its release is told
+    let alone = Rc::new(Cell::new(false));
+    let typed = alone.clone();
+    let data = Closure::<dyn FnMut(String)>::new(move |data: String| {
+        typed.set(matches!(data.as_str(), "´" | "¨" | "`" | "^" | "~"));
+        write(quotes(&data));
     });
     term.on_data(&data);
     let resize = Closure::<dyn FnMut(JsValue)>::new(|_| LIVE.with_borrow(|l| if let Some(l) = l { send_size(&l.term) }));
     term.on_resize(&resize);
     // The terminal's shortcut is left to the window (`app.rs`), which hides it
-    let keys = Closure::<dyn FnMut(web_sys::KeyboardEvent) -> bool>::new(move |e| !is_toggle(ctx, &e));
+    let keys = Closure::<dyn FnMut(web_sys::KeyboardEvent) -> bool>::new(move |e: web_sys::KeyboardEvent| {
+        match (e.type_().as_str(), e.key().as_str()) {
+            ("keydown", _) => alone.set(false),
+            ("keyup", key @ ("Enter" | "Tab")) if alone.take() && !e.alt_key() => write(if key == "Tab" { "\t" } else { "\r" }.into()),
+            _ => {}
+        }
+        !is_toggle(ctx, &e)
+    });
     term.custom_keys(&keys);
     term.open(host)?;
     let _ = fit.fit();
@@ -215,6 +240,10 @@ pub fn TerminalPanel() -> impl IntoView {
     view! {
         <div class="terminal-panel" class:open=move || ctx.ui.terminal.get()
             aria-hidden=move || (!ctx.ui.terminal.get()).to_string()>
+            <div class="resizer-h" on:mousedown=move |e: web_sys::MouseEvent| {
+                e.prevent_default();
+                ctx.ui.drag.set(Some(Drag::Terminal));
+            } />
             // Not reached by Tab while hidden
             {move || ctx.ui.terminal.get().then(|| view! {
                 <button class="frame-close" title=move || ctx.with_shortcut("terminal_hide", "terminal")
@@ -222,5 +251,17 @@ pub fn TerminalPanel() -> impl IntoView {
             })}
             <div class="terminal-host" node_ref=host></div>
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::quotes;
+
+    #[test]
+    fn a_quote_that_makes_no_accent_is_a_quote() {
+        assert_eq!(["´t", "¨", "¨¨$", "´-"].map(quotes), ["'t", "\"", "\"\"$", "'-"]);
+        // Accents, and a text pasted, stay
+        assert_eq!(["é", "ä", "a´", "´ et ¨ collés"].map(quotes), ["é", "ä", "a´", "´ et ¨ collés"]);
     }
 }

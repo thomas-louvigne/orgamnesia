@@ -176,7 +176,7 @@ impl App {
                 scrollbar(f, right, p.lines.len(), p.scroll as usize);
                 return;
             }
-            let keys = p.keys.unwrap_or(if list { "↑↓ Enter, Esc closes" } else if p.diff { "↑↓, s: side by side (beta), any other key closes" } else { "↑↓, any other key closes" });
+            let keys = p.keys.unwrap_or(if list { "↑↓ Enter, Esc closes" } else if p.change().is_some() { "↑↓, s: side by side, e: edit, any other key closes" } else if p.diff { "↑↓, s: side by side (beta), any other key closes" } else { "↑↓, any other key closes" });
             let empty = if p.lines.is_empty() { vec![Line::from("(nothing)")] } else { text };
             let total = empty.len();
             f.render_widget(Paragraph::new(empty).scroll((p.scroll, 0))

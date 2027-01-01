@@ -735,6 +735,9 @@ git_no_merge	Ninguna fusión en curso
 git_diff	Git diff
 git_side_old	Último commit
 git_side_new	Ahora
+git_edit_page	Editar la página
+git_edit_line	Haga clic para editar la página en esta línea
+git_edit_none	No es una página del proyecto que se pueda editar (eliminada u otro tipo de archivo)
 git_block	Cambio
 git_block_line	línea
 git_block_old	Volver a la versión anterior

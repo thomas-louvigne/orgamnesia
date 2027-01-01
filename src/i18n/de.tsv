@@ -735,6 +735,9 @@ git_no_merge	Kein Merge läuft
 git_diff	Git diff
 git_side_old	Letzter Commit
 git_side_new	Jetzt
+git_edit_page	Seite bearbeiten
+git_edit_line	Klicken, um die Seite an dieser Zeile zu bearbeiten
+git_edit_none	Keine bearbeitbare Seite des Projekts (gelöscht oder eine andere Dateiart)
 git_block	Änderung
 git_block_line	Zeile
 git_block_old	Zur alten Version zurück

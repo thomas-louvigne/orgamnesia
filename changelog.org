@@ -4,6 +4,15 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.9.0
+- Git diff: a click on a line of the "Now" column edits the page there, and the "Edit the page" button opens it at its first change. In the terminal: e, in the list or in the changes.
+- History of a page: a click on a line of what a commit changed edits the page where that line is now. In the terminal: e.
+- History of a page: closing it goes back to the page, instead of leaving an empty tab.
+- History of a page: the changes of a page with an accent in its name are shown again, and its older versions can be put back.
+- Terminal under the editor: drag its top edge to make it higher; the window remembers its height. In the terminal interface too, as long as the shell runs.
+- Terminal under the editor, with a US international keyboard: a quote that makes no accent stays a quote ("t gave ¨t), and Enter or Tab right after it is no longer lost.
+- Split screen: the text under a table is no longer drawn over it when the editor gets narrower.
+
 * 2.8.6
 - Includes: a page can ask for the text of another page, or of one of its sections, without copying it: #+INCLUDE: "Page.org::*Heading" as in org-mode, or ![[Page#Heading]] as in Obsidian. org-bloom (0.2.1 or later) puts the text there when it builds the site; the editor and the PDF and HTML exports show only the line itself.
 - Type ![[ on an empty line and choose a page: the include is written in the form chosen in Settings, Links for the org-mode pages (#+INCLUDE: by default); in Markdown pages it is always ![[Page]]. In the terminal too.

@@ -9,9 +9,13 @@
     transition: height .18s ease-out;
 }
 .terminal-panel.open {
-    height: 40vh;
+    /* As dragged by its top edge, the editor always in view */
+    height: min(var(--terminal-h, 40vh), 80vh);
     border-top: 2px solid var(--border);
 }
+.terminal-panel > .resizer-h { position: absolute; top: 0; left: 0; right: 0; height: 6px; margin: 0; }
+.app.resizing .terminal-panel { transition: none; }
+.app.resizing .terminal-host { pointer-events: none; }
 .terminal-host {
     height: 100%;
     padding: 4px 0 4px 8px;

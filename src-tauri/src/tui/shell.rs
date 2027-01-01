@@ -25,6 +25,9 @@ pub(super) struct Shell {
     pub(super) shown: bool,
     /// Where the panel is drawn (for the mouse).
     pub(super) area: Rect,
+    /// Its height once its top border was dragged; being dragged.
+    rows: Option<u16>,
+    dragged: bool,
 }
 
 fn nonzero(n: u16) -> NonZeroU16 {
@@ -40,7 +43,7 @@ impl Shell {
         let term = Terminal::start(shell, dir, cols, rows,
             move |bytes| { if let Ok(mut p) = s.lock() { p.process(bytes); } n.store(true, Ordering::Relaxed); },
             move || g.store(true, Ordering::Relaxed))?;
-        Ok(Self { term, screen, news, gone, shown: true, area: Rect::default() })
+        Ok(Self { term, screen, news, gone, shown: true, area: Rect::default(), rows: None, dragged: false })
     }
 
     /// What the screen of the shell shows, as text.
@@ -102,9 +105,31 @@ impl App {
 
     /// `area` cut for the shell's panel under it, when shown: (the rest, the panel).
     pub(super) fn shell_split(&self, area: Rect) -> (Rect, Rect) {
-        if !self.shell.as_ref().is_some_and(|s| s.shown) { return (area, Rect::default()); }
-        let [rest, panel] = Layout::vertical([Constraint::Fill(3), Constraint::Fill(2)]).areas(area);
+        let Some(s) = self.shell.as_ref().filter(|s| s.shown) else { return (area, Rect::default()) };
+        // The page keeps 5 lines
+        let sizes = match s.rows {
+            Some(rows) => [Constraint::Fill(1), Constraint::Length(rows.min(area.height.saturating_sub(5)).max(3))],
+            None => [Constraint::Fill(3), Constraint::Fill(2)],
+        };
+        let [rest, panel] = Layout::vertical(sizes).areas(area);
         (rest, panel)
+    }
+
+    /// The mouse pressed on the top border of the panel: whether it drags it from now.
+    pub(super) fn grab_shell(&mut self, column: u16, row: u16) -> bool {
+        let Some(s) = self.shell.as_mut().filter(|s| s.shown && s.area.y == row && s.area.contains(Position::new(column, row))) else { return false };
+        s.dragged = true;
+        self.mode = Mode::Shell;
+        true
+    }
+
+    /// The top border dragged to `row`, if it is held.
+    pub(super) fn drag_shell(&mut self, row: u16) {
+        if let Some(s) = self.shell.as_mut().filter(|s| s.dragged) { s.rows = Some(s.area.bottom().saturating_sub(row)); }
+    }
+
+    pub(super) fn release_shell(&mut self) {
+        if let Some(s) = &mut self.shell { s.dragged = false; }
     }
 
     /// The shell in its panel `area`, its size given to it when it changed.

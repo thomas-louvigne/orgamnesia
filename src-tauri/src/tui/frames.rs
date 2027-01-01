@@ -35,6 +35,15 @@ pub struct Popup {
     pub screen: Option<orgamnesia_core::special::Special>,
 }
 
+impl Popup {
+    /// The file changed (since the last commit, or in one of the history) chosen in
+    /// it, or whose diff it is.
+    pub fn change(&self) -> Option<&Target> {
+        let list = if self.diff { self.parent.as_deref()? } else { self };
+        list.targets.get(list.selected).filter(|t| matches!(t, Target::Change(_) | Target::Commit { .. }))
+    }
+}
+
 /// What a line of a popup leads to.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Target {

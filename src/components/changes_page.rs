@@ -1,6 +1,7 @@
 //! The git diff of the project, in the main area: the files changed since the
 //! last commit, and what changed in the one chosen, side by side: each block, or
-//! the file, goes back to the older version or is kept (then folded).
+//! the file, goes back to the older version or is kept (then folded). A click on a
+//! line of the new text edits the page there.
 
 use std::collections::HashSet;
 
@@ -42,6 +43,8 @@ pub fn ChangesPage() -> impl IntoView {
     });
     // What changed in a file, with its path
     let shown = RwSignal::new(None::<(String, Result<String, String>)>);
+    // The full path of a file, with its path in the repository
+    let found = RwSignal::new(None::<(String, String)>);
     let seq = StoredValue::new(0u32);
     Effect::new(move |_| {
         ctx.project.git.track();
@@ -50,8 +53,10 @@ pub fn ChangesPage() -> impl IntoView {
         seq.set_value(n);
         spawn_local(async move {
             let got = invoke::git_diff(&c.path, c.old_path.as_deref()).await;
+            let full = invoke::git_full_path(&c.path).await.ok().flatten();
             // Only the answer to the last question counts; the same one keeps the scrolling
             if seq.try_get_value() != Some(n) { return; }
+            found.set(full.map(|f| (c.path.clone(), f)));
             let got = Some((c.path, got));
             if shown.with_untracked(|s| *s != got) { shown.set(got); }
         });
@@ -82,6 +87,15 @@ pub fn ChangesPage() -> impl IntoView {
         if let Some(s) = sheet.get() { s.set_scroll_top(0); }
     });
 
+    // The page of the file shown, when it is one of the project's
+    let page = Memo::new(move |_| {
+        let (of, full) = found.get()?;
+        if path.get()? != of { return None; }
+        ctx.project.files.with(|fs| fs.iter().find(|f| f.path == full).cloned())
+    });
+    let edit = Callback::new(move |line: usize| if let Some(file) = page.get_untracked() { crate::actions::edit_line(ctx, file, line); });
+    let on_line = move || page.with(Option::is_some).then(|| (edit, t("git_edit_line", lang())));
+
     let block = move |n: usize, count: usize, h: Hunk| {
         let id = key(&h);
         let (id_toggle, patch) = (id.clone(), h.patch.clone());
@@ -107,7 +121,7 @@ pub fn ChangesPage() -> impl IntoView {
                     {move || format!("✓ {}", t(if is_kept.get() { "git_block_kept" } else { "git_block_new" }, lang()))}
                 </button>
             </div>
-            {move || (!is_kept.get()).then(|| diff::side_rows(rows.clone()))}
+            {move || (!is_kept.get()).then(|| diff::side_rows(rows.clone(), on_line()))}
         }
     };
     let kind_name = move |c: &GitChange| t(git::kind_key(c.kind), lang()).trim_end_matches([':', ' ']).to_string();
@@ -164,7 +178,7 @@ pub fn ChangesPage() -> impl IntoView {
                                     let hint = |s: String| view! { <p class="setting-hint diff-span">{s}</p> }.into_any();
                                     if let Some((_, text)) = ready.get() {
                                         let list = blocks.get();
-                                        if list.is_empty() { return diff::side_rows(side_by_side(&text)).into_any(); }
+                                        if list.is_empty() { return diff::side_rows(side_by_side(&text), on_line()).into_any(); }
                                         let count = list.len();
                                         return list.into_iter().enumerate().map(|(i, h)| block(i + 1, count, h)).collect_view().into_any();
                                     }
@@ -180,6 +194,11 @@ pub fn ChangesPage() -> impl IntoView {
             </div>
             <div class="modal-footer">
                 <button class="btn-secondary" on:click=move |_| close()>{move || t("close", lang())}</button>
+                <button class="btn-secondary" prop:disabled=move || page.with(Option::is_none)
+                    title=move || if page.with(Option::is_none) { t("git_edit_none", lang()) } else { "" }
+                    on:click=move |_| edit.run(blocks.with_untracked(|b| b.first().map_or(0, |h| h.line.saturating_sub(1))))>
+                    {move || format!("✎ {}", t("git_edit_page", lang()))}
+                </button>
                 <button class="btn-secondary btn-pick-danger" prop:disabled=move || !whole()
                     title=move || t(if whole() { "git_block_old_tip" } else { "git_file_no_old" }, lang())
                     on:click=move |_| if let Some((c, text)) = ready.get_untracked() { back(&c.path, text); }>

@@ -3,7 +3,7 @@
 //! a file's changes in their own tab, beside the list they come from.
 
 use leptos::prelude::*;
-use orgamnesia_core::diff::{side_by_side, Row, RowKind};
+use orgamnesia_core::diff::{new_lines, side_by_side, Row, RowKind};
 
 use crate::{i18n::t, state::{AppCtx, Special}};
 
@@ -11,34 +11,52 @@ use crate::{i18n::t, state::{AppCtx, Special}};
 const HEADERS: &[&str] = &["diff --git", "index ", "--- ", "+++ ", "new file mode", "deleted file mode", "similarity index", "rename from", "rename to"];
 
 /// A unified diff, its lines colored by what they are; git's headers left out.
-pub fn diff_view(text: &str) -> impl IntoView + use<> {
-    let lines: Vec<(&'static str, String)> = text.lines()
-        .filter(|l| !HEADERS.iter().any(|h| l.starts_with(h)))
-        .map(|l| {
+pub fn diff_view(text: &str, on_line: Option<OnLine>) -> impl IntoView + use<> {
+    let lines: Vec<(&'static str, String, Option<usize>)> = text.lines().zip(new_lines(text))
+        .filter(|(l, _)| !HEADERS.iter().any(|h| l.starts_with(h)))
+        .map(|(l, line)| {
             let class = match l.chars().next() {
                 Some('+') => "diff-line diff-add",
                 Some('-') => "diff-line diff-del",
                 Some('@') => "diff-line diff-hunk",
                 _ => "diff-line",
             };
-            (class, l.to_string())
+            (class, l.to_string(), line)
         })
         .collect();
     view! {
         <pre class="diff-view">
-            {lines.into_iter().map(|(class, l)| view! { <div class=class>{l}</div> }).collect_view()}
+            {lines.into_iter().map(|(class, l, line)| cell(l, class, line, on_line)).collect_view()}
         </pre>
     }
 }
 
 /// The same diff side by side: the old text on the left, the new on the right.
-pub fn side_view(text: &str) -> impl IntoView + use<> {
-    view! { <div class="diff-view diff-split">{side_rows(side_by_side(text))}</div> }
+pub fn side_view(text: &str, on_line: Option<OnLine>) -> impl IntoView + use<> {
+    view! { <div class="diff-view diff-split">{side_rows(side_by_side(text), on_line)}</div> }
 }
 
-/// The cells of `rows`, two a row.
-pub fn side_rows(rows: Vec<Row>) -> impl IntoView + use<> {
-    let cell = |s: Option<String>, class: &'static str| view! { <div class=class>{s.unwrap_or_default()}</div> };
+/// What a click on a line of the new text does, given the line (from 0), and its tooltip.
+pub type OnLine = (Callback<usize>, &'static str);
+
+/// Some text is selected: the click ends a selection, to copy.
+fn selecting() -> bool {
+    web_sys::window().and_then(|w| w.get_selection().ok().flatten()).is_some_and(|s| !s.is_collapsed())
+}
+
+/// A line of a diff; clickable with `on_line` when it is in the new text, at `line`.
+fn cell(text: String, class: &'static str, line: Option<usize>, on_line: Option<OnLine>) -> AnyView {
+    match (on_line, line) {
+        (Some((open, tip)), Some(line)) => view! {
+            <div class=format!("{class} diff-open") title=tip
+                on:click=move |_| if !selecting() { open.run(line); }>{text}</div>
+        }.into_any(),
+        _ => view! { <div class=class>{text}</div> }.into_any(),
+    }
+}
+
+/// The cells of `rows`, two a row; those of the new text clickable with `on_line`.
+pub fn side_rows(rows: Vec<Row>, on_line: Option<OnLine>) -> impl IntoView + use<> {
     rows.into_iter().map(|r| {
         let (left, right) = match r.kind {
             RowKind::Same => ("diff-line", "diff-line"),
@@ -48,16 +66,19 @@ pub fn side_rows(rows: Vec<Row>) -> impl IntoView + use<> {
             RowKind::Hunk => ("diff-line diff-hunk diff-span", ""),
         };
         if r.kind == RowKind::Hunk {
-            cell(r.left, left).into_any()
+            cell(r.left.unwrap_or_default(), left, None, None)
         } else {
-            view! { {cell(r.left, left)}{cell(r.right, right)} }.into_any()
+            view! {
+                {cell(r.left.unwrap_or_default(), left, None, None)}
+                {cell(r.right.unwrap_or_default(), right, r.line, on_line)}
+            }.into_any()
         }
     }).collect_view()
 }
 
 /// `text` shown unified or side by side, as chosen (`DiffSwitch`).
-pub fn shown(ctx: AppCtx, text: &str) -> AnyView {
-    if ctx.ui.diff_split.get() { side_view(text).into_any() } else { diff_view(text).into_any() }
+pub fn shown(ctx: AppCtx, text: &str, on_line: Option<OnLine>) -> AnyView {
+    if ctx.ui.diff_split.get() { side_view(text, on_line).into_any() } else { diff_view(text, on_line).into_any() }
 }
 
 /// The choice between a unified diff and one side by side, for every diff shown.
@@ -117,7 +138,7 @@ pub fn DiffPage() -> impl IntoView {
                 {move || match ctx.ui.diff.with(|d| d.as_ref().map(|(_, text)| text.clone())).flatten() {
                     None => view! { <p class="setting-hint">{t("git_reading", lang())}</p> }.into_any(),
                     Some(Err(e)) => view! { <p class="setting-hint">{e}</p> }.into_any(),
-                    Some(Ok(text)) => view! { <DiffSwitch />{shown(ctx, &text)} }.into_any(),
+                    Some(Ok(text)) => view! { <DiffSwitch />{shown(ctx, &text, None)} }.into_any(),
                 }}
             </div>
         </div>

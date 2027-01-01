@@ -288,6 +288,10 @@ fn a_page_beside_its_last_commit() {
     sh(&base, &["add", "-A"]);
     sh(&base, &["commit", "-qm", "first"]);
     assert_eq!(page_change(n, &a).unwrap(), None);
+    // Its history leads to what each commit changed, its name as it is
+    let first = log(n, &a).unwrap().remove(0);
+    assert_eq!(first.path, "notes/pages/été.org");
+    assert!(commit_diff(n, &first.hash, &first.path).unwrap().contains("+* a"));
 
     std::fs::write(&a, "* a\nb\n").unwrap();
     let new = crate::slash(notes.join("pages/new.org"));
@@ -296,6 +300,8 @@ fn a_page_beside_its_last_commit() {
     let c = page_change(n, &a).unwrap().unwrap();
     assert_eq!((c.path.as_str(), c.kind), ("notes/pages/été.org", GitChangeKind::Modified));
     assert!(diff(n, &c.path, None).unwrap().contains("+b"));
+    assert_eq!(full_path(&crate::slash(&notes), &c.path), Some(a.clone()));
+    assert_eq!(full_path(n, "other/a.org"), None);
     assert_eq!(page_change(n, &new).unwrap().unwrap().kind, GitChangeKind::Added);
     assert_eq!(committed(&new), None);
     std::fs::remove_dir_all(&base).unwrap();

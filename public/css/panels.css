@@ -363,6 +363,9 @@ pre.diff-view:not(:has(.diff-line)) { padding: 6px 10px; }
 .diff-split .diff-line:nth-child(odd of :not(.diff-span)) { border-right: 1px solid var(--border); }
 .diff-split .diff-span { grid-column: 1 / -1; }
 .diff-none { background: color-mix(in srgb, var(--fg-dim) 6%, transparent); }
+/* A line of the new text, edited with a click */
+.diff-open { cursor: pointer; }
+.diff-open:hover { box-shadow: inset 3px 0 var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 /* The git diff page: a title over each side, and over each block its buttons */
 .diff-title { display: flex; align-items: baseline; gap: 10px; min-height: 1.5em; font-size: var(--fs-ui); font-weight: 600; color: var(--fg); }
 .diff-title .history-subject { min-width: 0; }

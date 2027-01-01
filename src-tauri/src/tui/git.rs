@@ -99,8 +99,8 @@ impl App {
     }
 
     /// The commits of the page in view.
-    /// The commits of the page in view: Enter shows what one changed, `r` puts
-    /// that version back in the editor (undo takes it back).
+    /// The commits of the page in view: Enter shows what one changed, `e` edits
+    /// the page there, `r` puts that version back in the editor (undo takes it back).
     pub(super) fn history(&mut self) {
         if let Some(path) = self.current_path() { self.history_of(path); }
     }
@@ -120,7 +120,7 @@ impl App {
             let line = format!("{date}\t{}{}\t{}\t{}", short(&c.hash), if c.local { " ↑" } else { "" }, c.author, c.subject);
             (line, Target::Commit { hash: c.hash, file: c.path, page: path.clone() })
         }).collect();
-        let p = Popup { keys: Some("↑↓ · Enter: its changes · r: put this version back · ↑ not pushed · Esc"), table: true, styles, ..Popup::pick(title, items) };
+        let p = Popup { keys: Some("↑↓ · Enter: its changes · e: edit · r: put this version back · ↑ not pushed · Esc"), table: true, styles, ..Popup::pick(title, items) };
         self.show_screen(super::screens::Screen::History(path), p);
     }
 

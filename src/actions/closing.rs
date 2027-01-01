@@ -69,19 +69,25 @@ async fn write_all(ctx: AppCtx, tabs: &[Tab]) -> bool {
 }
 
 /// Close the tab at `idx`, nothing asked. The active tab is then the one before
-/// it; after a special screen, the page it was opened from.
+/// it; after a special screen, the page it was opened from; after the history of a page, that page.
 pub fn close_tab(ctx: AppCtx, idx: usize) {
     let work = ctx.work;
     let len = work.tabs.with_untracked(|t| t.len());
     if idx >= len { return; }
     let active = work.active_tab.get_untracked();
     let closed = work.tabs.try_update(|tabs| tabs.remove(idx));
+    let history = closed.as_ref().is_some_and(|tab| tab.special_screen() == Some(Special::History));
     let back = closed.filter(|tab| tab.is_special() && active == Some(idx)).and_then(|_| {
         let open: Vec<String> = work.tabs.with_untracked(|tabs| tabs.iter().map(|t| t.path.clone()).collect());
         let other = work.other_path.get_untracked();
         work.recent.with_value(|recent| last_seen(recent, &open, other.as_deref()))
     });
     work.active_tab.set(back.or_else(|| active_after_close(active, idx, len)));
+    if history {
+        let page = ctx.ui.git_history.get_untracked();
+        ctx.ui.git_history.set(None);
+        if let Some(page) = page.filter(|_| active == Some(idx)) { open_file(ctx, page, Some(crate::state::Goto::Focus)); }
+    }
 }
 
 /// Close the tab of the special screen `special`, if open.

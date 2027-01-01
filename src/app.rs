@@ -25,8 +25,10 @@ use crate::{
 const SIDEBAR_KEY: &str = "sidebar_width";
 const PANEL_KEY: &str = "panel_width";
 const BROKEN_KEY: &str = "broken_height";
+const TERMINAL_KEY: &str = "terminal_height";
 const MIN_SIDE: i32 = 140;
 const MIN_BROKEN: i32 = 40;
+const MIN_TERMINAL: i32 = 80;
 fn load_size(key: &str, default: i32) -> i32 {
     storage::load(key).and_then(|v| v.parse().ok()).unwrap_or(default)
 }
@@ -251,6 +253,8 @@ pub fn App() -> impl IntoView {
     let sidebar_w = RwSignal::new(load_size(SIDEBAR_KEY, 220));
     let panel_w = RwSignal::new(load_size(PANEL_KEY, 200));
     let broken_h = RwSignal::new(load_size(BROKEN_KEY, 160));
+    // 0: never dragged, the height of the CSS
+    let terminal_h = RwSignal::new(load_size(TERMINAL_KEY, 0));
     let drag_move = window_event_listener(ev::mousemove, move |e: web_sys::MouseEvent| {
         let Some(which) = ctx.ui.drag.get_untracked() else { return };
         let win = web_sys::window();
@@ -261,6 +265,11 @@ pub fn App() -> impl IntoView {
         match which {
             Drag::Sidebar => sidebar_w.set(e.client_x().clamp(MIN_SIDE, (win_w / 2).max(MIN_SIDE))),
             Drag::Panel => panel_w.set((win_w - e.client_x()).clamp(MIN_SIDE, (win_w / 2).max(MIN_SIDE))),
+            Drag::Terminal => {
+                let Some(panel) = document().query_selector(".terminal-panel").ok().flatten() else { return };
+                let h = panel.get_bounding_client_rect().bottom() as i32 - e.client_y();
+                terminal_h.set(h.clamp(MIN_TERMINAL, (win_h * 8 / 10).max(MIN_TERMINAL)));
+            }
             Drag::Broken { above } => {
                 // Height of the list = from the bar to the other edge of the block, minus its title
                 let doc = win.as_ref().and_then(|w| w.document());
@@ -281,6 +290,7 @@ pub fn App() -> impl IntoView {
             Drag::Sidebar => (SIDEBAR_KEY, sidebar_w),
             Drag::Panel => (PANEL_KEY, panel_w),
             Drag::Broken { .. } => (BROKEN_KEY, broken_h),
+            Drag::Terminal => (TERMINAL_KEY, terminal_h),
         };
         storage::store(key, &size.get_untracked().to_string());
         ctx.ui.drag.set(None);
@@ -401,8 +411,9 @@ pub fn App() -> impl IntoView {
             <div
                 class="app-main"
                 style=move || format!(
-                    "--sidebar-w: {}px; --panel-w: {}px; --broken-h: {}px;",
-                    sidebar_w.get(), panel_w.get(), broken_h.get()
+                    "--sidebar-w: {}px; --panel-w: {}px; --broken-h: {}px;{}",
+                    sidebar_w.get(), panel_w.get(), broken_h.get(),
+                    Some(terminal_h.get()).filter(|h| *h > 0).map(|h| format!(" --terminal-h: {h}px;")).unwrap_or_default()
                 )
             >
                 {move || has_column(false).then(|| view! {

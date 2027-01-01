@@ -390,7 +390,8 @@ fn git(path: &str) -> Command {
     let mut c = crate::command(crate::git_program());
     // The files as they are in the repository, never with the `\r\n` of
     // Windows that git there may be set to write (`core.autocrlf`)
-    c.arg("-C").arg(path).args(["-c", "core.autocrlf=false"]).env("LC_ALL", "C");
+    // Nor the accents of their names escaped (`"\303\251t\303\251.org"`)
+    c.arg("-C").arg(path).args(["-c", "core.autocrlf=false", "-c", "core.quotePath=false"]).env("LC_ALL", "C");
     c
 }
 

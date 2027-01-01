@@ -146,6 +146,7 @@ html, body { height: 100%; overflow: hidden; }
 .resizer { width: 5px; margin: 0 -2px; z-index: 5; cursor: col-resize; flex-shrink: 0; background: transparent; }
 .resizer:hover, .app.resizing .resizer { background: var(--accent); opacity: .5; }
 .app.resizing { user-select: none; cursor: col-resize; }
+.app.resizing:has(.resizer-h:active) { cursor: row-resize; }
 .resizer-h { height: 5px; margin: -2px 0; z-index: 5; cursor: row-resize; flex-shrink: 0; background: transparent; }
 .resizer-h:hover { background: var(--accent); opacity: .5; }
 

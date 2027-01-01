@@ -135,6 +135,8 @@ pub enum Drag {
     Panel,
     /// Height of the "pages not created" block; `above`: its bar is above it.
     Broken { above: bool },
+    /// Height of the terminal under the editor.
+    Terminal,
 }
 
 const CHORD_MARK: &str = "⌨ ";
