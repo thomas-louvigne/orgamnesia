@@ -6,7 +6,7 @@ use wasm_bindgen::{prelude::Closure, JsCast};
 use wasm_bindgen_futures::spawn_local;
 
 use super::{
-    dom::{after_tick, caret, get_pos, number_digits, reveal, set_cursor, set_selection, table_lines, text_columns, Textarea, CHAR_WIDTH, LINE_HEIGHT},
+    dom::{after_tick, caret, center, get_pos, number_digits, reveal, set_cursor, set_selection, table_lines, text_columns, Textarea, CHAR_WIDTH, LINE_HEIGHT},
     images::{image_src, image_url, load_size, ImageSizes},
 };
 use crate::{images, state::{AppCtx, Tab}, tables};
@@ -25,6 +25,8 @@ pub struct Pane {
     pub find: RwSignal<Option<bool>>,
     /// Page position of the caret.
     pub focus_pos: RwSignal<Option<usize>>,
+    /// The last jump put in the middle of the view: its page range and the scroll it gave.
+    centered: StoredValue<Option<(usize, usize, i32)>>,
     /// Folded parts of the page (Tab on a headline), as page ranges: see `folding`.
     pub folds: RwSignal<Vec<(usize, usize)>>,
     /// The view the textarea holds: what its text is read with. Until the textarea
@@ -97,6 +99,7 @@ impl Pane {
             history: tab.history,
             find: RwSignal::new(None),
             focus_pos: RwSignal::new(tab.place.with_value(|p| p.0)),
+            centered: StoredValue::new(None),
             folds: RwSignal::new(Vec::new()),
             shown: StoredValue::new(tables::View::default()),
             last_caret: StoredValue::new(0),
@@ -159,9 +162,9 @@ impl Pane {
     }
 
     /// Select the page range `start..end`, its table shown as text and its headline
-    /// unfolded first. With `center`, its line goes to the middle of the view; else
+    /// unfolded first. With `centered`, its line goes to the middle of the view; else
     /// the view only moves when it is out of sight.
-    pub fn select_page_range(self, start: usize, end: usize, center: bool) {
+    pub fn select_page_range(self, start: usize, end: usize, centered: bool) {
         self.focus_pos.set(Some(start));
         self.folds.update(|f| f.retain(|&(a, b)| !(a < start && start <= b)));
         after_tick(move || {
@@ -170,10 +173,9 @@ impl Pane {
             let _ = el.focus();
             set_selection(&el, a, b);
             let chars: Vec<char> = el.value().chars().collect();
-            if center {
-                let line = chars[..a.min(chars.len())].iter().filter(|&&c| c == '\n').count();
-                let y = (line as f64 * LINE_HEIGHT - el.client_height() as f64 / 2.0).max(0.0);
-                el.set_scroll_top(y as i32);
+            if centered {
+                center(&el, &chars, a);
+                self.centered.set_value(Some((start, end, el.scroll_top())));
             } else {
                 reveal(&el, &chars, a);
             }
@@ -391,6 +393,14 @@ pub fn drawn_view(pane: Pane, page_path: String, sizes: RwSignal<ImageSizes>) ->
             el.set_value(&v.text);
             if let Some(p) = pane.focus_pos.get_untracked() { set_cursor(&el, v.view_pos(p)); }
             el.set_scroll_top(scroll);
+            // An image loaded above the place just jumped to moves it: back in the
+            // middle, unless the view or the caret went elsewhere meanwhile
+            if let Some((start, end, at)) = pane.centered.get_value()
+                && at == scroll && pane.focus_pos.get_untracked().is_some_and(|p| (start..=end).contains(&p))
+            {
+                center(&el, &v.text.chars().collect::<Vec<_>>(), v.view_pos(start));
+                pane.centered.set_value(Some((start, end, el.scroll_top())));
+            }
         }
         pane.shown.set_value(v);
     });

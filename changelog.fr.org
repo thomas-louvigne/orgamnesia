@@ -4,6 +4,11 @@ Ce qui change à chaque version, la plus récente en premier. L'application mont
 notes quand une nouvelle version est disponible ; elles sont aussi le texte des
 versions publiées sur GitHub. La version anglaise est dans [[file:changelog.org][changelog.org]].
 
+* 2.9.1
+- Recherche dans le projet : son raccourci met toujours le curseur dans le champ de recherche, son texte sélectionné, même quand la recherche est déjà ouverte dans un onglet.
+- Recherche dans le projet : ouvrir un résultat met sa ligne au milieu de la vue, comme Ctrl+L. Dans le terminal aussi.
+- Aller à un lien, une mention ou une faute d'orthographe met aussi sa ligne au milieu, même dans une page qui a des lignes longues ou des images.
+
 * 2.9.0
 - Git diff : un clic sur une ligne de la colonne « Maintenant » ouvre la page à cet endroit pour l'éditer, et le bouton « Éditer la page » l'ouvre à sa première modification. Dans le terminal : e, dans la liste ou dans les modifications.
 - Historique d'une page : un clic sur une ligne modifiée par un commit ouvre la page là où cette ligne se trouve aujourd'hui. Dans le terminal : e.

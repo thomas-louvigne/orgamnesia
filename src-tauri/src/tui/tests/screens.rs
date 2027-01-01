@@ -179,3 +179,19 @@ fn frames_are_closed_and_added_back_with_the_mouse() {
     assert!(app.status.contains("mistake"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_match_of_the_project_search_opens_in_the_middle() {
+    let text: String = (0..100).map(|n| format!("ligne {n}\n")).collect();
+    let (dir, mut app) = app_on("search-middle", &[("Alpha", &text)]);
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(140, 40)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    app.run_action("project_search");
+    answer(&mut app, "ligne 60");
+    press(&mut app, KeyCode::Enter, KeyModifiers::NONE);
+    term.draw(|f| app.draw(f)).unwrap();
+    let e = app.editor.as_ref().unwrap();
+    assert_eq!(e.row(), 60);
+    assert_eq!(e.row() - e.top, (app.page_area.height as usize - 2) / 2);
+    let _ = std::fs::remove_dir_all(dir);
+}

@@ -167,11 +167,16 @@ pub fn ProjectSearchPage() -> impl IntoView {
 
     // The field of the shortcut used gets the keyboard, its text selected
     Effect::new(move |_| {
-        let field = if with_replace() && !s.query.get_untracked().is_empty() { replace_ref.get() } else { query_ref.get() };
-        if let Some(el) = field {
-            let _ = el.focus();
-            el.select();
-        }
+        let replace = with_replace();
+        // Once its tab is shown: kept mounted, it is still hidden here (see `panel::kept`)
+        after_ms(0, move || {
+            let Some(query) = s.query.try_get_untracked() else { return };
+            let field = if replace && !query.is_empty() { replace_ref } else { query_ref };
+            if let Some(el) = field.try_get_untracked().flatten() {
+                let _ = el.focus();
+                el.select();
+            }
+        });
     });
     spawn_local(async move {
         if let Ok(can) = invoke::can_undo_replace().await { s.can_undo.try_set(can); }

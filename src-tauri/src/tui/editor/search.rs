@@ -29,10 +29,12 @@ impl Editor {
         self.locate(from, true);
     }
 
-    /// A search of `query` started and on its first match (a project search opening a page).
-    pub fn search_for(&mut self, query: &str) {
+    /// A search of `query` started and on its first match, in the middle of
+    /// the `height` lines shown (a project search opening a page).
+    pub fn search_for(&mut self, query: &str, height: usize) {
         self.search = Some(Search { query: query.to_string(), origin: self.cursor, forward: true, current: None, wrapped: false });
         self.locate(0, true);
+        if self.search.as_ref().is_some_and(|s| s.current.is_some()) { self.top = self.row().saturating_sub(height / 2); }
     }
 
     /// A replacement of `from` starting (Emacs' `query-replace`): on its first

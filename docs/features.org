@@ -417,7 +417,7 @@ together with its sub-headlines, as Emacs' =M-S-<right>= / =M-S-<left>= do
 *** In the whole project
 "Search the project" (Ctrl+Shift+F, =C-x p g= in Emacs) opens in a tab. The results
 come while typing, grouped by page, with the line around each match; ↑ / ↓ pick one,
-Enter or a click opens the page on it, the search staying in its tab. Pages with unsaved changes are searched in their current text.
+Enter or a click opens the page on it, in the middle of the view, the search staying in its tab. Pages with unsaved changes are searched in their current text.
 Options: match case and accents (Aa), whole words (ab), regular expression (.*).
 
 "Replace in the project" (Ctrl+Shift+H, =C-x p r=) adds the replace field: each match

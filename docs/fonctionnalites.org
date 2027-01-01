@@ -438,7 +438,7 @@ avec ses sous-titres, comme =M-S-<right>= / =M-S-<left>= dans Emacs
 « Rechercher dans le projet » (Ctrl+Maj+F, =C-x p g= en Emacs) s'ouvre dans un onglet.
 Les résultats arrivent pendant la frappe, groupés par page, avec la ligne autour de
 chaque occurrence ; ↑ / ↓ en choisissent un, Entrée ou un clic ouvre la page dessus,
-la recherche restant dans son onglet. Les pages non enregistrées
+au milieu de la vue, la recherche restant dans son onglet. Les pages non enregistrées
 sont cherchées dans leur texte en cours. Options : respecter la casse et les
 accents (Aa), mots entiers (ab), expression régulière (.*).
 

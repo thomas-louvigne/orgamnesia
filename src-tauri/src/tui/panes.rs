@@ -117,7 +117,7 @@ impl App {
                 let open = self.tabs.iter().any(|t| t == path);
                 if open && let Some(&(cursor, top)) = self.places.get(path) { (e.cursor, e.top) = (cursor.min(text.chars().count()), top); }
                 // Opened from a search of the project: on its first match
-                if let Some(q) = query { e.search_for(&q); } else { e.open_board(); }
+                if let Some(q) = query { e.search_for(&q, self.height as usize); } else { e.open_board(); }
                 self.editor = Some(e);
                 if !open { self.tabs.push(path.to_string()); }
             }

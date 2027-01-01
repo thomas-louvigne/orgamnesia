@@ -167,6 +167,12 @@ pub fn recenter(el: &Textarea, chars: &[char], pos: usize) {
     RECENTERED.with(|r| *r.borrow_mut() = Some((el.clone(), pos, el.scroll_top(), step)));
 }
 
+/// Scroll the textarea so the line of the char at `pos` is in the middle.
+pub fn center(el: &Textarea, chars: &[char], pos: usize) {
+    let Some((_, top, bottom)) = caret_coords(el, chars, pos.min(chars.len())) else { return };
+    el.set_scroll_top(recenter_scroll(el.scroll_top() as f64, top, bottom, el.client_height() as f64, 0).round() as i32);
+}
+
 /// Scroll the textarea so the char at `pos` is in view (in the middle when it was not).
 pub fn reveal(el: &Textarea, chars: &[char], pos: usize) {
     let Some((_, top, bottom)) = caret_coords(el, chars, pos) else { return };

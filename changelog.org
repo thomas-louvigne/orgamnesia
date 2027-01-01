@@ -4,6 +4,11 @@ What changes in each version, newest first. The app shows these notes when a new
 version is available; they are also the text of the versions published on GitHub.
 The French version is in [[file:changelog.fr.org][changelog.fr.org]].
 
+* 2.9.1
+- Search the project: its shortcut always puts the cursor in the search field with its text selected, even when the search is already open in a tab.
+- Search the project: opening a match puts its line in the middle of the view, as Ctrl+L does. In the terminal too.
+- Going to a link, a mention or a spelling mistake puts its line in the middle too, even in a page with long lines or images.
+
 * 2.9.0
 - Git diff: a click on a line of the "Now" column edits the page there, and the "Edit the page" button opens it at its first change. In the terminal: e, in the list or in the changes.
 - History of a page: a click on a line of what a commit changed edits the page where that line is now. In the terminal: e.
